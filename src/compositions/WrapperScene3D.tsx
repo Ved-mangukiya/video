@@ -1,144 +1,24 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { ThreeCanvas } from '@remotion/three';
-import { RoundedBox, Text } from '@react-three/drei';
-import { EffectComposer, Bloom } from '@react-three/postprocessing';
+import { RoundedBox } from '@react-three/drei';
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ShaderOverlay } from '../../libraries/effects/ShaderPresets';
 import { FourthWallHook } from '../components/FourthWallHook';
 import { ModularHeader } from '../components/ModularHeader';
+import { CameraRig, SceneEnvironment3D } from '../components/SceneEnvironment3D';
 import { SceneProp3D } from '../components/SceneProps3D';
 import { SignatureEndCard } from '../components/SignatureEndCard';
 import { SubtitleOverlay } from '../components/SubtitleOverlay';
+import { createCardFaceTexture, getPBRTextures, getRadialGlowTexture } from '../three/proceduralPBR';
 import { SceneStage, VideoCompositionProps } from '../types';
 
 /**
- * Custom Water / Liquid Reflective Shader Floor (GLSL)
- * Deterministic time-driven ripples + Fresnel rim response.
- */
-const LiquidShaderFloor: React.FC<{ time: number }> = ({ time }) => {
-  const uniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uDeepColor: { value: new THREE.Color('#040914') },
-      uAccentColor: { value: new THREE.Color('#1E3A8A') },
-      uGoldColor: { value: new THREE.Color('#D4AF37') },
-    }),
-    []
-  );
-  uniforms.uTime.value = time;
-
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.2, -10]} receiveShadow>
-      <planeGeometry args={[80, 90, 48, 48]} />
-      <shaderMaterial
-        uniforms={uniforms}
-        vertexShader={`
-          uniform float uTime;
-          varying vec2 vUv;
-          varying float vWave;
-          void main() {
-            vUv = uv;
-            vec3 pos = position;
-            float w = sin(pos.x * 0.45 + uTime * 1.4) * 0.08 + cos(pos.y * 0.35 - uTime * 1.1) * 0.08;
-            pos.z += w;
-            vWave = w;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-          }
-        `}
-        fragmentShader={`
-          uniform vec3 uDeepColor;
-          uniform vec3 uAccentColor;
-          uniform vec3 uGoldColor;
-          varying vec2 vUv;
-          varying float vWave;
-          void main() {
-            float dist = length(vUv - vec2(0.5, 0.5));
-            float grid = smoothstep(0.96, 1.0, abs(sin(vUv.x * 80.0))) + smoothstep(0.96, 1.0, abs(sin(vUv.y * 80.0)));
-            vec3 base = mix(uAccentColor * 0.45, uDeepColor, clamp(dist * 1.5, 0.0, 1.0));
-            base += uGoldColor * max(0.0, vWave * 2.2) * 0.35;
-            base += vec3(0.15, 0.35, 0.65) * grid * 0.14;
-            gl_FragColor = vec4(base, 1.0);
-          }
-        `}
-      />
-    </mesh>
-  );
-};
-
-/**
- * Instanced Architectural Telemetry Pillars (GPU InstancedMesh)
- */
-const InstancedCorridorPillars: React.FC = () => {
-  const count = 28;
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-
-  useMemo(() => {
-    // Matrices are set deterministically on mount via ref callback below
-  }, []);
-
-  const setInstances = (mesh: THREE.InstancedMesh | null) => {
-    if (!mesh) return;
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const row = Math.floor(i / 2);
-      const x = side * (4.6 + (row % 3) * 0.7);
-      const z = -row * 2.8 + 2;
-      const h = 3.2 + ((row * 17) % 5) * 0.65;
-      dummy.position.set(x, -2.2 + h / 2, z);
-      dummy.scale.set(0.45, h, 0.45);
-      dummy.rotation.set(0, side * 0.15, 0);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  };
-
-  return (
-    <instancedMesh ref={setInstances} args={[undefined, undefined, count]} castShadow receiveShadow>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color="#0F2144" roughness={0.35} metalness={0.68} />
-    </instancedMesh>
-  );
-};
-
-/**
- * Deterministic Atmospheric Particle Field
- */
-const AtmosphericParticles: React.FC<{ time: number }> = ({ time }) => {
-  const count = 160;
-  const positions = useMemo(() => {
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const seed = (i * 9301 + 49297) % 233280;
-      const r1 = seed / 233280;
-      const r2 = ((i * 7127 + 13107) % 233280) / 233280;
-      const r3 = ((i * 3571 + 9187) % 233280) / 233280;
-      arr[i * 3] = (r1 - 0.5) * 16;
-      arr[i * 3 + 1] = ((r2 * 8 + time * 0.35) % 8) - 2;
-      arr[i * 3 + 2] = -r3 * 28 + 3;
-    }
-    return arr;
-  }, [time]);
-
-  return (
-    <points>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          count={count}
-          array={positions}
-          itemSize={3}
-        />
-      </bufferGeometry>
-      <pointsMaterial size={0.075} color="#DFB963" transparent opacity={0.78} sizeAttenuation />
-    </points>
-  );
-};
-
-/**
- * Floating 3D Milestone Card with Beveled Frame, PBR Finish & Emissive Beacon
+ * Grounded Museum-Grade 3D Milestone Totem
+ * Beveled brushed-gold chassis with corner fasteners, clearcoated obsidian-marble
+ * backplate, glowing top status strip, procedural PBR hero prop, and slim brass
+ * anchor pylons seated onto a stepped travertine/marble plinth on the causeway.
  */
 const MilestoneCard3D: React.FC<{
   stage: SceneStage;
@@ -146,78 +26,137 @@ const MilestoneCard3D: React.FC<{
   time: number;
   isPortrait: boolean;
 }> = ({ stage, index, time, isPortrait }) => {
-  const zPos = -index * 7.2 - 4.2;
-  const xPos = index % 2 === 0 ? (isPortrait ? -0.1 : -1.1) : isPortrait ? 0.1 : 1.1;
-  const cardScale = isPortrait ? 0.72 : 1.0;
-  const bob = Math.sin(time * 1.8 + index * 1.3) * 0.12;
-  const yaw = index % 2 === 0 ? (isPortrait ? 0.08 : 0.14) : isPortrait ? -0.08 : -0.14;
+  const goldTex = useMemo(() => getPBRTextures('brushed-gold', 1, 1, 256), []);
+  const marbleTex = useMemo(() => getPBRTextures('dark-marble', 1, 1, 256), []);
+  const stoneTex = useMemo(() => getPBRTextures('travertine-stone', 1, 1, 256), []);
+  const glowTex = useMemo(() => getRadialGlowTexture(), []);
+  const cardFaceTex = useMemo(
+    () => createCardFaceTexture(stage.tag, stage.metric, stage.title, stage.detail, stage.accent),
+    [stage.tag, stage.metric, stage.title, stage.detail, stage.accent]
+  );
+
+  const zPos = -index * 7.4 - 4.4;
+  const xPos = index % 2 === 0 ? (isPortrait ? -0.06 : -0.78) : isPortrait ? 0.06 : 0.78;
+  const cardScale = isPortrait ? 0.7 : 0.9;
+  const bob = Math.sin(time * 1.55 + index * 1.3) * 0.055;
+  const yaw = index % 2 === 0 ? (isPortrait ? 0.08 : 0.16) : isPortrait ? -0.08 : -0.16;
+
+  // Causeway deck top surface sits at Y = -1.92
+  const deckY = -1.92;
+  const cardCenterY = 0.34;
+  const pylonHeight = (cardCenterY - 1.12 * cardScale - deckY) + 0.05;
 
   return (
-    <group position={[xPos, 0.25 + bob, zPos]} rotation={[0, yaw, 0]} scale={[cardScale, cardScale, cardScale]}>
-      {/* Outer Brushed-Gold Beveled Frame */}
-      <RoundedBox args={[3.4, 2.25, 0.16]} radius={0.14} smoothness={4} castShadow receiveShadow>
-        <meshStandardMaterial color="#C89B3C" metalness={0.85} roughness={0.22} />
-      </RoundedBox>
+    <group position={[xPos, 0, zPos]} rotation={[0, yaw, 0]}>
+      {/* Grounded Architectural Pedestal Base seated directly on the marble causeway */}
+      <group position={[0, deckY, 0]} scale={[cardScale, 1, cardScale]}>
+        <RoundedBox args={[2.1, 0.14, 0.78]} radius={0.025} smoothness={2} position={[0, 0.07, 0]} castShadow receiveShadow>
+          <meshStandardMaterial
+            map={stoneTex.map}
+            normalMap={stoneTex.normalMap}
+            roughnessMap={stoneTex.roughnessMap}
+            roughness={0.82}
+          />
+        </RoundedBox>
+        <mesh position={[0, 0.155, 0]} castShadow>
+          <boxGeometry args={[1.88, 0.04, 0.56]} />
+          <meshStandardMaterial map={goldTex.map} metalness={0.95} roughness={0.22} />
+        </mesh>
+        {/* Twin slender brushed-brass support pylons anchoring frame to base */}
+        {[-0.68, 0.68].map((px) => (
+          <group key={px}>
+            <mesh position={[px, 0.16 + pylonHeight / 2, -0.02]} castShadow>
+              <cylinderGeometry args={[0.045, 0.058, Math.max(0.25, pylonHeight), 16]} />
+              <meshStandardMaterial map={goldTex.map} metalness={0.94} roughness={0.22} />
+            </mesh>
+            <mesh position={[px, 0.2, -0.02]}>
+              <cylinderGeometry args={[0.09, 0.105, 0.06, 16]} />
+              <meshStandardMaterial color="#0F172A" metalness={0.82} roughness={0.32} />
+            </mesh>
+          </group>
+        ))}
+        {/* Soft uplight pool glow onto pedestal surface */}
+        <mesh position={[0, 0.18, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[2.4, 1.3]} />
+          <meshBasicMaterial
+            map={glowTex}
+            color={stage.accent}
+            transparent
+            opacity={0.28}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      </group>
 
-      {/* Inner Matte Navy Slate */}
-      <RoundedBox args={[3.22, 2.08, 0.19]} radius={0.11} smoothness={4} position={[0, 0, 0.02]}>
-        <meshStandardMaterial color="#0B162C" metalness={0.25} roughness={0.45} />
-      </RoundedBox>
+      {/* Main Beveled Exhibition Display Frame */}
+      <group position={[0, cardCenterY + bob, 0]} scale={[cardScale, cardScale, cardScale]}>
+        {/* Outer Brushed-Gold Beveled Frame */}
+        <RoundedBox args={[3.44, 2.28, 0.17]} radius={0.13} smoothness={4} castShadow receiveShadow>
+          <meshStandardMaterial
+            map={goldTex.map}
+            normalMap={goldTex.normalMap}
+            roughnessMap={goldTex.roughnessMap}
+            metalness={0.94}
+            roughness={0.22}
+          />
+        </RoundedBox>
 
-      {/* Emissive Top Accent Strip */}
-      <mesh position={[0, 0.92, 0.13]}>
-        <boxGeometry args={[2.75, 0.055, 0.03]} />
-        <meshStandardMaterial
-          color={stage.accent}
-          emissive={stage.accent}
-          emissiveIntensity={2.2}
+        {/* Corner Machined Hex Fasteners */}
+        {[
+          [-1.56, 0.98],
+          [1.56, 0.98],
+          [-1.56, -0.98],
+          [1.56, -0.98],
+        ].map(([rx, ry], i) => (
+          <mesh key={i} position={[rx, ry, 0.09]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.042, 0.048, 0.032, 6]} />
+            <meshStandardMaterial color="#271F14" metalness={0.9} roughness={0.28} />
+          </mesh>
+        ))}
+
+        {/* Inner Honed Obsidian-Marble Clearcoated Backplate */}
+        <RoundedBox args={[3.24, 2.08, 0.195]} radius={0.1} smoothness={4} position={[0, 0, 0.018]} receiveShadow>
+          <meshPhysicalMaterial
+            map={marbleTex.map}
+            normalMap={marbleTex.normalMap}
+            normalScale={new THREE.Vector2(0.35, 0.35)}
+            roughnessMap={marbleTex.roughnessMap}
+            roughness={0.34}
+            metalness={0.2}
+            clearcoat={0.82}
+            clearcoatRoughness={0.16}
+          />
+        </RoundedBox>
+
+        {/* Subtle Dark Matte Backing Pad behind text for razor-sharp contrast */}
+        <RoundedBox args={[2.98, 1.84, 0.02]} radius={0.07} smoothness={2} position={[0, 0, 0.118]}>
+          <meshStandardMaterial color="#071122" roughness={0.72} metalness={0.18} />
+        </RoundedBox>
+
+        {/* Crisp Offline High-Resolution Card Face Plate */}
+        <mesh position={[0, 0, 0.132]}>
+          <planeGeometry args={[2.96, 1.84]} />
+          <meshStandardMaterial
+            map={cardFaceTex}
+            roughness={0.42}
+            metalness={0.14}
+            emissive="#FFFFFF"
+            emissiveMap={cardFaceTex}
+            emissiveIntensity={0.3}
+          />
+        </mesh>
+
+        {/* Museum-Grade Procedural 3D Hero Prop Crowning the Card */}
+        <SceneProp3D
+          type={stage.propType ?? 'portal-rings'}
+          accent={stage.accent}
+          time={time}
+          position={[1.38, 1.24, 0.42]}
+          scale={0.68}
+          floatAmp={0.05}
         />
-      </mesh>
-
-      {/* Stage Label */}
-      <Text
-        position={[-1.25, 0.62, 0.14]}
-        anchorX="left"
-        anchorY="middle"
-        fontSize={0.16}
-        color={stage.accent}
-      >
-        {`${stage.tag}  ·  ${stage.metric}`}
-      </Text>
-
-      {/* Title */}
-      <Text
-        position={[-1.25, 0.22, 0.14]}
-        anchorX="left"
-        anchorY="middle"
-        fontSize={0.3}
-        maxWidth={2.6}
-        color="#FFFFFF"
-      >
-        {stage.title}
-      </Text>
-
-      {/* Detail */}
-      <Text
-        position={[-1.25, -0.35, 0.14]}
-        anchorX="left"
-        anchorY="top"
-        fontSize={0.155}
-        maxWidth={2.6}
-        lineHeight={1.35}
-        color="#CBD5E1"
-      >
-        {stage.detail}
-      </Text>
-
-      {/* Modular Procedural 3D Prop Crowning Card */}
-      <SceneProp3D
-        type={stage.propType ?? 'portal-rings'}
-        accent={stage.accent}
-        time={time}
-        position={[1.38, 1.32, 0.42]}
-        scale={0.62}
-      />
+      </group>
     </group>
   );
 };
@@ -235,47 +174,52 @@ export const WrapperScene3D: React.FC<VideoCompositionProps> = ({
   const mainFrames = Math.max(fps, durationInFrames - endCardFrames);
   const t = frame / fps;
 
-  // Deterministic Camera Flythrough along Z corridor
-  const flyProgress = interpolate(frame, [0, mainFrames], [0, 1], {
+  // Smooth eased camera flythrough along Z corridor
+  const rawProgress = interpolate(frame, [0, mainFrames], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+  const flyProgress = rawProgress * rawProgress * (3 - 2 * rawProgress) * 0.25 + rawProgress * 0.75;
 
-  const camZ = interpolate(flyProgress, [0, 1], [3.8, -(config.scenes.length - 1) * 7.2 + 0.8]);
-  const camX = Math.sin(flyProgress * Math.PI * 2) * (isPortrait ? 0.35 : 0.75);
-  const camY = 0.55 + Math.cos(flyProgress * Math.PI) * 0.22;
+  const camZ = interpolate(flyProgress, [0, 1], [5.4, -(config.scenes.length - 1) * 7.4 + 2.8]);
+  const camX = Math.sin(flyProgress * Math.PI * 2) * (isPortrait ? 0.25 : 0.58);
+  const camY = 0.6 + Math.cos(flyProgress * Math.PI) * 0.16;
 
   const captions = config.locales[locale]?.captions ?? config.locales.en.captions;
+  const corridorLength = Math.max(52, config.scenes.length * 10 + 26);
 
   return (
     <AbsoluteFill style={{ backgroundColor: config.project.theme.bgPrimary }}>
-      {/* 3D WebGL Pipeline */}
+      {/* 3D WebGL Pipeline with Full Realism Surroundings */}
       {frame < mainFrames && (
         <ThreeCanvas
           width={width}
           height={height}
-          shadows
-          camera={{ position: [camX, camY, camZ], fov: isPortrait ? 52 : 42, near: 0.1, far: 100 }}
-          gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
+          shadows="percentage"
+          camera={{
+            position: [camX, camY, camZ],
+            fov: isPortrait ? 52 : 42,
+            near: 0.1,
+            far: 140,
+          }}
+          gl={{
+            antialias: true,
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.12,
+          }}
         >
-          <color attach="background" args={[config.project.theme.bgPrimary]} />
-          <fog attach="fog" args={[config.project.theme.bgPrimary, 7, 32]} />
-
-          <ambientLight intensity={0.45} />
-          <directionalLight
-            position={[6, 10, camZ + 5]}
-            intensity={2.1}
-            color="#FFF5D6"
-            castShadow
-            shadow-mapSize-width={1024}
-            shadow-mapSize-height={1024}
+          <CameraRig
+            position={[camX, camY, camZ]}
+            lookAt={[camX * 0.3, 0.28, camZ - 8.5]}
           />
-          <pointLight position={[-3.5, 2.2, camZ - 3]} intensity={1.8} color="#38BDF8" distance={14} />
-          <pointLight position={[3.5, 1.5, camZ - 6]} intensity={1.8} color="#D4AF37" distance={14} />
-
-          <LiquidShaderFloor time={t} />
-          <InstancedCorridorPillars />
-          <AtmosphericParticles time={t} />
+          <SceneEnvironment3D
+            time={t}
+            camZ={camZ}
+            corridorLength={corridorLength}
+            accentGold={config.project.theme.accentGold}
+            accentCyan={config.project.theme.accentCyan}
+            bgColor={config.project.theme.bgPrimary}
+          />
 
           {config.scenes.map((stage, idx) => (
             <MilestoneCard3D
@@ -288,7 +232,8 @@ export const WrapperScene3D: React.FC<VideoCompositionProps> = ({
           ))}
 
           <EffectComposer multisampling={0}>
-            <Bloom mipmapBlur luminanceThreshold={0.9} intensity={0.65} />
+            <Bloom mipmapBlur luminanceThreshold={1.0} intensity={0.55} />
+            <Vignette eskil={false} offset={0.28} darkness={0.34} />
           </EffectComposer>
         </ThreeCanvas>
       )}
@@ -313,8 +258,8 @@ export const WrapperScene3D: React.FC<VideoCompositionProps> = ({
         </Sequence>
       )}
 
-      {/* Film Finishing Overlay */}
-      <ShaderOverlay preset="copper-luxe" grainOpacity={0.04} vignetteStrength={0.42} />
+      {/* Subtle Film Finishing Overlay */}
+      <ShaderOverlay preset="copper-luxe" grainOpacity={0.035} vignetteStrength={0.32} />
     </AbsoluteFill>
   );
 };

@@ -8,6 +8,20 @@ export interface CaptionLine {
   raw: string;
 }
 
+export type Prop3DType =
+  | 'portal-rings'
+  | 'document-stack'
+  | 'shield-emblem'
+  | 'academic-crest'
+  | 'arch-pavilion'
+  | 'passport-compass'
+  | 'growth-bars'
+  | 'terrace-lamp'
+  | 'server-monolith'
+  | 'hourglass-chronos'
+  | 'telescope-lens'
+  | 'globe-telemetry';
+
 export interface SceneStage {
   id: string;
   tag: string;
@@ -15,15 +29,7 @@ export interface SceneStage {
   metric: string;
   detail: string;
   accent: string;
-  propType?:
-    | 'portal-rings'
-    | 'document-stack'
-    | 'shield-emblem'
-    | 'academic-crest'
-    | 'arch-pavilion'
-    | 'passport-compass'
-    | 'growth-bars'
-    | 'terrace-lamp';
+  propType?: Prop3DType;
   sfxId?: string;
 }
 
