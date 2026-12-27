@@ -22,6 +22,7 @@ npx remotion render src/index.ts ALifeInMotion-Landscape renders/a_life_in_motio
 ```
 
 ## Production Documentation (Claude Opus 5.6 Handoff)
+- [`DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md`](DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md) — **12-layer Cycles, MPFB2 humans, MediaPipe hands, rigged bird NLA & `blender-mcp` bridge**
 - [`DOCUMENTATION/PROJECT_ARCHITECTURE.md`](DOCUMENTATION/PROJECT_ARCHITECTURE.md)
 - [`DOCUMENTATION/SCENE_INDEX.md`](DOCUMENTATION/SCENE_INDEX.md)
 - [`DOCUMENTATION/ASSET_MANIFEST.md`](DOCUMENTATION/ASSET_MANIFEST.md)
