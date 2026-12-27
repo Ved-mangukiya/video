@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "2.0",
+  "project": "A Life in Motion — Surat, Gujarat",
+  "format": {
+    "channelLayout": "7.1",
+    "channelOrder": ["FL", "FR", "FC", "LFE", "BL", "BR", "SL", "SR"],
+    "sampleRateHz": 48000,
+    "bitDepth": 16,
+    "speakerAzimuthDeg": {
+      "FL": -30,
+      "FR": 30,
+      "FC": 0,
+      "SL": -90,
+      "SR": 90,
+      "BL": -150,
+      "BR": 150
+    },
+    "lfeLowpassHz": 110,
+    "note": "Use scripts/spatial_audio_71.py to render native 8-channel WAV + stereo downmix. Replace placeholder synthesis recipes with licensed field recordings via the optional 'wavFile' field per source without changing 3D coordinates."
+  },
+  "reverbProfiles": {
+    "hospital_corridor": { "tapsMs": [32, 74, 128, 215, 340], "gains": [0.36, 0.25, 0.17, 0.11, 0.06] },
+    "open_street":       { "tapsMs": [48, 130, 260],           "gains": [0.14, 0.07, 0.03] },
+    "home_room":         { "tapsMs": [18, 42, 78, 135],        "gains": [0.22, 0.14, 0.08, 0.04] },
+    "classroom":         { "tapsMs": [28, 66, 120, 195],       "gains": [0.28, 0.19, 0.12, 0.07] }
+  },
+  "sequences": {
+    "stage01_hospital_opening": {
+      "durationSec": 12.0,
+      "reverbProfile": "hospital_corridor",
+      "listenerPath": {
+        "start": [0.4, 1.85, 6.2],
+        "end":   [-0.15, 1.55, -14.8],
+        "yawDeg": 0
+      },
+      "sources": [
+        {
+          "id": "hospital_hvac_bed",
+          "category": "hospital",
+          "description": "Subtle hospital corridor ventilation drone (low-energy room tone)",
+          "synthType": "hvac_hum",
+          "wavFile": null,
+          "startSec": 0.0,
+          "endSec": 12.0,
+          "posStart": [0.0, 3.0, -14.0],
+          "posEnd": [0.0, 3.0, -14.0],
+          "gain": 0.16,
+          "refDistM": 6.0,
+          "rolloff": 0.4,
+          "occlusionStart": 0.15,
+          "occlusionEnd": 0.15,
+          "lfeSend": 0.35
+        },
+        {
+          "id": "nurse_footsteps_corridor",
+          "category": "foley",
+          "description": "Soft approaching/receding nurse footsteps on glazed ceramic hospital tiles",
+          "synthType": "footsteps",
+          "wavFile": null,
+          "startSec": 1.2,
+          "endSec": 9.8,
+          "posStart": [0.35, 0.0, -8.5],
+          "posEnd": [0.35, 0.0, -21.0],
+          "gain": 0.42,
+          "refDistM": 2.4,
+          "rolloff": 0.85,
+          "occlusionStart": 0.1,
+          "occlusionEnd": 0.32,
+          "lfeSend": 0.05
+        },
+        {
+          "id": "offscreen_newborn_cry",
+          "category": "hospital_story",
+          "description": "CRITICAL OFF-SCREEN STORY CUE: Newborn cry originating behind closed wing door (z=-28); heavily occluded/muffled at first, progressively growing clearer and closer as camera tracks down corridor.",
+          "synthType": "newborn_cry_placeholder",
+          "wavFile": null,
+          "startSec": 4.2,
+          "endSec": 12.0,
+          "posStart": [0.2, 1.2, -28.0],
+          "posEnd": [0.1, 1.2, -19.5],
+          "gain": 0.72,
+          "refDistM": 3.0,
+          "rolloff": 0.65,
+          "occlusionStart": 0.88,
+          "occlusionEnd": 0.24,
+          "lfeSend": 0.0
+        },
+        {
+          "id": "rear_exterior_ambulance_idle",
+          "category": "city",
+          "description": "Subtle distant exterior diesel ambulance idle fading behind glass doors",
+          "synthType": "engine_idle",
+          "wavFile": null,
+          "startSec": 0.0,
+          "endSec": 6.5,
+          "posStart": [5.8, 1.0, 5.8],
+          "posEnd": [5.8, 1.0, 5.8],
+          "gain": 0.28,
+          "refDistM": 3.5,
+          "rolloff": 0.75,
+          "occlusionStart": 0.2,
+          "occlusionEnd": 0.86,
+          "lfeSend": 0.45
+        }
+      ]
+    },
+    "surat_street_ambience": {
+      "durationSec": 10.0,
+      "reverbProfile": "open_street",
+      "listenerPath": {
+        "start": [1.5, 1.6, 8.0],
+        "end":   [0.4, 1.5, -2.0],
+        "yawDeg": 0
+      },
+      "sources": [
+        {
+          "id": "passing_motorcycle_lr",
+          "category": "city",
+          "description": "Indian commuter motorcycle approaching from rear-left, passing listener, moving front-right with Doppler shift",
+          "synthType": "motorcycle_pass",
+          "wavFile": null,
+          "startSec": 1.0,
+          "endSec": 7.5,
+          "posStart": [-4.5, 0.7, 16.0],
+          "posEnd": [3.8, 0.7, -26.0],
+          "gain": 0.58,
+          "refDistM": 3.2,
+          "rolloff": 0.7,
+          "occlusionStart": 0.05,
+          "occlusionEnd": 0.05,
+          "lfeSend": 0.4
+        },
+        {
+          "id": "bird_chirp_rear_right",
+          "category": "nature",
+          "description": "Localized sparrow/pigeon chirp perched in neem tree on rear-right side",
+          "synthType": "bird_chirp",
+          "wavFile": null,
+          "startSec": 0.6,
+          "endSec": 9.4,
+          "posStart": [5.4, 5.0, 5.5],
+          "posEnd": [5.4, 5.0, 5.5],
+          "gain": 0.34,
+          "refDistM": 4.0,
+          "rolloff": 0.55,
+          "occlusionStart": 0.0,
+          "occlusionEnd": 0.0,
+          "lfeSend": 0.0
+        },
+        {
+          "id": "rain_bed_distributed",
+          "category": "nature",
+          "description": "Soft natural monsoon rainfall bed across street",
+          "synthType": "rain_bed",
+          "wavFile": null,
+          "startSec": 0.0,
+          "endSec": 10.0,
+          "posStart": [0.0, 6.0, -4.0],
+          "posEnd": [0.0, 6.0, -4.0],
+          "gain": 0.24,
+          "refDistM": 8.0,
+          "rolloff": 0.25,
+          "occlusionStart": 0.05,
+          "occlusionEnd": 0.05,
+          "lfeSend": 0.12
+        }
+      ]
+    }
+  }
+}
