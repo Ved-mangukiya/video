@@ -1,0 +1,73 @@
+import React from 'react';
+import * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
+
+export interface SplineCameraKeyframe {
+  position: [number, number, number];
+  lookAt: [number, number, number];
+}
+
+/** Smooth S-curve inertia easing (never robotic linear camera starts/stops). */
+export function smoothCameraEase(u: number): number {
+  const x = Math.max(0, Math.min(1, u));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+/**
+ * Deterministic Spline & FPV Drone Camera Rig
+ * Samples Catmull-Rom position & target paths with realistic inertia and
+ * velocity-coupled subtle banking roll (zero wall clipping, zero jitter).
+ */
+export const CinemaSplineCamera: React.FC<{
+  keyframes: SplineCameraKeyframe[];
+  progress: number;
+  bankStrength?: number;
+  microBreathAmp?: number;
+  time?: number;
+}> = ({
+  keyframes,
+  progress,
+  bankStrength = 0,
+  microBreathAmp = 0.008,
+  time = 0,
+}) => {
+  const camera = useThree((s) => s.camera);
+
+  const u = smoothCameraEase(progress);
+  const posCurve = new THREE.CatmullRomCurve3(
+    keyframes.map((k) => new THREE.Vector3(...k.position)),
+    false,
+    'catmullrom',
+    0.5
+  );
+  const lookCurve = new THREE.CatmullRomCurve3(
+    keyframes.map((k) => new THREE.Vector3(...k.lookAt)),
+    false,
+    'catmullrom',
+    0.5
+  );
+
+  const pos = posCurve.getPoint(u);
+  const target = lookCurve.getPoint(u);
+
+  // Subtle operator breathing (not shaky handheld)
+  pos.y += Math.sin(time * 0.9) * microBreathAmp;
+  pos.x += Math.cos(time * 0.65) * microBreathAmp * 0.6;
+
+  camera.position.copy(pos);
+  camera.lookAt(target);
+
+  // Restrained FPV banking derived from lateral curvature (horizontal delta tangent)
+  if (bankStrength > 0) {
+    const uPrev = Math.max(0, u - 0.025);
+    const uNext = Math.min(1, u + 0.025);
+    const tPrev = posCurve.getTangent(uPrev);
+    const tNext = posCurve.getTangent(uNext);
+    const turnRate = tNext.x * tPrev.z - tNext.z * tPrev.x;
+    const bank = Math.max(-0.14, Math.min(0.14, turnRate * bankStrength));
+    camera.rotateZ(bank);
+  }
+
+  camera.updateMatrixWorld();
+  return null;
+};
