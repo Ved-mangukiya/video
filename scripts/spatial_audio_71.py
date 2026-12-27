@@ -111,6 +111,18 @@ def base_freq_for(stype: str) -> float:
     }.get(stype, 220.0)
 
 
+def load_wav_mono(wav_path: str) -> list[float]:
+    """Loads a 16-bit PCM mono/stereo WAV file into normalized float samples [-1, 1]."""
+    with wave.open(wav_path, "rb") as wf:
+        ch = wf.getnchannels()
+        n_frames = wf.getnframes()
+        raw = wf.readframes(n_frames)
+    total = struct.unpack(f"<{n_frames * ch}h", raw)
+    if ch == 1:
+        return [s / 32768.0 for s in total]
+    return [sum(total[i * ch : (i + 1) * ch]) / (ch * 32768.0) for i in range(n_frames)]
+
+
 def render_sequence(manifest: dict, seq_name: str, out_71: str, out_stereo: str | None = None):
     seq = manifest["sequences"][seq_name]
     dur = float(seq["durationSec"])
@@ -133,6 +145,9 @@ def render_sequence(manifest: dict, seq_name: str, out_71: str, out_stereo: str 
         occ1 = float(src["occlusionEnd"])
         lfe_send = float(src.get("lfeSend", 0.0))
         stype = src["synthType"]
+        wav_file = src.get("wavFile")
+        wav_samples = load_wav_mono(wav_file) if (wav_file and os.path.exists(wav_file)) else None
+        wav_cursor = 0.0
         f0 = base_freq_for(stype)
         rng = random.Random(1009 + s_idx * 97)
 
@@ -170,8 +185,16 @@ def render_sequence(manifest: dict, seq_name: str, out_71: str, out_stereo: str 
                 doppler = SPEED_OF_SOUND / (SPEED_OF_SOUND + v_rel)
             prev_dist = dist
 
-            phase += 2.0 * math.pi * (f0 * doppler) / SR
-            dry = synth_source_sample(stype, t - t0, sdur, phase, rng) * gain * att
+            if wav_samples:
+                idx_a = int(wav_cursor) % len(wav_samples)
+                idx_b = (idx_a + 1) % len(wav_samples)
+                frac = wav_cursor - int(wav_cursor)
+                raw_sig = wav_samples[idx_a] * (1.0 - frac) + wav_samples[idx_b] * frac
+                wav_cursor += doppler
+                dry = raw_sig * gain * att
+            else:
+                phase += 2.0 * math.pi * (f0 * doppler) / SR
+                dry = synth_source_sample(stype, t - t0, sdur, phase, rng) * gain * att
 
             # Air-absorption + wall/door occlusion one-pole low-pass
             occ = lerp(occ0, occ1, u_local)

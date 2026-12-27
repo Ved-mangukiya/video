@@ -10,3 +10,5 @@ chunks.txt
 .env.*
 __pycache__/
 *.pyc
+AUDIO/0[1-9]_*/**/*.wav
+AUDIO/1[0-1]_*/**/*.wav

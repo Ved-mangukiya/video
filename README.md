@@ -10,6 +10,9 @@ All eight human life stages — from birth (off-screen hospital storytelling) to
 npm ci
 npm run typecheck
 
+# Build & QC-validate all 540 unique 48kHz WAV sound assets + metadata
+python3 scripts/build_sound_library_540.py
+
 # Generate native 8-channel 48kHz 7.1 surround WAVs + stereo downmix previews
 python3 scripts/spatial_audio_71.py --sequence stage01_hospital_opening --out-71 renders/audio/stage01_71.wav --downmix-stereo renders/audio/stage01_stereo.wav
 python3 scripts/spatial_audio_71.py --sequence surat_street_ambience --out-71 renders/audio/surat_71.wav --downmix-stereo renders/audio/surat_stereo.wav
@@ -22,6 +25,7 @@ npx remotion render src/index.ts ALifeInMotion-Landscape renders/a_life_in_motio
 ```
 
 ## Production Documentation (Claude Opus 5.6 Handoff)
+- [`AUDIO/METADATA/AUDIO_INDEX.md`](AUDIO/METADATA/AUDIO_INDEX.md) — **540-asset sound library index, QC report & rebuild**
 - [`DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md`](DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md) — **12-layer Cycles, MPFB2 humans, MediaPipe hands, rigged bird NLA & `blender-mcp` bridge**
 - [`DOCUMENTATION/PROJECT_ARCHITECTURE.md`](DOCUMENTATION/PROJECT_ARCHITECTURE.md)
 - [`DOCUMENTATION/SCENE_INDEX.md`](DOCUMENTATION/SCENE_INDEX.md)

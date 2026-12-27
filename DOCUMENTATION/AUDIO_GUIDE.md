@@ -35,4 +35,20 @@ python3 scripts/spatial_audio_71.py \
 ```
 
 ## Replacing Placeholders with Licensed Field Recordings
-All current `synthType` generators produce clean deterministic procedural signals for offline testing. To upgrade to theatrical final audio, place licensed 48kHz mono/stereo WAV field recordings under `AUDIO/<category>/` (tracked via Git LFS) and set `"wavFile": "AUDIO/..."` on each source in `AUDIO/spatial_manifest.json`.
+All current `synthType` generators and the 540 stems in `AUDIO/` produce clean deterministic `original_synthesis` stems for offline testing. To upgrade to theatrical final audio, place licensed 48kHz mono/stereo WAV field recordings under `AUDIO/<category>/` (tracked via Git LFS; see `AUDIO/METADATA/acquisition_plan.csv`) and set `"wavFile": "AUDIO/..."` on each source in `AUDIO/spatial_manifest.json`.
+
+## 540-Asset Cinematic Sound Library (`scripts/build_sound_library_540.py`)
+- Exact category targets built & QC-verified (`0` duplicates, `0` clipping, `0` near-silent files):
+  `human: 80`, `thriller: 60`, `vehicles: 65`, `environment: 45`, `nature: 45`, `weather: 45`, `foley: 100`, `hospital: 35`, `home: 35`, `school_office: 30` (**Total: 540**).
+- Searchable metadata committed to Git:
+  - `AUDIO/METADATA/sound_library.json`
+  - `AUDIO/METADATA/sound_library.csv`
+  - `AUDIO/METADATA/licenses.csv`
+  - `AUDIO/METADATA/acquisition_plan.csv`
+  - `AUDIO/METADATA/AUDIO_INDEX.md`
+- Reusable TypeScript integration helpers: `src/lifeInMotion/spatialAudioComponents.ts` (`VehicleAudioSource`, `HumanFootstepAudio`, `BirdAudioSource`, `RainAudioSystem`, `WindAudioSystem`, `DoorFoleySystem`, `CinematicImpactSystem`, `FPVDroneAudio`, `pickNonRepeatingVariation`).
+- Rebuild all 540 bit-identical 48kHz WAV stems anytime:
+  ```bash
+  python3 scripts/build_sound_library_540.py
+  ```
+

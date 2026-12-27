@@ -1,0 +1,8 @@
+asset_ids,target_sound,recommended_source,license_rule,priority_note
+HUM_VO_001,Newborn first cry (real human),Freesound (CC0 filter) / Sonniss GDC,CC0 / Royalty-Free,High — replace synthesis placeholder
+HUM_BR_001..020,Human breathing age progression,Freesound (CC0) / Original mic recording,CC0 / Original,High — record close-mic dry room
+NAT_BD_001..015,"Indian sparrow, pigeon, crow, koel",Freesound (CC0) / Local Surat morning field rec,CC0 / Original,High — authentic regional call
+VEH_MO_001..015,Indian 125cc/350cc motorcycle pass-by,Original field rec / Sonniss GDC,Original / Commercial Free,High — layer with tire hiss
+VEH_IN_001..004,Surat CNG auto-rickshaw idle/pass,Local Surat field recording,Original,High — signature city identity
+WTR_RN_001..015,Monsoon rain asphalt / tin roof / glass,Pixabay Sound Effects / Freesound (CC0),Pixabay / CC0,Medium — verify individual license
+LOC_HS_001..004,Real hospital corridor ventilation tone,Freesound (CC0) / BBC Sound Effects (check terms),CC0 / Non-commercial Check,Medium — avoid alarms
