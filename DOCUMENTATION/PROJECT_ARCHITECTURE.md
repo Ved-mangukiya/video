@@ -1,0 +1,55 @@
+# PROJECT: A LIFE IN MOTION — Project Architecture
+
+## Engine & Stack
+- **Framework**: Remotion `4.0.242` (deterministic frame-accurate video pipeline)
+- **3D Engine**: Three.js `0.169.0` + `@react-three/fiber` `8.17.10` + `@react-three/drei` `9.114.3` + `@remotion/three` `4.0.242`
+- **Post-Processing**: `@react-three/postprocessing` (disabled on *A Life in Motion* realistic film compositions for clean natural ACES Filmic grading)
+- **Audio Pipeline**: Pure Python 3.12 native 8-channel 48kHz 7.1 surround renderer (`scripts/spatial_audio_71.py`) + existing 510-preset SFX catalog (`libraries/audio/sfxCatalog.json`)
+- **Cloud Rendering**: 20-worker parallel GitHub Actions shard pipeline (`.github/workflows/render_parallel.yml`)
+
+> **Important Honesty Note**: Blender / Houdini / XPBD fluid-cloth solvers and `ffmpeg` are not preinstalled on the build VM. All 3D geometry, PBR maps, vertex cloth sway, puddle ripple shaders, and 7.1 audio renders are authored deterministically inside TypeScript/GLSL/Python so every worker reproduces bit-identical frames and audio without external cloud downloads.
+
+## Directory Structure
+```text
+src/
+├── Root.tsx                            # Master Remotion composition registry
+├── types.ts                            # Shared studio & Prop3DType schemas
+├── three/
+│   └── proceduralPBR.ts                # Legacy/gallery PBR & offline plaque generator
+├── components/
+│   ├── SceneEnvironment3D.tsx          # Vaulted gallery environment + CameraRig
+│   └── SceneProps3D.tsx                # 12 procedural PBR showcase props
+├── surat/
+│   ├── suratTextures.ts                # Real-world Surat PBR maps, signs, foliage, skyline
+│   ├── SuratRoad.tsx                   # Cambered road, patches, manholes, speed breaker, puddles
+│   ├── SuratVehicles.tsx               # GJ-05 auto-rickshaw, scooter, parked sedan
+│   ├── SuratCharacters.tsx             # Articulated street stick-man NPCs
+│   └── SuratEnvironment.tsx            # Complete Ghod Dod / Kshetrapal Sheri film set
+├── lifeInMotion/
+│   ├── worldConstants.ts               # Shared 1m=1u scale, lighting moods, lens math, 8 stages
+│   ├── cameraRigs.ts                   # Catmull-Rom spline & FPV drone banking camera rig
+│   ├── physicsSystems.tsx              # ClothCurtain, WetRoadPuddleLayer, Rain, Bird, Fan
+│   ├── characterSystem.tsx             # Unified 8-stage Protagonist3D ("Arjun") age system
+│   └── stages/
+│       ├── Stage01Hospital.tsx         # Tapi Memorial Hospital ext + corridor (no delivery room)
+│       └── LifeStages02To08.tsx        # Stages 02–08 modular interiors & courtyards
+└── compositions/
+    ├── ALifeInMotion.tsx               # Master 8-stage film, Hospital, OldAge, Lineup, WetRain
+    ├── SuratStreet3D.tsx               # Standalone cinematic Surat boulevard dolly
+    ├── WrapperScene3D.tsx              # Upgraded 3D milestone corridor composition
+    ├── PropsShowcase3D.tsx             # 12-prop PBR gallery walkthrough
+    └── DiagnosticTimeline2D.tsx        # Original 2D explainer (preserved)
+
+AUDIO/
+└── spatial_manifest.json               # World-space 3D 7.1 surround source & listener manifest
+scripts/
+├── spatial_audio_71.py                 # Native 8ch 48kHz 7.1 WAV + stereo downmix renderer
+├── sfx_synth.py                        # Legacy 510-preset SFX generator
+├── audio_master.py                     # FFmpeg mastering helper
+├── render_chunk.mjs                    # 20-worker parallel render shard CLI
+└── qa_verify.mjs                       # ffprobe + keyframe extractor
+DOCUMENTATION/                          # Complete Claude Opus handoff bible
+```
+
+## Determinism Contract
+Every animation, camera spline, particle, cloth sway, fan rotation, raindrop, and spatial audio sample is driven purely by `frame / fps` (never `Date.now()`, `Math.random()`, or `useFrame(delta)`). This guarantees seamless frame-accurate parallel cloud rendering across 20 workers.

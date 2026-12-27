@@ -1,18 +1,36 @@
-# QA Replay Studio
+# A Life in Motion — Photorealistic 3D Cinematic World (Surat, Gujarat)
 
-Programmatic 2D and 3D video rendering engine built with **Remotion**, **Three.js**, **React Three Fiber**, **Postprocessing**, **GSAP**, and **FFmpeg** for automated bug-report walkthroughs, incident timelines, and telemetry visualizations.
+Built on top of **QA Replay Studio** (`Remotion 4 + Three.js + React Three Fiber + Python 7.1 Spatial Audio`).
+All eight human life stages — from birth (off-screen hospital storytelling) to old age — unfold inside a continuous, *Oppenheimer*-inspired real-world Surat environment with layered Indian roads, articulated 3D stick-man age progression, wind/rain/puddle physics, spline/FPV cameras, and native 8-channel 7.1 surround spatial audio.
 
-## Key Capabilities
-- **Dual Render Tiers**:
-  - `DiagnosticTimeline2D`: Clean vector diagnostic timeline with modular header and synced captions.
-  - `WrapperScene3D`: Full WebGL 3D pipeline featuring procedural beveled geometry, PBR materials, `InstancedMesh` architecture, custom GLSL floor wave shader, deterministic atmospheric particles, selective Bloom + ACES Filmic tone mapping, and a 4th-wall-break opening hook.
-- **Data-Driven Modular Config (`config/studio.config.json`)**: Swap logos, header titles, color tokens, bilingual (`en` / `hi`) ElevenLabs-tagged captions, stage cards, and the 5-second closing card without touching React components.
-- **20-Job Parallel Cloud Rendering**: `.github/workflows/render_parallel.yml` shards any composition across 20 parallel GitHub Actions runners and stitches slices with FFmpeg.
+> Original QA Replay Studio compositions (`WrapperScene3D`, `PropsShowcase3D`, `DiagnosticTimeline2D`) are preserved intact.
 
 ## Quick Start
 ```bash
-npm install
+npm ci
 npm run typecheck
-node scripts/render_chunk.mjs --worker 0 --total-workers 1 --composition WrapperScene3D-Portrait --duration-sec 6 --out-dir renders
-node scripts/qa_verify.mjs renders/chunk_00.mp4
+
+# Generate native 8-channel 48kHz 7.1 surround WAVs + stereo downmix previews
+python3 scripts/spatial_audio_71.py --sequence stage01_hospital_opening --out-71 renders/audio/stage01_71.wav --downmix-stereo renders/audio/stage01_stereo.wav
+python3 scripts/spatial_audio_71.py --sequence surat_street_ambience --out-71 renders/audio/surat_71.wav --downmix-stereo renders/audio/surat_stereo.wav
+
+# Render key compositions (1920x1080, software WebGL)
+npx remotion render src/index.ts Stage01-Hospital-Landscape renders/stage01_hospital.mp4 --gl=swangle
+npx remotion render src/index.ts SuratStreet3D-Landscape renders/surat_street.mp4 --gl=swangle
+npx remotion render src/index.ts SuratStreet3D-WetRain-Landscape renders/surat_wet_rain.mp4 --gl=swangle
+npx remotion render src/index.ts ALifeInMotion-Landscape renders/a_life_in_motion.mp4 --gl=swangle
 ```
+
+## Production Documentation (Claude Opus 5.6 Handoff)
+- [`DOCUMENTATION/PROJECT_ARCHITECTURE.md`](DOCUMENTATION/PROJECT_ARCHITECTURE.md)
+- [`DOCUMENTATION/SCENE_INDEX.md`](DOCUMENTATION/SCENE_INDEX.md)
+- [`DOCUMENTATION/ASSET_MANIFEST.md`](DOCUMENTATION/ASSET_MANIFEST.md)
+- [`DOCUMENTATION/CHARACTER_BIBLE.md`](DOCUMENTATION/CHARACTER_BIBLE.md)
+- [`DOCUMENTATION/ENVIRONMENT_BIBLE.md`](DOCUMENTATION/ENVIRONMENT_BIBLE.md)
+- [`DOCUMENTATION/CINEMATOGRAPHY_GUIDE.md`](DOCUMENTATION/CINEMATOGRAPHY_GUIDE.md)
+- [`DOCUMENTATION/LIGHTING_GUIDE.md`](DOCUMENTATION/LIGHTING_GUIDE.md)
+- [`DOCUMENTATION/AUDIO_GUIDE.md`](DOCUMENTATION/AUDIO_GUIDE.md)
+- [`DOCUMENTATION/PHYSICS_GUIDE.md`](DOCUMENTATION/PHYSICS_GUIDE.md)
+- [`DOCUMENTATION/GITHUB_WORKFLOW.md`](DOCUMENTATION/GITHUB_WORKFLOW.md)
+- [`DOCUMENTATION/PRODUCTION_STATUS.md`](DOCUMENTATION/PRODUCTION_STATUS.md)
+- [`DOCUMENTATION/NEXT_STEPS.md`](DOCUMENTATION/NEXT_STEPS.md)
