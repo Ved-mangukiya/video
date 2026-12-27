@@ -1,0 +1,33 @@
+{
+  "name": "qa-replay-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Programmatic 2D and 3D video rendering engine for bug-report walkthroughs, diagnostic timelines, and telemetry replays.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:2d:portrait": "remotion render src/index.ts DiagnosticTimeline2D-Portrait renders/demo_2d_portrait.mp4 --gl=swangle",
+    "render:3d:portrait": "remotion render src/index.ts WrapperScene3D-Portrait renders/demo_3d_portrait.mp4 --gl=swangle",
+    "render:3d:landscape": "remotion render src/index.ts WrapperScene3D-Landscape renders/demo_3d_landscape.mp4 --gl=swangle",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.114.3",
+    "@react-three/fiber": "^8.17.10",
+    "@react-three/postprocessing": "^2.16.3",
+    "@remotion/cli": "^4.0.242",
+    "@remotion/renderer": "^4.0.242",
+    "@remotion/three": "^4.0.242",
+    "gsap": "^3.12.7",
+    "postprocessing": "^6.36.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.242",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.169.0",
+    "typescript": "^5.7.2"
+  }
+}

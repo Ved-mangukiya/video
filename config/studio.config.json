@@ -1,0 +1,95 @@
+{
+  "project": {
+    "name": "QA Replay Studio",
+    "version": "1.0.0",
+    "theme": {
+      "bgPrimary": "#071021",
+      "bgSecondary": "#0F1D3A",
+      "accentGold": "#D4AF37",
+      "accentCyan": "#38BDF8",
+      "textPrimary": "#F8FAFC",
+      "textMuted": "#94A3B8"
+    }
+  },
+  "header": {
+    "enabled": true,
+    "logoText": "QRS",
+    "logoImagePath": "",
+    "title": "QA Replay Studio",
+    "subtitle": "Automated Incident & Flow Diagnostics",
+    "badgeText": "BUILD v2.4",
+    "accentColor": "#D4AF37"
+  },
+  "timing": {
+    "fps": 30,
+    "demoDurationSec": 12,
+    "productionTargetSec": 240,
+    "localeBufferSec": 20,
+    "endCardSec": 5
+  },
+  "fourthWallHook": {
+    "enabled": true,
+    "durationSec": 3.5,
+    "eyebrow": "WAIT — LOOK AT THE SCREEN",
+    "headline": "Still chasing logs across 14 tabs?",
+    "subline": "Watch how one trace maps the entire lifecycle."
+  },
+  "endCard": {
+    "enabled": true,
+    "durationSec": 5,
+    "label": "RENDERED BY QA REPLAY ENGINE",
+    "creatorName": "Lead Visualization Engineer",
+    "role": "3D Telemetry & Diagnostic Pipeline",
+    "phone": "+00 00000 00000",
+    "email": "telemetry@example.org",
+    "cta": "Modular Trace Config · Portrait & Landscape"
+  },
+  "locales": {
+    "en": {
+      "captions": [
+        { "startSec": 0.0, "endSec": 3.5, "raw": "[curious] Wait — why are you still reading raw stack traces manually?" },
+        { "startSec": 3.5, "endSec": 7.0, "raw": "[confident] From initial boot event to production release, every state transition stays mapped in 3D space." },
+        { "startSec": 7.0, "endSec": 12.0, "raw": "[calm] Modular configuration, synced captions, and parallel cloud export." }
+      ]
+    },
+    "hi": {
+      "captions": [
+        { "startSec": 0.0, "endSec": 3.5, "raw": "[curious] रुको — क्या आप अभी भी पुराने लॉग्स मैन्युअली पढ़ रहे हैं?" },
+        { "startSec": 3.5, "endSec": 7.0, "raw": "[confident] पहले इवेंट से लेकर फाइनल रिलीज़ तक हर स्टेप अब 3D टाइमलाइन में साफ दिखता है।" },
+        { "startSec": 7.0, "endSec": 12.0, "raw": "[calm] मॉड्यूलर हेडर, सिंक्ड सबटाइटल्स और तेज़ क्लाउड रेंडरिंग।" }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "stage-01",
+      "tag": "STAGE 01",
+      "title": "Event Ingestion",
+      "metric": "0.4ms Trace",
+      "detail": "Payload capture, schema validation, and session ID binding.",
+      "accent": "#38BDF8",
+      "propType": "document-stack",
+      "sfxId": "paper_documents_01"
+    },
+    {
+      "id": "stage-02",
+      "tag": "STAGE 02",
+      "title": "State Resolution",
+      "metric": "99.98% Sync",
+      "detail": "Async queue replay, dependency graph, and state snapshot.",
+      "accent": "#D4AF37",
+      "propType": "portal-rings",
+      "sfxId": "whoosh_risers_02"
+    },
+    {
+      "id": "stage-03",
+      "tag": "STAGE 03",
+      "title": "Telemetry Verification",
+      "metric": "Zero Drops",
+      "detail": "Deterministic frame export, subtitle alignment, and audit pass.",
+      "accent": "#34D399",
+      "propType": "shield-emblem",
+      "sfxId": "notification_alerts_01"
+    }
+  ]
+}

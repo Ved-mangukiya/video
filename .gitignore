@@ -1,0 +1,10 @@
+node_modules/
+renders/
+cloud_chunks/
+all_chunks/
+chunks.txt
+.remotion/
+.cache/
+*.log
+.env
+.env.*
