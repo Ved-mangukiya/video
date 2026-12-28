@@ -2,7 +2,7 @@
 
 This directory (`blender_pipeline/`) upgrades **PROJECT: A LIFE IN MOTION** from real-time Three.js/Remotion previz to **cinema-grade Blender Cycles** with anti-primitive parametric humans, expressive faces, natural hand/finger motion, lifelike feathered birds, and the **12-layer photorealism render pipeline**.
 
-> **Google Colab 96 GB GPU Quick Start (RTX PRO 6000 Blackwell, `sm_120`):** Open [`colab/render_pipeline.ipynb`](../colab/render_pipeline.ipynb) (see [`colab/README.md`](../colab/README.md)) for turnkey headless **Blender 4.5.18 LTS** Cycles rendering with native Blackwell `sm_120` CUDA/OptiX support, Drive-persisted `OPTIX_CACHE_PATH`, CC0 asset caching, draft-first credit guardrails, atomic frame checkpoints, and Drive-only MP4 assembly.
+> **Google Colab GPU Quick Start (`T4` / `L4` / `A100` / `G4`):** Open [`colab/render_pipeline.ipynb`](../colab/render_pipeline.ipynb) (see [`colab/README.md`](../colab/README.md)) for turnkey headless **Blender 4.5.18 LTS** Cycles rendering that auto-detects any Colab NVIDIA GPU — `T4 GPU` (free draft), `L4 GPU` (22.5 GB), `A100 GPU` (40/80 GB), or `G4 GPU` (RTX PRO 6000 Blackwell 96 GB, `sm_120`) — with Drive-persisted `OPTIX_CACHE_PATH`, CC0 asset caching, atomic frame checkpoints, and Drive-only MP4 assembly.
 
 ## Why This Pipeline Exists
 Pure primitive code (`bpy.ops.mesh.primitive_*`) always produces stiff mannequins and plastic geometry. This pipeline orchestrates:
