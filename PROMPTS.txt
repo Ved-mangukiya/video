@@ -4,24 +4,25 @@
 #   1. `prompts/01_audit_and_baseline.txt`      — Audit (Office GT 710 + Colab 96GB GPU + Drive), baseline QA & defect report
 #   2. `prompts/02_vehicles.txt`                — 1:1 authentic Surat vehicles (Three.js + Blender Cycles/GLB) incl. hero Ambulance
 #   3. `prompts/03_world_and_materials.txt`     — Expanded Surat world, DETAILED TENSE HOSPITAL + 7.1 SFX, localized signs (EN vs HI/GU) & Oppenheimer/Fighter shaders
-#   4. `prompts/04_characters_and_tools.txt`    — MPFB2/Colab photoreal Digital Human + Three.js IK previz & tool compatibility matrix
-#   5. `prompts/05_branding_camera_signoff.txt` — Timeless cameras, dynamic stage/signage/branding config, Colab 96GB GPU -> Google Drive pipeline & QA sign-off
+#   4. `prompts/04_characters_and_tools.txt`    — MakeHuman CC0 LOD (<15k tris) + MPFB2/Colab photoreal humans, ZERO cloth/hand/body clipping, natural walk/sit, night hospital acting, tool matrix & full repo arsenal (v3.0 §21)
+#   5. `prompts/05_branding_camera_signoff.txt` — Multi-font OFL Gujarati pack (5 families), NIGHT hospital + 3D backlit board + stylized plus emblem + flickering single letter w/ electricity & heartbeat SFX, dynamic skies & water reflections, vintage Indian govt/scholarship 3D paper & rubber stamp transitions, Colab 4.5.18 LTS -> Drive pipeline & QA sign-off (v3.0 §6)
 #
 # HOW TO USE (minimal typing on office/workstation PC):
 # Paste this single line into Claude Code:
-#   "First read ALL docs in the repo (CLAUDE.md, AGENTS.md, README.md, AGENT_INSTRUCTIONS.md, CREATIVE_*.md, AUDIO/METADATA/AUDIO_INDEX.md, and every file in DOCUMENTATION/*.md) so you understand the entire project, then execute prompts/01_audit_and_baseline.txt completely (do only Prompt 1 now, then stop for review)."
-# (Then proceed sequentially with 02, 03, 04, and 05.)
+#   "First read ALL docs in the repo (CLAUDE.md, AGENTS.md, README.md, AGENT_INSTRUCTIONS.md, CREATIVE_*.md, AUDIO/METADATA/AUDIO_INDEX.md, and every file in DOCUMENTATION/*.md incl. REFERENCE_VIDEOS_GUIDE.md), then continue from DOCUMENTATION/NEXT_STEPS.md into prompts/04_characters_and_tools.txt (incl. §21 v3.0) and prompts/05_branding_camera_signoff.txt (incl. §6 v3.0). Do one prompt at a time and stop for review."
 #
-# CURRENT PHASE: SURROUNDINGS, VEHICLES, TENSE HOSPITAL, CHARACTERS & PIPELINE ONLY
+# CURRENT PHASE: SURROUNDINGS, VEHICLES, NIGHT TENSE HOSPITAL, VINTAGE PAPER/GOVT FORMS, CHARACTERS & PIPELINE ONLY
 # - NO spoken voiceovers (VO) and NO final script/stage-count lock yet! (Proposal showed 5 stages; final count may change.)
 # - ALL final rendered MP4s (500–600 MB) & heavy files go to GOOGLE DRIVE ONLY:
-#     https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N (ID: 1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N)
-#   GitHub holds codebase/scripts/notebooks/docs only.
-# - Uncapped CC0 texture/HDRI downloads allowed into Colab/runtime cache or Google Drive (record licenses in ASSET_MANIFEST.md).
-# - Cinematography target: Timeless, Oppenheimer & Fighter inspired (sunlight, AgX/ACES, water reflections, soft SSS skin).
-# - Signage localization: EN videos = English shop/hospital signs; HI videos = Hindi/Gujarati shop/hospital signs.
+#     Rendered masters: https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N (ID: 1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N)
+#     MK_Advisor_3D root: https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd (ID: 1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd)
+#     Reference videos (5): https://drive.google.com/drive/folders/1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT (ID: 1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT)
+#   GitHub holds codebase/scripts/notebooks/OFL fonts/docs only.
+# - Use ALL 45 vendored `.claude/skills/`, ALL free sound packs (540 WAVs + 14 CC0 + 510 DSP SFX), ALL CC0 texture/HDRI packs (ambientCG), and MakeHuman CC0 / MPFB2!
+# - Cinematography target: Timeless, Oppenheimer & Fighter inspired (dynamic skies, Fresnel water reflections, AgX/ACES, NIGHT hospital w/ flickering letter + heartbeat/electricity SFX).
+# - Signage localization: EN videos = English shop/hospital signs; HI videos = Hindi/Gujarati shop/hospital signs (5 SIL-OFL Gujarati fonts).
 # - Client: M & K Advisor (4-video bundle: Hindi Portrait FIRST, then English Portrait, Hindi Landscape, English Landscape once confirmed).
-# - DO NOT hardcode client scripts, phone numbers, emails, or logos. This repo is PUBLIC.
+# - DO NOT hardcode client scripts, phone numbers, emails, logos, official protected Red Cross trademark, or official State Emblem of India. This repo is PUBLIC.
 
 ================================================================================
 [ ] PROMPT 1 — Full Repo Audit, Prerequisite Setup & Baseline Visual QA

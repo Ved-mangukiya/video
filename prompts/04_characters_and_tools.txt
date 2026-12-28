@@ -2106,5 +2106,150 @@ PART C — TOOL COMPATIBILITY MATRIX, CONFIRMED GOOGLE COLAB 96 GB GPU
      stage count unlocked, modular bilingual config ready**).
   7. Exact git commit hashes + `tsc --noEmit` / `py_compile` pass status.
 ================================================================================
-END OF PROMPT 04 OF 05 — characters_and_tools
+SECTION 21 — ADDENDUM v3.0: MAKEHUMAN CC0, ZERO-CLIP CLOTH/HANDS, NATURAL
+WALKING & SITTING, NIGHT HOSPITAL ACTING & FULL REPO ARSENAL MANDATE
+================================================================================
+*(Owner directive — 2026-12-28. Hybrid Compute Confirmed: Three.js lightweight
+LOD + strict zero-clip IK previz on Office/CPU; photoreal MakeHuman/MPFB2 2.0.12+,
+real cloth collision sim, and Blender vintage paper/stamp hero shots on Google
+Colab GPU with Blender 4.5.18 LTS!)*
+
+21.1 MAKEHUMAN CC0 (`src/humans/`) + TRIANGLE-BUDGET LOD OVERHAUL
+  - Existing asset verified: `src/humans/humanData.json` (2.5 MB) already holds
+    16 people generated from **MakeHuman CC0 base mesh & shape targets** via
+    `python3 -I scripts/humans/build_humans.py <makehuman>/data src/humans/humanData.json`
+    (zero AGPL code inside repo!). Existing modules: `clothSim.ts`, `garments.ts`,
+    `hair.ts`, `humanMesh.ts`, `Human.tsx`, `materials.ts`, `Newborn.tsx`,
+    `pose.ts`, `surface.ts`, `wardrobe.ts`.
+  - **Fix critical `NEXT_STEPS.md` performance blocker:** Current street people
+    weigh `100,000–280,000` triangles each (causing the street to hit `2.96M`
+    tris vs `450k` target!). Add deterministic multi-tier LOD generation:
+    * **LOD0 (hero / close-up `< 5m`):** `<= 15,000` tris/person (full head,
+      sculpted hands/fingers, cornea, clothing seams).
+    * **LOD1 (mid-ground `5–14m`):** `<= 6,000` tris/person (welded silhouette,
+      normal-baked detail, grouped fingers).
+    * **LOD2 (far street crowd `> 14m`):** `<= 2,500` tris/person.
+  - **Blender Colab Hero Path (`MPFB2 2.0.12+` on Blender `4.5.18 LTS`):**
+    * Run ALL heavy MakeHuman/MPFB2 high-poly sculpting, Random Walk SSS soft
+      skin, IOR 1.376 dual-mesh cornea, strand hair/brows/lashes, and Alembic
+      `.abc` cloth sims inside `colab/render_pipeline.ipynb` on Colab GPU
+      (`T4` draft / `L4` / `G4 96 GB` RTX PRO 6000 Blackwell).
+    * Keep Office PC (`ved-invica`, `32 GB RAM + GT 710`) strictly for code,
+      Blender Python scripting, and CPU `--gl=swangle` QA stills — NEVER run
+      heavy Cycles path tracing on GT 710!
+    * Cache downloaded MakeHuman/MPFB2 packs, `.blend`, `.glb`, `.abc`, and
+      rendered stills/MP4s strictly under Google Drive `MK_Advisor_3D/`
+      (`https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd`,
+      ID `1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd`).
+
+21.2 ZERO-CLIPPING COLLISION CONTRACT (HANDS <-> CLOTH <-> BODY <-> PROPS)
+  **ABSOLUTE ZERO-TOLERANCE RULE:** No cloth passing through skin/limbs, NO hand
+  or finger passing through cloth/pockets/props/other fingers, NO floating props,
+  and NO skin poking through shirt sleeves (fix documented `people_standins.py`
+  sleeve-poke bug in `blender_pipeline/hospital_set_build.py`!).
+  - **Three.js (`src/humans/clothSim.ts`, `garments.ts`, `pose.ts`):**
+    1. Build an explicit per-character **capsule collider rig** updating every
+       frame from skeleton joints: pelvis ellipsoid, lumbar/thoracic capsules,
+       neck, shoulders, upper arms, forearms, palms, thighs, calves, shins, and
+       external **seat/bench plane + desk plane + armrest boxes**.
+    2. Enforce radial skin-to-garment clearance offsets:
+       - Inner garment (shirt, blouse, scrub, kurta, tee): `+0.009..+0.015m`
+       - Lower garment (trousers, salwar, shorts): `+0.012..+0.018m`
+       - Outer drape (white coat, saree pallu, shawl, dupatta): `+0.020..+0.032m`
+    3. Occlude/shrink hidden inner skin triangles completely under tight sleeves
+       and fitted shirts so oblique camera angles and bent elbows never show
+       flesh poking through fabric!
+    4. **Kurta & Saree Stride Safety:** True `0.22–0.26m` side slits on kurtas;
+       pleated ankle-clearing skirt deflection reacting directly to knee/thigh
+       angle during walk & sit — zero calf clipping!
+    5. **Hand-to-Cloth & Hand-to-Prop SDF Clearance:**
+       - `Father` **clasped hands** (night hospital corridor): explicit finger
+         interlace offsets + minimum signed distance check (`>= 0.002m`) so
+         knuckles wrap cleanly instead of fusing/intersecting!
+       - `Nurse` **clipboard**, `Doctor` **stethoscope**, `Arjun` **chai glass /
+         pen / vintage paper / rubber stamp**, `Senior` **walking cane**: attach
+         to `PropSocket_L/R` with wrapped curled finger poses verified in macro
+         hand close-up PNGs!
+  - **Blender Cycles (`Blender 4.5.18 LTS` Colab GPU):**
+    1. Add `Collision` modifier on body mesh (`Thickness Outer: 0.003–0.005m`,
+       `Friction: 0.5`).
+    2. On every simulated garment (kurta hem, saree pallu, shawl, doctor coat):
+       `Cloth` modifier with **`Quality Steps >= 8–12`**, **`Collision Quality
+       >= 5`**, **`Object Collisions` ON (`distance 0.003–0.005m`)**, **`Self
+       Collisions` ON (`distance 0.002–0.003m`)**, plus `Solidify` (`1.5–2.5mm`)
+       and subtle vertex-group pin weights at shoulders/waistband.
+    3. Bake deterministically to `.abc` Alembic cache stored on Google Drive
+       `assets/` (never committed to GitHub!).
+  - **Automated + Visual Proof Gate:** Render macro close-ups of **shoulder/armpit
+    sleeve seam**, **bent elbow**, **hip/kurta slit mid-stride**, **seated knee/
+    saree lap**, **clasped Father hands**, **pen/stamp grip**, and **cane grip**.
+    Defect gate: **`0` unmasked clip frames** across all inspected stills!
+
+21.3 HYPER-NATURAL WALKING, SITTING & NIGHT HOSPITAL ACTING (NO FAKE MOTION!)
+  - **Natural Human Walking:**
+    * Velocity-locked analytical two-bone foot IK (`drift <= 5mm` during stance!).
+    * Real 4-phase gait: **heel-strike → load absorption (slight knee dip) →
+      flat stance with lateral pelvis transfer → toe-off push**.
+    * Pelvic drop/obliquity (`3–4°`), thoracic counter-twist opposing hips,
+      asymmetric relaxed shoulder height (`±0.008m`), subtle elbow-before-wrist
+      pendulum lag, gentle natural foot toe-out (`5–8°`) — NEVER stiff soldier
+      march or gliding ice-skating feet!
+  - **Natural Human Sitting:**
+    * Pelvis rests flush on exact `seatHeight` (`0mm` hover, `0mm` sink) with
+      subtle seat-cushion compression (`-0.008m` soft bench / `0m` hard stone).
+    * Natural **hip abduction / knee splay (`6–12°`)**, forward-leaning worried
+      posture (`Father` `bench-wait`, elbows physically resting ON distal thighs,
+      never hovering 4 cm above knees!), relaxed feet planted flat or one foot
+      slightly tucked on ankles.
+    * Desk sitting (`Arjun` studying / **govt office clerk at teak desk**):
+      forearms physically touching desk top (`deskHeight`), fingers aligned on
+      paper/pen/rubber stamp with zero floating or table penetration!
+  - **Night Hospital Corridor Acting (Aligned With Prompt 5 Night Overhaul!):**
+    * `Stage01Hospital` is now a **NIGHT SCENE** (`22:00–02:00` cinematic dark
+      slate-blue sky + wet ambulance bay beacon spill + glowing warm lobby +
+      flickering single hospital signboard letter!).
+    * `Father`: slow anxious corridor pacing (`anxious-pace`), elevated tense
+      clavicles, faster shallow chest breathing (`0.34–0.42 Hz`), more frequent
+      blinks (`2.0–3.2s`), slight forehead/temple micro-sweat roughness drop
+      (`0.28–0.34`), eyes glancing toward closed double wing doors synced to
+      **heartbeat pulse & signboard electricity flicker**!
+    * `Nurse` & `Doctor`: realistic purposeful contrast (`clipboard-walk` vs
+      composed `calm-walk`) clearing `Father` with `>= 0.75m` corridor bypass.
+    * Reference lighting checks from `DOCUMENTATION/REFERENCE_VIDEOS_GUIDE.md`:
+      Nolan soft sidelit skin + elongated cool fluorescent reflections in IOR
+      `1.376` corneas + warm amber lobby rim separation (never zombie-green!).
+  - **Zero Voiceovers Yet:** Keep jaws/lips neutral & silent (`NO VO`, `NO lip-
+    sync`); keep FACS/ARKit-52 + bilingual Hindi/English/Gujarati viseme rig
+    architecture ready for post-approval VO intake.
+
+21.4 MANDATORY FULL REPO ARSENAL UTILIZATION (ALL SKILLS, REPOS, TEXTURES & SFX)
+  Before closing Prompt 4, explicitly inspect and apply what already exists in
+  this repo instead of reinventing or ignoring it:
+  1. **Vendored `.claude/skills/` (45 skills installed!):** Load & apply relevant
+     `SKILL.md` files before coding: `threejs-webgl`, `react-three-fiber`,
+     `lightweight-3d-effects`, `blender-web-pipeline`, `substance-3d-texturing`,
+     `motion-design`, `gsap-core`, `gsap-timeline`, `impeccable`,
+     `remotion-best-practices`, `web3d-integration-patterns`.
+  2. **MakeHuman & Open-Source Tooling:** Audit `src/humans/` MakeHuman CC0
+     build pipeline (`scripts/humans/build_humans.py`), `MPFB2 2.0.12+` (Colab),
+     `Humanoit`, `Bob`, `physicallybased.info`, `blender-mcp` (security-gated —
+     never expose sockets in Colab!).
+  3. **All CC0 Texture & HDRI Packs:** Run/verify `scripts/textures/fetch_cc0.py`
+     (`21` ambientCG PBR sets into gitignored `public/cc0/`) and
+     `config/cc0_assets_manifest.json` (`scripts/fetch_cc0_assets.py` -> Drive
+     `cc0_cache/ambientcg/` for Blender Cycles skin/fabric/leather/terrazzo/wood
+     micro-maps — zero artificial cap on verified CC0 downloads!).
+  4. **All Free Sound Pack Libraries (SFX ONLY — NO VO!):** Inspect & link cues
+     from `AUDIO/METADATA/AUDIO_INDEX.md` (**540 verified 48 kHz WAV stems** via
+     `python3 scripts/build_sound_library_540.py` — especially `human` 80,
+     `hospital` 35, `foley` 100, `school_office` 30, `thriller` 60!),
+     `AUDIO/cc0_recordings.json` (**14 Wikimedia Commons CC0 recordings**),
+     `libraries/audio/sfxCatalog.json` (**510 procedural DSP presets**), and
+     `AUDIO/spatial_manifest.json`.
+  5. **5 Drive Reference Videos:** Read `DOCUMENTATION/REFERENCE_VIDEOS_GUIDE.md`
+     and inspect local stills (gitignored `renders/ref_frames/` ONLY) before
+     approving character lighting, Cowboy/MCU/ECU framing, and silhouettes.
+
+================================================================================
+END OF PROMPT 04 OF 05 — characters_and_tools (v3.0 addendum included)
 ================================================================================

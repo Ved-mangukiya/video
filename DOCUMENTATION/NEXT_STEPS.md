@@ -16,14 +16,20 @@ What is already finished is in [WORK_DONE.md](WORK_DONE.md). Work through this l
   - Run `--check` first, then small test pictures, before any Colab GPU time.
 - [ ] **Try `scripts/fetch_cc0_assets.py` for real.** Only `--dry-run` was checked at the end (188 MB for the small set).
 
-## 2. Prompt 4: characters and tools
+## 2. Prompt 4: characters and tools (v3.0 §21 added)
 
-- [ ] Work through `prompts/04_characters_and_tools.txt`.
-- [ ] Reduce triangles per person here (100,000 to 280,000 now). This is the main reason the street misses its limit.
+- [ ] Work through `prompts/04_characters_and_tools.txt` (including **Section 21 v3.0 addendum**).
+- [ ] Reduce triangles per person from **100,000–280,000** down to **LOD0 <=15k / LOD1 <=6k / LOD2 <=2.5k** using the existing **MakeHuman CC0** base mesh (`src/humans/humanData.json`), keeping hero photoreal **MPFB2 2.0.12+** + Alembic cloth on **Colab Blender 4.5.18 LTS**.
+- [ ] Enforce **ZERO cloth/hand/body/prop clipping** (capsule colliders, sleeve skin-occlusion, kurta side slits, `Father` clasped fingers, `Nurse` clipboard, `chai-sip`, cane grip) + ultra-natural **walking & sitting** weight-shift/IK.
+- [ ] Use ALL relevant **45 `.claude/skills/`**, **540 WAVs + 14 CC0 + 510 DSP SFX**, and **21+ ambientCG CC0 texture packs**.
 
-## 3. Prompt 5: branding, camera, sign-off
+## 3. Prompt 5: branding, camera, night hospital, paper/stamps, skies & sign-off (v3.0 §6 added)
 
-- [ ] Work through `prompts/05_branding_camera_signoff.txt`.
+- [ ] Work through `prompts/05_branding_camera_signoff.txt` (including **Section 6 v3.0 addendum**).
+- [ ] Bundle **5 SIL-OFL Gujarati font families** (`Noto Sans Gujarati`, `Noto Serif Gujarati`, `Anek Gujarati`, `Hind Vadodara`, `Shrikhand`) with conjunct QA.
+- [ ] Upgrade `Stage01Hospital` to a **cinematic NIGHT scene** with **3D backlit fascia**, **stylized medical `+` emblem** (no protected Red Cross trademark!), **ONE flickering signboard letter synced to electricity crackle/buzz SFX**, and **tense heartbeat pulse**.
+- [ ] Upgrade **dynamic chapter-based skies** (night → monsoon overcast → volumetric afternoon → golden sunset) & **Schlick Fresnel water/wet-asphalt reflections**.
+- [ ] Build **vintage Indian govt office + scholarship props + 3D paper/rubber-stamp transitions** (brown docket folder, brass eyelets, red cotton ribbon, wet-to-dry ink stamp slam, curved page-curl/split-reveal transitions, fictional forms only — no Ashoka Lion trademark!).
 
 ## 4. Before the final film
 

@@ -2113,4 +2113,253 @@ def render_frame_atomic(scene, frame, ckpt_dir, min_bytes=4096):
     return True
 ```
 
-# END OF PROMPT 05 OF 05 — `prompts/05_branding_camera_signoff.txt` (v2.0.0)
+================================================================================
+SECTION 6 — MASTER ADDENDUM v3.0: MULTI-FONT GUJARATI PACK, NIGHT HOSPITAL
+(+ FLICKERING LETTER + HEARTBEAT/ELECTRICITY SFX), DYNAMIC SKIES & WATER
+REFLECTIONS, VINTAGE INDIAN GOVT FORMS / PAPER / STAMP 3D ANIMATIONS &
+FULL REPO ARSENAL UTILIZATION MANDATE
+================================================================================
+*(Owner directive — 2026-12-28. All updates strictly keep: NO voiceovers yet,
+NO stage-count lock, PUBLIC-repo privacy safe, heavy `.mp4`/`.exr`/`.blend`/`.glb`
+on Google Drive ONLY, Blender `4.5.18 LTS` on Google Colab GPU!)*
+
+6.1 FULL SIL-OFL GUJARATI MULTI-FONT PACK (REPLACE SINGLE GUJARATI FONT!)
+  Currently `public/fonts/` contains ONLY **one** Gujarati font
+  (`NotoSansGujarati-Bold.ttf`). Upgrade BOTH Remotion UI/captions AND physical
+  3D signage/paper texture generators (`src/utils/loadFonts.ts`,
+  `scripts/generate_signage_textures.py` with HarfBuzz/Raqm or headless
+  Chromium/Pango shaping so matras/conjuncts NEVER break!):
+  - Bundle ALL **5 SIL-OFL 1.1 Google Font families** locally under
+    `public/fonts/` (with individual `OFL_*.txt` license files + SHA-256 table
+    in `public/fonts/README.md`):
+    1. **`Noto Sans Gujarati`** (`Regular`, `Medium`, `SemiBold`, `Bold`) —
+       clean subtitles, UI chrome, clinical/hospital corridor labels.
+    2. **`Noto Serif Gujarati`** (`Regular`, `SemiBold`, `Bold`) — official
+       vintage Indian govt forms, embossed headers, scholarship certificates,
+       property deeds, aged ledger titles.
+    3. **`Anek Gujarati`** (`Regular`, `SemiBold`, `Bold`) — modern crisp
+       geometric shop fascia boards, road gantries, pill badges.
+    4. **`Hind Vadodara`** (`Regular`, `Medium`, `SemiBold`, `Bold`) — authentic
+       Gujarat civic signage, readable form body fields, pamphlets/notices.
+    5. **`Shrikhand`** (`Regular`) — bold retro/vintage Gujarati street shop
+       banners, tapri signs, hand-painted accent headers.
+  - Extend `BrandingSlots.fonts` in `src/types.ts` to accept a map of named
+    Gujarati/Hindi/Latin font slots (`body`, `serifForm`, `signageModern`,
+    `signageCivic`, `displayRetro`) so every signboard & form selects the exact
+    right authentic typeface dynamically when `locale === 'hi'`.
+  - **Conjunct QA Stress Test:** Render one contact sheet verifying ALL 5
+    Gujarati fonts render `શ્વ`, `પ્ર`, `જ્વ`, `ત્ર`, `દ્ગ`, `ર્`, `િ`, `ી`, `ુ`, `ૂ`
+    cleanly with zero detached halants (`्`) or vertical clipping!
+
+6.2 NIGHT-TIME CINEMATIC INDIAN HOSPITAL, 3D BACKLIT SIGNBOARD, STYLIZED PLUS
+    EMBLEM & FLICKERING-LETTER ELECTRICITY + HEARTBEAT SFX (`Stage01Hospital`)
+  **MAJOR PRIORITY UPGRADE** across BOTH Three.js (`src/lifeInMotion/stages/hospital/`:
+  `exterior.tsx`, `corridorShell.tsx`, `tensionLight.tsx`, `terrazzo.ts`,
+  `wingDoors.tsx`, `equipment.tsx`, `clinicKit.tsx`, `layout.ts`) AND Blender
+  Cycles (`blender_pipeline/hospital_set_build.py` on Colab `4.5.18 LTS`):
+  - **Convert `Stage01Hospital` Hero Sequence to a CINEMATIC NIGHT SCENE (`22:00–02:00`):**
+    * Deep slate-indigo night sky dome with faint scattered moon-lit monsoon cloud
+      deck + subtle distant Surat city light horizon glow (NO pitch-black void!).
+    * **Damp wet night asphalt** right outside the portico & ambulance bay
+      mirroring crisp **red/blue `GJ-05 Ambulance` emergency strobe pools**,
+      warm interior lobby glass spill, and streetlamp cones (direct reference:
+      `Amazing Shots of CHRISTOPHER NOLAN` + `iPhone 15 Pro Max Apple Log`!).
+    * **Interior Corridor Contrast:** Long overhead cool-neutral linear
+      fluorescent tubes (`4400–5000K`) reflecting as elongated bright streaks
+      down **glazed terrazzo flooring** (`roughness 0.08–0.22` breakup) toward
+      the closed double wing doors, balanced with warm lobby/wall bounce so SSS
+      skin stays **warm-blooded and fragile** (never zombie-green!).
+    * Keep shadow tones rich & readable under **AgX / ACES Filmic** (`exposure`
+      carefully calibrated — never hide defects in darkness!).
+  - **Authentic 3D Backlit Indian Hospital Fascia Board:**
+    * Physical extruded aluminum light-box fascia, riveted steel frame, rust/rain
+      streak weathering, top rain-drip lip, wall mounting brackets, exposed PVC/
+      metal electrical conduit + junction box running into the portico ceiling.
+    * Backlit translucent acrylic diffuser panels with subtle uneven internal LED
+      tube brightness (brighter over tube rails, dimmer edges — NOT flat uniform
+      glow!).
+    * Clearly **fictional** hospital name switching cleanly by `locale`:
+      - `locale: 'en'` → crisp English hospital fascia & triage signs.
+      - `locale: 'hi'` → authentic Hindi (Devanagari) & Gujarati (`Anek Gujarati`
+        / `Hind Vadodara`) hospital fascia & triage signs.
+    * **3D Lit Stylized Medical Plus Emblem:**
+      - Beveled extruded 3D acrylic/metal sign icon mounted beside the fascia
+        title — glowing **green-white or medical teal/soft-red stylized badge**
+        housing a crisp dimensional `+` cross icon.
+      - **Legal/trademark safety rule:** Do **NOT** replicate the protected
+        official **Indian Red Cross Society / Geneva Convention** plain-red-cross-
+        on-white emblem trademark! Use an unmistakably authentic stylized Indian
+        hospital medical `+` emblem (e.g., green/white medical badge, teal shield,
+        or illuminated rounded medical cross) that reads instantly as a real
+        Indian hospital board.
+  - **Signature Real-India Detail: ONE Flickering Letter + Synced Electricity SFX:**
+    * Choose **ONE deterministic letter** (e.g., `I` or `A` in `en`, matching
+      single glyph/sign module in `hi`) driven by a shared deterministic flicker
+      curve (`getHospitalSignFlicker(frame, fps)` exported cleanly so Three.js,
+      Blender Cycles shader driver, and audio cue generator match **to the
+      exact frame!**):
+      - Steady warm-white lit → subtle 8% sag → crisp rapid double-blink →
+        `0.45s` dead dim hold (dark acrylic + faint orange filament afterglow!)
+        → crackling arc surge back on!
+    * Couple that single letter's luminance directly to a **local `pointLight`
+      / Cycles area lamp** so surrounding wall plaster, portico pillar, and wet
+      puddle reflection pulse subtly in real time!
+  - **Mandatory Night Hospital Spatial 7.1 SFX (`AUDIO/spatial_manifest.json` — ZERO VO!):**
+    * **Heavy cinematic heartbeat pulse:** deep low-frequency lub-dub (`45–95 Hz`
+      sub-thump + muted chest resonance) starting soft outside and subtly
+      tightening in BPM/presence down the corridor into the `hospital-door-hold`
+      held-silence beat!
+    * **Synced electricity crackle / arc zap / ballast buzz:** frame-locked to
+      EVERY single dip/stutter of the dying hospital signboard letter (positioned
+      overhead-front in 7.1 pan!).
+    * **Full layered soundscape** (combining `AUDIO/METADATA/AUDIO_INDEX.md`
+      540 WAVs + `AUDIO/cc0_recordings.json` 14 CC0 recordings + Andrew's 4-layer
+      SFX grammar from `REFERENCE_VIDEOS_GUIDE.md`):
+      - `riser`: tense *Oppenheimer*-style sub/string swell into silent cut.
+      - `designed step`: slow heavy footsteps on wet terrazzo + damp asphalt.
+      - `designed texture`: cool fluorescent hum, night crickets, distant humid
+        Surat traffic bed, ambulance diesel idle + muted far siren tail.
+      - `air passing`: heavy swinging wing-door swoosh/hinge creak, glass wind
+        resonance, distant muffled ECG monitor beep.
+
+6.3 DYNAMIC CHAPTER-BASED SKY & ULTRA-REALISTIC WATER REFLECTION UPGRADE
+  Replace flat gradients and weak puddle planes across BOTH Three.js
+  (`src/world/MirrorSurface.tsx`, `src/surat/world/rain.tsx`,
+  `src/lifeInMotion/worldConstants.ts`) AND Blender Cycles (`blender_pipeline/`):
+  - **Chapter-Based Dynamic Sky Progression (Way Better Real Skies!):**
+    1. *Night Hospital (`Stage01Hospital`):* deep layered slate-indigo cloud
+       deck, subtle moonlight break + distant warm horizon light-pollution bounce.
+    2. *Moody Monsoon Overcast (`SuratWetRain3D`):* multi-octave drifting dark
+       storm cloud dome with realistic soft silver cloud rims & rain veil.
+    3. *Late-Afternoon Volumetric Clouds (`SuratStreet3D` dry / Stages 02–05):*
+       physically plausible Rayleigh + Mie atmospheric scatter GLSL dome (Three.js)
+       + Nishita Sun/Sky + high-res CC0 HDRI skies cached in Drive `cc0_cache/`
+       (Blender Cycles) with sunlit warm cumulus edges & blue zenith fill!
+    4. *Golden-Hour Sunset (`Stages 06–08`):* rich low-angle amber horizon
+       (`2900–3600K`) grading cleanly into crisp twilight indigo zenith (`9000K+`)
+       with realistic aerial perspective haze separating near/mid/far skylines!
+  - **Ultra-Realistic Water & Wet-Surface Reflections:**
+    * True **Schlick Fresnel (`F0 = 0.02`)** planar/environment reflections
+      clearly showing **buildings, glowing localized shop signs, trees, clouds,
+      flickering hospital signboard letter, and red/blue ambulance strobes!**
+    * Multi-frequency micro-wind normal ripples + **deterministic raindrop
+      concentric impact rings** fading smoothly by camera distance (zero tile
+      shimmer across frames `60–63` — verify with `node scripts/compare_stills.mjs`!).
+    * Smooth wet-mask roughness gradient: puddle core `0.04–0.12` (sharp mirror)
+      → damp dark rim `0.18–0.34` (porous darkening) → dry tarmac `0.85–0.94`!
+    * Subtle water drips & specular splash rings beneath hospital portico,
+      balconies, and tapri awnings.
+
+6.4 HUMAN + VINTAGE INDIAN GOVT FORMS, SCHOLARSHIP PROPS & 3D PAPER / STAMP
+    ANIMATION PIPELINE (CORE VISUAL STORYTELLING ENGINE!)
+  **Whole-Film Visual Metaphor:** Weave **old vintage 3D paper, embossed khaki
+  docket folders, rubber stamps, and fictional Indian govt / scholarship / civic
+  forms** throughout the film as **hero 3D transitions connecting every human
+  life stage** — moving seamlessly from human stakes into paperwork and back out
+  into real lived 3D worlds!
+  *(Strict Legal/Privacy Rule: **100% FICTIONAL** form names, generic geometric
+  seals, fake serial numbers, and placeholder text driven from config JSON!
+  **NEVER** replicate the protected official **Ashoka Lion / State Emblem of
+  India**, real Aadhaar/PAN numbers, real government seals, or locked client
+  M & K Advisor form names before approval!)*
+  - **A. Vintage Indian Govt Office & Desk Set (`blender_pipeline/govt_office_set_build.py`
+    + lightweight Three.js previz module `src/paperWorld/`):**
+    * Aged teak/steel sarkari office desk topped with thick **beveled glass desk
+      sheet** (catching lamp & ceiling fan reflections + tucked slips underneath!),
+      worn cream/sage painted concrete walls with chipped wood dado rail, overhead
+      slow rotating **3-blade ceiling fan**, oscillating vintage metal **table
+      fan**, round analog wall clock, **steel almirah / filing cabinet** packed
+      with leaning dusty docket bundles, wooden **inward/outward register book**,
+      metal rubber-stamp carousel/rack, warm **vintage green-shade banker's desk
+      lamp** casting amber pool across dusty paper fibers, brass service bell,
+      classic steel/glass chai tumbler, flickering overhead tubelight bounce.
+  - **B. Ultra-Realistic Vintage Paper, Docket & Scholarship Props (Blender 4.5.18
+    LTS Colab GPU + GLB/Procedural Three.js):**
+    1. **Khaki / Brown Manila Docket Folder** — thick creased cardboard (`Solidify`
+       + beveled folded edges), **brass metal eyelets**, **red cotton file ribbon
+       / twine** physically untying & tying across folders, faint pencil margin
+       notes, faded stamped serial numbers!
+    2. **Aged Vintage Paper Stock** — visible cellulose paper fiber bump, slightly
+       yellowed/burnt-cream deckled/worn edges, subtle fold creases, carbon-paper
+       blue duplicate sheet, coffee/ink micro-stains, faint ruled ledger grid,
+       subtle **Subsurface Scattering paper translucency** under backlit lamp/sun!
+    3. **Wooden-Handle Rubber Stamp + Metal Ink Pad** — turned teak handle, brass
+       ferrule, ribbed red rubber die; **hero animation:** lifts → arcs down →
+       **impacts with crisp spring recoil + subtle dust puff** → leaves **wet
+       glossy purple/indigo/red ink** (`roughness 0.15`) gradually drying to matte
+       ink (`roughness 0.85`) stamped across the paper fiber!
+    4. **Scholarship & Civic Life-Stage Folios (Config-Driven Generic Slots):**
+       Birth registration slip → School admission & **fictional scholarship
+       application booklet** (passport-photo frame placeholder, grade grid, seal
+       box) → Board/degree folder → Employment/family ledger → Home/property
+       stamped deed → Senior citizen pension/protection file → Timeless closing
+       folio (mapped dynamically to arbitrary `stages[]` — stage count NOT locked!).
+    5. **Tactile Desk Micro-Props:** Vintage **fountain / ballpoint pen** writing
+       animated ink strokes, brass/wax **embossed seal**, rusted **stapler**,
+       bent steel **paperclips & bulldog binder clips**, **torn kraft envelope**,
+       perforated **fictional revenue/postage-style sticker** (no real currency
+       or govt stamp forgery!).
+  - **C. Hero 3D Paper Motion Graphics & Stage-Transition Animations:**
+    * **Curved 3D Page-Curl / Sheet-Flip / Folder-Open Rigs:** Blender `Curve`/
+      `Lattice`/Shape-Key + Cloth flutter (cached to Drive `.abc`) AND matching
+      deterministic Three.js vertex-deformed sheet shaders driven purely by
+      `useCurrentFrame()`!
+    * **Camera-Through-Paper Hero Transitions:** Top-down **flat-lay directional-
+      light macro ECU** (inspired by `12_shots.mp4` at `04:28`!) tracking a pen
+      line or falling stamp → page curls / docket splits symmetrically open →
+      camera glides seamlessly INTO the next live 3D scene (night hospital,
+      monsoon Surat street, school, govt office, terrace)!
+    * **Minimal Editorial 3D Motion Graphics** (inspired directly by
+      `How to edit viral reels in After Effects.mp4` in Drive `reference/`):
+      chamfered frame cutouts, symmetrical split-reveals, crisp thin hairline
+      pointer lines linking paper fields to 3D milestones, tactile paper/film
+      grain, directional spotlight cones — **ZERO nested card soup!**
+    * **Paper & Govt-Office Spatial SFX (NO VO!):** Source & sync from
+      `AUDIO/METADATA/AUDIO_INDEX.md` (`school_office` 30 + `foley` 100!) and
+      `AUDIO/cc0_recordings.json`: heavy rubber-stamp thud + ink pad press,
+      crisp vintage paper rustle/flip/slide, red cotton ribbon pull, fountain
+      pen scratch, stapler snap, steel almirah drawer slide/rattle, brass bell
+      ding, slow ceiling-fan whoosh, oscillating table-fan hum.
+  - **Bilingual Paper Typography:** Every form label, header, stamp ink legend,
+    and file tab switches cleanly with `locale` (`en` Latin `Noto Serif`/`Noto Sans`
+    vs `hi` Devanagari + **Gujarati `Noto Serif Gujarati` / `Hind Vadodara`**!).
+
+6.5 MANDATORY FULL REPO ARSENAL UTILIZATION (SKILLS, REPOS, SOUND PACKS, TEXTURES)
+  Before signing off Prompt 5, explicitly audit and apply **everything already
+  available inside `Ved-mangukiya/video`**:
+  - **All 45 Vendored `.claude/skills/`:** Use matching `SKILL.md` guides for
+    every domain touched — Remotion (`remotion-best-practices`, `remotion-captions`,
+    `remotion-render`, `remotion-elements`, `remotion-multimedia`, `remotion-studio`),
+    3D/Blender (`threejs-webgl`, `react-three-fiber`, `lightweight-3d-effects`,
+    `25d-parallax-camera`, `blender-web-pipeline`, `substance-3d-texturing`,
+    `web3d-integration-patterns`), Motion/Graphics (`gsap-core`, `gsap-timeline`,
+    `gsap-react`, `gsap-utils`, `gsap-performance`, `motion-design`,
+    `motion-framer`, `line-art-animation`, `pixijs-2d`), Design/Anti-Slop
+    (`impeccable`, `ui-ux-pro-max`, `frontend-design`, `design-dna`,
+    `design-system`, `brand`, `banner-design`, `ui-styling`).
+  - **All Free Sound Pack Libraries (NO Voiceovers Yet!):**
+    * `AUDIO/METADATA/AUDIO_INDEX.md` — **540 verified 48 kHz WAV stems**
+      (`python3 scripts/build_sound_library_540.py`) across `environment` (45),
+      `foley` (100), `home` (35), `hospital` (35), `human` (80), `nature` (45),
+      `school_office` (30), `thriller` (60), `vehicles` (65), `weather` (45).
+    * `AUDIO/cc0_recordings.json` — **14 Wikimedia Commons CC0/PD field recordings**.
+    * `libraries/audio/sfxCatalog.json` — **510 procedural DSP SFX presets**.
+    * `AUDIO/spatial_manifest.json` + `scripts/audio/` (`node scripts/audio/check_audio.mjs`).
+  - **All CC0 Texture & HDRI Packs:**
+    * `scripts/textures/fetch_cc0.py` (`21` ambientCG PBR sets into `public/cc0/`).
+    * `config/cc0_assets_manifest.json` + `scripts/fetch_cc0_assets.py` (large
+      Blender/Colab PBR scans + HDRI skies cached in Drive `cc0_cache/ambientcg/`
+      — uncapped CC0 downloads, record every license in `ASSET_MANIFEST.md`!).
+  - **All Installed / Evaluated Repos & Colab Pipeline:**
+    * `src/humans/` (**MakeHuman CC0** base mesh) + **`MPFB2 2.0.12+`** inside
+      **Colab Blender `4.5.18 LTS`** (`colab/render_pipeline.ipynb`),
+      `scripts/drive_naming.py` (IST-dated exports), and all **5 Drive reference
+      videos** (`DOCUMENTATION/REFERENCE_VIDEOS_GUIDE.md`).
+  - **Final Tomorrow Handoff Storage Check:**
+    * Rendered outputs: `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`
+    * `MK_Advisor_3D` working root: `https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd`
+    * `reference/` subfolder: `https://drive.google.com/drive/folders/1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT`
+    * **GitHub (`Ved-mangukiya/video`, PUBLIC):** code, scripts, notebooks, OFL
+      fonts, manifests, docs ONLY — zero MP4s/EXRs/secrets/client data/VO!
+
+# END OF PROMPT 05 OF 05 — `prompts/05_branding_camera_signoff.txt` (v3.0 addendum included)
