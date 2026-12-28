@@ -1,22 +1,26 @@
-# Google Colab 96 GB GPU — Blender 4.2+ Cycles Setup
+# Google Colab — NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB) Setup
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ved-mangukiya/video/blob/main/colab/render_pipeline.ipynb)
 
-This folder sets up **turnkey headless Blender 4.2+ Cycles rendering on Google Colab (96 GB NVIDIA GPU)** with **all heavy assets, caches, frames, and MP4s stored on Google Drive** — never inside this public GitHub repo.
+Turnkey headless **Blender 4.5.18 LTS Cycles (OptiX, native `sm_120` Blackwell)** pipeline tuned for the **96 GB NVIDIA RTX PRO 6000 Blackwell Server Edition** (188 4th-gen RT Cores, Compute Capability 12.0, CUDA 12.8+ / driver R580+) included with Google AI Pro.
 
-## Quick Start (3 Steps)
+> **Why Blender 4.5.18 LTS (not 4.2 or 5.x)?**
+> - **Blender 4.2.x** lacks native precompiled `sm_120` (Blackwell) Cycles kernels.
+> - **Blender 5.x** removed `scene.node_tree` and legacy `action.fcurves`, which breaks `cycles_12_layer_pipeline.py`, `hospital_set_build.py`, `bird_flock_nla.py`, and `hand_mediapipe_retarget.py`.
+> - **Blender 4.5.18 LTS** has **native Blackwell `sm_120` CUDA/OptiX support**, keeps all 4.x Python APIs working, and supports **MPFB2 2.0.12+**.
 
-1. Click **Open In Colab** above (or open `colab/render_pipeline.ipynb` in Google Colab).
-2. In Colab, pick **Runtime → Change runtime type → your 96 GB NVIDIA GPU** (e.g. RTX PRO 6000 / Blackwell / H100 class).
-3. Run cells **1 → 9** in order:
-   - Default `RUN_MODE = "draft"` renders **low-res previews** first so you never burn credits blindly.
-   - Review the PNG previews saved to Drive (and shown inline in Colab).
-   - **Disconnect the Colab runtime** while reviewing!
-   - When happy, set `RUN_MODE = "hero_approved"` and `USER_APPROVED_HERO = True` for full 1080p/4K Cycles renders and MP4 assembly.
+## The ONLY Manual Steps (Lazy 3-Click Version)
 
-## Optional Colab Secret (Recommended)
+1. Click **Open In Colab** above.
+2. Click **Runtime → Change runtime type → NVIDIA RTX PRO 6000 Blackwell (96 GB)** → **Save**.
+3. Click **Runtime → Run all** (and approve the single Google Drive mount popup).
+   - That's it! Defaults run safe **`draft`** previews first, save PNGs to Drive, and display them inline.
+   - When done reviewing, click **Runtime → Disconnect and delete runtime** so you don't burn idle credits.
+   - For final full-res renders later: toggle `RUN_MODE = "hero_approved"` and `USER_APPROVED_HERO = True` in Cell 1 and hit **Run all** again.
 
-In Colab's left sidebar (**🔑 Secrets**), you may optionally store:
+## Optional Colab Secret
+
+In Colab's left sidebar (**🔑 Secrets**), you may optionally add:
 - `DRIVE_FOLDER_ID` — your private target Drive folder ID (read at runtime by Cell 1; never committed to GitHub).
 
 ## Google Drive Layout (`MK_DRIVE_ROOT`)
@@ -27,6 +31,8 @@ Default: `/content/drive/MyDrive/MK_Advisor_3D`
 | --- | --- |
 | `cc0_cache/ambientcg/` | Cached CC0 AmbientCG textures & 8K sky HDRIs (fetched once, reused forever) |
 | `cc0_cache/fonts/` | Verified OFL Noto Sans fonts (Latin, Devanagari, Gujarati) |
+| `cc0_cache/tools/` | Cached `blender-4.5.18-linux-x64.tar.xz` (skips re-download next session) |
+| `cc0_cache/optix_cache/` | Cached OptiX compiled kernels for RTX PRO 6000 Blackwell (instant startup next session!) |
 | `assets/vehicles/` | Saved `*_hero.blend` & exported `.glb` vehicles |
 | `assets/hospital/` | Saved `hospital_set_<locale>.blend` |
 | `qa/vehicles/<key>/` | Turntable QA PNGs & GLB round-trip JSONs |
@@ -39,8 +45,8 @@ Default: `/content/drive/MyDrive/MK_Advisor_3D`
 
 ## Credit-Saving Rules (~200 Free Colab Credits)
 
-- Cell 2 runs `nvidia-smi` and **locks to `draft` only** if free VRAM is `< 24 GB`.
-- Cell 4 runs `blender_pipeline/colab_gpu_probe.py` (64×64 2-sample cube) confirming **OptiX/CUDA** works before heavy work starts.
+- Cell 2 runs `nvidia-smi`, confirms **RTX PRO 6000 Blackwell (`sm_120`, driver >= 580)**, and locks to `draft` only if free VRAM is `< 24 GB`.
+- Cell 4 persists `OPTIX_CACHE_PATH` on Google Drive and runs `blender_pipeline/colab_gpu_probe.py` (64×64 2-sample cube) confirming **OptiX/CUDA** compiles cleanly before heavy work starts.
 - Cell 5 skips already-cached AmbientCG packs automatically.
 - `blender_pipeline/colab_render_runner.py` renders **atomically per frame** to local SSD (`/content/colab_render_tmp`), verifies PNG/EXR headers, then moves to Drive. Re-running skips valid cached frames automatically.
 - **Disconnect and delete runtime** right after Cell 9 finishes so idle GPU credits stop burning.

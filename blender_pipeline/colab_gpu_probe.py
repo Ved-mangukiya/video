@@ -72,6 +72,18 @@ def main() -> int:
         print(json.dumps({"ok": False, "error": "No Cycles GPU backend found", **gpu_info}))
         return 1
 
+    # Also print a warning if running older Blender on Blackwell (sm_120)
+    is_blackwell_ready = version >= (4, 5, 0)
+    if args.require_gpu and gpu_info["device"] == "GPU":
+        if any("blackwell" in d.lower() or "rtx pro 6000" in d.lower() for d in gpu_info["devices"]) and not is_blackwell_ready:
+            print(
+                json.dumps({
+                    "ok": False,
+                    "error": f"RTX PRO 6000 Blackwell (sm_120) requires Blender 4.5+ LTS (found {bpy.app.version_string})",
+                })
+            )
+            return 1
+
     # Build minimal cube + light + camera so OptiX/CUDA kernels compile cleanly
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 0.5))
     bpy.ops.object.light_add(type="SUN", location=(4.0, -4.0, 6.0))
@@ -103,6 +115,8 @@ def main() -> int:
     report = {
         "ok": bool(valid_png and size_bytes > 0),
         "blender_version": bpy.app.version_string,
+        "blackwell_sm120_ready": is_blackwell_ready,
+        "optix_cache_path": os.environ.get("OPTIX_CACHE_PATH", ""),
         "elapsed_sec": elapsed,
         "output": args.out,
         "size_bytes": size_bytes,

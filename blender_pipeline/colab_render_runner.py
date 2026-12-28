@@ -160,7 +160,10 @@ def _render_frame_expr(
     if denoiser != "NONE":
         lines += [
             "s.cycles.use_denoising = True",
-            f"s.cycles.denoiser = {denoiser!r}",
+            f"try:",
+            f"    s.cycles.denoiser = {denoiser!r}",
+            "except TypeError:",
+            "    s.cycles.denoiser = 'OPENIMAGEDENOISE'",
             "s.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'",
         ]
     else:
