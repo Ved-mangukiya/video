@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import hero_stems  # noqa: E402
 from hero_stems import ROOT, SR  # noqa: E402
-from spatial_audio_71 import fold_to_stereo, load_wav_mono, render_cue_scene  # noqa: E402
+from spatial_audio_71 import drive_override, fold_to_stereo, load_wav_mono, master_mix, render_cue_scene  # noqa: E402
 
 CUES = os.path.join(ROOT, "AUDIO", "scene_cues.json")
 ROOMS = os.path.join(ROOT, "AUDIO", "spatial_manifest.json")
@@ -39,7 +39,11 @@ LUFS_71 = -24.0
 
 
 def stem_path(stem):
-    """Recording first, then the designed stem, then the 540-sound library."""
+    """Recording first, then the designed stem, then the 540-sound library. `synth:` recipes live in the engine."""
+    if stem.startswith("file:"):
+        return stem[5:]
+    if stem.startswith("synth:"):
+        return os.path.join(ROOT, "scripts", "spatial_audio_71.py")
     for p in (os.path.join(ROOT, "AUDIO", "10_PROCESSED", f"{stem}.wav"), hero_stems.path_of(stem)):
         if os.path.exists(p):
             return p
@@ -88,83 +92,56 @@ def loudness(path):
     return tuple(float(re.search(p, tail).group(1)) for p in (r"I:\s+(-?[\d.]+|-inf) LUFS", r"Peak:\s+(-?[\d.]+|-inf) dBFS", r"LRA:\s+(-?[\d.]+) LU"))
 
 
-def limiter(channels, scale, ceiling):
-    """Look-ahead peak limiter: one gain for all channels, never above `ceiling`. None when it has nothing to do."""
-    n, size = len(channels[0]), 64
-    blocks = (n + size - 1) // size
-    peak = [0.0] * blocks
-    for x in channels:
-        for b in range(blocks):
-            part = x[b * size:(b + 1) * size]
-            p = max(max(part), -min(part)) * scale
-            if p > peak[b]:
-                peak[b] = p
-    need = [min(1.0, ceiling / p) if p > 0 else 1.0 for p in peak]
-    if min(need) >= 1.0:
-        return None, 0.0
-    hold, look = 30, 4  # 40 ms release side, 5 ms attack side
-    held = [min(need[max(0, b - hold):b + look + 2]) for b in range(blocks)]
-    span = look + 1
-    smooth = [sum(held[max(0, b - span + 1):b + 1]) / len(held[max(0, b - span + 1):b + 1]) for b in range(blocks)]
-    smooth = [min(s, need[b]) for b, s in enumerate(smooth)] + [1.0]
-    smooth[-1] = smooth[-2]
-    gains = []
-    for b in range(blocks):
-        # Meet the lower of two neighbours inside each block so a ramp can never rise above what is needed.
-        a, c = min(smooth[max(0, b - 1)], smooth[b]), min(smooth[b], smooth[b + 1])
-        gains.extend([a + (c - a) * i / size for i in range(size)])
-    return gains[:n], -20.0 * math.log10(min(smooth))
-
-
-def master(channels, target, ceiling_db, path):
+def master(main, target, ceiling_db, path, floor=None, gate=None, offset=0.0):
     """Brings a mix to `target` LUFS under a peak ceiling and writes it. Returns the measurements."""
-    top = max(max(max(x), -min(x)) for x in channels) or 1.0
-    with tempfile.TemporaryDirectory() as tmp:
-        probe = os.path.join(tmp, "probe.wav")
-        scale = 0.5 / top
-        write_wav(probe, channels, None, scale)
-        scale *= db(target - loudness(probe)[0])
-    reduction = 0.0
-    for _ in range(4):
-        gains, reduction = limiter(channels, scale, db(ceiling_db))
+    seen = []
+
+    def measure(channels, gains, scale):
         write_wav(path, channels, gains, scale)
-        got = loudness(path)
-        if abs(got[0] - target) <= 0.15:
-            break
-        scale *= db(max(-3.0, min(3.0, target - got[0])))
-    return {"lufs": got[0], "truePeakDb": got[1], "lra": got[2], "limiterDb": round(reduction, 1)}
+        seen.append(loudness(path))
+        return seen[-1][0]
+
+    reduction = master_mix(main, target, ceiling_db, measure, floor, gate, offset)[3]
+    return {"lufs": seen[-1][0], "truePeakDb": seen[-1][1], "lra": seen[-1][2], "limiterDb": round(reduction, 1)}
 
 
 def scene_job(job):
     """Renders one scene once; the raw 8 channels go to a cache keyed by everything that affects them."""
     name, folder = job
-    sheet, rooms = read(CUES), read(ROOMS)["reverbProfiles"]
-    scene = sheet["scenes"][name]
+    sheet, manifest = read(CUES), read(ROOMS)
+    rooms, scene = manifest["reverbProfiles"], sheet["scenes"][name]
+    for c in scene["cues"]:
+        take = drive_override(c.get("cc0Override"), manifest["cc0DriveHook"])
+        if take:
+            for h in c.get("hits", [c]):
+                h["stem"] = f"file:{take}"
     stems = sorted({h["stem"] for c in scene["cues"] for h in c.get("hits", [c])})
-    key = hashlib.sha256(json.dumps([scene["listener"], scene["cues"], scene["reverb"], rooms, PAD], sort_keys=True).encode())
+    key = hashlib.sha256(json.dumps([scene["listener"], scene["cues"], scene["reverb"], scene.get("silenceGate"), rooms, PAD], sort_keys=True).encode())
     for p in [stem_path(s) for s in stems] + [os.path.join(ROOT, "scripts", "spatial_audio_71.py")]:
         with open(p, "rb") as f:
             key.update(hashlib.sha256(f.read()).digest())
     cache = os.path.join(folder, f"{name}-{key.hexdigest()[:20]}")
     if not (os.path.exists(cache + ".f32") and os.path.exists(cache + ".json")):
-        out, levels = render_cue_scene(scene, load_stem, rooms, pad=PAD)
+        out, levels, floor = render_cue_scene(scene, load_stem, rooms, pad=PAD)
         os.makedirs(folder, exist_ok=True)
         for old in glob.glob(os.path.join(folder, f"{name}-" + "?" * 20 + ".*")):
             os.remove(old)
         with open(cache + ".f32", "wb") as f:
-            for x in out:
+            for x in out + (floor or []):  # 8 channels, or 16 when the scene has a silence with its own room tone
                 array("f", x).tofile(f)
         with open(cache + ".json", "w", encoding="utf-8") as f:
             json.dump(levels, f)
     return name, cache
 
 
-def load_scene(cache):
+def load_scene(cache, seconds):
+    """Returns (8 channels, room tone or None)."""
     data = array("f")
     with open(cache + ".f32", "rb") as f:
         data.frombytes(f.read())
-    n = len(data) // 8
-    return [data[c * n:(c + 1) * n] for c in range(8)]
+    n = round((seconds + 2 * PAD) * SR)
+    parts = [data[k:k + n] for k in range(0, len(data), n)]
+    return parts[:8], parts[8:] or None
 
 
 def trim(channels, seconds, fade_in, fade_out):
@@ -180,18 +157,22 @@ def trim(channels, seconds, fade_in, fade_out):
 
 
 def join(sheet, mix, caches):
-    """Lays the scenes end to end with equal-power cross-fades centred on each cut."""
+    """
+    Lays the scenes end to end with equal-power cross-fades centred on each cut.
+    Returns (8 channels, room tone or None, its silence gate, start of that scene).
+    """
     scenes = [sheet["scenes"][s] for s in mix["scenes"]]
     half = mix["crossfadeSec"] / 2
     total = round(sum(s["durationSec"] for s in scenes) * SR)
     out = [array("d", bytes(8 * total)) for _ in range(8)]
-    start = 0.0
+    start, floor, gate, gate_at = 0.0, None, None, 0.0
     for k, (name, scene) in enumerate(zip(mix["scenes"], scenes)):
-        raw = load_scene(caches[name])
+        raw, tone = load_scene(caches[name], scene["durationSec"])
         # Every stage is first set to the same loudness, then moved by its own trim.
         with tempfile.TemporaryDirectory() as tmp:
             p = os.path.join(tmp, "stage.wav")
-            flat = stereo(trim(raw, scene["durationSec"], 0.01, 0.01))
+            whole = [[p + q for p, q in zip(x, y)] for x, y in zip(raw, tone)] if tone else raw
+            flat = stereo(trim(whole, scene["durationSec"], 0.01, 0.01))
             g = 0.5 / (max(max(max(x), -min(x)) for x in flat) or 1.0)
             write_wav(p, flat, None, g)
             g *= db(-23.0 + scene.get("filmTrimDb", 0.0) - loudness(p)[0])
@@ -204,14 +185,18 @@ def join(sheet, mix, caches):
         env = [g] * n
         for i in range(fi): env[i] *= math.sin(math.pi / 2 * i / fi)
         for i in range(fo): env[-1 - i] *= math.sin(math.pi / 2 * i / fo)
-        for c in range(8):
-            src, dst = raw[c], out[c]
-            for i in range(n):
-                j = base + i
-                if j < total:
-                    dst[j] += src[a + i] * env[i]
+        parts = [(raw, out)]
+        if tone:
+            if floor:
+                raise SystemExit("Only one scene of a film can have a silence gate.")
+            floor, gate, gate_at = [array("d", bytes(8 * min(total, base + n))) for _ in range(8)], scene["silenceGate"], start
+            parts.append((tone, floor))
+        for source, into in parts:
+            for src, dst in zip(source, into):
+                for i in range(min(n, total - base)):
+                    dst[base + i] += src[a + i] * env[i]
         start += scene["durationSec"]
-    return out
+    return out, floor, gate, gate_at
 
 
 def stereo(channels):
@@ -234,13 +219,14 @@ def mix_job(job):
     sheet = read(CUES)
     mix = sheet["mixes"][name]
     if "crossfadeSec" in mix:
-        full = join(sheet, mix, caches)
+        full, floor, gate, at = join(sheet, mix, caches)
     else:
-        only = mix["scenes"][0]
-        full = trim(load_scene(caches[only]), sheet["scenes"][only]["durationSec"], 0.25, 0.6)
+        only = sheet["scenes"][mix["scenes"][0]]
+        full, floor = (x and trim(x, only["durationSec"], 0.25, 0.6) for x in load_scene(caches[mix["scenes"][0]], only["durationSec"]))
+        gate, at = only.get("silenceGate"), 0.0
     renders, public = os.path.join(out_dir, "renders", "audio"), os.path.join(out_dir, "public", "audio")
     wav, wav71 = os.path.join(renders, f"{name}.wav"), os.path.join(renders, f"{name}_71.wav")
-    result = {"stereo": master(stereo(full), mix["targetLufs"], CEILING["stereo"], wav), "71": master(full, LUFS_71, CEILING["71"], wav71)}
+    result = {"stereo": master(stereo(full), mix["targetLufs"], CEILING["stereo"], wav, floor and stereo(floor), gate, at), "71": master(full, LUFS_71, CEILING["71"], wav71, floor, gate, at)}
     encode(["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-f", "ipod"], wav, os.path.join(public, f"{name}.m4a"))
     encode(["-c:a", "flac", "-compression_level", "8", "-channel_layout", "7.1", "-f", "flac"], wav71, os.path.join(renders, f"{name}_71.flac"))
     os.remove(wav71)

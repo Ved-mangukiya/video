@@ -6,14 +6,18 @@
  * and gust times are solved from the same formulas that move them. Sounds with no visible action (birdsong,
  * far traffic, the next room) are placed by hand below and marked `"sync": "ambient"`.
  *
+ * The tense hospital cues are designed in AUDIO/spatial_manifest.json; here they are moved onto the props of the
+ * scene, and real footsteps replace the ones on the paper cue sheet.
+ *
  *   node scripts/audio/build_cue_sheet.mjs
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { poseKit, probeComposition, ROOT, wallUnits } from './scene_probe.mjs';
+import { poseKit, probeComposition, ROOT } from './scene_probe.mjs';
 
 const TAU = Math.PI * 2;
-const { bone, getPerson, solvePose, stridePeriod } = await poseKit();
+const { bone, getPerson, solvePose, stridePeriod, layout, traffic, heartPhase, LOOSE_PROPS } = await poseKit();
 const round = (v, d = 3) => { const r = Math.round(v * 10 ** d) / 10 ** d; return r === 0 ? 0 : r; };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smooth = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };
@@ -62,26 +66,26 @@ class Scene {
 
   // --- things that move ---------------------------------------------------------------------------------
   /** One hit per heel strike: the left heel lands at cycle 0, the right at 0.5 (src/humans/pose.ts). */
-  steps(name, stem, levelDb, more = {}) {
+  steps(name, stem, levelDb, { until = this.dur, ...more } = {}) {
     const o = this.person(name), { who, speed, phase = 0 } = o.props, person = getPerson(who), T = stridePeriod(person, speed), k = person.height / 1.75;
     const times = [];
     for (let n = Math.ceil(phase / Math.PI); ; n++) {
       const t = T * (n / 2 - phase / TAU);
-      if (t > this.dur) break;
+      if (t > until) break;
       const left = n % 2 === 0;
       if (t >= 0) times.push({ t, tag: left ? 'L' : 'R', at: local(at(o.track, t), o.ry, [(left ? 1 : -1) * 0.055 * k, 0.02, (speed * T * 0.62) / 2]) });
     }
-    this.add({ id: `${name}.steps`, prop: `${name}: footsteps (${o.props.feet})`, kind: 'hits', sync: 'footstep', who: name, levelDb, refDistM: 2, rolloff: 0.8, reverbSend: 1.1, lfeSend: 0.05, ...more, hits: this.vary(`${name}.steps`, times, 'ABCD'.split('').map((v) => `${stem}_${v}`)) });
+    this.add({ id: `${name}.steps`, prop: `${name}: footsteps (${o.props.feet})`, kind: 'hits', sync: 'footstep', who: name, levelDb, refDistM: 2, rolloff: 0.8, reverbSend: 1.1, lfeSend: 0.05, ...(until < this.dur ? { endSec: until } : {}), ...more, hits: this.vary(`${name}.steps`, times, 'ABCD'.split('').map((v) => `${stem}_${v}`)) });
     return { o, person };
   }
   /** Clothing: a soft brush between steps, or as the weight moves / the head turns when standing or sitting. */
-  cloth(name, levelDb, y = 1.05) {
+  cloth(name, levelDb, y = 1.05, until = this.dur) {
     const o = this.person(name), { action, phase = 0 } = o.props, times = [];
     if (/walk/.test(action)) {
       const T = stridePeriod(getPerson(o.props.who), o.props.speed);
       for (let n = 0; n < 60; n++) times.push({ t: T * (n / 2 + 0.31 - phase / TAU) - 0.21 });
     } else for (let n = 0; n < 40; n++) times.push({ t: (n - phase * 3.1) / 0.42 }); // a new gaze target every 1/0.42 s
-    this.add({ id: `${name}.cloth`, prop: `${name}: clothing`, kind: 'hits', sync: /walk/.test(action) ? 'stride' : 'gaze', who: name, levelDb, refDistM: 1.6, rolloff: 1, hits: this.vary(`${name}.cloth`, times.map((h) => ({ ...h, at: local(at(o.track, Math.max(0, h.t)), o.ry, [0, y, 0.05]) })), 'ABCD'.split('').map((v) => `CLOTH_SHIFT_${v}`), { rate: 0.1, db: 2.5 }) });
+    this.add({ id: `${name}.cloth`, prop: `${name}: clothing`, kind: 'hits', sync: /walk/.test(action) ? 'stride' : 'gaze', who: name, levelDb, refDistM: 1.6, rolloff: 1, hits: this.vary(`${name}.cloth`, times.filter((h) => h.t < until).map((h) => ({ ...h, at: local(at(o.track, Math.max(0, h.t)), o.ry, [0, y, 0.05]) })), 'ABCD'.split('').map((v) => `CLOTH_SHIFT_${v}`), { rate: 0.1, db: 2.5 }) });
   }
   creak(name, levelDb, stems = ['WOOD_CREAK_A', 'WOOD_CREAK_B', 'WOOD_CREAK_C'], every = 2) {
     const o = this.person(name), { phase = 0, seat = 0.46 } = o.props, times = [];
@@ -136,6 +140,32 @@ class Scene {
       this.add({ id: `tree${i + 1}`, prop: 'Neem tree: leaves', kind: 'loop', sync: 'steady', stem: 'LEAVES', levelDb, position: [o.p[0], o.p[1] + 4.2, o.p[2]], rate: 0.94 + 0.03 * (i % 5), offsetSec: 1.7 * i, refDistM: 5, rolloff: 0.9, ...more });
     });
   }
+  /** The nearest outdoor units of air-conditioners to a point [x, z]. */
+  coolers(levelDb, count, [x, z], more = {}) {
+    const far = (o) => Math.hypot(o.p[0] - x, o.p[2] - z), list = this.all(/^AirConditioner$/).sort((a, b) => far(a) - far(b)).slice(0, count);
+    if (!list.length) console.warn(`${this.id}: no air-conditioners found on the house fronts, so they stay silent`);
+    list.forEach((o, i) => this.loop(`ac${i + 1}`, 'Air-conditioner outdoor unit', 'AC_UNIT', levelDb, o.p, { rate: 1 - 0.03 * i, offsetSec: 1.3 * i, ...more }));
+    return list;
+  }
+  /** Traffic on the move: engine and tyres travel with the vehicle, and each axle knocks on the speed breaker. */
+  traffic(wet) {
+    const sound = { auto: ['AUTO_RUN', 0, 0.45, -0.7], scooter: ['SCOOTER_RUN', -2, 0.35, -0.4], sedan: ['SEDAN_RUN', -5, 0.5, 1.2] };
+    for (const m of traffic.MOVERS) {
+      const o = this.probe.objects[m.id];
+      if (!o) { console.warn(`${this.id}: ${m.id} is not on the road`); continue; }
+      const [stem, db, high, engineZ] = sound[m.kind], path = (dz, up) => { const k = []; for (let t = -0.5; t <= this.dur + 0.51; t += 0.25) { const p = traffic.moverAt(m, t); k.push([t, ...local([p.x, p.y, p.z], p.yaw, [0, up, dz])]); } return k; };
+      const more = { mover: m.id, doppler: true, refDistM: 3, rolloff: 1, sync: 'traffic' };
+      this.loop(`${m.id}.engine`, `${m.id}: engine`, stem, db, path(engineZ, high), { ...more, lfeSend: 0.2 });
+      this.loop(`${m.id}.tyres`, `${m.id}: tyres on the ${wet ? 'wet ' : ''}road`, wet ? 'TYRE_WET' : 'TYRE_DRY', db + (wet ? -3 : -11), path(0, 0.1), { ...more, rate: { auto: 0.96, scooter: 1.08, sedan: 0.9 }[m.kind] });
+      const size = layout.VEHICLE_SIZE[m.kind], hits = [];
+      for (const [tag, dz] of [['front', size.front], ['rear', size.rear]]) for (let t = 0, was = 0; t < this.dur; t += 0.002) {
+        const p = traffic.moverAt(m, t), [x, , z] = local([p.x, 0, p.z], p.yaw, [0, 0, dz]), h = layout.getBreakerHeight(x, z);
+        if (h > 0 && was === 0) hits.push({ t, tag, at: [x, p.y + 0.2, z], db: tag === 'rear' ? 1 : 0 });
+        was = h;
+      }
+      this.add({ id: `${m.id}.breaker`, prop: `${m.id}: axles over the speed breaker`, kind: 'hits', sync: 'breaker', mover: m.id, levelDb: { auto: 2, scooter: -2, sedan: 0 }[m.kind], refDistM: 3, rolloff: 0.9, lfeSend: 0.25, hits: this.vary(`${m.id}.breaker`, hits, V3('BUMP'), { rate: 0.05, db: 1 }) });
+    }
+  }
   /** Hand-placed one-shots without a visible action. */
   spots(id, prop, stems, levelDb, list, more = {}) {
     this.add({ id, prop, kind: 'hits', levelDb, refDistM: 4, rolloff: 0.7, ...more, hits: this.vary(id, list.map(([t, ...p]) => ({ t, at: p.length ? p : undefined })), stems, { rate: 0.03, db: 1.5 }) });
@@ -145,42 +175,69 @@ class Scene {
   off(id, prop, note, cue) { this.add({ id, prop, enabled: false, note, ...cue }); }
   done() { return { composition: this.probe.composition, durationSec: this.dur, ...this.opts, listener: this.cam.map((k) => k.map((v) => round(v))), cues: this.cues }; }
 }
+const TUBES = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/lifeInMotion/stages/hospitalFlicker.ts'), 'utf8').match(/TUBE_FIXTURES_Z = (\[[^\]]+\])/)[1]);
+/** The gutter grates nearest the camera, from road.tsx. */
+const GRATES = (() => { const m = fs.readFileSync(path.join(ROOT, 'src/surat/world/road.tsx'), 'utf8').match(/for \(const z of (\[[^\]]+\])\) h\.place\(\[s \* ([\d.]+)/); return JSON.parse(m[1]).filter((z) => z < 9 && z > -15).flatMap((z) => [[-m[2], z], [+m[2], z]]).slice(0, 4); })();
 const V3 = (n) => ['A', 'B', 'C'].map((v) => `${n}_${v}`);
 
 // --- scenes ---------------------------------------------------------------------------------------------------
 
+const ENGINE = path.join(ROOT, 'scripts', 'spatial_audio_71.py'), MANIFEST = path.join(ROOT, 'AUDIO', 'spatial_manifest.json');
+const tense = JSON.parse(execFileSync('python3', ['-I', ENGINE, '--manifest', MANIFEST, '--sequence', 'stage01_hospital_opening', '--print-cues'], { encoding: 'utf8' }));
+/** Recordings and designed stems that beat the library file named on the cue sheet. */
+const BETTER = { LOC_HS_005: 'MONITOR_BEEP', LOC_HS_006: 'MONITOR_BEEP', LOC_HS_010: 'TROLLEY_ROLL', LOC_HS_033: 'AMBULANCE_IDLE', FOL_DR_011: 'HINGE_CREAK' };
+
 const hospital = (s) => {
   const inside = (c) => smooth((2.5 - c[2]) / 7); // 0 in the forecourt, 1 well past the entrance at z = -2
   const outer = s.over((c) => 0.05 + 0.75 * inside(c)), inner = s.over((c) => 0.7 * (1 - inside(c)));
-  s.bed('city', 'City beyond the gate', 'CITY_FAR', -17, { occlusion: outer, envelopeDb: s.over((c) => -15 * inside(c)) });
-  s.trees(-14, { occlusion: outer }, 40);
-  s.spots('birds', 'Sparrows in the forecourt trees', V3('SPARROW'), -7, [[0.9, 12.7, 4.6, 4.1], [2.7, -12.1, 4.4, 7]], { occlusion: outer });
+  // Extras of the picture that are not on the cue sheet.
+  s.bed('city', 'City beyond the gate', 'CITY_FAR', -20, { occlusion: outer, envelopeDb: s.over((c) => -18 * inside(c)) });
+  s.trees(-17, { occlusion: outer }, 40);
+  s.spots('birds', 'Sparrows in the forecourt trees', V3('SPARROW'), -13, [[0.9, 12.7, 4.6, 4.1], [2.7, -12.1, 4.4, 7]], { occlusion: outer });
   const amb = s.one(/Ambulance/), part = (x, y, z) => local(amb.p, amb.ry, [x, y, z]);
-  s.loop('ambulance.idle', 'Ambulance: diesel engine', 'AMBULANCE_IDLE', -7, part(0, 0.72, 2.05), { occlusion: outer, lfeSend: 0.35, refDistM: 3, rolloff: 0.9 });
-  s.spots('ambulance.siren', 'Ambulance: siren winding down', ['SIREN_TAIL'], -11, [[0.25, ...part(0, 2.45, 1.06)]], { occlusion: s.over((c) => 0.35 + 0.5 * inside(c)), sync: 'anchor', reverbSend: 1.6 });
   const closed = 'The ambulance doors and ramp stay shut in this shot. Enable when they move and set t to the moment rearDoorsOpenPhase / rampDeployPhase changes.';
   s.off('ambulance.latch', 'Ambulance: rear door latch', closed, { kind: 'hits', levelDb: -4, refDistM: 2.5, rolloff: 0.8, hits: [{ t: 1, stem: 'DOOR_LATCH', at: part(0, 1.05, -2.4) }] });
   s.off('ambulance.hinge', 'Ambulance: rear door hinges', closed, { kind: 'hits', levelDb: -8, refDistM: 2.5, rolloff: 0.8, hits: [{ t: 1.2, stem: 'HINGE_CREAK', at: part(-0.89, 1.3, -2.38) }, { t: 1.6, stem: 'HINGE_CREAK', at: part(0.89, 1.3, -2.38), rate: 1.06 }] });
   s.off('ambulance.ramp', 'Ambulance: ramp unfolding', closed, { kind: 'hits', levelDb: -4, refDistM: 2.5, rolloff: 0.8, hits: [{ t: 3, stem: 'RAMP_UNFOLD', at: part(0, 0.25, -3.1) }] });
-  const cart = s.one(/^Trolley$/);
-  s.off('trolley.roll', 'Trolley wheels', 'The trolley is parked against the wall in this shot.', { kind: 'loop', stem: 'TROLLEY_ROLL', levelDb: -8, position: cart.p, startSec: 0, endSec: 3, refDistM: 2, rolloff: 0.8 });
-  s.bed('air', 'Corridor air and HVAC', 'LOC_HS_004', -21, { occlusion: inner, lfeSend: 0.15 });
-  s.bed('tension', 'Low unresolved drone (score)', 'TENSION_BED', -17, { lfeSend: 0.35, envelopeDb: [[0, -9], [5, -5], [9, 0], [s.dur, 1.5]] });
-  s.loop('ac', 'Façade air-conditioner', 'AC_UNIT', -14, [4.4, 3.2, 1.2], { occlusion: outer });
-  [-8.2, -12.7, -17.2].forEach((z, i) => s.loop(`tube${i + 1}`, 'Fluorescent tube ballast', 'LOC_HS_035', -21, [0, 2.95, z], { occlusion: inner, refDistM: 1.6, rolloff: 1.1, rate: 1 + 0.006 * i, offsetSec: 0.9 * i }));
-  s.steps('Nurse', 'STEP_RUBBER_TILE', -3, { refDistM: 3.5, rolloff: 0.75, occlusion: inner, reverbSend: 1.3 });
-  s.cloth('Nurse', -13);
-  s.cloth('WaitingFather', -12, 0.8);
-  s.creak('WaitingFather', -12);
-  const drip = s.one(/^DripStand$/).p, drops = []; for (let t = 0.6; t < s.dur; t += 1.35) drops.push([t, drip[0], drip[1] + 1.45, drip[2]]);
-  s.spots('drip', 'Infusion drops', V3('DRIP'), -18, drops, { refDistM: 1.2, rolloff: 1, occlusion: inner });
-  const ward = s.all(/^WardDoor$/).filter((d) => Math.abs(d.p[0]) > 1), beeps = []; for (let t = 0.5; t < s.dur; t += 0.86) beeps.push([t, ward[1].p[0] + 1.4, 1.2, ward[1].p[2]]);
-  s.spots('monitor', 'Patient monitor behind a side-ward door', ['MONITOR_BEEP'], -9, beeps, { occlusion: s.over((c) => 0.86 + 0.1 * (1 - inside(c))), refDistM: 2.5, rolloff: 0.9 });
-  s.clocks(-6, { occlusion: inner, refDistM: 3, rolloff: 0.7 });
-  const wing = s.all(/^WardDoor$/).filter((d) => Math.abs(d.p[0]) <= 1), doorZ = wing[0].p[2];
-  s.add({ id: 'newborn.cry', prop: 'Newborn behind the closed maternity doors', kind: 'hits', sync: 'story', levelDb: 9, position: [0.1, 1.2, doorZ - 1.6], refDistM: 4, rolloff: 0.65, reverbSend: 1.5, occlusion: s.over((c) => 0.95 - 0.15 * inside(c)), envelopeDb: [[0, -8], [6, -4], [s.dur, 0]], hits: [{ t: 5.4, stem: 'NEWBORN_CRY' }] });
-  const beats = []; for (let t = 7.4; t < s.dur - 0.4; t += 1.08) { const c = at(s.cam, t); beats.push([t, c[0] + 1.5 * Math.sin(c[3]), c[1] - 0.3, c[2] - 1.5 * Math.cos(c[3])]); }
-  s.spots('heartbeat', 'Low pulse (score)', ['HEARTBEAT'], -8, beats, { lfeSend: 0.5, reverbSend: 0.2, envelopeDb: [[7, -8], [s.dur, 0]], refDistM: 2, rolloff: 0.5 });
+  s.coolers(-17, 2, [0, 5], { occlusion: outer });
+  s.cloth('Nurse', -15, 1.05, tense.silenceGate.startSec);
+  s.cloth('WaitingFather', -15, 0.8);
+  s.creak('WaitingFather', -16);
+  s.all(/^DripStand$/).forEach((stand, i) => {
+    const drops = []; for (let t = 0.6 + 0.5 * i; t < s.dur; t += 1.35 + 0.17 * i) drops.push([t, stand.p[0], stand.p[1] + 1.45, stand.p[2]]);
+    s.spots(`drip${i + 1}`, 'Infusion drops', V3('DRIP'), -20, drops, { refDistM: 1.2, rolloff: 1, occlusion: inner });
+  });
+  s.clocks(-10, { occlusion: inner, refDistM: 3, rolloff: 0.7 });
+
+  // The cue sheet, moved onto the props. A prop the scene does not have yet keeps the position from the manifest.
+  const wing = s.all(/^(WardDoor|WingDoor)/).filter((d) => Math.abs(d.p[0]) <= 1 && d.p[2] < -20)[0];
+  const prop = (re, name, place) => { const o = s.one(re); if (!o) console.warn(`${s.id}: no ${name} in the scene, using the manifest position`); return o && place(o.p); };
+  const where = {
+    distant_ecg_monitor_beep: prop(/(Patient|Vitals?|Ecg|ECG|Bedside)\w*Monitor|^Monitor/, 'patient monitor', (p) => [p[0], Math.max(p[1], 1.52), p[2]]),
+    fluorescent_ballast_hum_crackle: [0, 2.95, TUBES[2]],
+    gurney_wheel_rattle_brake: prop(/Gurney|Stretcher/, 'gurney', (p) => p),
+    wing_door_hinge_creak: wing && [0, 1.4, wing.p[2]],
+    ambulance_diesel_idle_occluded: part(0, 0.72, 2.05),
+    subtle_post_silence_cue_hook: wing && [0, 1.2, wing.p[2] - 0.1],
+  };
+  const muffled = { // glass and distance follow the camera, not the clock
+    ambulance_diesel_idle_occluded: s.over((c) => 0.18 + 0.7 * inside(c)),
+    distant_siren_tail_behind_glass: s.over((c) => 0.3 + 0.55 * inside(c)),
+  };
+  // The monitor beeps when its trace peaks: every whole number of heartPhase.
+  const beeps = (a, b) => { const out = []; for (let n = Math.ceil(heartPhase(a) - 1e-6); ; n++) { let lo = a, hi = b; if (heartPhase(b) <= n) return out; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (heartPhase(m) < n) lo = m; else hi = m; } out.push(hi); } };
+  for (const { fallback, id, stem, hits, startSec, endSec, ...cue } of tense.cues) {
+    const base = id.split('.')[0];
+    if (base === 'corridor_footsteps_glazed_tile') {
+      s.steps('Nurse', 'STEP_RUBBER_TILE', cue.levelDb, { id, refDistM: cue.refDistM, rolloff: cue.rolloff, occlusion: inner, reverbSend: cue.reverbSend, until: tense.silenceGate.startSec });
+      continue;
+    }
+    const better = (n) => BETTER[n] ?? n, swapped = BETTER[stem ?? hits?.[0].stem];
+    if (swapped) { delete cue.clipSec; delete cue.seamless; }
+    s.add({ ...cue, id, startSec, endSec, ...(stem ? { stem: better(stem) } : {}), ...(hits ? { hits: base === 'distant_ecg_monitor_beep' ? beeps(startSec, endSec).map((t) => ({ t, stem: 'MONITOR_BEEP' })) : hits.map((h) => ({ ...h, stem: better(h.stem) })) } : {}), ...(base === 'distant_ecg_monitor_beep' ? { sync: 'monitor' } : {}),
+      ...(cue.position && where[base] ? { position: where[base] } : {}), ...(muffled[base] ? { occlusion: muffled[base] } : {}), ...(cue.group === 'floor' ? { envelopeDb: s.over((c) => -12 * (1 - inside(c))) } : {}) });
+  }
+  s.opts.silenceGate = tense.silenceGate;
 };
 
 /** What every home interior shares: the room, the window and what is in it. */
@@ -270,25 +327,20 @@ const stage08 = (s) => {
   s.spots('crows', 'Crows going home', V3('CROW'), -17, [[2.6, 6, 3, -18], [5.6, -5, 3.4, -20]], outWindow);
 };
 
-const street = async (s, { rain = false } = {}) => {
+const street = (s) => {
+  // It rains when the scene draws rain; harder rain is louder.
+  const falling = s.one(/^Rainfall$/), rain = !!falling, pour = rain ? 20 * Math.log10(falling.props.intensity / 0.65) : 0;
   const under = { reverbSend: 0.7 }, near = (p) => Math.hypot(p[0], p[2] + 5);
   // Every shop bay: `at` turns a point in the shop's own frame (z out of the door) into the street's.
   const bays = s.all(/^ShopRow$/).flatMap((row) => row.props.shops.map((shop, i) => {
     const bay = (row.props.width - 0.3) / row.props.shops.length, x0 = -row.props.width / 2 + 0.15 + bay * (i + 0.5);
     return { ...shop, bay, at: (x, y, z) => local(row.p, row.ry, [x0 + x, y, z]) };
   })).sort((a, b) => near(a.at(0, 0, 0)) - near(b.at(0, 0, 0)));
-  const chai = bays.find((b) => b.kind === 'chai'), stove = chai.bay - 0.3; // the stall's fittings are laid out over this width
-  const units = [];
-  for (const row of s.all(/^ShopRow$/)) for (const p of await wallUnits(row.props)) units.push(local(row.p, row.ry, p));
-  units.sort((a, b) => near(a) - near(b));
   s.bed('city', 'City traffic beyond the block', 'CITY_FAR', -19, under);
   s.trees(rain ? -16 : -12);
-  const autos = s.all(/Rickshaw/), hero = autos.sort((a, b) => b.p[2] - a.p[2])[0];
+  const waiting = s.probe.objects.Parked_AutoWest, hero = { p: waiting.track[0].slice(1), ry: waiting.ry };
   s.loop('auto.idle', 'Auto-rickshaw waiting for its passenger: engine', 'AUTO_IDLE', -5, local(hero.p, hero.ry, [0, 0.45, -0.95]), { refDistM: 2.5, rolloff: 0.9, lfeSend: 0.2 });
-  const pass = (id, prop, stem, db, t0, t1, a, b) => s.loop(id, prop, stem, db, [[t0, ...a], [t1, ...b]], { startSec: t0, endSec: t1, doppler: true, refDistM: 4, rolloff: 1, lfeSend: 0.2, envelopeDb: [[t0, -26], [t0 + 0.8, 0], [t1 - 0.8, 0], [t1, -26]] });
-  // Nothing drives through the frame in these shots, so moving traffic stays on the cross street behind the camera.
-  pass('pass.auto', 'Auto-rickshaw crossing behind the camera', 'AUTO_RUN', -4, 0.6, 7.4, [-34, 0.6, 19], [26, 0.6, 19]);
-  pass('pass.scooter', 'Scooter crossing behind the camera', 'SCOOTER_RUN', -6, 4.8, s.dur - 0.2, [30, 0.6, 22], [-30, 0.6, 22]);
+  s.traffic(rain);
   s.spots('horns', 'Horns down the road', ['HORN_AUTO', 'HORN_FAR'], -9, [[2.1, -3, 1, -62], [7.9, 4, 1, 24]], { refDistM: 8, rolloff: 0.6, reverbSend: 1.4 });
   const sole = rain ? ['STEP_WET', 'STEP_WET'] : ['STEP_SHOE_PAVER', 'STEP_SANDAL_PAVER'];
   s.steps('NPC_WalkerWest', sole[0], rain ? 1 : 0, { refDistM: 3 });
@@ -296,41 +348,52 @@ const street = async (s, { rain = false } = {}) => {
   const people = s.all(/^Human$/);
   // Everyone else who walks is heard too; distance decides how much.
   people.filter((o) => /walk/.test(o.props.action) && !/NPC_Walker(West|East)$/.test(o.key)).forEach((o) => s.steps(o.key, rain ? 'STEP_WET' : o.props.feet === 'shoes' ? 'STEP_SHOE_PAVER' : 'STEP_SANDAL_PAVER', rain ? 0 : -1, { refDistM: 3 }));
-  people.forEach((o) => s.cloth(o.key, /walk/.test(o.props.action) ? -12 : -14));
-  // Chai stall
-  const table = chai.at(stove * 0.12 + 0.1, 0.95, -0.3);
-  s.loop('kettle', 'Milk pan boiling on the chai stove', 'KETTLE', -8, chai.at(-stove * 0.24, 1.15, -0.25), { refDistM: 2.5, rolloff: 0.8 });
+  people.filter((o) => !/^Rider_/.test(o.key)).forEach((o) => s.cloth(o.key, /walk/.test(o.props.action) ? -12 : -14));
+  // Tea stall: pan and tray where chaiStall.tsx puts them; the steam rises from the pan.
+  const { x: teaX, z: teaZ } = layout.TEA_STALL, teaY = layout.getFootpathElevation(teaX, teaZ), pan = s.one(/^Steam$/).p, table = [teaX + 0.12, teaY + 0.88, teaZ + 0.32];
+  s.loop('kettle', 'Tea boiling in the pan on the stall', 'KETTLE', -8, [pan[0], pan[1] - 0.1, pan[2]], { refDistM: 2.5, rolloff: 0.8 });
   const r = seeded(`${s.id}/glasses`), clinks = []; for (let t = 0.7 + r(); t < s.dur - 0.5; t += 1.1 + 2.2 * r()) clinks.push([t, table[0] + 0.3 * (r() - 0.5), table[1] + 0.05, table[2] + 0.4 * (r() - 0.5)]);
   s.spots('glasses', 'Chai glasses on the counter', [...V3('GLASS_CLINK'), 'GLASS_SET_A', 'GLASS_SET_B'], 2, clinks, { refDistM: 2.5, rolloff: 0.8 });
   const elder = s.person('NPC_ChaiElder'), sips = [];
   // The glass is back down when fract(t / 6.5 + 0.21 phase) reaches 0.36 + 1/6.
   for (let n = 0; n < 5; n++) sips.push({ t: 6.5 * (n + 0.36 + 1 / 6 - 0.21 * (elder.props.phase ?? 0)), at: local(elder.p, elder.ry, [-0.12, 1.05, 0.3]) });
   s.add({ id: 'sip', prop: 'NPC_ChaiElder: glass lowered to the saucer', kind: 'hits', sync: 'sip', who: 'NPC_ChaiElder', levelDb: 0, refDistM: 2, rolloff: 0.8, hits: s.vary('sip', sips, V3('GLASS_SET')) });
-  s.loop('murmur', 'Talk at the chai stall, no words', 'MURMUR_STREET', -9, [-6.6, 1.5, -8], { refDistM: 3, rolloff: 0.8 });
-  const talker = s.probe.objects.NPC_CartCustomer?.track[0].slice(1) ?? [6.8, 0.16, -20];
+  const friend = s.person('NPC_ChaiFriend').p;
+  s.loop('murmur', 'Talk at the chai stall, no words', 'MURMUR_STREET', -9, [(elder.p[0] + friend[0]) / 2, 1.5, (elder.p[2] + friend[2]) / 2], { refDistM: 3, rolloff: 0.8 });
+  const talker = s.person('NPC_CartCustomer').p;
   s.loop('murmur.far', 'Talk at the vegetable cart, no words', 'MURMUR_STREET', -13, [talker[0], 1.5, talker[2]], { refDistM: 5, rolloff: 0.7, rate: 0.93, offsetSec: 4.1 });
-  units.slice(0, 3).forEach((p, i) => s.loop(`ac${i + 1}`, 'Air-conditioner outdoor unit', 'AC_UNIT', -13, p, { refDistM: 3, rolloff: 0.8, rate: 1 - 0.03 * i, offsetSec: 1.3 * i }));
-  s.loop('transformer', 'Pole transformer', 'LOC_HS_035', -15, [4.5, 5.7, -16.5], { refDistM: 2.5, rolloff: 0.9, rate: 0.8 });
-  s.spots('scale', 'Pan of the vegetable seller\u2019s scale', V3('STEEL_TOUCH'), -8, [[2.9, 5.45, 1.42, -9.3], [6.1, 5.45, 1.42, -8.85]], { refDistM: 2, rolloff: 0.8 });
+  const units = s.coolers(-13, 3, [0, -5]);
+  s.loop('transformer', 'Pole transformer', 'LOC_HS_035', -12, [layout.TRANSFORMER_YARD.x, 1.6, layout.TRANSFORMER_YARD.z], { refDistM: 2.5, rolloff: 0.9, rate: 0.8 });
+  const cart = LOOSE_PROPS.find((p) => p.id === 'VegetableCart');
+  s.spots('scale', 'Pan of the vegetable seller\u2019s scale', V3('STEEL_TOUCH'), -8, [[2.9, 0.02], [6.1, 0.48]].map(([t, x]) => [t, ...local([cart.x, layout.getFootpathElevation(cart.x, cart.z), cart.z], cart.yaw, [x, 1.27, 0.36])]), { refDistM: 2, rolloff: 0.8 });
   const shades = bays.filter((b) => b.awning).slice(0, 3), awning = shades[0].at(0, 2.3, 1.2);
   s.spots('awning', 'Shop awnings in the breeze', V3('AWNING_FLAP'), -2, [1.4, 3.6, 4.3, 7.2, 9.1].map((t, i) => [t, ...shades[i % shades.length].at(0, 2.3, 1.2)]), { refDistM: 3, rolloff: 0.8 });
-  const house = s.probe.objects.Building_KshetrapalHeritage?.track[0].slice(1) ?? s.all(/HeritageHouse/)[0]?.p ?? [-12.6, 0.16, 1.2], eave = (z) => [house[0] + 4.68, house[1] + 3.22, house[2] + z];
+  const house = s.probe.objects.Building_KshetrapalHeritage.track[0].slice(1), eave = (z) => [house[0] + 0.75, house[1] + 3.1, house[2] + z];
+  const crown = (n) => { const t = layout.TREES[n]; return [t.x, 4.4, t.z]; }, rail = (id, dz) => { const p = layout.HERO_PLOTS.find((q) => q.id === id); return [p.x - Math.sign(p.x) * 0.9, layout.PLINTH_Y + p.floorH + 1.1, p.z + dz]; };
+  const wire = layout.WIRE_SPANS.find((w) => w.from.id === 'psc_0:hv2'), hang = (u) => layout.sampleCatenary(wire.from.worldPos, wire.to.worldPos, wire.sag, 20)[Math.round(u * 20)].toArray();
   if (!rain) {
-    s.spots('sparrows', 'Sparrows in the neem trees', V3('SPARROW'), -4, [[0.4, -5.3, 4.2, 3.2], [2.6, 5.3, 4.6, -2.2], [5.1, -5.4, 4.4, -16.8], [7.0, 5.4, 4.3, -2.4], [9.7, -5.2, 4.8, -16.5]]);
-    s.spots('bulbul', 'Bulbul on a balcony', V3('BULBUL'), -1, [[3.7, -9.4, 6, -8], [8.6, 9.2, 6.4, -12]]);
-    s.spots('crows', 'Crow on the cable', V3('CROW'), -10, [[1.5, 4.9, 7.6, -24], [6.2, 5.0, 7.5, -23.5]]);
+    s.spots('sparrows', 'Sparrows in the neem trees', V3('SPARROW'), -4, [[0.4, ...crown(0)], [2.6, ...crown(1)], [5.1, ...crown(2)], [7.0, ...crown(1)], [9.7, ...crown(3)]]);
+    s.spots('bulbul', 'Bulbul on a balcony', V3('BULBUL'), -1, [[3.7, ...rail('TapiChaiArcade', 1)], [8.6, ...rail('EastResidence', 0)]]);
+    s.spots('crows', 'Crow on the cable', V3('CROW'), -10, [[1.5, ...hang(0.7)], [6.2, ...hang(0.65)]]);
     s.spots('pigeons', 'Pigeons under the heritage eave', V3('PIGEON_COO'), -9, [[4.4, ...eave(0)], [9.0, ...eave(1)]], { refDistM: 3 });
   } else {
-    s.bed('rain.road', 'Rain on the road and pavers', 'RAIN_ROAD', -11);
+    s.bed('rain.road', 'Rain on the road and pavers', 'RAIN_ROAD', -11 + pour);
     shades.forEach((b, i) => s.loop(`rain.awning${i + 1}`, 'Rain on a shop awning', 'RAIN_ROOF', -7, b.at(0, 2.35, 0.8), { refDistM: 3, rolloff: 0.7, rate: 1 - 0.04 * i, offsetSec: 3.1 * i }));
+    s.loop('rain.tarpaulin', 'Rain pattering on the tea stall tarpaulin', 'RAIN_CANVAS', -4 + pour, [teaX + 0.1, teaY + 2.15, teaZ], { refDistM: 3, rolloff: 0.8 });
+    s.loop('rain.cart', 'Rain on the vegetable cart canopy', 'RAIN_CANVAS', -8, [cart.x, 2.3, cart.z], { refDistM: 3, rolloff: 0.8, rate: 1.06, offsetSec: 2.7 });
+    // Each drop lands where and when rain.tsx lets it fall: 4.9 t² down to the ground below it.
+    const { from, seed } = s.one(/^RoofDrips$/).props, ear = at(s.cam, s.dur * 0.7), edges = { tarpaulin: [], balcony: [] };
+    for (let i = 0; i < from.length; i += 4) { const [x, y, z, ground] = from.slice(i, i + 4); edges[y < 2.5 ? 'tarpaulin' : 'balcony'].push({ x, z, ground, period: 0.9 + 2.2 * seed[i], shift: seed[i + 1], fall: Math.sqrt((y - ground) / 4.9), far: Math.hypot(x - ear[0], z - ear[2]) }); }
+    edges.balcony = edges.balcony.sort((a, b) => a.far - b.far).slice(0, 24);
+    for (const [name, list] of Object.entries(edges)) {
+      const hits = list.flatMap((d) => { const out = []; for (let n = 0; n < s.dur; n++) { const t = (n - d.shift) * d.period + d.fall; if (d.fall < d.period && t >= 0) out.push({ t, at: [d.x, d.ground + 0.02, d.z] }); } return out; }).sort((a, b) => a.t - b.t);
+      s.add({ id: `drips.${name}`, prop: name === 'tarpaulin' ? 'Drops off the tarpaulin edge' : 'Drops off the balconies', kind: 'hits', sync: 'drip', levelDb: name === 'tarpaulin' ? -6 : -3, refDistM: 2, rolloff: 0.9, hits: s.vary(`drips.${name}`, hits, 'ABCD'.split('').map((v) => `DROP_PAVER_${v}`), { rate: 0.12, db: 3 }) });
+    }
     s.loop('rain.auto', 'Rain on the auto-rickshaw hood', 'RAIN_CANVAS', -7, local(hero.p, hero.ry, [0, 1.75, 0]), { refDistM: 2, rolloff: 0.9 });
     const car = s.one(/Sedan/); if (car) s.loop('rain.sedan', 'Rain on the parked car roof', 'RAIN_TIN', -8, [car.p[0], car.p[1] + 1.45, car.p[2]], { refDistM: 2, rolloff: 0.9 });
-    s.loop('rain.ac', 'Rain on the air-conditioner casing', 'RAIN_TIN', -13, [units[0][0], units[0][1] + 0.3, units[0][2]], { refDistM: 2, rolloff: 0.9, rate: 1.08 });
+    if (units.length) s.loop('rain.ac', 'Rain on the air-conditioner casing', 'RAIN_TIN', -13, [units[0].p[0], units[0].p[1] + 0.3, units[0].p[2]], { refDistM: 2, rolloff: 0.9, rate: 1.08 });
     s.all(/^Tree$/).slice(0, 4).forEach((o, i) => s.loop(`rain.tree${i + 1}`, 'Rain in the neem canopy', 'RAIN_LEAVES', -10, [o.p[0], o.p[1] + 3.8, o.p[2]], { refDistM: 3.5, rolloff: 0.9, rate: 0.95 + 0.04 * i, offsetSec: 1.9 * i }));
-    [-1.5, -14.5].forEach((z, i) => s.loop(`gutter${i + 1}`, 'Water running into the gutter grate', 'GUTTER', -8, [-4.25, 0.01, z], { refDistM: 2, rolloff: 0.9, rate: 1 - 0.05 * i, offsetSec: 2.3 * i }));
-    const drops = []; for (let t = 0.3; t < s.dur; t += 0.47 + 0.3 * r()) drops.push([t, ...shades[0].at(4 * (r() - 0.5), 0.03, 1.5)]);
-    s.spots('awning.drip', 'Drips off the awning edge', V3('DRIP'), -13, drops, { refDistM: 2, rolloff: 0.9 });
-    s.spots('splash', 'Tyres through a puddle behind the camera', V3('SPLASH'), 2, [[4.05, -4, 0.1, 18.6], [7.4, 4, 0.1, 21.6]], { refDistM: 4, rolloff: 0.9 });
+    GRATES.forEach(([x, z], i) => s.loop(`gutter${i + 1}`, 'Water running into the gutter grate', 'GUTTER', -8, [x, 0.01, z], { refDistM: 2, rolloff: 0.9, rate: 1 - 0.05 * i, offsetSec: 2.3 * i }));
     s.spots('thunder', 'Distant thunder', V3('THUNDER'), 0, [[1.2, -60, 40, -180], [6.4, 90, 40, -160]], { refDistM: 60, rolloff: 1, lfeSend: 0.5 });
     s.off('umbrella', 'Rain on an umbrella', 'No umbrella exists in the scene yet. Enable and attach to the walker when one is added.', { kind: 'loop', stem: 'RAIN_CANVAS', levelDb: -8, position: s.person('NPC_WalkerEast').track.map(([t, x, y, z]) => [t, x, y + 1.9, z]), refDistM: 2, rolloff: 0.8 });
     s.all(/^AmbientBird$/).forEach((b, i) => { // one stroke per downbeat: sin(26 t + 6 phase) falling through zero
@@ -343,7 +406,7 @@ const street = async (s, { rain = false } = {}) => {
 // --- assemble -------------------------------------------------------------------------------------------------
 
 const ROOM = {
-  hospital: { profile: 'hospital_corridor', rt60Sec: 1.5, sizeM: 11, dampHz: 3600, wet: 0.8, tail: 0.32 },
+  hospital: (({ tapsMs, gains, ...room }) => ({ profile: 'hospital_corridor_tense', ...room }))(JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).reverbProfiles.hospital_corridor_tense),
   home: { profile: 'home_room', rt60Sec: 0.42, sizeM: 4.2, dampHz: 4200, wet: 0.6, tail: 0.2 },
   yard: { profile: 'open_street', rt60Sec: 0.35, sizeM: 9, dampHz: 5200, wet: 0.7, tail: 0.1 },
   school: { profile: 'classroom', rt60Sec: 0.75, sizeM: 7, dampHz: 4600, wet: 0.7, tail: 0.26 },
@@ -357,7 +420,7 @@ const plan = [
   ['old-age', old, stage08, 'home', { targetLufs: -21 }],
   ['street', land, street, 'street', { targetLufs: -18 }],
   ['street-portrait', port, street, 'street', { targetLufs: -18 }],
-  ['street-rain', wet, (s) => street(s, { rain: true }), 'street', { targetLufs: -18 }],
+  ['street-rain', wet, street, 'street', { targetLufs: -18 }],
 ];
 const scenes = {};
 for (const [id, probe, make, room, extra] of plan) { const s = new Scene(probe, id, { ...extra, reverb: ROOM[room] }); await make(s); scenes[id] = s.done(); }
@@ -367,7 +430,7 @@ const sheet = {
   units: 'seconds, metres; levelDb is relative to a common reference loudness at refDistM; yaw 0 looks along -Z, positive to the right',
   mixes: {
     'a-life-in-motion': { compositions: ['ALifeInMotion-Landscape'], scenes: filmIds, crossfadeSec: 1, targetLufs: -15 },
-    ...Object.fromEntries(plan.slice(8).map(([id, p]) => [id, { compositions: [p.composition], scenes: [id], targetLufs: scenes[id].targetLufs }])),
+    ...Object.fromEntries(plan.slice(8).map(([id, p]) => [id, { compositions: [p.composition, ...(id === 'hospital' ? ['Stage01-Hospital-Portrait'] : [])], scenes: [id], targetLufs: scenes[id].targetLufs }])),
   },
   scenes,
 };

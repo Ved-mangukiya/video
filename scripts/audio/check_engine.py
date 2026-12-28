@@ -12,8 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import hero_stems  # noqa: E402
 from hero_stems import ROOT, SR  # noqa: E402
-from render_mixes import CUES, ROOMS, limiter, load_stem, read, stereo  # noqa: E402
-from spatial_audio_71 import load_wav_mono, render_cue_scene  # noqa: E402
+from render_mixes import CUES, ROOMS, load_stem, read, stereo  # noqa: E402
+from spatial_audio_71 import limiter, load_wav_mono, render_cue_scene  # noqa: E402
 
 SHEET, ROOM = read(CUES), read(ROOMS)["reverbProfiles"]
 DRY = {"profile": "open_street", "rt60Sec": 0.2, "wet": 0.0, "tail": 0.0}
@@ -57,7 +57,7 @@ def onsets_hold(scene, cue_id):
 
 def main():
     worst, count = 0.0, 0
-    for scene, cue in (("old-age", "cane"), ("old-age", "clock"), ("street", "NPC_WalkerWest.steps"), ("hospital", "Nurse.steps"), ("03-early-childhood", "Protagonist_early-childhood.steps")):
+    for scene, cue in (("old-age", "cane"), ("old-age", "clock"), ("street", "NPC_WalkerWest.steps"), ("hospital", "corridor_footsteps_glazed_tile"), ("03-early-childhood", "Protagonist_early-childhood.steps")):
         w, n = onsets_hold(scene, cue)
         worst, count = max(worst, w), count + n
     say(worst < 0.017, "rendered steps, cane and clock start on their cue", f"{count} onsets, latest {worst * 1000:.1f} ms after the cue, limit half a frame")

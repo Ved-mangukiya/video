@@ -3,6 +3,7 @@
  *
  *   node scripts/audio/check_audio.mjs          cue sheet, stems, picture sync, engine, mixes, one repeat render
  *   node scripts/audio/check_audio.mjs --full   also renders every mix a second time and compares the files
+ *   node scripts/audio/check_audio.mjs --stage1 only the hospital opening, rendered to a temporary folder; about two minutes
  *
  * Picture sync is measured, not recomputed: the project's own solvePose() is run frame by frame, and the foot,
  * cane hand and writing hand are watched for the moment they land, stop or turn.
@@ -12,9 +13,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { poseKit, probeComposition, ROOT } from './scene_probe.mjs';
+import esbuild from 'esbuild';
+import { LISTS, poseKit, probeComposition, ROOT } from './scene_probe.mjs';
 
-const FULL = process.argv.includes('--full');
+const FULL = process.argv.includes('--full'), STAGE1 = process.argv.includes('--stage1');
 const file = (...p) => path.join(ROOT, ...p), text = (p) => fs.readFileSync(file(p), 'utf8');
 let failed = 0, passed = 0;
 const check = (name, problems, detail = '') => {
@@ -26,7 +28,8 @@ const python = (...args) => spawnSync('python3', ['-I', ...args], { cwd: ROOT, e
 const before = text('AUDIO/scene_cues.json');
 execFileSync('node', [file('scripts/audio/build_cue_sheet.mjs')], { stdio: 'ignore' });
 check('cue sheet matches the current scene code and is repeatable', text('AUDIO/scene_cues.json') === before ? [] : ['AUDIO/scene_cues.json changed when rebuilt: the scenes have moved on; render the mixes again']);
-const sheet = JSON.parse(text('AUDIO/scene_cues.json'));
+const sheet = JSON.parse(text('AUDIO/scene_cues.json')), HOSPITAL = ['01-birth-hospital', 'hospital'];
+if (STAGE1) sheet.scenes = Object.fromEntries(HOSPITAL.map((id) => [id, sheet.scenes[id]]));
 const cues = Object.entries(sheet.scenes).flatMap(([id, s]) => s.cues.map((c) => ({ c, s, scene: id })));
 const live = cues.filter(({ c }) => c.enabled !== false);
 
@@ -36,6 +39,7 @@ const stems = new Map();
 {
   const bad = [];
   for (const id of new Set(cues.flatMap(({ c }) => (c.hits ?? [c]).map((h) => h.stem)))) {
+    if (id.startsWith('synth:')) { if (!text('scripts/spatial_audio_71.py').includes(`"${id.slice(6)}"`)) bad.push(`${id}: no such recipe`); stems.set(id, { from: 'recipe' }); continue; }
     const f = stemFile(id);
     if (!f) { bad.push(`${id}: no file`); continue; }
     const b = fs.readFileSync(f), at = b.indexOf('data') + 8, pcm = new Int16Array(b.buffer.slice(b.byteOffset + at, b.byteOffset + b.length - ((b.length - at) % 2)));
@@ -55,14 +59,15 @@ const stems = new Map();
     if (seen.has(c.id)) shape.push(`${c.id}: duplicate id`); seen.add(c.id);
     for (const h of c.hits ?? []) {
       if (!(h.t > -0.5 && h.t < s.durationSec)) time.push(`${c.id}: hit at ${h.t} s of ${s.durationSec}`);
-      if (!(h.rate === undefined || (h.rate > 0.7 && h.rate < 1.4))) shape.push(`${c.id}: rate ${h.rate}`);
-      if (!h.at && !c.position) shape.push(`${c.id}: hit without a position`);
+      if (!(h.rate === undefined || (h.rate > (c.kind === 'bus' ? 0.45 : 0.7) && h.rate < 1.4))) shape.push(`${c.id}: rate ${h.rate}`);
+      if (!h.at && !c.position && c.kind !== 'bus') shape.push(`${c.id}: hit without a position`);
       if (Math.abs(h.db ?? 0) > 12) level.push(`${c.id}: hit trim ${h.db} dB`);
     }
     if ((c.startSec ?? 0) < 0 || (c.endSec ?? s.durationSec) > s.durationSec || (c.startSec ?? 0) >= (c.endSec ?? s.durationSec)) time.push(`${c.id}: ${c.startSec}..${c.endSec}`);
     if (!(c.levelDb >= -40 && c.levelDb <= 10)) level.push(`${c.id}: ${c.levelDb} dB`);
     if (![...(c.position ?? []), ...(c.hits ?? []).filter((h) => h.at).map((h) => [0, ...h.at])].every((k) => k.length === 4 && k.every((v) => Number.isFinite(v) && Math.abs(v) < 250))) shape.push(`${c.id}: bad position`);
     if ((c.occlusion ?? []).some(([, o]) => !(o >= 0 && o <= 1))) shape.push(`${c.id}: occlusion outside 0..1`);
+    if (c.kind === 'bus' && !(c.bus?.length && c.bus.every((k) => k.length === 9 && k.every((v) => v >= 0 && v <= 12)))) shape.push(`${c.id}: bad speaker gains`);
     if (c.kind === 'loop' && !c.position) shape.push(`${c.id}: loop without a position`);
     if (c.enabled === false && !c.note) shape.push(`${c.id}: disabled without a note`);
   }
@@ -71,7 +76,7 @@ const stems = new Map();
 }
 
 // --- 2. picture sync --------------------------------------------------------------------------------------------
-const { getPerson, solvePose, THREE, bone } = await poseKit();
+const { getPerson, solvePose, THREE, bone, layout, traffic, heartPhase } = await poseKit();
 const compositions = [...new Set(Object.values(sheet.scenes).map((s) => s.composition))];
 const probes = {}; for (const id of compositions) probes[id] = await probeComposition(id, 1);
 const probeOf = (scene) => probes[sheet.scenes[scene].composition].find((p) => p.id === scene) ?? probes[sheet.scenes[scene].composition][0];
@@ -96,12 +101,14 @@ const pair = (id, heard, seen, tol, dur, out, both = true) => {
 };
 const sync = (kind) => live.filter(({ c }) => c.sync === kind);
 const report = (name, kind, tol, find, both = true) => {
+  if (STAGE1 && !sync(kind).length) return;
   const out = []; let worst = 0, n = 0;
   for (const { c, s, scene } of sync(kind)) {
     const lead = c.leadSec ?? 0, heard = c.hits.map((h) => h.t + lead);
     for (const [part, seen] of Object.entries(find(c, probeOf(scene), s.durationSec))) {
       const mine = part === 'all' ? heard : c.hits.filter((h) => h.tag === part).map((h) => h.t + lead);
-      worst = Math.max(worst, pair(`${c.id}${part === 'all' ? '' : ` ${part}`}`, mine, seen, tol, s.durationSec, out, both)); n += mine.length;
+      const until = Math.min(s.durationSec, c.endSec ?? Infinity); // a cue may stop on purpose before the movement does
+      worst = Math.max(worst, pair(`${c.id}${part === 'all' ? '' : ` ${part}`}`, mine, seen, tol, until, out, both)); n += mine.length;
     }
   }
   check(name, n ? out : ['nothing was compared'], `${n} events, worst ${(worst * 1000).toFixed(0)} ms, limit ${(tol * 1000).toFixed(0)} ms`);
@@ -174,6 +181,59 @@ report('pigeons coo as the head comes up', 'peck', 0.02, (c, p, dur) => {
   for (let t = 0; t < dur; t += DT) if (b(t, ph) > b(t - DT, ph) && b(t, ph) >= b(t + DT, ph)) hits.push(t);
   return { all: hits };
 }, false);
+report('the monitor beeps when its trace peaks', 'monitor', 0.017, (c, p, dur) => {
+  const hits = []; for (let t = c.startSec - DT; t < Math.min(dur, c.endSec); t += DT) if (Math.floor(heartPhase(t) + 1e-9) !== Math.floor(heartPhase(t + DT) + 1e-9)) hits.push(t + DT);
+  return { all: hits };
+});
+report('each axle knocks when its wheel meets the speed breaker', 'breaker', 0.017, (c, p, dur) => {
+  // The wheel is found from the vehicle's place on screen, not from the traffic formula the cue was made with.
+  const m = traffic.MOVERS.find((v) => v.id === c.mover), o = p.objects[c.mover], size = layout.VEHICLE_SIZE[m.kind], dir = Math.sign(m.to[1] - m.from[1]), k = o.track;
+  const z = (t) => { const i = Math.max(1, k.findIndex((v) => v[0] >= t)), a = k[i - 1], b = k[i]; return a[3] + ((b[3] - a[3]) * (t - a[0])) / (b[0] - a[0]); };
+  return Object.fromEntries([['front', size.front], ['rear', size.rear]].map(([tag, dz]) => { const hits = []; for (let t = 0, was = true; t < k.at(-1)[0]; t += DT) { const on = Math.abs(z(t) + dir * dz - layout.BREAKER_Z) < layout.BREAKER.half; if (on && !was) hits.push(t); was = on; } return [tag, hits]; }));
+});
+{
+  // Drops: fall each one by the numbers in the shader and watch it reach the ground.
+  const src = text('src/surat/world/rain.tsx'), out = []; let n = 0, worst = 0;
+  const [, base, spread] = src.match(/period = ([\d.]+) \+ ([\d.]+) \* aSeed\.x, t = mod\( uTime \+ aSeed\.y \* period, period \)/), pull = +src.match(/aFrom\.y - ([\d.]+) \* t \* t/)[1];
+  for (const { c, s, scene } of sync('drip')) {
+    const { from, seed } = Object.values(probeOf(scene).objects).find((o) => o.component === 'RoofDrips').props;
+    for (const h of c.hits) {
+      let near = Infinity;
+      for (let i = 0; i < from.length; i += 4) if (Math.hypot(from[i] - h.at[0], from[i + 2] - h.at[2]) < 0.002) { const period = +base + spread * seed[i], y = (t) => from[i + 1] - pull * ((t + seed[i + 1] * period) % period) ** 2; for (let t = Math.max(0, h.t - 0.05); t < h.t + 0.05; t += 0.001) if (y(t) > from[i + 3] && y(t + 0.001) <= from[i + 3]) near = Math.min(near, Math.abs(t - h.t)); }
+      n++; if (near > 0.01) out.push(`${c.id}: no drop lands at ${h.t} s`); else worst = Math.max(worst, near);
+    }
+  }
+  if (!STAGE1) check('roof drips are heard when the drop reaches the ground', n ? out : ['nothing was compared'], `${n} drops, worst ${(worst * 1000).toFixed(0)} ms, limit 10 ms`);
+}
+{
+  // Nothing in the picture may be silent by accident. A new kind of prop has to be added to one of these two lists.
+  const QUIET = /^(group|MirrorSurface|Protagonist3D|Almirah|Picture|Table|Plant|Rug|SuratWindow|Books|DeskLamp|Chair|Bookcase|Meal|Tumbler|SuratRoadSign|EmergencyGurney|CommuterBike|CommuterScooter|ParkedSedan)$/; // vehicles that move are checked below
+  const VOICE = { AirConditioner: /ac\d/, Tree: /tree\d/, Ambulance: /ambulance_diesel/, DripStand: /drip\d/, PatientMonitor: /ecg_monitor/, WingDoors: /wing_door/, WallClock: /clock/, Curtain: /curtain|washing/, CeilingFan: /fan\./, Newborn: /breath/, AmbientBird: /wings|pigeon|coo/, Laptop: /laptop/, ShopRow: /awning/, ChaiStall: /kettle/, Steam: /kettle/, AutoRickshawGJ05: /auto\.idle/, Rainfall: /rain\.road/, RoofDrips: /drips\./ };
+  const out = [], kinds = new Set(); let moving = 0;
+  for (const [id, s] of Object.entries(sheet.scenes)) {
+    const p = probeOf(id), on = s.cues.filter((c) => c.enabled !== false), names = on.map((c) => c.id.split('/')[1]), cars = traffic.MOVERS.filter((m) => p.objects[m.id]);
+    for (const [key, o] of Object.entries(p.objects)) {
+      kinds.add(o.component);
+      if (o.component === 'Human') { if (!/^Rider_/.test(key) && !on.some((c) => c.who === key)) out.push(`${id}: ${key} makes no sound`); } else if (VOICE[o.component]) { if (!names.some((n) => VOICE[o.component].test(n))) out.push(`${id}: ${o.component} makes no sound`); } else if (!QUIET.test(o.component)) out.push(`${id}: ${o.component} is new; give it a sound or list it as quiet`);
+      const a = o.track[0], b = o.track.at(-1);
+      if (Math.hypot(b[1] - a[1], b[2] - a[2], b[3] - a[3]) < 0.5) continue;
+      moving++;
+      const aboard = cars.some((m) => { const q = p.objects[m.id].track[0]; return Math.hypot(q[1] - a[1], q[3] - a[3]) < 0.6; });
+      const who = o.component === 'Protagonist3D' ? `Protagonist_${o.props.age}` : key, person = o.component === 'Human' || o.component === 'Protagonist3D'; // Protagonist3D only wraps the person inside it
+      if (!aboard && !on.some((c) => (person ? c.who === who && c.sync === 'footstep' : c.bird === key))) out.push(`${id}: ${key} moves without ${person ? 'footsteps' : 'a sound'}`);
+    }
+    for (const m of cars) for (const part of ['engine', 'tyres']) {
+      const c = on.find((v) => v.id === `${id}/${m.id}.${part}`), seen = p.objects[m.id].track;
+      if (!c) { out.push(`${id}: ${m.id} has no ${part}`); continue; }
+      for (const [t, x, , z] of c.position) { const k = seen.find((v) => Math.abs(v[0] - t) < 0.02); if (k && Math.hypot(k[1] - x, k[3] - z) > 1.4) out.push(`${c.id}: ${Math.hypot(k[1] - x, k[3] - z).toFixed(1)} m from the vehicle at ${t} s`); }
+    }
+  }
+  check('every prop, person and vehicle in the picture has a sound or is quiet on purpose', [...new Set(out)], `${kinds.size} kinds, ${moving} moving things`);
+  const code = fs.readdirSync(file('src'), { recursive: true }).filter((f) => /\.tsx?$/.test(f)).map((f) => text(path.join('src', f))).join('\n'), lost = [];
+  const known = new Set([...code.matchAll(/(?:const|function|class) ([A-Z]\w*)/g)].map((m) => m[1])); for (const n of ['AbsoluteFill', 'ThreeCanvas']) known.add(n);
+  for (const [list, re] of Object.entries(LISTS)) if (list !== 'PAINT') for (const n of re.source.replace(/\|\.\*\(.+\)\.\*/, '').replace(/^\^\(?|\)?\$$/g, '').split('|')) if (/^\w+$/.test(n) && !known.has(n)) lost.push(`${list}: ${n} is no longer in src/`);
+  check('the name lists of the scene probe still match the code', lost);
+}
 {
   // Sources sit on the things they belong to, and the listener is the camera.
   const out = [];
@@ -189,12 +249,60 @@ report('pigeons coo as the head comes up', 'peck', 0.02, (c, p, dur) => {
   check('listener follows the camera and sources follow their props', out);
 }
 
-// --- 3. the engine, the mixes and Remotion --------------------------------------------------------------------------
-{
-  const r = python(file('scripts/audio/check_engine.py'), ...(FULL ? ['--full'] : []));
+// --- 3. the tense hospital opening ------------------------------------------------------------------------------------
+const pyChecks = (label, ...args) => {
+  const r = python(...args);
   for (const l of r.stdout.trim().split('\n').filter(Boolean)) { const [ok, ...rest] = l.split('|'); check(rest[0], ok === 'ok' ? [] : [rest[1] ?? 'failed'], rest[1]); }
-  if (r.status) check('engine checks ran', [r.stderr.trim().split('\n').at(-1)]);
+  if (r.status) check(label, [r.stderr.trim().split('\n').at(-1)]);
+};
+{
+  const manifest = JSON.parse(text('AUDIO/spatial_manifest.json')), seq = manifest.sequences.stage01_hospital_opening, ids = seq.sources.map((s) => s.id), out = [];
+  const want = ['sub_tension_heartbeat_bed', 'oppenheimer_quiet_drone', 'hospital_hvac_vent_bed', 'distant_ecg_monitor_beep', 'fluorescent_ballast_hum_crackle', 'corridor_footsteps_glazed_tile', 'gurney_wheel_rattle_brake', 'wing_door_hinge_creak', 'ambulance_diesel_idle_occluded', 'distant_siren_tail_behind_glass', 'portico_glazing_wind_resonance', 'oppenheimer_tension_swell', 'HELD_SILENCE_BEAT', 'subtle_post_silence_cue_hook'];
+  if (manifest.schemaVersion !== '2.1' || manifest.voiceoverStatus !== 'DISABLED_AWAITING_CLIENT_SCRIPT') out.push('schema version or voiceover status is wrong');
+  if (JSON.stringify(ids) !== JSON.stringify(want)) out.push(`manifest sources are ${ids.join(', ')}`);
+  for (const f of ['AUDIO/spatial_manifest.json', 'AUDIO/scene_cues.json']) if (/LOC_HS_028/.test(text(f))) out.push(`${f} uses LOC_HS_028`);
+  const tiredTube = JSON.parse(text('src/lifeInMotion/stages/hospitalFlicker.ts').match(/TUBE_FIXTURES_Z = (\[[^\]]+\])/)[1])[2];
+  for (const scene of HOSPITAL) {
+    const s = sheet.scenes[scene], has = new Map(s.cues.map((c) => [c.id.split('/')[1], c]));
+    for (const id of want) if (!has.has(id)) out.push(`${scene}: no ${id}`);
+    for (const [k, c] of has) if (/^gurney/.test(k) && c.enabled !== false) out.push(`${scene}: ${k} sounds, but the gurney is parked`);
+    if (has.get('corridor_footsteps_glazed_tile').hits.at(-1).t >= seq.tensionAutomation.silenceGate.startSec) out.push(`${scene}: the nurse is heard in the silence`);
+    if (s.cues.some((c) => /LOC_HS_035|ballast/.test(JSON.stringify([c.stem, c.hits])) && Math.abs(c.position[0][3] - tiredTube) > 0.01)) out.push(`${scene}: a tube hums that is not the flickering one`);
+    if (has.get(want[13])?.enabled !== false) out.push(`${scene}: the cue after the silence is not switched off`);
+    if (s.cues.some((c) => c.enabled !== false && /NEWBORN|LOC_HS_029|VOICE|HUM_(?!FS)/.test(JSON.stringify([c.stem, c.hits])))) out.push(`${scene}: a voice is switched on`);
+    if (JSON.stringify(s.silenceGate) !== JSON.stringify({ ...seq.tensionAutomation.silenceGate, floorDbfs: -42 })) out.push(`${scene}: silence gate differs from the manifest`);
+  }
+  check('all 14 hospital cues are in the manifest, the film and the hospital mix; the last one is off and nobody speaks', out);
+
+  const bundle = await esbuild.build({ stdin: { contents: "export { computeTubeFlicker } from './src/lifeInMotion/stages/hospitalFlicker'; export { hashU32, hashFloat01 } from './src/surat/world/deterministicRng';", resolveDir: ROOT, loader: 'ts' }, bundle: true, write: false, format: 'esm', logLevel: 'silent' });
+  const ts = await import(`data:text/javascript,${encodeURIComponent(bundle.outputFiles[0].text)}`);
+  const py = JSON.parse(python(file('scripts/audio/check_tense.py'), '--flicker').stdout), far = []; let worst = 0, n = 0;
+  [1, 2].forEach((k, row) => { for (let i = 0; i <= 3600; i++, n++) worst = Math.max(worst, Math.abs(ts.computeTubeFlicker(i / 300, k, 101) - py.flicker[row][i])); });
+  if (worst > 1e-12) far.push(`brightness differs by ${worst}`);
+  py.u32.forEach((v, i) => { if (v !== ts.hashU32((i * 2654435761) % 2 ** 32)) far.push(`hashU32 of item ${i}`); });
+  let at = 0; for (let i = -2; i < 60; i++) for (const salt of [0, 1, 101, 9999]) if (py.f01[at++] !== ts.hashFloat01(i, salt)) far.push(`hashFloat01(${i}, ${salt})`);
+  check('Python and TypeScript flicker are the same', far, `${n} moments 1/300 s apart, largest difference ${worst}; ${py.u32.length + py.f01.length} hashes equal`);
 }
+if (STAGE1) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'audio-check-'));
+  try {
+    const mix = python(file('scripts/audio/render_mixes.py'), 'hospital', '--jobs', '1', '--out', dir), alone = python(file('scripts/spatial_audio_71.py'), '--manifest', file('AUDIO/spatial_manifest.json'), '--sequence', 'stage01_hospital_opening', '--out-71', path.join(dir, 'manifest_71.wav'), '--downmix-stereo', path.join(dir, 'manifest_stereo.wav'));
+    check('the hospital renders from the cue sheet and from the manifest', [mix, alone].filter((r) => r.status).map((r) => r.stderr.trim().split('\n').at(-1)), mix.stdout.trim().split('\n').at(-1).replace(/ +/g, ' '));
+    const loud = [['manifest_71.wav', -24, -2], ['manifest_stereo.wav', -16, -1], ['renders/audio/hospital.wav', -19, -1], ['renders/audio/hospital_71.flac', -24, -2]].map(([f, lufs, top]) => {
+      const e = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-nostdin', '-i', path.join(dir, f), '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-'], { encoding: 'utf8' }).stderr, t = e.slice(e.indexOf('Summary:'));
+      const got = +t.match(/I:\s+(-?[\d.]+) LUFS/)[1], tp = +t.match(/Peak:\s+(-?[\d.]+) dBFS/)[1];
+      return { text: `${path.basename(f)} ${got} LUFS ${tp} dBTP`, ok: Math.abs(got - lufs) <= 0.6 && tp <= top };
+    });
+    check('hospital loudness and true peak are on target, measured by ffmpeg', loud.filter((l) => !l.ok).map((l) => l.text), loud.map((l) => l.text).join('; '));
+    pyChecks('tense checks ran', file('scripts/audio/check_tense.py'), ...['manifest_71.wav', 'manifest_stereo.wav', 'renders/audio/hospital.wav', 'renders/audio/hospital_71.flac'].map((f) => path.join(dir, f)));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  console.log(`\n${passed} passed, ${failed} failed (hospital opening only)`);
+  process.exit(failed ? 1 : 0);
+}
+pyChecks('tense checks ran', file('scripts/audio/check_tense.py'), file('renders/audio/hospital.wav'), file('renders/audio/hospital_71.flac'), file('renders/audio/a-life-in-motion.wav'), file('renders/audio/a-life-in-motion_71.flac'));
+
+// --- 4. the engine, the mixes and Remotion --------------------------------------------------------------------------
+pyChecks('engine checks ran', file('scripts/audio/check_engine.py'), ...(FULL ? ['--full'] : []));
 const mixes = Object.entries(sheet.mixes), sum = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 {
   const out = [], levels = JSON.parse(text('renders/audio/levels.json')), got = [];

@@ -291,6 +291,7 @@ def engine(sec, rng, firing_hz, jitter, cylinders, pipe, knock, clatter, body=1.
 
 
 PIPE_DIESEL = [(52, 1.6, 1.0), (104, 2.0, 0.9), (185, 2.2, 0.55), (420, 2.0, 0.22), (900, 1.5, 0.08)]
+PIPE_CAR = [(70, 1.6, 0.9), (140, 2.0, 1.0), (300, 2.0, 0.5), (700, 1.6, 0.12)]
 PIPE_AUTO = [(86, 1.6, 0.7), (190, 2.4, 1.0), (430, 2.6, 0.75), (880, 2.4, 0.4), (1650, 2.0, 0.18)]
 PIPE_SCOOTER = [(120, 1.5, 0.7), (260, 2.2, 1.0), (620, 2.4, 0.6), (1250, 2.0, 0.32), (2400, 1.8, 0.14)]
 
@@ -299,6 +300,36 @@ def ambulance_idle(rng): return engine(8, rng, 26.0, 0.012, 4, PIPE_DIESEL, 0.30
 def auto_idle(rng): return engine(8, rng, 11.6, 0.035, 1, PIPE_AUTO, 0.22, 0.12, 1.5)
 def scooter_run(rng): return engine(6, rng, 38.0, 0.010, 1, PIPE_SCOOTER, 0.16, 0.05, 1.4)
 def auto_run(rng): return engine(6, rng, 31.0, 0.016, 1, PIPE_AUTO, 0.24, 0.10, 1.5)
+
+def sedan_run(rng): return engine(6, rng, 52.0, 0.006, 4, PIPE_CAR, 0.05, 0.03, 0.9)
+
+
+def tyre(rng, wet):
+    """Rubber on tar: a low roar with tread patter; on a wet road a wide hiss of thrown water lies on top."""
+    n = n_of(6); x = noise(n, rng)
+    out = [a * 0.9 + b * 0.4 for a, b in zip(bp(x, 240, 0.7), bp(x, 900, 0.8))]
+    out = [v * (1 + 0.16 * sin(TAU * 0.9 * i / SR) + 0.1 * sin(TAU * 7.3 * i / SR)) for i, v in enumerate(out)]
+    if wet:
+        spray = hp(bp(noise(n, rng), 4300, 0.45), 1200)
+        out = [a * 0.6 + b * 1.1 * (1 + 0.14 * sin(TAU * 1.7 * i / SR)) for i, (a, b) in enumerate(zip(out, spray))]
+        add(out, droplets(6, 160, 1800, 5200, rng), 0, 0.3)
+    return loopable(out)
+
+
+def bump(rng):
+    """One axle over the speed breaker: a thud in the springs, then loose panels shaking."""
+    out = add(silence(0.6), modal(0.35, [(rng.uniform(58, 68), 1, 0.22), (rng.uniform(118, 136), 0.5, 0.12), (310, 0.16, 0.06)], 0.004))
+    for k in range(rng.randint(3, 5)):
+        f = rng.uniform(900, 1300)
+        add(out, modal(0.09, [(f, 0.2, 0.05), (f * 1.73, 0.14, 0.04), (f * 2.9, 0.07, 0.03)]), 0.035 + 0.045 * k + rng.uniform(0, 0.015), 0.75 ** k)
+    return add(out, burst(0.12, 1500, 0.7, 0.02, rng), 0.004, 0.25)
+
+
+def drop_paver(rng):
+    """One heavy drop on wet stone: a tick, a small bubble and a fleck of spray."""
+    out = add(silence(0.16), burst(0.03, rng.uniform(2600, 3800), 0.8, 0.003, rng, 0.0003), 0, 1)
+    f = rng.uniform(900, 1700)
+    return add(out, modal(0.05, [(f, 0.4, 0.03), (f * 1.9, 0.14, 0.018)]), 0.003, 1)
 
 
 def siren_tail(rng):
@@ -651,6 +682,11 @@ _reg("AMBULANCE_IDLE", ambulance_idle, "Four-cylinder diesel idle")
 _reg("AUTO_IDLE", auto_idle, "Single-cylinder auto-rickshaw idle")
 _reg("AUTO_RUN", auto_run, "Auto-rickshaw at speed")
 _reg("SCOOTER_RUN", scooter_run, "Scooter at speed")
+_reg("SEDAN_RUN", sedan_run, "Small car at town speed")
+_reg("TYRE_DRY", lambda r: tyre(r, False), "Tyres on dry tar")
+_reg("TYRE_WET", lambda r: tyre(r, True), "Tyres on a wet road")
+_reg("BUMP", bump, "One axle over a speed breaker", V3)
+_reg("DROP_PAVER", drop_paver, "Roof drip landing on wet pavers", V4)
 _reg("SIREN_TAIL", siren_tail, "Siren winding down, echoing")
 _reg("HORN_AUTO", horn_auto, "Auto-rickshaw double horn")
 _reg("HORN_FAR", horn_far, "Single car horn")
@@ -721,7 +757,7 @@ def render(stem_id):
     return x
 
 
-LOOPS = {"RAIN_ROAD", "RAIN_ROOF", "RAIN_LEAVES", "RAIN_CANVAS", "RAIN_TIN", "GUTTER", "KETTLE", "AMBULANCE_IDLE", "AUTO_IDLE", "AUTO_RUN", "SCOOTER_RUN", "FAN_MOTOR", "AC_UNIT", "ROOM_TONE", "CITY_FAR", "LEAVES", "TROLLEY_ROLL", "TENSION_BED", "MURMUR_STREET", "MURMUR_CLASS"}
+LOOPS = {"RAIN_ROAD", "RAIN_ROOF", "RAIN_LEAVES", "RAIN_CANVAS", "RAIN_TIN", "GUTTER", "KETTLE", "AMBULANCE_IDLE", "AUTO_IDLE", "AUTO_RUN", "SCOOTER_RUN", "SEDAN_RUN", "TYRE_DRY", "TYRE_WET", "FAN_MOTOR", "AC_UNIT", "ROOM_TONE", "CITY_FAR", "LEAVES", "TROLLEY_ROLL", "TENSION_BED", "MURMUR_STREET", "MURMUR_CLASS"}
 
 
 def write_wav(path, x, channels=1):

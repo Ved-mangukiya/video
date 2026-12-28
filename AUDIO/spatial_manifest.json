@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.0",
+  "schemaVersion": "2.1",
   "project": "A Life in Motion — Surat, Gujarat",
   "format": {
     "channelLayout": "7.1",
@@ -18,8 +18,18 @@
     "lfeLowpassHz": 110,
     "note": "Use scripts/spatial_audio_71.py to render native 8-channel WAV + stereo downmix. Replace placeholder synthesis recipes with licensed field recordings via the optional 'wavFile' field per source without changing 3D coordinates."
   },
+  "voiceoverStatus": "DISABLED_AWAITING_CLIENT_SCRIPT",
+  "cc0DriveHook": {
+    "envVar": "DRIVE_AUDIO_CACHE_DIR",
+    "defaultColabPath": "/content/drive/MyDrive/MK_Advisor_3D/cc0_audio_cache/",
+    "fallbackBehavior": "Use local synthesized stem or procedural synthType if file absent"
+  },
   "reverbProfiles": {
     "hospital_corridor": { "tapsMs": [32, 74, 128, 215, 340], "gains": [0.36, 0.25, 0.17, 0.11, 0.06] },
+    "hospital_corridor_tense": {
+      "tapsMs": [28, 68, 118, 198, 310, 460], "gains": [0.38, 0.27, 0.19, 0.13, 0.08, 0.04],
+      "rt60Sec": 1.7, "sizeM": 11, "dampHz": 5800, "wet": 0.8, "tail": 0.32
+    },
     "open_street":       { "tapsMs": [48, 130, 260],           "gains": [0.14, 0.07, 0.03] },
     "home_room":         { "tapsMs": [18, 42, 78, 135],        "gains": [0.22, 0.14, 0.08, 0.04] },
     "classroom":         { "tapsMs": [28, 66, 120, 195],       "gains": [0.28, 0.19, 0.12, 0.07] }
@@ -27,81 +37,54 @@
   "sequences": {
     "stage01_hospital_opening": {
       "durationSec": 12.0,
-      "reverbProfile": "hospital_corridor",
-      "listenerPath": {
-        "start": [0.4, 1.85, 6.2],
-        "end":   [-0.15, 1.55, -14.8],
-        "yawDeg": 0
-      },
+      "reverbProfile": "hospital_corridor_tense",
+      "loudness": {"surroundLufs": -24.0, "stereoLufs": -16.0},
+      "storyFlags": {"postSilenceCue": false, "gurneyMoves": false},
+      "listenerPath": {"segments": [{"startSec": 0.0, "endSec": 3.5, "start": [0.9, 1.15, 14.2], "end": [0.25, 1.32, 4.9]}, {"startSec": 3.5, "endSec": 6.5, "start": [0.25, 1.32, 4.9], "end": [-0.05, 1.34, -4.1]}, {"startSec": 6.5, "endSec": 12.0, "start": [-0.05, 1.34, -4.1], "end": [-0.12, 1.28, -12.9]}], "yawDeg": 0},
+      "tensionAutomation": {"silenceGate": {"startSec": 10.2, "endSec": 11.6, "fadeInMs": 140, "fadeOutMs": 220, "floorGainLinear": 0.015, "exemptSourceIds": ["hospital_hvac_vent_bed", "subtle_post_silence_cue_hook"]}},
       "sources": [
-        {
-          "id": "hospital_hvac_bed",
-          "category": "hospital",
-          "description": "Subtle hospital corridor ventilation drone (low-energy room tone)",
-          "synthType": "hvac_hum",
-          "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_004_hvac_ceiling_vent_hum.wav",
-          "startSec": 0.0,
-          "endSec": 12.0,
-          "posStart": [0.0, 3.0, -14.0],
-          "posEnd": [0.0, 3.0, -14.0],
-          "gain": 0.16,
-          "refDistM": 6.0,
-          "rolloff": 0.4,
-          "occlusionStart": 0.15,
-          "occlusionEnd": 0.15,
-          "lfeSend": 0.35
-        },
-        {
-          "id": "nurse_footsteps_corridor",
-          "category": "foley",
-          "description": "Soft approaching/receding nurse footsteps on glazed ceramic hospital tiles",
-          "synthType": "footsteps",
-          "wavFile": "AUDIO/01_HUMAN/FOOTSTEPS/HUM_FS_008_nurse_soft_rubber_sole_tile.wav",
-          "startSec": 1.2,
-          "endSec": 9.8,
-          "posStart": [0.35, 0.0, -8.5],
-          "posEnd": [0.35, 0.0, -21.0],
-          "gain": 0.42,
-          "refDistM": 2.4,
-          "rolloff": 0.85,
-          "occlusionStart": 0.1,
-          "occlusionEnd": 0.32,
-          "lfeSend": 0.05
-        },
-        {
-          "id": "offscreen_newborn_cry",
-          "category": "hospital_story",
-          "description": "CRITICAL OFF-SCREEN STORY CUE: Newborn cry originating behind closed wing door (z=-28); heavily occluded/muffled at first, progressively growing clearer and closer as camera tracks down corridor.",
-          "synthType": "newborn_cry_placeholder",
-          "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_029_off_screen_newborn_cry_far.wav",
-          "startSec": 4.2,
-          "endSec": 12.0,
-          "posStart": [0.2, 1.2, -28.0],
-          "posEnd": [0.1, 1.2, -19.5],
-          "gain": 0.72,
-          "refDistM": 3.0,
-          "rolloff": 0.65,
-          "occlusionStart": 0.88,
-          "occlusionEnd": 0.24,
-          "lfeSend": 0.0
-        },
-        {
-          "id": "rear_exterior_ambulance_idle",
-          "category": "city",
-          "description": "Subtle distant exterior diesel ambulance idle fading behind glass doors",
-          "synthType": "engine_idle",
-          "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_033_ambulance_exterior_distant_idle.wav",
-          "startSec": 0.0,
-          "endSec": 6.5,
-          "posStart": [5.8, 1.0, 5.8],
-          "posEnd": [5.8, 1.0, 5.8],
-          "gain": 0.28,
-          "refDistM": 3.5,
-          "rolloff": 0.75,
-          "occlusionStart": 0.2,
-          "occlusionEnd": 0.86,
-          "lfeSend": 0.45
-        }
+        { "id": "sub_tension_heartbeat_bed", "category": "score", "description": "Low pressure bed under a 64 to 74 BPM lub-dub; stops dead at the silence", "wavFile": "AUDIO/02_THRILLER/DRONES/THR_DR_011_low_sine_heartbeat_drone.wav", "synthType": "sub_heartbeat_pulse", "seamless": true, "startSec": 0.0, "endSec": 10.2, "gain": 0.12, "bus": {"LFE": 0.85, "FC": 0.35}, "gainKeysDb": [[0, -6], [6, -2], [10.2, 0]],
+          "layers": [
+            {"id": "pulse", "description": "Lub-dub, sub part", "synthType": "sub_heartbeat_pulse", "gain": 0.6, "gainKeysDb": [[0, -6], [6, -2], [10.2, 0]]},
+            {"id": "harmonics", "description": "The same beat three times higher, for speakers without bass", "synthType": "sub_heartbeat_harmonics", "gain": 0.35, "bus": {"FC": 0.35}, "gainKeysDb": [[0, -6], [6, -2], [10.2, 0]]},
+            {"id": "murmur", "description": "Soft low body between the beats", "wavFile": "AUDIO/02_THRILLER/TENSION/THR_TN_006_heartbeat_single_double.wav", "gain": 0.05}
+          ] },
+        { "id": "oppenheimer_quiet_drone", "category": "score", "description": "Quiet unresolved drone around the listener", "kind": "bed", "wavFile": "AUDIO/02_THRILLER/DRONES/THR_DR_010_oppenheimer_style_quiet_tension.wav", "seamless": true, "startSec": 0.0, "endSec": 10.3, "posStart": [0, 0, 0], "posEnd": [0, 0, 0], "gain": 0.16, "occlusionStart": 0, "occlusionEnd": 0, "lfeSend": 0.55, "gainKeysDb": [[0, 0], [4.0, 0], [9.8, 4.5]],
+          "layers": [
+            {"id": "sub", "description": "Sub foundation of the drone", "wavFile": "AUDIO/02_THRILLER/DRONES/THR_DR_001_sub_foundation_tension_bed.wav", "gain": 0.1, "gainKeysDb": [[0, 0], [4.0, 0], [9.8, 4.5]]}
+          ] },
+        { "id": "hospital_hvac_vent_bed", "category": "hospital", "description": "Ceiling ventilation: the room tone that stays alive in the silence", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_004_hvac_ceiling_vent_hum.wav", "synthType": "hvac_hum", "seamless": true, "spread": true, "startSec": 0.0, "endSec": 12.0, "gain": 0.1, "bus": {"FC": 0.6, "SL": 0.55, "SR": 0.55, "LFE": 0.3}, "silenceFloorDbfs": -42.0,
+          "layers": [
+            {"id": "room", "description": "Quiet corridor air", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_001_corridor_quiet_room_tone.wav", "gain": 0.07}
+          ] },
+        { "id": "distant_ecg_monitor_beep", "category": "hospital", "description": "Patient monitor in the right-hand alcove, 68 to 78 BPM", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_005_subtle_monitor_single_beep.wav", "wavPool": ["AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_005_subtle_monitor_single_beep.wav", "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_006_subtle_monitor_steady_pulse.wav"], "clipSec": 0.6, "startSec": 3.2, "endSec": 10.2, "events": {"bpmStart": 68, "bpmEnd": 78}, "posStart": [1.96, 1.52, -14.2], "posEnd": [1.96, 1.52, -14.2], "gain": 0.4, "refDistM": 2.5, "rolloff": 0.85, "occlusionStart": 0.62, "occlusionEnd": 0.25, "lfeSend": 0.0, "reverbSend": 1.4 },
+        { "id": "fluorescent_ballast_hum_crackle", "category": "hospital", "description": "Ballast hum of ceiling fitting 2", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_035_corridor_fluorescent_hum.wav", "seamless": true, "startSec": 3.0, "endSec": 10.2, "posStart": [0.0, 2.95, -15.5], "posEnd": [0.0, 2.95, -15.5], "gain": 0.12, "refDistM": 2.0, "rolloff": 0.9, "occlusionStart": 0.15, "occlusionEnd": 0.0, "lfeSend": 0.0,
+          "layers": [
+            {"id": "crackle", "description": "Arc crackle on every sag of computeTubeFlicker(t, 2, 101)", "synthType": "ballast_flicker_crackle", "gain": 0.16}
+          ] },
+        { "id": "corridor_footsteps_glazed_tile", "category": "foley", "description": "Nurse walking away on glazed tile, one step every 0.78 s, stopping at the closed wing doors", "wavFile": "AUDIO/01_HUMAN/FOOTSTEPS/HUM_FS_008_nurse_soft_rubber_sole_tile.wav", "wavPool": ["AUDIO/01_HUMAN/FOOTSTEPS/HUM_FS_008_nurse_soft_rubber_sole_tile.wav", "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_007_nurse_footsteps_corridor_a.wav", "AUDIO/01_HUMAN/FOOTSTEPS/HUM_FS_008_nurse_soft_rubber_sole_tile.wav", "AUDIO/01_HUMAN/FOOTSTEPS/HUM_FS_007_leather_shoes_hospital_tile.wav"], "synthType": "footsteps", "clipSec": 0.3, "startSec": 1.8, "endSec": 9.4, "events": {"everySec": 0.78}, "posStart": [0.42, 0.18, -14.64], "posEnd": [0.42, 0.18, -20.72], "gain": 0.6, "refDistM": 3.5, "rolloff": 0.75, "occlusionStart": 0.35, "occlusionEnd": 0.1, "lfeSend": 0.05, "reverbSend": 1.6 },
+        { "id": "gurney_wheel_rattle_brake", "storyFlag": "gurneyMoves", "category": "foley", "description": "Trolley castors over the 600 mm tile joints", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_010_medical_trolley_rolling.wav", "seamless": true, "startSec": 4.6, "endSec": 7.6, "posStart": [-1.62, 0.16, -17.9], "posEnd": [-1.62, 0.16, -17.9], "gain": 0.35, "refDistM": 2.5, "rolloff": 0.85, "occlusionStart": 0.3, "occlusionEnd": 0.1, "lfeSend": 0.05, "reverbSend": 1.2, "gainKeysDb": [[4.6, -12], [5.4, 0], [6.8, 0], [7.6, -9]],
+          "layers": [
+            {"id": "bumps", "description": "Wheel bumps on the joints", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_034_stretchers_wheel_bump_tile.wav", "gain": 0.2, "gainKeysDb": [[4.6, -12], [5.4, 0], [6.8, 0], [7.6, -9]]},
+            {"id": "brake", "description": "Brake clicks shut", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_011_trolley_brake_click_lock.wav", "clipSec": 0.2, "startSec": 7.6, "endSec": 7.8, "events": {"at": [7.6]}, "gain": 0.35}
+          ] },
+        { "id": "wing_door_hinge_creak", "category": "foley", "description": "Hinge strain at the closed wing doors; no slam", "kind": "hits", "wavFile": "AUDIO/06_FOLEY/DOORS/FOL_DR_011_rusty_hinge_long_creak.wav", "clipSec": 1.45, "startSec": 8.2, "endSec": 9.7, "events": {"at": [8.2]}, "posStart": [0.0, 1.4, -27.9], "posEnd": [0.0, 1.4, -27.9], "gain": 0.5, "refDistM": 3.0, "rolloff": 0.7, "occlusionStart": 0.55, "occlusionEnd": 0.4, "lfeSend": 0.0, "reverbSend": 1.8, "rate": 0.98,
+          "layers": [
+            {"id": "wood", "description": "Frame taking the strain", "wavFile": "AUDIO/02_THRILLER/TENSION/THR_TN_002_uncertain_wood_creak.wav", "clipSec": 1.2, "events": {"at": [8.45]}, "gain": 0.12}
+          ] },
+        { "id": "ambulance_diesel_idle_occluded", "category": "city", "description": "Ambulance idling outside, closed off by the glass", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_033_ambulance_exterior_distant_idle.wav", "synthType": "engine_idle", "seamless": true, "startSec": 0.0, "endSec": 7.2, "posStart": [5.8, 1.0, 5.8], "posEnd": [5.8, 1.0, 5.8], "gain": 0.45, "refDistM": 3.5, "rolloff": 0.75, "occlusionStart": 0.18, "occlusionEnd": 0.88, "lfeSend": 0.45, "gainKeysDb": [[0, 0], [5.5, -3], [7.2, -24]] },
+        { "id": "distant_siren_tail_behind_glass", "category": "city", "description": "Two-tone siren dying away far behind the camera", "synthType": "siren_tail_occluded", "cc0Override": "DRIVE_CC0_AUDIO/ext_ambulance_siren_far.wav", "startSec": 0.4, "endSec": 5.8, "posStart": [14.0, 2.0, 22.0], "posEnd": [9.0, 2.0, 60.0], "gain": 0.5, "refDistM": 14.0, "rolloff": 0.7, "occlusionStart": 0.3, "occlusionEnd": 0.85, "lfeSend": 0.0, "reverbSend": 1.2 },
+        { "id": "portico_glazing_wind_resonance", "category": "weather", "description": "Wind across the entrance glazing, passing from the front to the sides", "wavFile": "AUDIO/04_ENVIRONMENT/WIND/ENV_WN_011_wind_across_window_frame.wav", "seamless": true, "spread": true, "startSec": 0.0, "endSec": 6.8, "gain": 0.2, "busKeys": [{"t": 0.0, "FL": 0.7, "FR": 0.7}, {"t": 4.6, "FL": 0.55, "FR": 0.55, "SL": 0.4, "SR": 0.4}, {"t": 5.8, "SL": 0.5, "SR": 0.5, "BL": 0.2, "BR": 0.2}], "gainKeysDb": [[0, 0], [4.6, 0], [5.8, -10], [6.8, -24]],
+          "layers": [
+            {"id": "whistle", "description": "Thin whistle at the mullions", "wavFile": "AUDIO/04_ENVIRONMENT/WIND/ENV_WN_010_wind_whistling_grille_rail.wav", "gain": 0.07, "gainKeysDb": [[0, 0], [4.6, 0], [5.8, -12], [6.8, -26]]}
+          ] },
+        { "id": "oppenheimer_tension_swell", "category": "score", "description": "Rising pressure from behind the camera to the closed doors, 4.2 s", "wavFile": "AUDIO/02_THRILLER/RISERS/THR_RS_004_sub_bass_creeping_rise.wav", "startSec": 6.0, "endSec": 10.2, "events": {"at": [6.0]}, "rate": 0.5238, "gain": 0.5, "busKeys": [{"t": 6.0, "BL": 0.7, "BR": 0.7}, {"t": 7.6, "BL": 0.35, "BR": 0.35, "SL": 0.6, "SR": 0.6}, {"t": 9.0, "SL": 0.4, "SR": 0.4, "FL": 0.6, "FR": 0.6}, {"t": 10.2, "FL": 0.35, "FR": 0.35, "FC": 0.6, "LFE": 0.6}],
+          "layers": [
+            {"id": "breath", "description": "Breath-like rise", "wavFile": "AUDIO/02_THRILLER/RISERS/THR_RS_001_slow_breath_tension_swell.wav", "events": {"at": [6.0]}, "rate": 0.5833, "gain": 0.25},
+            {"id": "air", "description": "Rush of air", "wavFile": "AUDIO/02_THRILLER/RISERS/THR_RS_010_wind_tunnel_tension_draw.wav", "events": {"at": [6.0]}, "rate": 0.6429, "gain": 0.18}
+          ] },
+        { "id": "HELD_SILENCE_BEAT", "category": "master_gate", "description": "tensionAutomation.silenceGate holds every speaker down; one faint thump survives it", "wavFile": "AUDIO/02_THRILLER/IMPACTS/THR_IM_004_sub_emotional_heartbeat_hit.wav", "postGate": true, "clipSec": 0.5, "startSec": 10.85, "endSec": 11.6, "events": {"at": [10.85]}, "gain": 0.05, "bus": {"LFE": 0.85, "FC": 0.35} },
+        { "id": "subtle_post_silence_cue_hook", "category": "hospital_story", "description": "Optional story beat behind the closed doors; off until the story is approved", "storyFlag": "postSilenceCue", "wavFile": "AUDIO/07_LOCATIONS/HOSPITAL/LOC_HS_029_off_screen_newborn_cry_far.wav", "clipSec": 0.6, "startSec": 11.4, "endSec": 12.0, "events": {"at": [11.4]}, "posStart": [0.0, 1.2, -28.0], "posEnd": [0.0, 1.2, -28.0], "gain": 0.2, "refDistM": 3.0, "rolloff": 0.65, "occlusionStart": 0.85, "occlusionEnd": 0.55, "lfeSend": 0.0 }
       ]
     },
     "surat_street_ambience": {

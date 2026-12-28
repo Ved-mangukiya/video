@@ -4,6 +4,7 @@
 ```bash
 bash scripts/audio/build_all.sh          # stems, recordings, cue sheet, every mix
 node scripts/audio/check_audio.mjs       # tests (add --full to render everything twice)
+node scripts/audio/check_audio.mjs --stage1   # hospital opening only, no finished mixes needed
 ```
 Needs node with `node_modules` installed, python3 and ffmpeg; no other packages. After that the Remotion compositions play their mix. Without it they stay silent and still render.
 
@@ -19,7 +20,7 @@ Needs node with `node_modules` installed, python3 and ffmpeg; no other packages.
 **Do not edit `AUDIO/scene_cues.json` by hand.** Change `build_cue_sheet.mjs`, or the scene, and rebuild. When a prop moves in the 3D code its sound follows on the next build.
 
 ### Cue fields
-`kind` is `hits` (timed one-shots), `loop` (a source with a place) or `bed` (surrounding ambience). `levelDb` is relative to a common reference loudness at `refDistM`, so levels can be compared between cues. `occlusion` is 0 (open) to 1 (behind a closed door). `sync` names the movement a hit is tied to; `ambient` means there is no visible action. `enabled: false` cues carry a `note` saying what has to appear in the scene first: the ambulance latch, hinges and ramp, the trolley and the umbrella.
+`kind` is `hits` (timed one-shots), `loop` (a source with a place), `bed` (surrounding ambience) or `bus` (sent straight to named speakers: `bus` holds eight gains over time). A stem called `synth:<name>` is a recipe in the engine, made at its own time in the scene. `levelDb` is relative to a common reference loudness at `refDistM`, so levels can be compared between cues. `occlusion` is 0 (open) to 1 (behind a closed door). `sync` names the movement a hit is tied to; `ambient` means there is no visible action. `enabled: false` cues carry a `note` saying what has to appear in the scene first: the ambulance latch, hinges and ramp, the trolley and the umbrella.
 
 ## Mixes
 | Mix | Composition | Stereo target |
@@ -44,13 +45,37 @@ To add one: read its licence on its own page, add it to the JSON with its hash, 
 
 Never commit WAV, MP3, M4A or FLAC files. All audio folders are covered by `.gitignore`.
 
+## Tense hospital opening (manifest schema 2.1)
+The 14 cues are designed once, under `stage01_hospital_opening` in `AUDIO/spatial_manifest.json`. The standalone renderer plays them as written. `build_cue_sheet.mjs` takes the same list for the film and the `hospital` mix, moves each cue onto its prop (monitor, gurney, wing doors, ambulance, ceiling fitting 2) and lets glass muffling follow the camera. A prop the scene does not have keeps its manifest position, and the builder prints a line saying so.
+
+- **Footsteps:** the feet in the picture win, until the silence starts at 10.2 s; the nurse walks on unheard. The 0.78 s steps in the manifest are only used by the standalone render.
+- **Gurney:** it is parked, so its rolling and brake cue is off (`storyFlags.gurneyMoves`).
+- **Monitor:** beeps are timed from `heartPhase` in `hospital/equipment.tsx`, the function that draws the trace.
+- **Flicker:** `compute_tube_flicker` gives the same numbers as `hospitalFlicker.ts`; a test compares them. The crackle plays only when brightness drops by more than 0.15. Change both files together.
+- **Ballast hum** is 100 Hz, twice the Indian mains frequency.
+- **Beats that speed up** (heartbeat 64 → 74 BPM over 0–10.2 s, monitor 68 → 78 BPM over 3.2–10.2 s): beat *n* falls where `t·b0/60 + t²·(b1−b0)/(120·D) = n`, with `t` from the start of the cue and `D` its length. Use this to flash the monitor in time.
+- **Held silence**, 10.20–11.60 s: `tensionAutomation.silenceGate` lowers everything, reverb included, to 0.015 with cosine ramps of 140 and 220 ms inside that window. The ventilation (`silenceFloorDbfs`) is set after mastering so the finished file rests at −42 dBFS. One faint thump plays at 10.85 s.
+- **Story flag:** `storyFlags.postSilenceCue` is `false`, so `subtle_post_silence_cue_hook` stays off until the story is approved.
+- **Licensed recordings:** a source with `cc0Override` uses that file from the folder in `DRIVE_AUDIO_CACHE_DIR` when it is a 48 kHz 16-bit WAV, otherwise its own stem or recipe.
+
+New manifest source fields: `layers`, `bus` / `busKeys`, `events` (`at`, `everySec`, or `bpmStart` + `bpmEnd`), `gainKeysDb`, `clipSec` (play only the start of a file), `seamless` (loop without the library's fade), `spread`, `wavPool`, `postGate`, `storyFlag`, `cc0Override`. Sequences written for 2.0 render exactly as before.
+
+## Street
+- **Traffic:** `traffic.ts` gives every moving vehicle its place at any time. Engine and tyres travel with it (Doppler included), and each axle knocks as it meets the speed breaker. Tyres change from dry to wet in the rain. Add a vehicle to `MOVERS` and it is heard.
+- **Rain:** the rain cues appear when the scene draws `Rainfall`, and get louder with its intensity: road, awnings, tarpaulin, cart, auto hood, car roof, trees, gutter grates. Every drop heard off the tarpaulin and the nearest balconies is one that `rain.tsx` lets fall, at the moment it lands.
+- **Air-conditioners** are instances inside a block of houses; the probe reads their places from `FacadeView`. The three nearest are heard.
+- **Tea stall, cart, trees, wires:** positions come from `worldLayout.ts`, not from this folder.
+
+A check fails when a prop, person or vehicle in the picture has neither a sound nor a place on the list of quiet things in `check_audio.mjs`.
+
 ## Story rules
-- The newborn is only heard from behind the closed maternity doors (occlusion 0.95 → 0.80). No childbirth on screen.
+- The newborn is not heard in the hospital opening for now (story flag above). When it returns it stays behind the closed maternity doors. No childbirth on screen.
+- `voiceoverStatus` is `DISABLED_AWAITING_CLIENT_SCRIPT`, and `LOC_HS_028` (a muted voice) is not used.
 - No voiceover and no words. Crowd and classroom sounds are wordless synthesis, so people who move their mouths have no voice.
 - The hospital's low drone and pulse are score, not props; they are labelled `(score)` in the cue sheet.
 
 ## Straight-line test sequences
-The original manifest still works for quick engine tests:
+The manifest also renders on its own, without the 3D scenes. The hospital comes out at −24 LUFS in 7.1 and −16 LUFS in stereo:
 ```bash
 python3 scripts/spatial_audio_71.py --sequence stage01_hospital_opening \
   --out-71 renders/audio/stage01_71.wav --downmix-stereo renders/audio/stage01_stereo.wav
