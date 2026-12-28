@@ -8,7 +8,7 @@ Everything is made in this repository, or is CC0, public domain or OFL. Download
 - **Vehicles (`src/surat/vehicles/`)**: auto-rickshaw, scooter, motorcycle, sedan and ambulance, each with a close-up and a far version. Sizes, sources and geometry counts: `src/surat/vehicles/DIMENSION_AUDIT.md`. Check with `node scripts/check_vehicles.mjs`.
 - **Street props (`src/surat/streetKit.ts`, `src/surat/StreetLife.tsx`)**: nine kinds of shop, vegetable cart, crates, water drum and pots, service poles, railings, washing, plants, air conditioners, pipes, litter.
 - **Characters (`src/humans/`, `src/lifeInMotion/characterSystem.tsx`)**: 16 people generated from MakeHuman's CC0 base mesh and shape targets into `src/humans/humanData.json` (2.5 MB). Rebuild with `python3 -I scripts/humans/build_humans.py <makehuman>/data src/humans/humanData.json`. No MakeHuman (AGPL) code is included; clothes, hair, skin and cloth simulation are original to this repo.
-- **Physics & Atmosphere (`src/lifeInMotion/physicsSystems.tsx`)**: `ClothCurtain`, `WetRoadPuddleLayer`, `RainAndDroplets`, `AmbientBird`, `CeilingFan`.
+- **Physics & Atmosphere (`src/lifeInMotion/physicsSystems.tsx`)**: `AmbientBird`, `CeilingFan`; curtains in `src/world/Curtain.tsx`, wet road in `src/world/MirrorSurface.tsx`, rain and drips in `src/surat/world/rain.tsx`.
 - **Spatial Audio Manifest (`AUDIO/spatial_manifest.json`)**: 7.1 world-space source definitions for Stage 01 & Surat street ambience.
 - **Bonus/Legacy 3D Props (`src/components/SceneProps3D.tsx`, `src/three/proceduralPBR.ts`)**: 12 museum-grade PBR props preserved for `WrapperScene3D` and `PropsShowcase3D`.
 - **SFX Catalog (`libraries/audio/sfxCatalog.json`)**: 510 procedural DSP SFX presets from repository base.
@@ -39,6 +39,8 @@ Fetch with `python3 -I scripts/textures/fetch_cc0.py` into `public/cc0/` (about 
 | `soil` | [Ground103](https://ambientcg.com/view?id=Ground103) |
 | `teak` | [Wood066](https://ambientcg.com/view?id=Wood066) |
 | `terrazzo` | [Terrazzo005](https://ambientcg.com/view?id=Terrazzo005) |
+
+Larger scans and sky pictures for Blender on Colab are listed in `config/cc0_assets_manifest.json`. `python3 -I scripts/fetch_cc0_assets.py --dry-run` shows what would be downloaded; on Colab the files go to the Google Drive cache. None of them is needed to render the Remotion scenes.
 
 ## Recordings (CC0 or public domain, Wikimedia Commons)
 Fourteen files, with page, author, licence and SHA-256 in `AUDIO/cc0_recordings.json`. Everything else in the mixes is synthesised. See `DOCUMENTATION/AUDIO_GUIDE.md`.

@@ -403,3 +403,50 @@ Repo, licence, automation, priority and limitation columns are for Prompt 4 to r
 - **Baseline time (`T_baseline_sec`)**, frame 30, full size, `--gl=swangle`, mean of three warm renders including browser start: **46.8 s portrait, 57.3 s landscape** (portrait 47.3 / 46.9 / 46.1; landscape 55.4 / 59.0 / 57.6).
 - **Pixel parity**, `scripts/compare_stills.mjs`: RMSE 0.000000 and largest difference 0/255 in both formats.
 - One landscape pixel differed by 9/255 at first. Three.js draws by material number, and the paving materials had moved later in that order. They are created first again, as before the split.
+
+## 13. Prompt 3 — Surat Street
+
+The street and hospital pictures are in one commit, because they were checked together; the sound has its own.
+
+Checked on an Intel Mac with software WebGL (`--gl=swangle`). Nothing here ran in the cloud or on a GPU.
+
+| Check | How | Result |
+| --- | --- | --- |
+| Overlaps, near misses, clearances | `node scripts/audit_street.mjs`: 360 frames, 11 people and the camera; 721-frame traffic loop | **PASS**. It first found 14 faults (a moving auto clipping a parked sedan by 5 cm, a scooter 35 cm from the lens); the layout was changed until none were left |
+| Wheels and feet on the ground | Same script | **PASS**. Wheels within 5.2 mm over 9,799 contacts; feet 0.0 mm |
+| No two similar people close together | Same script | **PASS** within 6 m |
+| Vehicles | `node scripts/check_vehicles.mjs` | **PASS** |
+| Types | `npx tsc --noEmit` | **PASS** |
+| No clock, random number or download while rendering | Search of `src/surat`, `src/world`, `src/humans`, `src/lifeInMotion` | **PASS** |
+| Render time at most 2.5 × the baseline | Frame 30, full size, against section 12 | **PASS**: portrait 50.9 s (1.09 ×), landscape 58.2 s (1.02 ×), measured before rain and deeper puddles were added; both are in the wet scene only |
+| At most 240 draw calls and 450,000 triangles in view | Counted by the QA cameras | **FAIL**: 76 to 576 calls and 0.45 to 2.96 million triangles in view, depending on the camera. People are 100,000 to 280,000 triangles each and were in the baseline too. Render time is what the limit protects, and that passes |
+| Rain film camera | Same script, 300 frames: clear of all traffic, never backwards, at most 2.6 m/s | **PASS** |
+| 19 fixed views | `SuratWorldQA-Portrait`, `SuratWorldQA-Landscape` at full size | **Partly viewed**: 14 of 19 are final and look right. The four shimmer frames and the puddle close-up were rendered again after the last rain fix and not viewed |
+
+**7,200 frames on 20 workers**, by the formula in the prompt: portrait 360 min, landscape 412 min. This uses the speed of this Mac, not of a cloud worker, so treat it as a rough size only.
+
+**Differences from the prompt**
+- Rooms behind windows are traced in the window's own shader instead of being built, which saves tens of thousands of objects.
+- `windowStreaks` and `roofDrips` work in the wet street. Snow, fire and destruction are switched off by type.
+- Camera moves with only two points used to back up before going forward, in the rain film and seven stages of the long film. Three.js reuses one scratch vector for both ends of such a spline. They are straight moves now, and the audit fails if a street camera backs up.
+- Hair colour used to be painted on everyone's left forearm, thumb and first finger, because those share a corner of the skin picture with the head. Fixed for all people.
+
+## 14. Prompt 3 — Hospital Opening
+
+| Check | How | Result |
+| --- | --- | --- |
+| Overlaps, aisle, camera | `node scripts/audit_hospital.mjs`: 360 frames | **PASS**. Aisle beside the gurney 3.40 m; hardest camera speed change 2.9 m/s² |
+| Only one light fails | Same script, and frames 127 to 130 compared | **PASS**. Light 3 of 5 drops from 0.94 to 0.42 on frames 128 and 129 and returns to 0.92 on 130; the others stay at 1 |
+| 10 fixed views | `HospitalWorldQA-Portrait`, `HospitalWorldQA-Landscape` at full size | **PASS** by eye: all 10 viewed |
+| Taste | Looked at every view | Doors stay closed; no birth, blood or gore; no emergency number, red cross or real name |
+| Sound | `node scripts/audio/check_audio.mjs` | **PASS**: 50 of 50, after a full rebuild. Not listened to |
+
+**Differences from the prompt, and why**
+- The ceiling step is at z −21.0, not −20.5, where it would cut a light fitting.
+- Doors are numbered 201 to 206, because the prompt's "102" is an emergency number in India.
+- The hospital name board is 6.4 m wide, not 9.2 m, so an upright frame shows all of it.
+- Nobody sits at reception. An empty desk is tenser and saves a person.
+- The corridor camera starts nearer the lobby, because the father would be out of frame from the prompt's position.
+- The flicker is checked on frames 127 to 130. In frames 64 to 67 its level only drifts between 0.94 and 0.98.
+
+**Not checked:** the other seven film stages after the camera fix, wet-street render time, shimmer between wet frames, the Blender hospital, the cloud render and the Colab GPU. See [NEXT_STEPS.md](NEXT_STEPS.md).

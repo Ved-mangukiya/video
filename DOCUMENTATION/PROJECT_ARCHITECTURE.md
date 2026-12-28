@@ -21,7 +21,15 @@ src/
 │   └── SceneProps3D.tsx                # 12 procedural PBR showcase props
 ├── surat/
 │   ├── suratTextures.ts                # Real-world Surat PBR maps, signs, foliage, skyline
-│   ├── world/                          # The street: road, footpath, buildings, shops, furniture, trees, skyline, lighting, layout
+│   ├── world/                          # The street, one file per job:
+│   │   ├── worldLayout.ts              #   every position and height (road, plots, trees, poles, parked vehicles, wind)
+│   │   ├── townBlocks.tsx, facadeKit.tsx, openings.tsx   # Houses, merged by street side; windows with a room traced behind the glass
+│   │   ├── road.tsx, footpath.tsx, groundMesh.ts, rain.tsx   # Ground, wet film, falling rain, drips
+│   │   ├── traffic.ts, Vehicles.tsx, chaiStall.tsx           # Moving and parked vehicles, tea stall
+│   │   ├── localizedSignage.ts, signSheet.ts   # Every word on every board (en, hi + gu) and how it is painted
+│   │   ├── materials.ts, worldConfig.ts        # Surface limits; weather presets; what a client version may change
+│   │   ├── collisionAudit.ts           #   used by scripts/audit_street.mjs and audit_hospital.mjs
+│   │   └── WorldQA.tsx                 #   fixed QA cameras: SuratWorldQA-Portrait / -Landscape
 │   ├── vehicles/                       # Five vehicles, shared parts, QA studio, size audit
 │   ├── SuratVehicles.tsx               # Re-exports the vehicles under their old names
 │   ├── streetKit.ts, StreetLife.tsx    # Shops, cart, washing, poles, litter, people
@@ -32,10 +40,12 @@ src/
 ├── lifeInMotion/
 │   ├── worldConstants.ts               # Shared 1m=1u scale, lighting moods, lens math, 8 stages
 │   ├── cameraRigs.ts                   # Catmull-Rom spline & FPV drone banking camera rig
-│   ├── physicsSystems.tsx              # ClothCurtain, WetRoadPuddleLayer, Rain, Bird, Fan
+│   ├── physicsSystems.tsx              # Birds and ceiling fan
 │   ├── characterSystem.tsx             # Unified 8-stage Protagonist3D ("Arjun") age system
 │   └── stages/
-│       ├── Stage01Hospital.tsx         # Tapi Memorial Hospital ext + corridor (no delivery room)
+│       ├── Stage01Hospital.tsx         # Tapi Memorial Hospital: porch, lobby, corridor, closed doors
+│       ├── hospital/                   # Its layout, shell, equipment, doors, lights, floor and QA cameras
+│       ├── hospitalFlicker.ts          # The one failing light, from frame numbers only
 │       └── LifeStages02To08.tsx        # Stages 02–08 modular interiors & courtyards
 └── compositions/
     ├── ALifeInMotion.tsx               # Master 8-stage film, Hospital, OldAge, Lineup, WetRain
@@ -50,6 +60,7 @@ scripts/
 ├── spatial_audio_71.py                 # Native 8ch 48kHz 7.1 WAV + stereo downmix renderer
 ├── sfx_synth.py                        # Legacy 510-preset SFX generator
 ├── audio_master.py                     # FFmpeg mastering helper
+├── audit_street.mjs, audit_hospital.mjs   # Overlaps, clearances, wheels and feet on the ground, look-alikes
 ├── check_vehicles.mjs                  # Vehicle sizes, geometry and tyre clearance, in seconds
 ├── render_local.sh                     # MP4 with sound where Remotion's encoder does not start
 ├── audio/, textures/                   # Sound mixes; CC0 surface downloads

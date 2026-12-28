@@ -1,3 +1,5 @@
+# CONTINUE HERE: Prompts 1 and 2 are done, Prompt 3 is almost done. Start with DOCUMENTATION/NEXT_STEPS.md (what is left) and DOCUMENTATION/WORK_DONE.md (what is finished).
+#
 # ACTIVE MASTER QUEUE — See `prompts/` (replaces the shorter queue below!)
 #   1. `prompts/01_audit_and_baseline.txt`      — Audit (Office GT 710 + Colab 96GB GPU + Drive), baseline QA & defect report
 #   2. `prompts/02_vehicles.txt`                — 1:1 authentic Surat vehicles (Three.js + Blender Cycles/GLB) incl. hero Ambulance
