@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cell, tiled } from './noise';
+import { scanMaps, type ScanName } from './scans';
 
 const h2 = (x: number, y: number, s: number) => cell(Math.floor(x), Math.floor(y), s);
 const tile = tiled;
@@ -85,8 +86,34 @@ const canvasTex = (data: Uint8ClampedArray, n: number, srgb: boolean) => {
   return t;
 };
 
-/** Seamless colour, normal and roughness maps, generated once and shared. */
+/** Photographed stand-in for each recipe: scan, tiles per recipe tile, how much of its own hue and contrast to keep. */
+const SCANS: Record<SurfaceName, { scan: ScanName; tiles: number; hue: number; contrast: number }> = {
+  terrazzo: { scan: 'terrazzo', tiles: 1, hue: 0.8, contrast: 0.8 },
+  ceramic: { scan: 'ceramic', tiles: 1, hue: 0.4, contrast: 1 },
+  plaster: { scan: 'smooth', tiles: 1, hue: 0.3, contrast: 1 },
+  asphalt: { scan: 'asphalt', tiles: 1.6, hue: 0.5, contrast: 1 },
+  teak: { scan: 'teak', tiles: 1, hue: 1, contrast: 1 },
+  darkwood: { scan: 'darkwood', tiles: 1, hue: 1, contrast: 1 },
+  planks: { scan: 'planks', tiles: 1, hue: 1, contrast: 1 },
+  grass: { scan: 'grass', tiles: 1, hue: 0.8, contrast: 1 },
+};
+const averages = new Map<SurfaceName, number[]>();
+const average = (name: SurfaceName) => {
+  let a = averages.get(name);
+  if (!a) {
+    a = [0, 0, 0];
+    const n = 48;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const t = RECIPES[name]((x + 0.5) / n, (y + 0.5) / n); for (let k = 0; k < 3; k++) a[k] += t[k] / (n * n); }
+    averages.set(name, a);
+  }
+  return a;
+};
+
+/** Seamless colour, normal and roughness maps: a photographed scan when downloaded, otherwise generated. Shared. */
 export const surface = (name: SurfaceName, repeat: [number, number], bump = 1, size = 512): SurfaceMaps => {
+  const { scan, tiles, ...look } = SCANS[name];
+  const photo = scanMaps(scan, [repeat[0] * tiles, repeat[1] * tiles], average(name), look);
+  if (photo) return photo;
   const key = [name, ...repeat, bump, size].join();
   const hit = cache.get(key);
   if (hit) return hit;

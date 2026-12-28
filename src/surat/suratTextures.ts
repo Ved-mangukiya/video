@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { hasScan, scanMaps, type ScanName } from '../world/scans';
 
 export interface SuratPBRSet {
   map: THREE.CanvasTexture;
-  normalMap: THREE.CanvasTexture;
-  roughnessMap: THREE.CanvasTexture;
+  normalMap: THREE.Texture;
+  roughnessMap: THREE.Texture;
 }
 
 export type SuratSurfacePreset =
@@ -123,11 +124,48 @@ let contactShadowCache: THREE.CanvasTexture | null = null;
  * Photorealistic architectural PBR textures tuned for restrained, natural,
  * Oppenheimer-inspired daylight cinematography in real-world Surat, Gujarat.
  */
-export function getSuratPBR(
+export function getSuratPBR(preset: SuratSurfacePreset, repeatX = 1, repeatY = 1, size = 256): SuratPBRSet {
+  const use = SCANS[preset];
+  if (use && hasScan(use.scan)) {
+    const [kx, ky] = use.tiles;
+    return scanMaps(use.scan, [repeatX * kx, repeatY * ky], presetAverage(preset), use)!;
+  }
+  return generatedPBR(preset, repeatX, repeatY, size);
+}
+
+/** Which photographed surface replaces each generated one, and how many of its tiles fit in one of ours. */
+const SCANS: Partial<Record<SuratSurfacePreset, { scan: ScanName; tiles: [number, number]; hue?: number; contrast?: number; turn?: boolean }>> = {
+  asphalt: { scan: 'asphalt', tiles: [1.6, 1.6] },
+  'paver-blocks': { scan: 'paver', tiles: [0.75, 0.75] },
+  'plaster-cream': { scan: 'oldplaster', tiles: [1, 1], hue: 0.7 },
+  'plaster-ochre': { scan: 'plaster', tiles: [1.4, 1.4], hue: 0.3 },
+  'plaster-sage': { scan: 'oldplaster', tiles: [1.2, 1.2], hue: 0.6 },
+  'plaster-sandstone': { scan: 'plaster', tiles: [1.4, 1.4], hue: 0.3 },
+  'raw-concrete': { scan: 'concrete', tiles: [1, 1], hue: 0.5 },
+  'brick-weathered': { scan: 'brick', tiles: [1, 1], hue: 1 },
+  'teak-wood': { scan: 'teak', tiles: [1, 1], hue: 1 },
+  'rolling-shutter': { scan: 'shutter', tiles: [1, 1], hue: 0.4 },
+  'mangalore-tiles': { scan: 'rooftile', tiles: [1, 1], hue: 0.8 },
+  'tree-bark': { scan: 'bark', tiles: [1, 1], hue: 0.7 },
+};
+const presetAverages = new Map<SuratSurfacePreset, number[]>();
+const presetAverage = (preset: SuratSurfacePreset): number[] => {
+  let a = presetAverages.get(preset);
+  if (!a) {
+    const c = (generatedPBR(preset, 1, 1, 64).map as THREE.CanvasTexture).image as HTMLCanvasElement;
+    const d = c.getContext('2d')!.getImageData(0, 0, 64, 64).data;
+    a = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) a[k] += d[i + k] / 255 / 4096;
+    presetAverages.set(preset, a);
+  }
+  return a;
+};
+
+function generatedPBR(
   preset: SuratSurfacePreset,
-  repeatX = 1,
-  repeatY = 1,
-  size = 256
+  repeatX: number,
+  repeatY: number,
+  size: number
 ): SuratPBRSet {
   const key = `${preset}:${repeatX}:${repeatY}:${size}`;
   const cached = pbrCache.get(key);

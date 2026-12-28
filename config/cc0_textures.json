@@ -1,0 +1,211 @@
+{
+  "source": "https://ambientcg.com",
+  "license": "CC0-1.0",
+  "resolution": "1K",
+  "textures": {
+    "asphalt": {
+      "asset": "Asphalt031",
+      "page": "https://ambientcg.com/view?id=Asphalt031",
+      "sha256": {
+        "ao": "bf8ac1621f095bc99e6456edc7f846ba4ee82f81292d2c74bdd19e3af29cd40b",
+        "color": "d8301ee35f486ba073bdd5fda3ea9ed7e40f768aa1def75c420bcc5c055e3534",
+        "normal": "8afb3f4090793dc9055b861220f5ada95fce232c02e3b3095e2bb10e8fc69775",
+        "rough": "b6211415277cad253d6d41330ac1b4b8b3edf631ac56561f7193670935e3d200"
+      }
+    },
+    "paver": {
+      "asset": "PavingStones071",
+      "page": "https://ambientcg.com/view?id=PavingStones071",
+      "sha256": {
+        "ao": "82e23e9820a562026c046779df00466afb68c8bc3bd8e0f5ef51deb08739363b",
+        "color": "d4d8b7406295f4ab2eb7257d3e09694997d2e4f6819f397e10bea72677a9181d",
+        "normal": "06db5548767922270a851706a1f0291449842e59e5fbf81077cc93cc2892ab46",
+        "rough": "5987dfa5a45cc0db1168996a3379c95470bea016960a61cb01fcf257ad7ded93"
+      }
+    },
+    "plaster": {
+      "asset": "PaintedPlaster017",
+      "page": "https://ambientcg.com/view?id=PaintedPlaster017",
+      "sha256": {
+        "color": "ed8a69a6437de9d41d2cf380f7e6a216232fc4754f256c3405985c857547ffef",
+        "normal": "1bef1887c10e1ce104be1a557e4dbd7634ef6d5ece6e3b4237dab2d0962f57fa",
+        "rough": "a83ecc2ba5b9d80bb9a27381f3389ccdb20c77ef6358b92f3d11455403d651d8"
+      }
+    },
+    "oldplaster": {
+      "asset": "PaintedPlaster015",
+      "page": "https://ambientcg.com/view?id=PaintedPlaster015",
+      "sha256": {
+        "ao": "bbe74a1814c302c8af62d2dca027a2d64135c39a50c3511ecdf76afabf5bbafa",
+        "color": "f6f3cbf0b8d65380d06784d26b2cc296414cbe7b5dda53dcd30ca56780633df1",
+        "normal": "49a70082a732d8cc810017c26564dc08c66bdeda427dd633abc75492a7a51147",
+        "rough": "6d0b480e2b5ea3edd50405a4b0df4b3bc0c6c585dc205e7adf2f81904214d45f"
+      }
+    },
+    "smooth": {
+      "asset": "Concrete034",
+      "page": "https://ambientcg.com/view?id=Concrete034",
+      "sha256": {
+        "color": "8ceb9186d990b31fce785e06fdc6974c160f1d27c43f6160266f164deba713aa",
+        "normal": "e509eb9dfa978e780fbebfd2acacc2ce158b5b7ced722ddc0759039dd51e18ca",
+        "rough": "a4a9e39857a19afd23a778e5abf44fcdf6bd7f93918f1cf6878b41933e553511"
+      }
+    },
+    "concrete": {
+      "asset": "Concrete042A",
+      "page": "https://ambientcg.com/view?id=Concrete042A",
+      "sha256": {
+        "ao": "8c941072f216dbb16e992e48589c9fab3d6767f7b6ef266841745765410a0ed2",
+        "color": "22986233ff2b78703bc6808a351cafea0da80bfb76a932675034722a356f691c",
+        "normal": "404bc2653f47bfde272792048091431998baa879599cc682b01903eecd18414f",
+        "rough": "1385698b5563f81492a66cc5d81e5f8f4f774b8b4dafc0906881d72f2e03a3f9"
+      }
+    },
+    "brick": {
+      "asset": "Bricks094",
+      "page": "https://ambientcg.com/view?id=Bricks094",
+      "sha256": {
+        "ao": "bbb0160473c67bd4a1972d0f46bd6b4dba70c86d98462e669918050057bd5f55",
+        "color": "b5f7845f993bd991617497f8870f419afb861788f5b4a1e1413379ab28dff90e",
+        "normal": "d6f5f9d999ad53d5be1ee500f573e17f723cb228f2d923298787364ea712615f",
+        "rough": "2bb8a8857a6667b54e0afaea961f1f7fc081c876bced161296408e0795e0f746"
+      }
+    },
+    "shutter": {
+      "asset": "CorrugatedSteel009",
+      "page": "https://ambientcg.com/view?id=CorrugatedSteel009",
+      "sha256": {
+        "ao": "5bbe0875736d2313bceafae6c807150697f32b9c8ebae3c541489b2365c6351a",
+        "color": "d873459d9752377688fd14e0e4f4b813fc787e66880ce7d06ada07831be048f0",
+        "normal": "0682a09b02db4bd964e0297126355e7d95ebfeb31aa9c8e9835297cdc46d396a",
+        "rough": "9af07f183450a11dc59bf2cb71e91e84f8a60e866724a54e6b86f8f2fdcebbae"
+      }
+    },
+    "rooftile": {
+      "asset": "RoofingTiles014A",
+      "page": "https://ambientcg.com/view?id=RoofingTiles014A",
+      "sha256": {
+        "ao": "03d68264378012f73db282060f3be7d24ec80c22df14663bf93a44716be54c39",
+        "color": "860a5c194a4e516afc24e836b21eb9eaf52c69a4d50b6a2a5418e363b88b40c5",
+        "normal": "39abc3b99b41e3446fd79fd81dffb86de1dff11aa7f5ea4138a0f390fa0003dc",
+        "rough": "8ab5118d1a1c06fbbff1ca27b24906aece0ad056c5c6d724e46ed3e4a17729ca"
+      }
+    },
+    "terrazzo": {
+      "asset": "Terrazzo005",
+      "page": "https://ambientcg.com/view?id=Terrazzo005",
+      "sha256": {
+        "color": "32e2ebb8685ecb4438d06f4d9d865d227c8765ccd98860b266f90ae7159ebdfb",
+        "normal": "49997c1be4826584f4a169a9f1986656a682bd2f432354f7d58ad061b4f1a258",
+        "rough": "196ce8dd1f9fdf558790f0612fe19e658c446d17c0f9d5305d9d08fb10526231"
+      }
+    },
+    "ceramic": {
+      "asset": "Tiles107",
+      "page": "https://ambientcg.com/view?id=Tiles107",
+      "sha256": {
+        "ao": "3fd5b3313cdf81cda2845fc19b50d99f63f92d67240a4535ae9dfe686fb1e76d",
+        "color": "09bc9cf6e08dc4a58df668df0f2cb30fea54eee48ece77263419222497a05d66",
+        "normal": "9056b78a5e9d6021d54783a4674caadc0647abf43d6ef056d61afea0c31a0915",
+        "rough": "24b5813de52fc167c6dcefcaf45ee1097c3323f10c3196a547df0ac9cd6b7fbd"
+      }
+    },
+    "teak": {
+      "asset": "Wood066",
+      "page": "https://ambientcg.com/view?id=Wood066",
+      "sha256": {
+        "color": "e8b483629421fb725668ef2128e21fa68753fbd40bc25a9c4e871018c014a73d",
+        "normal": "74020c59d268591b8b1afa5f3767fafd73ff7c30c3b2f7a1ddd844f5631d9d94",
+        "rough": "e067f2084e8288290585778bca5f4d58b535e197aa9e7a554bc48ffd3c243a31"
+      }
+    },
+    "darkwood": {
+      "asset": "Wood051",
+      "page": "https://ambientcg.com/view?id=Wood051",
+      "sha256": {
+        "color": "f3c6c5456457e8d05c1fee4d2f186f41d0aea2b8a06859b69ce2934e11aa8798",
+        "normal": "9078dc50c43b55831ae322460fc96b62df68c7a148400bd7755ab2788fec1708",
+        "rough": "b5736b940d721b49922cb14eebd52fd34f134b7ef99331ecf28565ce40358098"
+      }
+    },
+    "planks": {
+      "asset": "WoodFloor040",
+      "page": "https://ambientcg.com/view?id=WoodFloor040",
+      "sha256": {
+        "ao": "9ddff33f0a7cd2a247a5229aee8f2596ac441a91a9a7986f117674c62708e67a",
+        "color": "2bf98c767ef184c0dbe0666f6a6bfdd22c637cc2816070dcb701d916cc9bcee9",
+        "normal": "90d3b4ef0328f6cabf16b40eacc4fa7a03764f14a4b474da057d0ce23e6722c2",
+        "rough": "2a396afced041d372218eaa881ba3157b9105f035826b22cf63cf2b65d82c081"
+      }
+    },
+    "bark": {
+      "asset": "Bark012",
+      "page": "https://ambientcg.com/view?id=Bark012",
+      "sha256": {
+        "ao": "4f695890ad517325cc00659e6e66fa9388ee6470d525b78476c643d6c4c1e3b7",
+        "color": "772d7a35b1d93bce6de7ad8adeabfb6cc126ba52d07b7c9103ed9a7e65dac577",
+        "normal": "516a7c92605277d05c7fcdc8fb468572ccdba10a661da1212a10c57977d449b6",
+        "rough": "65bba089b8b7589e0dd6107fe418faaaa2ededcd610de4f9c9897bde763356a9"
+      }
+    },
+    "grass": {
+      "asset": "Grass004",
+      "page": "https://ambientcg.com/view?id=Grass004",
+      "sha256": {
+        "ao": "04dde15209751196f5d0fc84507e6e2fbd7876a766ba3ab158e061dd9b756b95",
+        "color": "9e1c60da44b34a9738b1256ba827541f097dc583521b1d281e61b5f4b4217bc5",
+        "normal": "8014a81d896a5c589b60612a769bc39eb1213e48d96f6146f485ea36e9e9610f",
+        "rough": "706580983860f942e141acdd68c4128dd683be50fcc5d85b7c67a9a3a8c7bac0"
+      }
+    },
+    "soil": {
+      "asset": "Ground103",
+      "page": "https://ambientcg.com/view?id=Ground103",
+      "sha256": {
+        "ao": "65d0133735424d6fa95c75ab609220c61a24c7e98181eaf11a2681b8fa6f1407",
+        "color": "22650b378d43e7f62bf32c23aebf39a735c5e978ac27fac39827e142e6bd9ddf",
+        "normal": "bacada95d04b753497e2ce3d76513f6276ae65ab9e71c49cdd18c1bb2328009f",
+        "rough": "09ba24fddb8241670d053a22e62ae6f304c2d0b9c21f6d75e06cf3a26b0795fb"
+      }
+    },
+    "canvas": {
+      "asset": "Fabric030",
+      "page": "https://ambientcg.com/view?id=Fabric030",
+      "sha256": {
+        "ao": "c0f6be3cc6141868a44204dac5dc4a4f890ea585c0938bf9c06b7bf7ef99f802",
+        "color": "6388762708722de48cdbdfb4878b9ae6d8012de5948d564006067b629f0b84ef",
+        "normal": "c9a8f4ff15527af0b226b8a8840405f944c45a32c2e4462864d3b0136827e6e2",
+        "rough": "221bf708cb614b01ae83b856376fa79fff22dc249d8a397ab0f89dd3b7fe6da6"
+      }
+    },
+    "leather": {
+      "asset": "Leather037",
+      "page": "https://ambientcg.com/view?id=Leather037",
+      "sha256": {
+        "color": "e1033ea8a95a313bdd80ea52aa04b1eee9a8934f1c695430408dacfc8636cc1a",
+        "normal": "b0684254670e067d88fa89d04b1dabb832e4652246c7e3878604c713eecd50f7",
+        "rough": "b67300743ff88fe4aafd0d303997d9acaa7f2f730262a3079814d5b673721e46"
+      }
+    },
+    "rust": {
+      "asset": "Rust009",
+      "page": "https://ambientcg.com/view?id=Rust009",
+      "sha256": {
+        "ao": "baa1e5157eafd341df13411c205536f2b4e04c86de8b9ebfa6c2e436dbf7f23e",
+        "color": "1fbd905b7256bd4909b4eee8cb0ae230866ad7582da1806bb052ff6de8b11a73",
+        "normal": "81a273e04d71442668fbdb7c635e67c0d3b9baa5c69f80c82e988e147fddc73f",
+        "rough": "5921eccf68bfa42c1b507ef7b9b5ee33e95b2637afd3425f392803c5711465d0"
+      }
+    },
+    "oldpaint": {
+      "asset": "PaintedMetal006",
+      "page": "https://ambientcg.com/view?id=PaintedMetal006",
+      "sha256": {
+        "ao": "3045de18946eaacbe2c39baa04d573c53148c24e0e23e900fdeb6d9bd2692052",
+        "color": "e9d43d47042bdd345d2be639d710459ce15cd75df6f1c0ea08f83f4642ca1551",
+        "normal": "77e6ba049603cb8ff76729fe673f93a51f65a31670d20273a0e2fd89414a7e21",
+        "rough": "e675cee3f01e427f5a122f49414eb5e3e151e6c7a6549b4b9c4b50c0bbcf555c"
+      }
+    }
+  }
+}

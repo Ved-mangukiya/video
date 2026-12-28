@@ -12,3 +12,7 @@ __pycache__/
 *.pyc
 AUDIO/0[1-9]_*/**/*.wav
 AUDIO/1[0-1]_*/**/*.wav
+public/cc0/
+# Audio: downloaded recordings, mixes and stems are rebuilt with scripts/audio/build_all.sh
+AUDIO/00_CC0_CACHE/
+public/audio/
