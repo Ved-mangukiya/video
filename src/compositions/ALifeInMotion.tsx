@@ -13,6 +13,7 @@ import {
   Stage08OldAge,
 } from '../lifeInMotion/stages/LifeStages02To08';
 import type { SignLocale } from '../lifeInMotion/signage';
+import { SceneAudio } from '../audio/SceneAudio';
 import { lensMmToFovDeg, LIFE_STAGES } from '../lifeInMotion/worldConstants';
 import { SuratEnvironment } from '../surat/SuratEnvironment';
 import { AmbientBird, RainAndDroplets } from '../lifeInMotion/physicsSystems';
@@ -78,6 +79,7 @@ export const Stage01HospitalFilm: React.FC<{ locale?: SignLocale }> = ({ locale 
         />
         <Stage01Hospital time={t} locale={locale} />
       </CinemaCanvas>
+      <SceneAudio mix="hospital" />
       <SubtleStageCaption label="I · Birth" sub="Tapi Memorial Hospital, Surat" durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );
@@ -103,6 +105,7 @@ export const Stage08OldAgeFilm: React.FC = () => {
         />
         <Stage08OldAge time={t} />
       </CinemaCanvas>
+      <SceneAudio mix="old-age" />
       <SubtleStageCaption label="VIII · Old Age" sub="Evening Light · Surat" durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );
@@ -141,6 +144,7 @@ export const ALifeInMotionFilm: React.FC<{ locale?: SignLocale }> = ({ locale })
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#1A1815' }}>
+      <SceneAudio mix="a-life-in-motion" />
       {LIFE_STAGES.map((stage, idx) => {
         const durFrames = Math.round(stage.durationSec * fps);
         const from = cursor;
@@ -240,7 +244,7 @@ export const CharacterLineup3D: React.FC = () => {
 };
 
 /** Rainy Wet-Road Surat Boulevard Proof (Cambered road, Fresnel puddles, gravity rain & birds) */
-export const SuratWetRain3D: React.FC = () => {
+export const SuratWetRain3D: React.FC<{ locale?: 'en' | 'hi' }> = ({ locale = 'en' }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
@@ -257,11 +261,12 @@ export const SuratWetRain3D: React.FC = () => {
             { position: [0.4, 1.45, -1.8], lookAt: [-1.6, 1.45, -22.0] },
           ]}
         />
-        <SuratEnvironment time={t} wet />
+        <SuratEnvironment time={t} wet locale={locale} />
         <RainAndDroplets time={t} centerZ={-10} />
         <AmbientBird position={[2.8, 5.2, -11.0 + t * 1.4]} rotationY={-0.35} mode="flying" time={t} />
         <AmbientBird position={[1.6, 5.7, -12.5 + t * 1.5]} rotationY={-0.35} mode="flying" time={t} phase={1.2} />
       </CinemaCanvas>
+      <SceneAudio mix="street-rain" />
       <SubtleStageCaption label="Monsoon Surat — Wet Road & Rain" sub="Ghod Dod Road, Surat" durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );

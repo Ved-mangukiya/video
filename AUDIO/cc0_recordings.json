@@ -1,0 +1,387 @@
+{
+ "about": "Real recordings used in place of synthesis. Every file page on Wikimedia Commons was read and carries a CC0 or author public-domain dedication; no attribution is required, authors are listed as a courtesy. Fetched into AUDIO/00_CC0_CACHE/ (gitignored) by scripts/audio/fetch_cc0_audio.py.",
+ "files": {
+  "Crying_newborn_baby.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Crying_newborn_baby.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Crying_newborn_baby.ogg",
+   "author": "the_yura",
+   "license": "CC0 1.0",
+   "licenseTemplate": "cc-zero",
+   "sha256": "f32ddad349ed2a94621ed5dae8863a97f94f8f55cc75e9f18c58de0bfbc1d036",
+   "bytes": 510174
+  },
+  "Clock_ticking.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Clock_ticking.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Clock_ticking.ogg",
+   "author": "natalie",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-author",
+   "sha256": "5385f326ecfd7b5d11f18d3c14ab835f24ae9324b7cd1c12bb0fcaff1e997467",
+   "bytes": 504069
+  },
+  "Old_school_bell_5.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Old_school_bell_5.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Old_school_bell_5.ogg",
+   "author": "ezwa",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-author",
+   "sha256": "3bed618ae9cfe0b7d3a63bd765284ae32669c51e6c590445c7755ed60e08c43c",
+   "bytes": 131724
+  },
+  "House_Sparrow.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:House_Sparrow.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/House_Sparrow.ogg",
+   "author": "Gypsypkd",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-self",
+   "sha256": "74be92d234318a9d164b5a07b93e5a6a70220484b02684b776c94288ff73ab50",
+   "bytes": 225742
+  },
+  "Redvented_Bulbul.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Redvented_Bulbul.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Redvented_Bulbul.ogg",
+   "author": "Gypsypkd",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-self",
+   "sha256": "9a7cc30c479eb3bbb1e5092cad91078fed9c36b6022254d6179cfe1fb0a46f9d",
+   "bytes": 206701
+  },
+  "Rain_on_a_veranda_and_t.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Rain_on_a_veranda_and_t.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Rain_on_a_veranda_and_t.ogg",
+   "author": "ezwa",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-author",
+   "sha256": "b4e11d463d1bc4675937a3fd927f9171599bf1474e10c03afffd7e42162c9b40",
+   "bytes": 395253
+  },
+  "Rain.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Rain.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Rain.ogg",
+   "author": "ジダネ",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-self",
+   "sha256": "c34d12243125c28f09426c076019f8321b602347a8564c38be771cb997c1a152",
+   "bytes": 198913
+  },
+  "Tonitrus.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Tonitrus.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Tonitrus.ogg",
+   "author": "Mysid",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-self",
+   "sha256": "75c4d3911eedd1370db6aa30c90aee9e2eee3d18b429862eee6db221bcd0f421",
+   "bytes": 394881
+  },
+  "Gutter.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Gutter.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Gutter.ogg",
+   "author": "aldor",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-author",
+   "sha256": "1a072b2ad75421e7bfa7259b7e828df8eba104d0d8980beafaaddc358133ed76",
+   "bytes": 2905623
+  },
+  "Binging_glass.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Binging_glass.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Binging_glass.ogg",
+   "author": "hugh",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-author",
+   "sha256": "8b1fc42dfd9c2e4ffc7f1603b90dd630e5d44cdd0f3a6c93a1814f5be8b7ace3",
+   "bytes": 922396
+  },
+  "Cutlery_on_table.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Cutlery_on_table.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Cutlery_on_table.ogg",
+   "author": "thore",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-author",
+   "sha256": "3cc89fb02a39c7aacb0f5384afdc16d9ffe5d8c571211bdc37f2f3b023981836",
+   "bytes": 146364
+  },
+  "Boiling_lentils.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Boiling_lentils.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Boiling_lentils.ogg",
+   "author": "hugh",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-author",
+   "sha256": "410523b376181ad111e740d505ef1ae502730bfb19628928fdf99ef9802aecb8",
+   "bytes": 306498
+  },
+  "Creaky_wooden_swivel_chair.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Creaky_wooden_swivel_chair.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Creaky_wooden_swivel_chair.ogg",
+   "author": "chocoholic",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-author",
+   "sha256": "4593efa9c75a66a66771a5ea4c8b706940cd43d653923cd342de48755b50d54a",
+   "bytes": 90505
+  },
+  "Squeaky_door_hinge.ogg": {
+   "page": "https://commons.wikimedia.org/wiki/File:Squeaky_door_hinge.ogg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Squeaky_door_hinge.ogg",
+   "author": "MKFI",
+   "license": "Public domain (dedicated by the author)",
+   "licenseTemplate": "PD-self",
+   "sha256": "7263bddb13deb0d03b04ffd6cb07d9ba1edb1066354c3ee8d0bf7f32917684f3",
+   "bytes": 129364
+  }
+ },
+ "clips": [
+  {
+   "stem": "CLOCK_TICK",
+   "file": "Clock_ticking.ogg",
+   "startSec": 3.118,
+   "durationSec": 0.17,
+   "highpassHz": 700,
+   "fadeInSec": 0.001,
+   "fadeOutSec": 0.05,
+   "peak": 0.7
+  },
+  {
+   "stem": "CLOCK_TOCK",
+   "file": "Clock_ticking.ogg",
+   "startSec": 4.113,
+   "durationSec": 0.17,
+   "highpassHz": 700,
+   "fadeInSec": 0.001,
+   "fadeOutSec": 0.05,
+   "peak": 0.7
+  },
+  {
+   "stem": "SPARROW_A",
+   "file": "House_Sparrow.ogg",
+   "startSec": 4.33,
+   "durationSec": 1.55,
+   "highpassHz": 1400,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.12,
+   "peak": 0.7
+  },
+  {
+   "stem": "SPARROW_B",
+   "file": "House_Sparrow.ogg",
+   "startSec": 7.95,
+   "durationSec": 1.35,
+   "highpassHz": 1400,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.12,
+   "peak": 0.7
+  },
+  {
+   "stem": "SPARROW_C",
+   "file": "House_Sparrow.ogg",
+   "startSec": 12.5,
+   "durationSec": 1.0,
+   "highpassHz": 1400,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.12,
+   "peak": 0.7
+  },
+  {
+   "stem": "BULBUL_A",
+   "file": "Redvented_Bulbul.ogg",
+   "startSec": 4.0,
+   "durationSec": 1.15,
+   "highpassHz": 900,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.15,
+   "peak": 0.7
+  },
+  {
+   "stem": "BULBUL_B",
+   "file": "Redvented_Bulbul.ogg",
+   "startSec": 8.02,
+   "durationSec": 1.6,
+   "highpassHz": 900,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.15,
+   "peak": 0.7
+  },
+  {
+   "stem": "BULBUL_C",
+   "file": "Redvented_Bulbul.ogg",
+   "startSec": 10.29,
+   "durationSec": 1.0,
+   "highpassHz": 900,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.15,
+   "peak": 0.7
+  },
+  {
+   "stem": "GLASS_CLINK_A",
+   "file": "Binging_glass.ogg",
+   "startSec": 10.796,
+   "durationSec": 0.9,
+   "highpassHz": 300,
+   "fadeInSec": 0.001,
+   "fadeOutSec": 0.3,
+   "peak": 0.7
+  },
+  {
+   "stem": "GLASS_CLINK_B",
+   "file": "Binging_glass.ogg",
+   "startSec": 12.799,
+   "durationSec": 0.9,
+   "highpassHz": 300,
+   "fadeInSec": 0.001,
+   "fadeOutSec": 0.3,
+   "peak": 0.7
+  },
+  {
+   "stem": "GLASS_CLINK_C",
+   "file": "Binging_glass.ogg",
+   "startSec": 14.7335,
+   "durationSec": 0.9,
+   "highpassHz": 300,
+   "fadeInSec": 0.001,
+   "fadeOutSec": 0.3,
+   "peak": 0.7
+  },
+  {
+   "stem": "WOOD_CREAK_A",
+   "file": "Creaky_wooden_swivel_chair.ogg",
+   "startSec": 2.835,
+   "durationSec": 0.6,
+   "highpassHz": 250,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.12,
+   "peak": 0.7
+  },
+  {
+   "stem": "WOOD_CREAK_B",
+   "file": "Creaky_wooden_swivel_chair.ogg",
+   "startSec": 4.012,
+   "durationSec": 0.9,
+   "highpassHz": 250,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.12,
+   "peak": 0.7
+  },
+  {
+   "stem": "WOOD_CREAK_C",
+   "file": "Creaky_wooden_swivel_chair.ogg",
+   "startSec": 0.79,
+   "durationSec": 0.5,
+   "highpassHz": 250,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.12,
+   "peak": 0.7
+  },
+  {
+   "stem": "SCHOOL_BELL",
+   "file": "Old_school_bell_5.ogg",
+   "startSec": 1.294,
+   "durationSec": 5.0,
+   "highpassHz": 700,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 1.2,
+   "peak": 0.7
+  },
+  {
+   "stem": "THUNDER_A",
+   "file": "Tonitrus.ogg",
+   "startSec": 12.5,
+   "durationSec": 7.0,
+   "highpassHz": 25,
+   "fadeInSec": 0.35,
+   "fadeOutSec": 2.6,
+   "peak": 0.7
+  },
+  {
+   "stem": "THUNDER_B",
+   "file": "Tonitrus.ogg",
+   "startSec": 0.9,
+   "durationSec": 7.0,
+   "highpassHz": 25,
+   "fadeInSec": 0.35,
+   "fadeOutSec": 2.6,
+   "peak": 0.7
+  },
+  {
+   "stem": "THUNDER_C",
+   "file": "Tonitrus.ogg",
+   "startSec": 22.6,
+   "durationSec": 7.0,
+   "highpassHz": 25,
+   "fadeInSec": 0.35,
+   "fadeOutSec": 2.6,
+   "peak": 0.7
+  },
+  {
+   "stem": "RAIN_ROAD",
+   "file": "Rain.ogg",
+   "startSec": 3.6,
+   "durationSec": 6.6,
+   "highpassHz": 60,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.05,
+   "peak": 0.7,
+   "loopFoldSec": 0.5
+  },
+  {
+   "stem": "RAIN_ROOF",
+   "file": "Rain_on_a_veranda_and_t.ogg",
+   "startSec": 0.5,
+   "durationSec": 12.0,
+   "highpassHz": 70,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.05,
+   "peak": 0.7,
+   "loopFoldSec": 0.8
+  },
+  {
+   "stem": "GUTTER",
+   "file": "Gutter.ogg",
+   "startSec": 42.0,
+   "durationSec": 10.0,
+   "highpassHz": 90,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.05,
+   "peak": 0.7,
+   "loopFoldSec": 0.6
+  },
+  {
+   "stem": "KETTLE",
+   "file": "Boiling_lentils.ogg",
+   "startSec": 1.4,
+   "durationSec": 7.6,
+   "highpassHz": 120,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.05,
+   "peak": 0.7,
+   "loopFoldSec": 0.5
+  },
+  {
+   "stem": "NEWBORN_CRY",
+   "file": "Crying_newborn_baby.ogg",
+   "startSec": 12.86,
+   "durationSec": 9.6,
+   "highpassHz": 280,
+   "fadeInSec": 0.03,
+   "fadeOutSec": 0.3,
+   "peak": 0.7
+  },
+  {
+   "stem": "HINGE_CREAK",
+   "file": "Squeaky_door_hinge.ogg",
+   "startSec": 1.95,
+   "durationSec": 3.2,
+   "highpassHz": 200,
+   "fadeInSec": 0.004,
+   "fadeOutSec": 0.2,
+   "peak": 0.7
+  },
+  {
+   "stem": "KITCHEN_FAR",
+   "file": "Cutlery_on_table.ogg",
+   "startSec": 0.15,
+   "durationSec": 4.55,
+   "highpassHz": 250,
+   "fadeInSec": 0.02,
+   "fadeOutSec": 0.2,
+   "peak": 0.7
+  }
+ ]
+}

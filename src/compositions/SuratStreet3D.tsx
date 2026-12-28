@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CinemaCanvas } from '../world/CinemaCanvas';
 import { CameraRig } from '../components/SceneEnvironment3D';
+import { SceneAudio } from '../audio/SceneAudio';
 import { SuratEnvironment } from '../surat/SuratEnvironment';
 import { VideoCompositionProps } from '../types';
 
@@ -11,7 +12,7 @@ import { VideoCompositionProps } from '../types';
  * architecture, realistic vehicles, MakeHuman-based clothed people, and
  * stately 36mm eye-level dolly cinematography.
  */
-export const SuratStreet3D: React.FC<VideoCompositionProps> = ({ orientation }) => {
+export const SuratStreet3D: React.FC<VideoCompositionProps> = ({ orientation, locale }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const isPortrait = orientation === 'portrait';
@@ -35,9 +36,10 @@ export const SuratStreet3D: React.FC<VideoCompositionProps> = ({ orientation }) 
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#CFC2AE' }}>
+      <SceneAudio mix={isPortrait ? 'street-portrait' : 'street'} />
       <CinemaCanvas fov={isPortrait ? 48 : 38}>
         <CameraRig position={[camX, camY, camZ]} lookAt={[lookX, lookY, lookZ]} />
-        <SuratEnvironment time={t} />
+        <SuratEnvironment time={t} locale={locale} />
       </CinemaCanvas>
     </AbsoluteFill>
   );

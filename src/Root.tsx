@@ -12,6 +12,7 @@ import { DiagnosticTimeline2D } from './compositions/DiagnosticTimeline2D';
 import { PropsShowcase3D } from './compositions/PropsShowcase3D';
 import { SuratStreet3D } from './compositions/SuratStreet3D';
 import { WrapperScene3D } from './compositions/WrapperScene3D';
+import { VehiclesQA, type VehiclesQAProps } from './surat/vehicles/VehiclesQA';
 import { StudioConfig, VideoCompositionProps } from './types';
 
 const typedConfig = studioConfig as StudioConfig;
@@ -31,8 +32,12 @@ export const RemotionRoot: React.FC = () => {
     config: typedConfig,
   };
 
+  const vehicleQA: VehiclesQAProps = { vehicleFilter: 'all', detail: 'hero', dustAmount: 0.25, wetness: 0, locale: 'en' };
+
   return (
     <>
+      <Composition id="VehiclesQA-Landscape" component={VehiclesQA} durationInFrames={40} fps={30} width={1920} height={1080} defaultProps={vehicleQA} />
+      <Composition id="VehiclesQA-Portrait" component={VehiclesQA} durationInFrames={40} fps={30} width={1080} height={1920} defaultProps={vehicleQA} />
       <Composition
         id="WrapperScene3D-Portrait"
         component={WrapperScene3D}
@@ -86,6 +91,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="SuratStreet3D-WetRain-Landscape"
         component={SuratWetRain3D}
+        defaultProps={{ locale: 'en' as const }}
         durationInFrames={10 * fps}
         fps={fps}
         width={1920}
