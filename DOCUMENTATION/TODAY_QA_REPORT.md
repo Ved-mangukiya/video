@@ -394,3 +394,12 @@ Repo, licence, automation, priority and limitation columns are for Prompt 4 to r
 - Motion between frames (sliding feet, camera feel, curtain and bird movement): judged from stills and code, not full playback.
 - CI workflow: read, not run.
 - Not read line by line: parts of `SceneEnvironment3D.tsx`, `SceneProps3D.tsx`, `proceduralPBR.ts` and `build_sound_library_540.py` (searched and sampled); four supplementary skills (skimmed: `lightweight-3d-effects`, `blender-web-pipeline`, `substance-3d-texturing`, `impeccable`).
+
+---
+
+## 12. Prompt 3 — World Split Parity (Commit 1)
+
+- `src/surat/SuratEnvironment.tsx` (751 lines) is now `src/surat/world/`. The old file only re-exports it.
+- **Baseline time (`T_baseline_sec`)**, frame 30, full size, `--gl=swangle`, mean of three warm renders including browser start: **46.8 s portrait, 57.3 s landscape** (portrait 47.3 / 46.9 / 46.1; landscape 55.4 / 59.0 / 57.6).
+- **Pixel parity**, `scripts/compare_stills.mjs`: RMSE 0.000000 and largest difference 0/255 in both formats.
+- One landscape pixel differed by 9/255 at first. Three.js draws by material number, and the paving materials had moved later in that order. They are created first again, as before the split.

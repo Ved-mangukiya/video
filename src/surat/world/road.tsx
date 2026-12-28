@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { MirrorSurface } from '../world/MirrorSurface';
-import { surface, weathered } from '../world/surfaces';
-import { SURAT_STREET_METRICS } from '../lifeInMotion/worldConstants';
+import { AgedMaterial } from '../../world/AgedMaterial';
+import { MirrorSurface } from '../../world/MirrorSurface';
+import { surface, weathered } from '../../world/surfaces';
+import { SURAT_STREET_METRICS } from '../../lifeInMotion/worldConstants';
 
 const LENGTH = 145, CENTRE_Z = -50;
 
@@ -64,3 +65,23 @@ export const SuratRoad: React.FC<{ isWet?: boolean; time: number }> = ({ isWet =
     </group>
   );
 };
+
+/** Raised concrete median past the intersection. */
+export const RoadMedian: React.FC = () => (
+  <mesh position={[0, 0.08, -42]} castShadow receiveShadow>
+    <boxGeometry args={[0.42, 0.16, 62]} />
+    <AgedMaterial color="#9E968B" roughness={0.92} />
+  </mesh>
+);
+
+/** Cast-iron gutter drain grates along the west kerb. */
+export const DrainGrates: React.FC = () => (
+  <>
+    {[-1.5, -14.5, -28.0].map((gz) => (
+      <mesh key={gz} rotation={[-Math.PI / 2, 0, 0]} position={[-4.25, 0.006, gz]}>
+        <planeGeometry args={[0.42, 0.72]} />
+        <meshStandardMaterial color="#323335" metalness={0.65} roughness={0.68} />
+      </mesh>
+    ))}
+  </>
+);

@@ -21,11 +21,11 @@ src/
 │   └── SceneProps3D.tsx                # 12 procedural PBR showcase props
 ├── surat/
 │   ├── suratTextures.ts                # Real-world Surat PBR maps, signs, foliage, skyline
-│   ├── SuratRoad.tsx                   # Cambered road, patches, manholes, speed breaker, puddles
+│   ├── world/                          # The street: road, footpath, buildings, shops, furniture, trees, skyline, lighting, layout
 │   ├── vehicles/                       # Five vehicles, shared parts, QA studio, size audit
 │   ├── SuratVehicles.tsx               # Re-exports the vehicles under their old names
 │   ├── streetKit.ts, StreetLife.tsx    # Shops, cart, washing, poles, litter, people
-│   └── SuratEnvironment.tsx            # Complete Ghod Dod / Kshetrapal Sheri film set
+│   └── SuratEnvironment.tsx            # Re-exports ./world for older imports
 ├── humans/                             # MakeHuman CC0 people, clothing, hair, poses
 ├── world/                              # Sky, sun, surfaces, scans, interiors, trees, curtains, neighbours
 ├── audio/SceneAudio.tsx                # Plays the mix of a composition when it exists

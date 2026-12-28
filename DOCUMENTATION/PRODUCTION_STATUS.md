@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Existing QA Replay Studio (`WrapperScene3D`, `DiagnosticTimeline2D`, `PropsShowcase3D`) | **Implemented & Tested** | Upgraded PBR & CameraRig; 1080p stills visually verified |
 | Real-World Surat Street (`SuratStreet3D`, `SuratEnvironment`) | **Implemented & Tested** | Open shops, vegetable cart, washing, parked vehicles, more people; dry, wet, English and Hindi/Gujarati signs viewed as stills |
-| Layered Cambered Indian Road (`SuratRoad.tsx`) | **Implemented & Tested** | Parabolic crown, patches, manholes, speed breaker, grates, zebra aligned to crown, wet puddles |
+| Layered Cambered Indian Road (`src/surat/world/road.tsx`) | **Implemented & Tested** | Parabolic crown, patches, manholes, speed breaker, grates, zebra aligned to crown, wet puddles |
 | Stage 01 Hospital (`Stage01Hospital.tsx`) | **Implemented & Tested** | Exterior portico, windows, GJ-05 ambulance, glazed corridor, nurse, closed wing door (no childbirth); visually verified |
 | Stages 02–07 Interiors & Courtyards (`LifeStages02To08.tsx`) | **Implemented & Tested** | One still of every stage viewed; true-size timber, neighbouring flats outside the windows |
 | Stage 08 Old Age (`Stage08OldAge`) | **Implemented & Tested** | Grounded armchair, warm bounce fill, window bird, sheer curtains, silver-haired Arjun w/ cane & shawl; visually verified |
