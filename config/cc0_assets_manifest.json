@@ -1,0 +1,793 @@
+{
+  "schemaVersion": 1,
+  "note": "Package sizes are bytes reported by the server. Checksums cover the 1K maps already pinned in cc0_textures.json; other packages are pinned on first download in the cache index.",
+  "source": "https://ambientcg.com",
+  "license": "CC0-1.0",
+  "colabCacheDir": "/content/drive/MyDrive/MK_Advisor_3D/cc0_cache",
+  "localCacheDir": ".cache/cc0_assets",
+  "assets": [
+    {
+      "slot": "asphalt",
+      "provider": "ambientcg",
+      "assetId": "Asphalt031",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "asphalt-oxidized",
+      "packages": {
+        "1K-JPG": 8699189,
+        "2K-JPG": 30862125,
+        "2K-PNG": 65924747,
+        "4K-JPG": 113286722,
+        "4K-PNG": 253229557,
+        "8K-PNG": 981482134
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "bf8ac1621f095bc99e6456edc7f846ba4ee82f81292d2c74bdd19e3af29cd40b",
+          "Color": "d8301ee35f486ba073bdd5fda3ea9ed7e40f768aa1def75c420bcc5c055e3534",
+          "NormalGL": "8afb3f4090793dc9055b861220f5ada95fce232c02e3b3095e2bb10e8fc69775",
+          "Roughness": "b6211415277cad253d6d41330ac1b4b8b3edf631ac56561f7193670935e3d200"
+        }
+      }
+    },
+    {
+      "slot": "paver",
+      "provider": "ambientcg",
+      "assetId": "PavingStones071",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "paver-blocks",
+      "packages": {
+        "1K-JPG": 7459760,
+        "2K-JPG": 24359807,
+        "2K-PNG": 61984251,
+        "4K-JPG": 93524721,
+        "4K-PNG": 246998420,
+        "8K-PNG": 1027264798
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "82e23e9820a562026c046779df00466afb68c8bc3bd8e0f5ef51deb08739363b",
+          "Color": "d4d8b7406295f4ab2eb7257d3e09694997d2e4f6819f397e10bea72677a9181d",
+          "NormalGL": "06db5548767922270a851706a1f0291449842e59e5fbf81077cc93cc2892ab46",
+          "Roughness": "5987dfa5a45cc0db1168996a3379c95470bea016960a61cb01fcf257ad7ded93"
+        }
+      }
+    },
+    {
+      "slot": "plaster",
+      "provider": "ambientcg",
+      "assetId": "PaintedPlaster017",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "targetMaterialId": "plaster-cream",
+      "packages": {
+        "1K-JPG": 4721132,
+        "2K-JPG": 14871615,
+        "2K-PNG": 32656875,
+        "4K-JPG": 58386608,
+        "4K-PNG": 129767617,
+        "8K-PNG": 514815884
+      },
+      "sha256": {
+        "1K-JPG": {
+          "Color": "ed8a69a6437de9d41d2cf380f7e6a216232fc4754f256c3405985c857547ffef",
+          "NormalGL": "1bef1887c10e1ce104be1a557e4dbd7634ef6d5ece6e3b4237dab2d0962f57fa",
+          "Roughness": "a83ecc2ba5b9d80bb9a27381f3389ccdb20c77ef6358b92f3d11455403d651d8"
+        }
+      }
+    },
+    {
+      "slot": "oldplaster",
+      "provider": "ambientcg",
+      "assetId": "PaintedPlaster015",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "plaster-weathered",
+      "packages": {
+        "1K-JPG": 8208568,
+        "2K-JPG": 28574905,
+        "2K-PNG": 64684642,
+        "4K-JPG": 108780267,
+        "4K-PNG": 251689295,
+        "8K-PNG": 1024874149
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "bbe74a1814c302c8af62d2dca027a2d64135c39a50c3511ecdf76afabf5bbafa",
+          "Color": "f6f3cbf0b8d65380d06784d26b2cc296414cbe7b5dda53dcd30ca56780633df1",
+          "NormalGL": "49a70082a732d8cc810017c26564dc08c66bdeda427dd633abc75492a7a51147",
+          "Roughness": "6d0b480e2b5ea3edd50405a4b0df4b3bc0c6c585dc205e7adf2f81904214d45f"
+        }
+      }
+    },
+    {
+      "slot": "smooth",
+      "provider": "ambientcg",
+      "assetId": "Concrete034",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "targetMaterialId": "concrete-smooth",
+      "packages": {
+        "1K-JPG": 3657575,
+        "2K-JPG": 10598720,
+        "2K-PNG": 28322068,
+        "4K-JPG": 39352652,
+        "4K-PNG": 111926466,
+        "8K-PNG": 458863166
+      },
+      "sha256": {
+        "1K-JPG": {
+          "Color": "8ceb9186d990b31fce785e06fdc6974c160f1d27c43f6160266f164deba713aa",
+          "NormalGL": "e509eb9dfa978e780fbebfd2acacc2ce158b5b7ced722ddc0759039dd51e18ca",
+          "Roughness": "a4a9e39857a19afd23a778e5abf44fcdf6bd7f93918f1cf6878b41933e553511"
+        }
+      }
+    },
+    {
+      "slot": "concrete",
+      "provider": "ambientcg",
+      "assetId": "Concrete042A",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "concrete-raw-rcc",
+      "packages": {
+        "1K-JPG": 7136271,
+        "2K-JPG": 26559147,
+        "2K-PNG": 63775931,
+        "4K-JPG": 112903541,
+        "4K-PNG": 259634719,
+        "8K-PNG": 1081458613
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "8c941072f216dbb16e992e48589c9fab3d6767f7b6ef266841745765410a0ed2",
+          "Color": "22986233ff2b78703bc6808a351cafea0da80bfb76a932675034722a356f691c",
+          "NormalGL": "404bc2653f47bfde272792048091431998baa879599cc682b01903eecd18414f",
+          "Roughness": "1385698b5563f81492a66cc5d81e5f8f4f774b8b4dafc0906881d72f2e03a3f9"
+        }
+      }
+    },
+    {
+      "slot": "brick",
+      "provider": "ambientcg",
+      "assetId": "Bricks094",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "brick-heritage",
+      "packages": {
+        "1K-JPG": 5147642,
+        "2K-JPG": 15864093,
+        "2K-PNG": 33522414,
+        "4K-JPG": 55445452,
+        "4K-PNG": 126843513,
+        "8K-PNG": 481606453
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "bbb0160473c67bd4a1972d0f46bd6b4dba70c86d98462e669918050057bd5f55",
+          "Color": "b5f7845f993bd991617497f8870f419afb861788f5b4a1e1413379ab28dff90e",
+          "NormalGL": "d6f5f9d999ad53d5be1ee500f573e17f723cb228f2d923298787364ea712615f",
+          "Roughness": "2bb8a8857a6667b54e0afaea961f1f7fc081c876bced161296408e0795e0f746"
+        }
+      }
+    },
+    {
+      "slot": "shutter",
+      "provider": "ambientcg",
+      "assetId": "CorrugatedSteel009",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "rolling-shutter",
+      "packages": {
+        "1K-JPG": 3912365,
+        "2K-JPG": 10436918,
+        "2K-PNG": 28690468,
+        "4K-JPG": 36868494,
+        "4K-PNG": 113588334,
+        "8K-PNG": 450045988
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "5bbe0875736d2313bceafae6c807150697f32b9c8ebae3c541489b2365c6351a",
+          "Color": "d873459d9752377688fd14e0e4f4b813fc787e66880ce7d06ada07831be048f0",
+          "NormalGL": "0682a09b02db4bd964e0297126355e7d95ebfeb31aa9c8e9835297cdc46d396a",
+          "Roughness": "9af07f183450a11dc59bf2cb71e91e84f8a60e866724a54e6b86f8f2fdcebbae"
+        }
+      }
+    },
+    {
+      "slot": "rooftile",
+      "provider": "ambientcg",
+      "assetId": "RoofingTiles014A",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "mangalore-tiles",
+      "packages": {
+        "1K-JPG": 5001373,
+        "2K-JPG": 14443586,
+        "2K-PNG": 46451369,
+        "4K-JPG": 50530816,
+        "4K-PNG": 180306399,
+        "8K-PNG": 730753506
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "03d68264378012f73db282060f3be7d24ec80c22df14663bf93a44716be54c39",
+          "Color": "860a5c194a4e516afc24e836b21eb9eaf52c69a4d50b6a2a5418e363b88b40c5",
+          "NormalGL": "39abc3b99b41e3446fd79fd81dffb86de1dff11aa7f5ea4138a0f390fa0003dc",
+          "Roughness": "8ab5118d1a1c06fbbff1ca27b24906aece0ad056c5c6d724e46ed3e4a17729ca"
+        }
+      }
+    },
+    {
+      "slot": "terrazzo",
+      "provider": "ambientcg",
+      "assetId": "Terrazzo005",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "targetMaterialId": "terrazzo-floor",
+      "packages": {
+        "1K-JPG": 6956162,
+        "2K-JPG": 22301293,
+        "2K-PNG": 59562887,
+        "4K-JPG": 79509334,
+        "4K-PNG": 225203936,
+        "8K-PNG": 901992429
+      },
+      "sha256": {
+        "1K-JPG": {
+          "Color": "32e2ebb8685ecb4438d06f4d9d865d227c8765ccd98860b266f90ae7159ebdfb",
+          "NormalGL": "49997c1be4826584f4a169a9f1986656a682bd2f432354f7d58ad061b4f1a258",
+          "Roughness": "196ce8dd1f9fdf558790f0612fe19e658c446d17c0f9d5305d9d08fb10526231"
+        }
+      }
+    },
+    {
+      "slot": "ceramic",
+      "provider": "ambientcg",
+      "assetId": "Tiles107",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "hospital-terrazzo-tile",
+      "packages": {
+        "1K-JPG": 3200991,
+        "2K-JPG": 6705310,
+        "2K-PNG": 26905547,
+        "4K-JPG": 18750200,
+        "4K-PNG": 110965265,
+        "8K-PNG": 350001234
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "3fd5b3313cdf81cda2845fc19b50d99f63f92d67240a4535ae9dfe686fb1e76d",
+          "Color": "09bc9cf6e08dc4a58df668df0f2cb30fea54eee48ece77263419222497a05d66",
+          "NormalGL": "9056b78a5e9d6021d54783a4674caadc0647abf43d6ef056d61afea0c31a0915",
+          "Roughness": "24b5813de52fc167c6dcefcaf45ee1097c3323f10c3196a547df0ac9cd6b7fbd"
+        }
+      }
+    },
+    {
+      "slot": "teak",
+      "provider": "ambientcg",
+      "assetId": "Wood066",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "targetMaterialId": "wood-weathered-teak",
+      "packages": {
+        "1K-JPG": 6056967,
+        "2K-JPG": 23169411,
+        "2K-PNG": 59896958,
+        "4K-JPG": 89061231,
+        "4K-PNG": 231905520,
+        "8K-PNG": 914534184
+      },
+      "sha256": {
+        "1K-JPG": {
+          "Color": "e8b483629421fb725668ef2128e21fa68753fbd40bc25a9c4e871018c014a73d",
+          "NormalGL": "74020c59d268591b8b1afa5f3767fafd73ff7c30c3b2f7a1ddd844f5631d9d94",
+          "Roughness": "e067f2084e8288290585778bca5f4d58b535e197aa9e7a554bc48ffd3c243a31"
+        }
+      }
+    },
+    {
+      "slot": "darkwood",
+      "provider": "ambientcg",
+      "assetId": "Wood051",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "targetMaterialId": "wood-dark",
+      "packages": {
+        "1K-JPG": 6712631,
+        "2K-JPG": 23152632,
+        "2K-PNG": 56889576,
+        "4K-JPG": 82818865,
+        "4K-PNG": 219166474,
+        "8K-PNG": 810641121
+      },
+      "sha256": {
+        "1K-JPG": {
+          "Color": "f3c6c5456457e8d05c1fee4d2f186f41d0aea2b8a06859b69ce2934e11aa8798",
+          "NormalGL": "9078dc50c43b55831ae322460fc96b62df68c7a148400bd7755ab2788fec1708",
+          "Roughness": "b5736b940d721b49922cb14eebd52fd34f134b7ef99331ecf28565ce40358098"
+        }
+      }
+    },
+    {
+      "slot": "planks",
+      "provider": "ambientcg",
+      "assetId": "WoodFloor040",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "wood-planks",
+      "packages": {
+        "1K-JPG": 5913872,
+        "2K-JPG": 21368633,
+        "2K-PNG": 55765509,
+        "4K-JPG": 75178389,
+        "4K-PNG": 212763511,
+        "8K-PNG": 777511779
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "9ddff33f0a7cd2a247a5229aee8f2596ac441a91a9a7986f117674c62708e67a",
+          "Color": "2bf98c767ef184c0dbe0666f6a6bfdd22c637cc2816070dcb701d916cc9bcee9",
+          "NormalGL": "90d3b4ef0328f6cabf16b40eacc4fa7a03764f14a4b474da057d0ce23e6722c2",
+          "Roughness": "2a396afced041d372218eaa881ba3157b9105f035826b22cf63cf2b65d82c081"
+        }
+      }
+    },
+    {
+      "slot": "bark",
+      "provider": "ambientcg",
+      "assetId": "Bark012",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "tree-bark",
+      "packages": {
+        "1K-JPG": 10336310,
+        "2K-JPG": 33676387,
+        "2K-PNG": 69768713,
+        "4K-JPG": 108316890,
+        "4K-PNG": 257881170,
+        "8K-PNG": 932349252
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "4f695890ad517325cc00659e6e66fa9388ee6470d525b78476c643d6c4c1e3b7",
+          "Color": "772d7a35b1d93bce6de7ad8adeabfb6cc126ba52d07b7c9103ed9a7e65dac577",
+          "NormalGL": "516a7c92605277d05c7fcdc8fb468572ccdba10a661da1212a10c57977d449b6",
+          "Roughness": "65bba089b8b7589e0dd6107fe418faaaa2ededcd610de4f9c9897bde763356a9"
+        }
+      }
+    },
+    {
+      "slot": "grass",
+      "provider": "ambientcg",
+      "assetId": "Grass004",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "grass-verge",
+      "packages": {
+        "1K-JPG": 11003149,
+        "2K-JPG": 39900302,
+        "2K-PNG": 73253261,
+        "4K-JPG": 151897993,
+        "4K-PNG": 278909442,
+        "8K-PNG": 987942546
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "04dde15209751196f5d0fc84507e6e2fbd7876a766ba3ab158e061dd9b756b95",
+          "Color": "9e1c60da44b34a9738b1256ba827541f097dc583521b1d281e61b5f4b4217bc5",
+          "NormalGL": "8014a81d896a5c589b60612a769bc39eb1213e48d96f6146f485ea36e9e9610f",
+          "Roughness": "706580983860f942e141acdd68c4128dd683be50fcc5d85b7c67a9a3a8c7bac0"
+        }
+      }
+    },
+    {
+      "slot": "soil",
+      "provider": "ambientcg",
+      "assetId": "Ground103",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "soil-packed",
+      "packages": {
+        "1K-JPG": 9596711,
+        "2K-JPG": 33796068,
+        "2K-PNG": 76538100,
+        "4K-JPG": 125852705,
+        "4K-PNG": 295901287,
+        "8K-PNG": 1159793328
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "65d0133735424d6fa95c75ab609220c61a24c7e98181eaf11a2681b8fa6f1407",
+          "Color": "22650b378d43e7f62bf32c23aebf39a735c5e978ac27fac39827e142e6bd9ddf",
+          "NormalGL": "bacada95d04b753497e2ce3d76513f6276ae65ab9e71c49cdd18c1bb2328009f",
+          "Roughness": "09ba24fddb8241670d053a22e62ae6f304c2d0b9c21f6d75e06cf3a26b0795fb"
+        }
+      }
+    },
+    {
+      "slot": "canvas",
+      "provider": "ambientcg",
+      "assetId": "Fabric030",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "canvas-awning",
+      "packages": {
+        "1K-JPG": 11064340,
+        "2K-JPG": 38032768,
+        "2K-PNG": 71826651,
+        "4K-JPG": 130608127,
+        "4K-PNG": 199878271
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "c0f6be3cc6141868a44204dac5dc4a4f890ea585c0938bf9c06b7bf7ef99f802",
+          "Color": "6388762708722de48cdbdfb4878b9ae6d8012de5948d564006067b629f0b84ef",
+          "NormalGL": "c9a8f4ff15527af0b226b8a8840405f944c45a32c2e4462864d3b0136827e6e2",
+          "Roughness": "221bf708cb614b01ae83b856376fa79fff22dc249d8a397ab0f89dd3b7fe6da6"
+        }
+      }
+    },
+    {
+      "slot": "leather",
+      "provider": "ambientcg",
+      "assetId": "Leather037",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "targetMaterialId": "leather-worn",
+      "packages": {
+        "1K-JPG": 7323418,
+        "2K-JPG": 21182522,
+        "2K-PNG": 57088064,
+        "4K-JPG": 61235687,
+        "4K-PNG": 208599269,
+        "8K-PNG": 769415472
+      },
+      "sha256": {
+        "1K-JPG": {
+          "Color": "e1033ea8a95a313bdd80ea52aa04b1eee9a8934f1c695430408dacfc8636cc1a",
+          "NormalGL": "b0684254670e067d88fa89d04b1dabb832e4652246c7e3878604c713eecd50f7",
+          "Roughness": "b67300743ff88fe4aafd0d303997d9acaa7f2f730262a3079814d5b673721e46"
+        }
+      }
+    },
+    {
+      "slot": "rust",
+      "provider": "ambientcg",
+      "assetId": "Rust009",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "metal-rusted",
+      "packages": {
+        "1K-JPG": 7743455,
+        "2K-JPG": 27817665,
+        "2K-PNG": 64201925,
+        "4K-JPG": 116970234,
+        "4K-PNG": 260134757,
+        "8K-PNG": 1111291216
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "baa1e5157eafd341df13411c205536f2b4e04c86de8b9ebfa6c2e436dbf7f23e",
+          "Color": "1fbd905b7256bd4909b4eee8cb0ae230866ad7582da1806bb052ff6de8b11a73",
+          "NormalGL": "81a273e04d71442668fbdb7c635e67c0d3b9baa5c69f80c82e988e147fddc73f",
+          "Roughness": "5921eccf68bfa42c1b507ef7b9b5ee33e95b2637afd3425f392803c5711465d0"
+        }
+      }
+    },
+    {
+      "slot": "oldpaint",
+      "provider": "ambientcg",
+      "assetId": "PaintedMetal006",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "metal-painted-old",
+      "packages": {
+        "1K-JPG": 9695485,
+        "2K-JPG": 35149748,
+        "2K-PNG": 69795307,
+        "4K-JPG": 136888831,
+        "4K-PNG": 272543688,
+        "8K-PNG": 1064649083
+      },
+      "sha256": {
+        "1K-JPG": {
+          "AmbientOcclusion": "3045de18946eaacbe2c39baa04d573c53148c24e0e23e900fdeb6d9bd2692052",
+          "Color": "e9d43d47042bdd345d2be639d710459ce15cd75df6f1c0ea08f83f4642ca1551",
+          "NormalGL": "77e6ba049603cb8ff76729fe673f93a51f65a31670d20273a0e2fd89414a7e21",
+          "Roughness": "e675cee3f01e427f5a122f49414eb5e3e151e6c7a6549b4b9c4b50c0bbcf555c"
+        }
+      }
+    },
+    {
+      "slot": "wet_asphalt",
+      "provider": "ambientcg",
+      "assetId": "Asphalt025C",
+      "license": "CC0-1.0",
+      "targetResolution": "4K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "asphalt-wet",
+      "packages": {
+        "1K-JPG": 8424697,
+        "2K-JPG": 32229495,
+        "2K-PNG": 68282696,
+        "4K-JPG": 129335581,
+        "4K-PNG": 269688927,
+        "8K-PNG": 1064621411
+      }
+    },
+    {
+      "slot": "brushed_stainless",
+      "provider": "ambientcg",
+      "assetId": "Metal009",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "Metalness"
+      ],
+      "targetMaterialId": "hospital-medical-stainless",
+      "packages": {
+        "1K-JPG": 4767000,
+        "2K-JPG": 16660145,
+        "2K-PNG": 50113613,
+        "4K-JPG": 70046122,
+        "4K-PNG": 202436424,
+        "8K-PNG": 345997578
+      }
+    },
+    {
+      "slot": "acoustic_ceiling",
+      "provider": "ambientcg",
+      "assetId": "OfficeCeiling001",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness",
+        "AmbientOcclusion"
+      ],
+      "targetMaterialId": "hospital-acoustic-ceiling",
+      "packages": {
+        "1K-JPG": 7212308,
+        "2K-JPG": 26204610,
+        "2K-PNG": 59216276,
+        "4K-JPG": 104920455,
+        "4K-PNG": 232178495,
+        "8K-PNG": 964833193
+      }
+    },
+    {
+      "slot": "vinyl",
+      "provider": "ambientcg",
+      "assetId": "Leather026",
+      "license": "CC0-1.0",
+      "targetResolution": "2K-PNG",
+      "localDevResolution": "1K-JPG",
+      "channels": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "targetMaterialId": "hospital-vinyl-mattress",
+      "packages": {
+        "1K-JPG": 6841165,
+        "2K-JPG": 24017175,
+        "2K-PNG": 57787681,
+        "4K-JPG": 83254727,
+        "4K-PNG": 218597375,
+        "8K-PNG": 815506141
+      }
+    },
+    {
+      "slot": "hdri_overcast",
+      "provider": "ambientcg",
+      "assetId": "DaySkyHDRI068A",
+      "license": "CC0-1.0",
+      "targetResolution": "8K",
+      "localDevResolution": "1K",
+      "channels": [
+        "Radiance"
+      ],
+      "targetMaterialId": "world-ibl-overcast",
+      "packages": {
+        "1K": 3681567,
+        "2K": 9626453,
+        "4K": 33087716,
+        "8K": 125910741
+      }
+    },
+    {
+      "slot": "hdri_afternoon",
+      "provider": "ambientcg",
+      "assetId": "DaySkyHDRI066A",
+      "license": "CC0-1.0",
+      "targetResolution": "8K",
+      "localDevResolution": "1K",
+      "channels": [
+        "Radiance"
+      ],
+      "targetMaterialId": "world-ibl-afternoon",
+      "packages": {
+        "1K": 4001015,
+        "2K": 10763062,
+        "4K": 37474894,
+        "8K": 141078504
+      }
+    },
+    {
+      "slot": "hdri_golden_hour",
+      "provider": "ambientcg",
+      "assetId": "EveningSkyHDRI046A",
+      "license": "CC0-1.0",
+      "targetResolution": "8K",
+      "localDevResolution": "1K",
+      "channels": [
+        "Radiance"
+      ],
+      "targetMaterialId": "world-ibl-golden-hour",
+      "packages": {
+        "1K": 3718875,
+        "2K": 9815639,
+        "4K": 33952980,
+        "8K": 127784183
+      }
+    }
+  ]
+}
