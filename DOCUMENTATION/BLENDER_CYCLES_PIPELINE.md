@@ -2,6 +2,8 @@
 
 This directory (`blender_pipeline/`) upgrades **PROJECT: A LIFE IN MOTION** from real-time Three.js/Remotion previz to **cinema-grade Blender Cycles** with anti-primitive parametric humans, expressive faces, natural hand/finger motion, lifelike feathered birds, and the **12-layer photorealism render pipeline**.
 
+> **Google Colab 96 GB GPU Quick Start:** Open [`colab/render_pipeline.ipynb`](../colab/render_pipeline.ipynb) (see [`colab/README.md`](../colab/README.md)) for turnkey headless Blender 4.2+ Cycles rendering with Google Drive caching, OptiX/CUDA GPU probe, draft-first credit guardrails, atomic frame checkpoints, and Drive-only MP4 assembly.
+
 ## Why This Pipeline Exists
 Pure primitive code (`bpy.ops.mesh.primitive_*`) always produces stiff mannequins and plastic geometry. This pipeline orchestrates:
 - **`ahujasid/blender-mcp`** (`uvx blender-mcp`) — Live MCP bridge with **Poly Haven** (PBR textures/HDRIs), **Sketchfab** (rigged birds/props), and **Hyper3D Rodin**.

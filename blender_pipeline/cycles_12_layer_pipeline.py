@@ -58,14 +58,25 @@ def configure_cycles_12_layer_pipeline(
     scene.render.engine = "CYCLES"
     scene.cycles.device = "GPU" if use_gpu else "CPU"
     if use_gpu:
+        enabled_gpu = False
         try:
             prefs = bpy.context.preferences.addons["cycles"].preferences
-            prefs.compute_device_type = "OPTIX"
-            prefs.get_devices()
-            has_gpu = any(d.type in ("OPTIX", "CUDA", "HIP", "METAL") for d in prefs.devices)
-            if not has_gpu:
-                scene.cycles.device = "CPU"
-        except Exception:
+            for kind in ("OPTIX", "CUDA", "HIP", "METAL"):
+                try:
+                    prefs.compute_device_type = kind
+                except TypeError:
+                    continue
+                prefs.get_devices()
+                matching = [d for d in prefs.devices if d.type == kind]
+                if matching:
+                    for d in prefs.devices:
+                        d.use = d.type == kind
+                    enabled_gpu = True
+                    print(f"[cycles] enabled {kind}: {[d.name for d in matching]}")
+                    break
+        except Exception as exc:
+            print(f"[cycles] GPU discovery failed ({exc}); falling back to CPU")
+        if not enabled_gpu:
             scene.cycles.device = "CPU"
 
     scene.cycles.samples = samples
