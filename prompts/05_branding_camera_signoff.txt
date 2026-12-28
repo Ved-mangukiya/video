@@ -59,19 +59,31 @@ Strict Storage Rule:
 
 0.3 MANDATORY READ-FIRST FILES (INSPECT BEFORE EDITING)
   1. `DOCUMENTATION/HOME_OFFICE_WORKFLOW.md` and `PROMPTS.txt` (source of truth for phase)
-  2. `TODAY_QA_REPORT.md` and `PRODUCTION_STATUS.md` (if present — open defect IDs)
-  3. `DOCUMENTATION/ASSET_MANIFEST.md` and `DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md`
-  4. `src/Root.tsx` (13 legacy compositions; add `Master-Portrait` & `Master-Landscape`)
-  5. `src/types.ts` (`VideoOrientation`, `VideoLocale`, `Prop3DType`, `SceneStage`, `StudioConfig`)
-  6. `config/studio.config.json` (placeholder telemetry; `demoDurationSec=12`, `productionTargetSec=240`)
-  7. `src/components/ModularHeader.tsx`, `FourthWallHook.tsx`, `SignatureEndCard.tsx`, `SubtitleOverlay.tsx`
-  8. `libraries/audio/voiceTags.ts` (`parseVoiceLine` strips `[emotion]` tags across `en` & `hi`)
-  9. `AUDIO/spatial_manifest.json` and `scripts/spatial_audio_71.py` (tense hospital 7.1 SFX)
-  10. `scripts/audio_master.py`, `scripts/sfx_synth.py`, `scripts/generate_sfx_catalog.py`
-  11. `src/lifeInMotion/cameraRigs.ts`, `worldConstants.ts`, `stages/Stage01Hospital.tsx`, `stages/LifeStages02To08.tsx`
-  12. `src/compositions/ALifeInMotion.tsx`, `SuratStreet3D.tsx`, `WrapperScene3D.tsx`, `PropsShowcase3D.tsx`, `DiagnosticTimeline2D.tsx`
-  13. `blender_pipeline/cycles_12_layer_pipeline.py`, `character_mpfb2_rig.py`, `setup_and_run_surat.py`, `bird_flock_nla.py`, `hand_mediapipe_retarget.py`
-  14. `scripts/render_chunk.mjs`, `scripts/qa_verify.mjs`, `.github/workflows/render_parallel.yml`, `.gitignore`, `package.json`
+  2. `DOCUMENTATION/REFERENCE_VIDEOS_GUIDE.md` (**5 Drive reference videos** in
+     `MyDrive/MK_Advisor_3D/reference/`, ID `1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT` —
+     extract local stills ONLY into gitignored `renders/ref_frames/` to guide:
+     (a) Nolan extreme scale contrast + symmetrical corridor fluorescent strip reflections
+     + wet beacon speculars; (b) 12-shot scale ladder & Low/High angle emotional framing
+     (keep Dutch tilts `0 deg` default per `CINEMATOGRAPHY_GUIDE.md`); (c) Andrew's
+     equal-length shot-sequence hook, 4 functional SFX layers (`riser`, `designed step`,
+     `designed texture`, `air passing`), light-first + practical glow + color-pop grade,
+     and future music-first BPM/waveform-dip cut points; (d) Apple Log muted overcast wet
+     reflections + warm awning practical spill; (e) monochrome editorial AE reel grammar
+     — single focal hero, hairline callouts, subtle grain, spotlight/split reveals — for
+     `DiagnosticTimeline2D` / `FourthWallHook`. NEVER commit stills/videos!)
+  3. `TODAY_QA_REPORT.md` and `PRODUCTION_STATUS.md` (if present — open defect IDs)
+  4. `DOCUMENTATION/ASSET_MANIFEST.md` and `DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md`
+  5. `src/Root.tsx` (13 legacy compositions; add `Master-Portrait` & `Master-Landscape`)
+  6. `src/types.ts` (`VideoOrientation`, `VideoLocale`, `Prop3DType`, `SceneStage`, `StudioConfig`)
+  7. `config/studio.config.json` (placeholder telemetry; `demoDurationSec=12`, `productionTargetSec=240`)
+  8. `src/components/ModularHeader.tsx`, `FourthWallHook.tsx`, `SignatureEndCard.tsx`, `SubtitleOverlay.tsx`
+  9. `libraries/audio/voiceTags.ts` (`parseVoiceLine` strips `[emotion]` tags across `en` & `hi`)
+  10. `AUDIO/spatial_manifest.json` and `scripts/spatial_audio_71.py` (tense hospital 7.1 SFX)
+  11. `scripts/audio_master.py`, `scripts/sfx_synth.py`, `scripts/generate_sfx_catalog.py`
+  12. `src/lifeInMotion/cameraRigs.ts`, `worldConstants.ts`, `stages/Stage01Hospital.tsx`, `stages/LifeStages02To08.tsx`
+  13. `src/compositions/ALifeInMotion.tsx`, `SuratStreet3D.tsx`, `WrapperScene3D.tsx`, `PropsShowcase3D.tsx`, `DiagnosticTimeline2D.tsx`
+  14. `blender_pipeline/cycles_12_layer_pipeline.py`, `character_mpfb2_rig.py`, `setup_and_run_surat.py`, `bird_flock_nla.py`, `hand_mediapipe_retarget.py`
+  15. `scripts/render_chunk.mjs`, `scripts/qa_verify.mjs`, `.github/workflows/render_parallel.yml`, `.gitignore`, `package.json`
 
 0.4 STANDING EXECUTION LOOP (NON-NEGOTIABLE)
   1. Implement minimal, typed, modular change scoped strictly to the task.
@@ -549,6 +561,13 @@ Exact Preset Coordinates (anchored to local hero origin `[0, 0, 0]`):
      * Landscape radius `4.4m`; Portrait radius `5.3m` (clears right `160px` UI rail).
   8. **`golden-years-slow-push`**: `50mm` | `f/2.5` | zero-jerk serene approach toward warm horizon.
      * Landscape: `pos [0, 1.52, 5.4] -> [0, 1.44, 3.75]`; Portrait: `pos [-0.08, 1.58, 6.6] -> [-0.05, 1.50, 4.75]`.
+
+  **4.4.1 Reference-Video Cinematography, Rhythm & Look-Dev Audit (`DOCUMENTATION/REFERENCE_VIDEOS_GUIDE.md`):**
+  Cross-check presets, timeline cuts, and `DiagnosticTimeline2D` / `FourthWallHook` against the 5 Drive reference videos (extract stills locally to gitignored `renders/ref_frames/` ONLY):
+  - **Shot Variety Ladder (`12 SHOTS`):** Avoid monotonous eye-level Mediums; vary Establishing -> Wide -> Full -> Cowboy (prop/hand readiness) -> Medium -> MCU -> CU/ECU -> Group -> OTS -> POV -> Low/High angle (Low wide = wonder; Low tight = power; High = vulnerability). Keep Dutch roll `0 deg` default per `CINEMATOGRAPHY_GUIDE.md` unless explicitly approved for a single tension beat.
+  - **Shot-Sequence Hook & 4-Layer Non-Vocal SFX (`Simple Editing`):** Open with 3-5 matched-duration continuous-motion clips landing inside `<= 1.5s`. Confirm `AUDIO/spatial_manifest.json` covers all 4 roles (`riser`, `designed step`, `designed texture`, `air passing`) — still **ZERO voiceovers**. Reserve BPM + waveform-dip cut alignment for when licensed music is approved later.
+  - **Scale, Corridor Reflections & Overcast Color (`Nolan` + `Apple Log`):** Keep `hospital-corridor-push` strictly one-point symmetrical with overhead fluorescent strip reflections stretching down glazed terrazzo toward the closed doors; mirror wet ambulance beacon speculars across damp asphalt. Hold overcast shadows muted/readable under AgX/ACES with warm awning/interior practical spill and 1-2 weathered color-pop accents.
+  - **Minimal 9:16 Editorial Interstitials (`viral reels AE`):** One clear focal hero object per frame, crisp hairline pointer annotations, subtle paper/film grain, and clean split-reveal / spotlight masking — zero nested card soup.
 
 4.5 AUTOMATED BOUNDING-BOX CLIP CHECKER (`scripts/check_camera_clips.mjs`)
 Pure-Node deterministic geometric audit (runs in `< 2s`, zero browser/GPU required)

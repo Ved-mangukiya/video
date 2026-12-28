@@ -108,6 +108,13 @@ PUBLIC-REPO SECURITY & PRIVACY RULE:
 --------------------------------------------------------------------------------
 1.1 Files to Inspect Before Writing Any Code
   - `DOCUMENTATION/HOME_OFFICE_WORKFLOW.md` (three-tier compute & phase source)
+  - `DOCUMENTATION/REFERENCE_VIDEOS_GUIDE.md` (**5 Drive reference videos** in
+    `MyDrive/MK_Advisor_3D/reference/`, ID `1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT` —
+    extract local screenshots ONLY into gitignored `renders/ref_frames/` to
+    benchmark: Nolan sidelit SSS skin + fluorescent floor reflections, Alex
+    Zarfati's Cowboy/MCU/ECU/OTS/POV/Low-High angle framing + dual cool/warm
+    practical catchlights, Andrew's light-first + warm practical pop recipe,
+    and Apple Log overcast muted contrast; NEVER commit stills/videos!)
   - `CLAUDE.md` and `PROMPTS.txt` (shared repo rules & queue alignment)
   - `src/lifeInMotion/characterSystem.tsx` (`Protagonist3D`, `PROTAGONIST_AGE_SPECS`)
   - `src/surat/SuratCharacters.tsx` (`StickmanNPC`, `StickmanPose`)
@@ -609,6 +616,14 @@ has a concrete geometry, numeric range, or visual validation gate.
   - **Timeless Wardrobe & Hair:** Everyday cotton shirts, khadi kurtas, soft
     woven sarees, clinical teal/white scrubs, classic white coat, natural hair
     cuts — evergreen cinema with zero dated trends or year stamps.
+  - **Drive Reference Benchmarks (`DOCUMENTATION/REFERENCE_VIDEOS_GUIDE.md`):**
+    Verify local side-by-side contact frames (gitignored `renders/ref_frames/`
+    from `MyDrive/MK_Advisor_3D/reference/`) against: (1) Nolan soft sidelit
+    skin close-ups & corridor fluorescent strip reflections; (2) Alex Zarfati's
+    dual cool-tube / warm-lamp practical separation + Cowboy (`mid-thigh`), MCU,
+    and ECU prop framing (clasped hands, clipboard, cane, chai); (3) backlit
+    window hair/shoulder rim separation (`Blade Runner`-style frame at `02:45`
+    in `12_shots.mp4`); (4) Andrew's "more light = more info" rule before grade.
 
 5.3 Top 12 Uncanny-Valley Failure Modes (Zero-Tolerance Audit List)
   1. **Dead Glass-Bead Eyes:** flat iris decal, missing corneal bulge (IOR
