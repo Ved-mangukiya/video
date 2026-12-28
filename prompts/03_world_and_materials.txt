@@ -1,0 +1,2178 @@
+================================================================================
+PROMPT 3 OF 5 — BIGGER, NATURAL SURAT WORLD, ARCHITECTURE & PHYSICALLY BASED SHADING
+================================================================================
+DOCUMENT TYPE : Execution Specification / Engineering Prompt (Self-Contained)
+TARGET MODULE : src/surat/world/ + src/surat/SuratEnvironment.tsx + src/surat/SuratRoad.tsx
+COMMIT SEQUENCE:
+  1. refactor(world): split SuratEnvironment into src/surat/world/ (parity verified)
+  2. feat(world): expand Surat street, detail and materials
+PRIORITY OUTPUT: Portrait 9:16 (1080x1920) first; Landscape 16:9 (1920x1080) verified in parallel
+METRIC SYSTEM  : 1 Three.js world unit = 1.000 meter (+Y up, -Z down-street forward, +X east)
+REPO VISIBILITY: PUBLIC — zero emails, phone numbers, client data, secrets, tokens, or brand logos
+ART PROFILE    : Profile A — Photorealistic (strictly locked; zero anime/toon mixing)
+
+--------------------------------------------------------------------------------
+0. PRE-FLIGHT READING & BASELINE CONTEXT (READ BEFORE WRITING ANY CODE)
+--------------------------------------------------------------------------------
+Read these exact repository files before modifying any line of code:
+  1. TODAY_QA_REPORT.md (current defects, prior baseline still render times, open P0/P1 items)
+  2. src/surat/SuratEnvironment.tsx (currently 1,038 lines; contains monolithic set & sky)
+  3. src/surat/SuratRoad.tsx (166 lines; cambered parabolic road with optional WetRoadPuddleLayer)
+  4. src/surat/suratTextures.ts (procedural PBR canvas generators & SuratSurfacePreset union)
+  5. src/compositions/ALifeInMotion.tsx (lines 260-310; SuratWetRain3D DUPLICATE road bug!)
+  6. src/compositions/SuratStreet3D.tsx (primary dry Surat street composition mount)
+  7. src/lifeInMotion/physicsSystems.tsx (ClothCurtain, WetRoadPuddleLayer, RainAndDroplets, AmbientBird, CeilingFan)
+  8. src/lifeInMotion/worldConstants.ts (LIGHTING_PRESETS, SURAT_STREET_METRICS, lensMmToFovDeg)
+  9. DOCUMENTATION/ENVIRONMENT_BIBLE.md (continuity rules, plot assignments, color restraint)
+ 10. DOCUMENTATION/LIGHTING_GUIDE.md (Oppenheimer-inspired natural daylight & exposure guidelines)
+ 11. ASSET_MANIFEST.md (if present; create/extend for any external CC0 AmbientCG textures)
+ 12. src/surat/SuratVehicles.tsx & src/surat/SuratCharacters.tsx (vehicle/NPC dimensions & anchor heights)
+
+Observed Baseline Defects In Current Code (Verified Against Repo Source):
+  - DEFECT-01 [P0] Doubled Road in Wet Composition:
+      src/compositions/ALifeInMotion.tsx:287-288 renders BOTH:
+        <SuratEnvironment time={t} />
+        <SuratRoad isWet time={t} />
+      Meanwhile src/surat/SuratEnvironment.tsx:789 renders a FLAT road plane (9.4 x 145 m, y=0),
+      flat zebra stripes (line 817, y=0.007), flat dashed markings (line 807, y=0.006),
+      flat raised median (line 824, y=0.08), flat footpaths (line 830, x=+-6.6, y=0.08),
+      and flat drain grates (line 849, x=-4.25, y=0.006).
+      SuratRoad.tsx simultaneously renders a cambered road (crown +0.065 m), overlapping footpaths,
+      overlapping median, overlapping curbs, and WetRoadPuddleLayer at y=0.011 (which gets
+      BURIED underneath the parabolic road center crown of +0.065 m!).
+  - DEFECT-02 [P0] Flat Puddle Plane Intersects Cambered Road:
+      WetRoadPuddleLayer sits flat at y=0.011 across x in [-4.7, +4.7], whereas camberedRoadGeo
+      rises to y=0.065 at x=0 and drops to y=0.000 at x=+-4.7. Any puddle near mid-lane clips
+      underneath the asphalt, leaving only hard intersection seams near gutters.
+  - DEFECT-03 [P1] Monolithic File & Copy-Paste Feel:
+      SuratEnvironment.tsx mixes IBL, sky shader, windows, hero heritage house, chai arcade,
+      generic building blocks, neem trees, streetlights, wires, road signs, road slabs,
+      vehicles, NPCs, and distant skyline in a single 1,038-line module.
+  - DEFECT-04 [P1] Limited Corridor Depth & Edge Vulnerability:
+      No real cross street with curb returns, no receding side lanes on west/east flanks,
+      skyline covers only -Z flank corridor (lines 719-729) with 9 boxes; looking left, right,
+      or behind (+Z) risks exposing the flat ground skirt (#8F877B at line 803) and sky horizon.
+  - DEFECT-05 [P1] Floating / Non-Insulator Overhead Wire Endpoints:
+      OverheadWire spans (lines 952-954) connect straight to pole centerline coords
+      ([-4.95, 6.45, -4.2] to [-4.95, 6.45, -23.5]) without cross-arms, ceramic pin insulators,
+      tension shackles, or service drops to building meter brackets.
+  - DEFECT-06 [P1] Shadow Frustum Waste & Linear Fog:
+      directionalLight shadow frustum (lines 774-783) spans left=-22..right=22, top=20..bottom=-14,
+      near=2..far=72 on a static center regardless of camera framing; fog is plain linear
+      (args=['#DDD0BA', 30, 140]) without height awareness.
+  - DEFECT-07 [P1] Missing World-Space Texel Calibration & PBR Material Table:
+      Repeat counts are hardcoded per mesh (e.g., asphalt 2x22, pavers 2x34) rather than derived
+      from physical tile dimensions in meters. No central src/surat/world/materials.ts registry
+      auditing base color, roughness, metalness, IOR, and physicallybased.info vs art-directed notes.
+  - DEFECT-08 [P2] Missing Surat Ground-Level Richness & Cultural Detail:
+      No detailed tea-stall steel counter/kettle/glasses/stools/steam curl, no yellow-black chipped
+      municipal kerbs, no fenced corner transformer or wall meter boxes, no gulmohar canopy mix,
+      no wind-driven tree/foliage motion, no moving deterministic left-hand-drive traffic with
+      arc-length wheel rotation, and sparse litter/neem leaf accumulation in gutter traps.
+
+================================================================================
+1. STANDING ENGINEERING RULES, DETERMINISM & REPO HYGIENE
+--------------------------------------------------------------------------------
+1.1 Mandatory Iteration Loop
+  Execute this exact cycle for every logical milestone:
+    IMPLEMENT -> TYPECHECK (tsc --noEmit) -> RENDER STILLS -> VISUALLY INSPECT EVERY PNG
+    -> WRITE DEFECT LIST (P0/P1/P2 with pixel coords & camera name) -> FIX -> RE-RENDER
+    -> INSPECT DIFF -> STAGE FILES BY EXPLICIT NAME -> COMMIT
+  Never claim a visual fix passed based solely on TypeScript compiling or code reading.
+  Never batch unverified architectural changes behind a single commit.
+
+1.2 Strict Determinism Contract (Remotion Out-of-Order Frame Rendering)
+  Remotion renders frames in arbitrary parallel worker order across processes.
+  FORBIDDEN inside any render path, component body, useMemo, shader init, or layout hook:
+    - Math.random()
+    - Date.now(), performance.now(), crypto.getRandomValues()
+    - Mutable module-level counters (let nextId = 0; incremented during render)
+    - Unseeded noise or stateful particle steppers (pos += vel * dt)
+    - Three.js Clock elapsed deltas inside useFrame
+  REQUIRED deterministic utilities (create src/surat/world/deterministicRng.ts):
+    - Integer hash function (Mulberry32 / SplitMix32 / xxHash-inspired bit mixer):
+        export function hashU32(seed: number): number {
+          let x = seed >>> 0;
+          x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+          x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+          return (x ^ (x >>> 16)) >>> 0;
+        }
+        export function hashFloat01(index: number, salt = 0): number {
+          return hashU32(Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(salt + 17, 0x85ebca6b)) / 4294967296;
+        }
+        export function hashRange(index: number, salt: number, min: number, max: number): number {
+          return min + (max - min) * hashFloat01(index, salt);
+        }
+        export function hashSign(index: number, salt: number): 1 | -1 {
+          return hashFloat01(index, salt) < 0.5 ? -1 : 1;
+        }
+        export function hash2D(ix: number, iz: number, salt = 0): number {
+          const h = Math.imul(ix, 374761393) ^ Math.imul(iz, 668265263) ^ Math.imul(salt, 1442695041);
+          return hashU32(h) / 4294967296;
+        }
+    - Every particle, ripple, steam curl, wind gust, vehicle position, wheel angle, bird wing
+      phase, and curtain displacement must be a pure closed-form function of (timeSec, index, seed).
+
+1.3 Visual Honesty & Defect Discipline
+  - NEVER hide an unmodelled world edge, floating prop, gap under a building, or flat texture
+    behind thicker fog, camera pitch limits, depth-of-field blur, vignette crushing, or darkness.
+  - If a QA camera sees the end of the road, extend the road and add real closure architecture.
+  - If a wire misses an insulator by 2 cm, fix the anchor coordinate math — do not thicken the wire.
+  - If a pothole floats over the road, conform its vertices to the camber function y(x, z).
+
+1.4 Public Repository Security & Signage Policy
+  - This repository is PUBLIC (view-only externally; collaborators push).
+  - ZERO personal emails, phone numbers, real client names, API keys, tokens, or passwords.
+  - ZERO real corporate trademarks or copyrighted brand logos (no Pepsi/Airtel/Tata/Amul/etc.).
+  - Every shop signboard string, directional road sign line, banner title, and vehicle plate
+    prefix must come from config props (defaulting to generic fictional Surat-flavored copy
+    like "CHAI HOUSE", "LOOM TEXTILES", "HARDWARE & PAINTS", "GHOD DOD RD", "AX 4821").
+  - Supply project-specific brand overrides via external/untracked --config JSON only.
+  - Never run `git add -A` or `git add .` — stage explicit file paths and inspect `git diff --cached`.
+
+1.5 Goal Boundary
+  Create a large, deeply grounded, lived-in Surat street where:
+    - No planned or WorldQA cardinal camera sees a terrain edge, empty horizon, or copy-paste pair.
+    - Dry late-afternoon and wet rain moods share ONE road source of truth and visibly diverge.
+    - Every material constant is catalogued, physically reasoned, and cleanly art-directed.
+    - Still render time stays <= 2.5x baseline (or optimized until within budget).
+
+================================================================================
+2. STRUCTURAL REFACTOR — MODULARIZING SuratEnvironment.tsx (COMMIT 1 OF 2)
+--------------------------------------------------------------------------------
+Execute this refactor FIRST as a pure zero-visual-change structural split. Commit separately
+before changing geometry, shaders, materials, or adding a single new prop.
+
+2.1 Target Directory Layout: src/surat/world/
+  src/surat/world/
+    index.ts                -- Public barrel re-exporting SuratEnvironment & world types
+    deterministicRng.ts     -- Pure hashU32, hashFloat01, hashRange, hash2D, seededShuffle
+    worldLayout.ts          -- Single source of truth: road widths, intersection bounds, plot specs,
+                               side-lane corridors, pole/insulator anchors, camber elevation fn
+    materials.ts            -- Complete PBR material registry (35+ entries, IOR/roughness/source)
+    lighting.tsx            -- NaturalDaylightIBL, NaturalSkyDome, height-aware fog, shadow-fit rig
+    road.tsx                -- Unified SuratRoad (isWet prop), cross street, side lanes, markings,
+                               kerb yellow-black segments, potholes, patches, manholes, grates
+    footpath.tsx            -- Interlocking paver footpaths, drainage slope, ramps, tree-pit curbs,
+                               gutter litter & fallen neem leaf accumulation
+    buildings.tsx           -- SuratiBuildingBlock, KshetrapalHeritageHouse, facadeKit.tsx helper,
+                               rooftop water tanks, stair heads, parapets, DTH dishes, interiors
+    facadeKit.tsx           -- InstancedMesh builders: balconies, grills, shutters, AC units,
+                               drain pipes, awnings, drying laundry, stain decals, lit curtains
+    shops.tsx               -- TapiChaiArcade, ground-floor shopfront variants, rolling shutters,
+                               tea stall steel counter, kettle, glasses, stools, steam curl shader
+    streetFurniture.tsx     -- StreetLampPole, PSC electric H-poles, cross-arms, ceramic insulators,
+                               catenary OverheadWire, meter boxes, fenced transformer, bollards,
+                               dustbins, SuratRoadSign (config-driven)
+    vegetation.tsx          -- Tapered branching NeemTree, GulmoharTree, alpha-cutout leaf cards,
+                               customDepthMaterial, hierarchical wind shader, roadside planters
+    skyline.tsx             -- Three-layer skyline (near modelled, mid simplified, far silhouette)
+                               covering full 360-degree horizon perimeter (-Z, +Z, -X, +X)
+    traffic.ts              -- Deterministic left-hand-drive lane splines, arc-length wheel rotation,
+                               suspension bump math, swept OBB full-path collision verifier
+    worldQA.ts              -- Named QA camera presets (Portrait, Landscape, Low, High, Wet,
+                               Puddle Close-up, Left, Right, Behind) + safe-zone bounds
+    collisionAudit.ts       -- Offline/scriptable TypeScript validator checking full time-range
+                               non-intersection & tire/foot grounding tolerances
+  src/surat/SuratEnvironment.tsx
+    -- Thin backward-compatible wrapper re-exporting SuratEnvironment (keeps existing imports in
+       SuratStreet3D.tsx and ALifeInMotion.tsx working without breaking external callers).
+
+2.2 Exact Component Migration Mapping (Zero Logic Change in Commit 1)
+  Original SuratEnvironment.tsx lines -> Destination module:
+    - Lines   22- 82  (NaturalDaylightIBL, NaturalSkyDome)     -> world/lighting.tsx
+    - Lines   85-175  (SuratWindow)                            -> world/buildings.tsx
+    - Lines  177-296  (KshetrapalHeritageHouse)                -> world/buildings.tsx
+    - Lines  298-448  (TapiChaiArcade)                         -> world/shops.tsx
+    - Lines  450-561  (SuratiBuildingBlock)                    -> world/buildings.tsx
+    - Lines  563-647  (NeemTree)                               -> world/vegetation.tsx
+    - Lines  650-665  (StreetLampPole)                         -> world/streetFurniture.tsx
+    - Lines  668-687  (OverheadWire)                           -> world/streetFurniture.tsx
+    - Lines  690-710  (SuratRoadSign)                          -> world/streetFurniture.tsx
+    - Lines  713-748  (DistantSuratSkyline)                    -> world/skyline.tsx
+    - Lines  754-866  (Road/footpath/median/grate/bin inline)  -> world/road.tsx & footpath.tsx
+    - Lines  868-1035 (Scene assembly, vehicles, NPCs)         -> world/index.ts (SuratEnvironment)
+
+2.3 Visual Parity Verification Protocol (Required Before Commit 1)
+  1. Render baseline still BEFORE editing:
+       renders/qa_surat/parity_before_f030_portrait.png  (1080x1920, frame 30, SuratStreet3D)
+       renders/qa_surat/parity_before_f030_landscape.png (1920x1080, frame 30, SuratStreet3D)
+  2. Perform pure mechanical split into src/surat/world/ (keep exact coordinates, colors, lights,
+     fog, textures, geometry args, and renderOrder untouched).
+  3. Run `npx tsc --noEmit` — must return exit code 0 with zero new warnings.
+  4. Render post-split stills with identical camera, frame, seed, and resolution:
+       renders/qa_surat/parity_after_f030_portrait.png
+       renders/qa_surat/parity_after_f030_landscape.png
+  5. Compute pixel diff (ImageMagick `compare -metric RMSE` or Python PIL/numpy script):
+       - Target RMSE <= 0.002 (normalized 0..1) and max channel diff <= 2/255 (GPU/SwiftShader
+         dither tolerance only).
+       - If any pixel differs by > 2/255, locate the mismatched transform, UV, normal, or
+         material default before committing.
+  6. Visually inspect both side-by-side PNGs. Record baseline render wall-clock seconds in
+     TODAY_QA_REPORT.md (this is T_baseline for the 2.5x performance gate!).
+  7. Commit separately:
+       git add src/surat/SuratEnvironment.tsx src/surat/world/...
+       git commit -m "refactor(world): split SuratEnvironment into modular src/surat/world"
+
+================================================================================
+3. SINGLE UNIFIED ROAD & REMOVAL OF DUPLICATE WET-COMPOSITION ROAD
+--------------------------------------------------------------------------------
+3.1 Architectural Rule: One Road Source of Truth
+  Delete the duplicate inline flat road, flat footpaths, flat median, flat zebra crossing,
+  flat dashed center line, and flat drain grates from SuratEnvironment.
+  Mount <SuratRoad /> ONCE inside SuratEnvironment, parameterized by props:
+    export interface SuratEnvironmentProps {
+      time: number;
+      isWet?: boolean;
+      wetness?: number;          // 0.0 = bone dry, 0.72 = post-rain wet, 1.0 = active downpour
+      rainIntensity?: number;    // 0.0 = off, 0.0..1.0 drives RainAndDroplets & ripple rate
+      mood?: LightingMood;       // defaults to 'overcast-rain' if isWet else 'afternoon'
+      worldConfig?: Partial<SuratWorldConfig>; // optional signage/palette/traffic overrides
+    }
+  Update src/compositions/ALifeInMotion.tsx (SuratWetRain3D):
+    BEFORE (BROKEN — doubled road, buried puddles):
+      <SuratEnvironment time={t} />
+      <SuratRoad isWet time={t} />
+    AFTER (UNIFIED — single road source of truth):
+      <SuratEnvironment time={t} isWet wetness={0.78} rainIntensity={0.65} mood="overcast-rain" />
+  Update src/compositions/SuratStreet3D.tsx:
+      <SuratEnvironment time={t} isWet={false} wetness={0} mood="afternoon" />
+  Also audit every other file in src/ via `rg "SuratRoad"` to ensure NO composition mounts
+  <SuratRoad /> alongside <SuratEnvironment />.
+
+3.2 Exact Camber Elevation Function (Shared Across ALL Systems)
+  Export from src/surat/world/worldLayout.ts so asphalt, patches, potholes, manholes, speed
+  breakers, painted markings, puddle water surfaces, vehicle tires, and litter all query the
+  exact SAME mathematical surface:
+    export const ROAD_HALF_WIDTH_M = 4.70;     // carriageway width = 9.40 m (2 lanes + shoulders)
+    export const ROAD_CROWN_HEIGHT_M = 0.065;  // IRC ~1.4-2.5% parabolic urban camber
+    export const ROAD_GUTTER_INVERT_Y = 0.000;
+    export const FOOTPATH_WIDTH_M = 4.00;
+    export const FOOTPATH_INNER_X = 4.55;      // kerb inner face edge
+    export const CURB_WIDTH_M = 0.20;
+    export const CURB_TOP_Y = 0.165;           // top of kerb chamfer
+    export const FOOTPATH_OUTER_X = 8.60;      // building line (plinth starts at x = +-8.60)
+    export const FOOTPATH_CROSS_SLOPE = 0.015; // 1.5% slope draining toward street gutter
+
+    export function getRoadElevation(x: number, z: number): number {
+      // Cross-street corridor flattening / smooth blend inside intersection zone
+      const crossBlend = getIntersectionBlend(x, z);
+      const nx = Math.min(1, Math.abs(x) / ROAD_HALF_WIDTH_M);
+      const mainCrown = (1 - nx * nx) * ROAD_CROWN_HEIGHT_M;
+      const nz = getCrossRoadNormalizedOffset(z);
+      const crossCrown = (1 - Math.min(1, Math.abs(nz)) ** 2) * ROAD_CROWN_HEIGHT_M;
+      const baseCrown = Math.max(mainCrown, crossCrown * crossBlend);
+      // Subtract subtle pothole depressions only in road depressions
+      return baseCrown - getPotholeDepthAt(x, z);
+    }
+
+    export function getRoadNormal(x: number, z: number): THREE.Vector3 {
+      const eps = 0.05;
+      const hL = getRoadElevation(x - eps, z);
+      const hR = getRoadElevation(x + eps, z);
+      const hD = getRoadElevation(x, z - eps);
+      const hU = getRoadElevation(x, z + eps);
+      return new THREE.Vector3(hL - hR, 2 * eps, hD - hU).normalize();
+    }
+
+3.3 Cambered Wet-Puddle Overlay Geometry Fix
+  In WetRoadPuddleLayer (physicsSystems.tsx or world/road.tsx):
+  STOP placing a flat plane at y=0.011!
+  Build the puddle surface mesh with matching cross-segment resolution (at least 24 segments
+  across X and adequate Z tessellation around the intersection) displaced strictly by:
+    puddleY(x, z) = getRoadElevation(x, z) + 0.004  (or pooled flat water plane ONLY inside
+    gutter low-spots x in [+-3.10, +-4.65] at y = waterLevel > getRoadElevation(x, z), using
+    per-fragment depth = max(0, waterLevel - roadY) to softly feather shoreline alpha!).
+  Prefer the physically correct water-level feathering approach:
+    - Gutter puddles: local water elevation sits slightly above gutter invert (e.g. y = 0.014 m)
+      with depth fading smoothly to zero before reaching the higher mid-road crown.
+    - Damp thin-film road sheen: vertex-matched cambered mesh at roadY + 0.002 m with
+      porosity-weighted roughness reduction and darkened asphalt albedo (zero clipping!).
+    - Road-level markings (center dashes, stop lines, zebra stripes): vertices conform strictly
+      to getRoadElevation(x, z) + 0.005 m with polygonOffset={true}, polygonOffsetFactor={-1},
+      polygonOffsetUnits={-2} to kill z-fighting at grazing low-angle cameras.
+
+3.4 Complete Cross-Section Specification (West to East, Looking North -Z)
+  x = -14.00..-8.60 : West building ground-floor footprint (plinth y = +0.26..+0.42 m)
+  x =  -8.60..-4.75 : West interlocking paver footpath (slopes +0.22 m at wall -> +0.165 m kerb)
+  x =  -4.75..-4.55 : West concrete kerb stone (bevelled 0.03 m chamfer, top +0.175 m at corners)
+  x =  -4.55..-4.15 : West gutter drainage apron (y = 0.000..0.012 m, CI storm grates flush)
+  x =  -4.15..-0.21 : Northbound LEFT-HAND lane (Surat / India: -Z traffic uses WEST side!)
+  x =  -0.21..+0.21 : Centerline / raised divider median past cross street (h = 0.16 m, yellow-black nose)
+  x =  +0.21..+4.15 : Southbound RIGHT-HAND lane (+Z oncoming traffic uses EAST side!)
+  x =  +4.15..+4.55 : East gutter drainage apron (CI storm grates flush at x = +4.25 m)
+  x =  +4.55..+4.75 : East concrete kerb stone
+  x =  +4.75..+8.60 : East interlocking paver footpath
+  x =  +8.60..+14.00: East building ground-floor footprint
+
+  DOUBLE-CHECK: Footpath width = 3.85 m clear between kerb inner edge and building line;
+  kerb drop height = 0.165 m (authentic Indian urban municipal kerb height, 150-180 mm).
+  Driveway apron drop-curb ramps appear cleanly at side-lane entrances and shop parking bays.
+
+================================================================================
+4. URBAN SCALE — CROSS STREET, SIDE LANES & THREE-LAYER SKYLINE
+--------------------------------------------------------------------------------
+4.1 Corridor Extent & Coordinate Map (No Visible Edges From Any Angle)
+  Primary Boulevard (Ghod Dod-inspired Surat arterial, N-S along Z axis):
+    - Total modelled road length: z in [+48.0 m (south behind camera), -145.0 m (north ahead)]
+      (193 m continuous corridor; rear +Z segment extended so lookBehind camera never sees a cliff!)
+    - Ground skirt base plane beneath entire block footprint: 420 m x 420 m centered at [0, -0.08, -45]
+      colored warm dusty stone-earth (#8B8376), strictly shielded from direct view by buildings,
+      lanes, walls, and perimeter skyline rings.
+  Primary Cross Street (E-W perpendicular arterial intersection):
+    - Centerline Z = -32.0 m; carriageway width = 8.40 m (z in [-36.2, -27.8]).
+    - Footpaths along cross street: width 3.20 m on north & south edges (total ROW 14.8 m).
+    - Curb corner return radii: R = 4.50 m quarter-circle bevels on all 4 corners (no harsh 90 deg
+      cube corners colliding with turning autos).
+    - Stop lines & zebra crosswalks on all 4 intersection approaches (north, south, east, west).
+    - East & West cross-street depth: modelled shops/buildings, footpaths, lamps, trees, and
+      parked scooters extending from x = -68 m to x = +68 m so oblique views reveal genuine city depth.
+    - Raised median break: main boulevard median ENDS cleanly at z = -25.8 m (with rounded yellow-black
+      reflective hazard nose & bollard) and resumes cleanly at z = -38.2 m (never blocks cross street!).
+  Side Lane 1 — West Pol / Residential Gali ("lane_west_pol"):
+    - Branches westward off the boulevard at z = -15.5 m (between TapiChaiArcade and WestMid block).
+    - Carriageway width: 3.40 m (z in [-17.2, -13.8]); interlocking concrete paver surface (flush
+      drop-kerb apron entering from main street).
+    - Depth: 42 m westward (x from -8.6 m to -50.6 m), ending with a gentle slight curve/T-bend
+      blocked naturally by a multi-story cream/terracotta residential corner block (zero sky leak!).
+    - Character: tighter intimate residential scale (G+2 to G+3 overhanging balconies, crisscrossing
+      clotheslines, parked commuter scooters tucked tightly to walls, brass/wood doorways, warm
+      threshold wall sconces, potted tulsi/money-plant brackets, small stone otla steps).
+  Side Lane 2 — East Commercial Gali ("lane_east_gali"):
+    - Branches eastward off the boulevard at z = -20.5 m (between EastResidence and EastMid block).
+    - Carriageway width: 3.80 m (z in [-22.4, -18.6]); worn patch-concrete & paver edge surface.
+    - Depth: 46 m eastward (x from +8.6 m to +54.6 m), jogging slightly at x = +32 m to close
+      the sightline organically with a tall apartment facade + overhead banner wire.
+    - Character: textile/godown service lane (stacked cloth bales under canvas tarp, cycle rickshaw
+      or parked moped, electrical junction boxes, half-open rolling shutters with warm interior tube
+      light, vertical PVC rain pipes, small corner shrine/tree pit).
+
+4.2 Plot Setbacks, Height Variation & Anti-Copy-Paste Rules
+  Strict per-plot variation table (seeded via hashRange / plot descriptor array in worldLayout.ts):
+    - Building line setback jitter: +-0.00 m to +1.45 m behind x = +-8.60 m (creates authentic
+      stepped Surat street wall rather than a ruler-flat tunnel).
+    - Plot frontage width (along Z): varied 9.5 m to 16.5 m (never uniform 12 m repeats!).
+    - Floor count variation: G+2 (9.8 m) to G+5 (16.5 m) on boulevard flanks; G+1..G+3 inside side
+      lanes; G+6..G+12 on near/mid skyline background blocks.
+    - Floor-to-floor height jitter: ground floor commercial 3.65..4.10 m; typical upper floor
+      3.05..3.35 m (seeded per building, consistent across floors within one building).
+    - Roof cornice / parapet height jitter: 0.92..1.18 m.
+    - Adjacent uniqueness invariant (enforced by automated test in build/QA):
+      For any two neighbouring buildings (i, i+1):
+        - height differs by >= 1 floor OR parapet/roof-structure delta >= 1.5 m
+        - material preset differs OR base albedo shifted by >= 8% lightness / subtle hue bias
+        - window bay column count differs OR balcony pattern differs
+        - rooftop prop tuple (water tank count/color/position, stair head side, dish angle) differs
+
+4.3 Behind-Camera (+Z) Street Closure
+  LookBehind QA cameras frequently expose unfinished film-set backs. Build real context at z > +4 m:
+    - West & East flanking G+3/G+4 buildings continuing from z = +4 m to z = +42 m.
+    - One additional boulevard tree pair, lamp pole pair, continuation of yellow-black kerbs,
+      paver footpaths, and parked scooter/cycle props behind the camera.
+    - South closing background cluster at z in [+48, +98] with slight angled avenue bend or
+      T-junction building massing so looking backward (+Z) reads as a living continuation of Surat.
+
+4.4 Three-Layer 360-Degree Skyline Architecture (world/skyline.tsx)
+  Layer 1 — Near Modelled Skyline (Distance 55-95 m from origin, full 360 deg around corridor):
+    - Geometry: stepped residential/commercial tower massing with real recessed balcony notches,
+      projected floor slab belt courses, parapet coping, textured window/curtain grid facade
+      (512x512 world-scaled), modelled rooftop stair head ("mumty"), 1-3 ribbed plastic water tanks
+      (black or faded cyan-white polyethylene on brick/steel stand), 2-4 dish antennas, solar heater
+      racks on select roofs.
+    - No two adjacent Layer-1 towers share footprint ratio, height, facade tint, or roof layout.
+    - Placement: flanking -Z horizon beyond z = -48 m, closing both E/W cross-street vistas
+      (|x| in [58, 95]), and behind camera (z in [+45, +85]).
+  Layer 2 — Mid Simplified Skyline (Distance 95-155 m, full 360 deg ring):
+    - Geometry: low-poly extruded boxes/L-shapes (12-30 tris per building body) with simplified
+      rooftop core silhouette & 1 box-cap water tank cluster. Merged/instanced per material tint
+      to keep draw calls <= 6 across the whole layer.
+    - Material: custom desaturated facade textures (256x256) with subtle horizontal slab lines,
+      roughness 0.92..0.96, zero normal maps, zero shadow casting (`castShadow = false`).
+  Layer 3 — Far Silhouette Ring (Distance 155-260 m, full 360 deg horizon seal):
+    - Geometry: single merged BufferGeometry city-block silhouette ribbon / stepped monoliths
+      rising 14..42 m high around 360 degrees (leaving natural open sky notch slightly left/right
+      of dead center down -Z for warm late-afternoon sky light without ever revealing y=0 horizon seam!).
+    - Material: flat matte atmospheric value tinted closely to horizon haze with height-aware fog
+      blending smoothly into sky dome; occasional distant water-tower/radio-mast needle silhouette
+      for unmistakable Indian urban scale.
+    - Zero shadow casting, zero shadow receiving, zero dynamic per-frame updates.
+
+================================================================================
+5. COMPLETE SURAT ARCHITECTURAL MODULE CATALOGUE
+--------------------------------------------------------------------------------
+Every building in src/surat/world/buildings.tsx and shops.tsx is assembled from realistic,
+dimensionally accurate modular Indian reinforced-concrete-frame (RCC) + plastered-masonry kits.
+
+5.1 Ground-Floor Commercial Shopfront Module
+  - Structural bay width: 3.00..4.20 m clear; height: 3.60..4.10 m floor-to-slab.
+  - Raised plinth / threshold step: +0.20..+0.42 m above footpath (+0.36..+0.58 m above road).
+    Edge nosing finished in chamfered Kota stone, dark grey granite strip, or chipped concrete.
+  - Access steps & informal bike ramp: 1-2 steps (riser 0.14 m, tread 0.28 m) + occasional
+    sloped concrete scooter ramp at shop bay corner (45-deg side wings).
+  - Exterior dado wall cladding: 0.90-1.20 m glazed ceramic/granite tile strip on shop piers.
+  - Rolling shutter assembly (3 deterministic states via seed):
+      * CLOSED: ribbed horizontal slat curtain descending to plinth, center floor-lock loop,
+        two side U-channel steel guides bolted to RCC piers, top sheet-metal roller hood box
+        (0.32 m x 0.34 m projected out 0.18 m).
+      * HALF-OPEN: shutter parked at y = 1.65..2.05 m revealing shaded interior floor & goods.
+      * FULLY OPEN: shutter tucked into hood box; interior recess (1.8-2.6 m deep) shows tiled
+        wall, backlit counter/shelf/hanging textiles texture, ceiling tube-light strip (muted cool
+        5000K in shade), and optional glass double-door / collapsible scissor channel gate.
+  - Fascia signboard box: height 0.72..0.98 m spanning bay width, projected 0.14..0.24 m,
+    painted steel frame with matte acrylic/flex canvas (config-driven copy ONLY, subtle dust/sun
+    fade along top edge, mounting brackets). Never emit neon glow in daylight!
+  - Retractable / Fixed Awnings: sloped corrugated tin, faded blue/grey HDPE tarpaulin, or
+    striped matte canvas projecting 1.25..1.85 m at 18-28 deg pitch over footpath, supported by
+    angled MS steel strut rods or thin vertical front posts seated accurately on plinth edge.
+  - Side-pier details: vertical pipe conduit, small doorbell/switchboard, faded painted arrow/number
+    stencil ("SHOP 4"), occasional small wall-mounted AC condenser shelf.
+
+5.2 Upper Residential Floor Slabs & Structural Framing
+  - RCC slab band: 0.14..0.18 m thick visual floor-edge express band (often slightly recessed
+    or proud 0.04 m with plaster groove / drip molding underneath to cast crisp micro-shadow lines).
+  - Exposed beam soffit over cantilevered balconies (0.25 m deep x 0.20 m wide).
+  - External masonry wall recess: windows set back 0.16..0.24 m from outer facade face so raking
+    afternoon sunlight casts authentic deep reveal shadows!
+  - Vertical facade fins / pilasters: 0.22..0.38 m wide projecting 0.10..0.28 m along bay edges,
+    breaking monolithic boxiness into crisp rhythmic Surat apartment bays.
+  - Colour blocking: modern Surat mid-rise blocks frequently paint structural frame/bands in
+    warm cream/off-white (#DDD4C5) and recessed infill panels in muted sage (#9DA699), terracotta
+    (#AD7661), ochre (#C9A875), pale grey (#B4B6B3), or cool slate-sand (#A59F94). Keep saturation
+    restrained (HSV saturation <= 0.34) for photorealistic late-afternoon film grading.
+
+5.3 Balcony Modules (3 Authentic Variants)
+  - Variant A — Cantilevered MS Grill Balcony:
+      Slab projection 1.00..1.30 m, width 2.20..3.60 m, bottom drip bevel; parapet kick-wall
+      height 0.30..0.45 m topped with 0.72 m mild-steel vertical-bar / diamond-mesh painted
+      railing (matte charcoal #2D3134, faded forest green #34443B, or rust-tinted brown #4D362D);
+      top handrail tube diameter 0.042 m.
+  - Variant B — Full-Height Enclosed Safety Grill Box ("Pigeon/Security Cage"):
+      Common across Surat apartments; projecting steel box enclosure spanning slab-to-soffit
+      (height 2.85 m) with thin 14 mm vertical bars spaced 0.11 m, small outward box-shelf at base
+      holding 1-2 terracotta flower pots, drying towel/saree hung across top wire.
+  - Variant C — Modern Glass-and-Aluminium Railing Balcony:
+      Laminated tinted glass panel (10 mm visual, IOR 1.52, low green/grey tint) clamped between
+      brushed aluminium corner stanchions and thin anodized top cap; recessed dark sliding door behind.
+  - Utility/Wash Balcony ("Dry Balcony"): half-width recess holding clotheslines, bucket prop,
+    stacked plastic stool, and visible drainage spout pipe discharging past slab edge.
+
+5.4 Chhajjas (Concrete Sun-Hoods / Window Lintels)
+  - Projection from wall face: 0.48..0.72 m (wider on south/west sun-facing walls).
+  - Span width: window width + 0.25..0.38 m overhang each side.
+  - Cross-section: sloped upper drainage surface (10 deg pitch shedding monsoon rain outward),
+    front edge fascia thickness 0.06..0.085 m, recessed underside drip groove (0.015 m), optional
+    triangular masonry/RCC corbel brackets on heritage houses (KshetrapalHeritageHouse).
+  - Weathering: dark damp moss/soot streaks along top edge corner junction, faint brown rust/water
+    staining dripping beneath front nose, slightly peeled soffit paint on older blocks.
+
+5.5 Parapet Walls & Rooftop Edge Assemblies
+  - Height: 0.95..1.18 m above roof slab; wall thickness 0.18..0.23 m.
+  - Variants:
+      * Solid plastered parapet with slightly overhanging coping cap (+0.04 m projection each side)
+        painted contrasting muted accent tone.
+      * Semi-open concrete jali block / slotted balustrade insert panels on older residential roofs.
+      * Corner raised piers (+0.15 m above coping) flanking rooftop water tank terrace edge.
+  - Rainwater outlet scuppers (khurras): short protruding PVC/cement spout pipes (dia 0.09 m,
+    projecting 0.22 m) piercing base of parapet wall every 4.5-6.0 m with dark stain cone below.
+
+5.6 Rooftop Structures (Visible From High-Angle QA & Skyline Views)
+  - Overhead Water Tanks:
+      * Ribbed cylindrical HDPE polyethylene tanks (500 L: d=0.92 m, h=0.98 m; 1000 L: d=1.10 m,
+        h=1.22 m; 2000 L: d=1.35 m, h=1.48 m) in weathered matte black (#26282A), faded municipal
+        sky-blue (#5D7D94), or cream-white (#CFCAC0). Mounted on short twin brick piers (0.45 m)
+        with visible domed screw lid, inlet/outlet PVC riser pipes running cleanly to slab edge.
+      * Elevated RCC rectangular community tank on taller apartment roofs (3.2 x 2.2 x 1.8 m slab
+        tank on four 1.6 m concrete legs with steel maintenance ladder).
+  - Stair Head ("Mumty"):
+      Width 2.4..3.2 m, depth 3.4..4.5 m, height 2.35..2.65 m above roof slab; projected flat sun
+      slab (+0.25 m overhang), single narrow steel terrace door, high glass-block louver vent.
+  - DTH Satellite Dish Antennas:
+      Offset parabolic reflector (dia 0.60..0.75 m, matte off-white/light grey stamped steel,
+      slight grime), tilted LNB feed arm, J-pipe mast bolted to parapet wall inner edge.
+      Deterministic azimuth aimed consistently toward southern equatorial satellite arc (~+Z/-X
+      offset, jitter +-8 deg so they look real rather than pointing at random opposing skies!).
+  - Solar Water Heater Arrays (select modern mid-rise roofs):
+      Angled dark evacuated glass-tube collector bank (tilt ~21 deg — Surat latitude 21.17 N!)
+      paired with horizontal insulated stainless-steel cylindrical hot-water drum tank.
+  - Rooftop Safety/Telecom Details: rare thin galvanized lightning rod or single telecom lattice
+    monopole on one far skyline tower (kept clean and subtle — zero sci-fi antenna forests).
+
+5.7 Weathering & Surface-Story Decal Layer
+  Use alpha-blended offset decal quads (polygonOffset enabled, depthWrite: false, zero z-fight)
+  placed deterministically via building seed (applied to 30-55% of older bays, clean on newer ones):
+    - Vertical monsoon rain-runoff streaks below window sills, chhajja ends, parapet scuppers.
+    - Rising damp / splash-zone dirt gradient (height 0.0..0.65 m above plinth/footpath; darkened
+      desaturated brown-olive tint with patchy algae specks near drain pipes).
+    - AC outdoor condenser drip stain (narrow vertical rust/algae track 0.18 m wide directly
+      aligned below instanced AC drain hose stub!).
+    - Rust bleed tear-marks below MS grill anchor bolts and awning bracket plates.
+    - Hairline plaster craze/crack decal (subtle normal/darkened line near slab-to-wall joints).
+    - Faded torn paper poster remnants on concrete utility wall pier (blurred abstract colour patches
+      — zero legible brands, zero phone numbers, zero real political/client text).
+
+5.8 Interior Mapping & Lit Curtain Depth
+  Avoid flat painted mirror squares on apartment windows! Build layered depth:
+    - Outer reveal frame (teak wood or anodized aluminium/UPVC frame, mullions, recessed 0.18 m).
+    - Reflective glass pane (IOR 1.52, opacity 0.18..0.28 in dry daylight reflecting subtle sky/
+      opposite facade via PMREM IBL; slightly cleaner sheen in wet rain).
+    - Mid-plane pleated curtain card (reuse createWindowInteriorTexture variants + select
+      foreground windows using ClothCurtain GLSL shader pinned strictly at rod uv.y = 1.0).
+    - Inner room backdrop / interior-mapping parallax box (UV-offset pseudo-room with floor,
+      ceiling, back wall & dim hanging fan/wardrobe silhouette):
+        * Occupancy mask (seeded per window):
+            - Late afternoon: ~18% gently warm-lit (2700K interior bulb), ~10% cool-lit (5000K tube),
+              ~72% unlit dark shaded interior depth (subtle ambient room bounce only).
+            - Overcast rain: ~38% warm-lit, ~18% cool-lit, ~44% dim/unlit (creates immediate
+              lived-in mood contrast between dry sun and monsoon rain!).
+        * Ground-floor open shops: higher warm/cool interior readability (55-75% dimly lit inside
+          recess) with emissiveIntensity kept subtle (0.25..0.55) so interiors never blow out.
+
+================================================================================
+6. INSTANCEDMESH FACADE KIT & PERFORMANCE ARCHITECTURE (src/surat/world/facadeKit.tsx)
+--------------------------------------------------------------------------------
+6.1 Why Instancing Is Mandatory For This World
+  Naive React-per-mesh rendering of 10-16 buildings x 4 floors x 4 bays x (balcony + grill +
+  shutter + AC unit + downpipe + awning + laundry + stain decal + interior window) creates
+  1,800-3,500 separate Three.js draw calls — unacceptable for headless Chromium / SwiftShader
+  video rendering. Consolidate all repeated facade attachments into typed InstancedMesh pools.
+
+6.2 Typed Instance Record Interface
+  export interface FacadeInstanceRecord {
+    position: [number, number, number];
+    rotation: [number, number, number]; // Euler XYZ radians
+    scale: [number, number, number];
+    colorHex: string;                   // restrained per-instance tint via setColorAt
+    uvVariant?: number;                 // optional atlas/attribute index
+    seed: number;                       // deterministic phase for laundry/curtain wind
+  }
+
+  export interface FacadeKitData {
+    balconySlabs: FacadeInstanceRecord[];
+    balconyGrills: FacadeInstanceRecord[];
+    safetyCages: FacadeInstanceRecord[];
+    rollingShutters: FacadeInstanceRecord[];
+    shutterHoods: FacadeInstanceRecord[];
+    acUnits: FacadeInstanceRecord[];
+    acBrackets: FacadeInstanceRecord[];
+    drainPipes: FacadeInstanceRecord[];
+    drainClamps: FacadeInstanceRecord[];
+    awnings: FacadeInstanceRecord[];
+    laundryLines: FacadeInstanceRecord[];
+    laundryCloths: FacadeInstanceRecord[];
+    stainDecals: FacadeInstanceRecord[];
+    dampBands: FacadeInstanceRecord[];
+    litInteriorCards: FacadeInstanceRecord[];
+    rooftopTanksBlack: FacadeInstanceRecord[];
+    rooftopTanksBlue: FacadeInstanceRecord[];
+    rooftopDishes: FacadeInstanceRecord[];
+  }
+
+6.3 Per-Attachment Geometry & Budget Specifications
+  1. Balcony Slabs (1 draw call):
+     - Geometry: beveled box / ExtrudeGeometry (12-24 tris), base 1.0 x 0.14 x 1.0 m scaled by
+       bay width & projection (0.95..1.35 m). Receives & casts shadow.
+     - Color jitter: +-6% lightness around #C8BFB0 / #B5ADA0 / #ACA599.
+  2. MS Balcony Grills (1-2 draw calls):
+     - Geometry: merged single BufferGeometry unit module (top rail + bottom rail + 9 vertical
+       14 mm square pickets + corner posts, ~140 tris) scaled cleanly to balcony width.
+     - Material: semi-matte painted steel (roughness 0.58, metalness 0.65); tint palette
+       {#2D3134 charcoal, #35463D faded green, #4D372F brown oxide, #3F4750 slate}.
+  3. Rolling Shutters & Hood Boxes (2 draw calls):
+     - Slat curtain: ribbed horizontal normal map (75 mm physical pitch) with vertex offset.
+     - Half-open/closed states encoded by instance Y-scale and center-Y anchor so the top edge
+       ALWAYS stays locked inside the hood box (never floating mid-air!).
+     - Hood box: sheet steel casing (width + 0.10 m, h=0.34 m, d=0.22 m) bolted above shutter.
+  4. Split-AC Outdoor Condenser Units (2 draw calls: body + dark fan grille):
+     - Real dimensions: width 0.78 m, height 0.54 m, depth 0.28 m.
+     - Sub-parts merged into body mesh: painted off-white galvanized casing, top bevel lip,
+       side service valve cover, twin L-shaped angle-iron wall brackets flush against wall face
+       (strictly zero air gap between bracket back plate and facade wall!), insulated copper
+       pipe loop curling back into wall grommet.
+     - Fan grille: dark circular recessed disc with concentric louver normal texture.
+     - Placement rule: mounted beside windows on upper floors (20-45% probability per bay),
+       underneath chhajja or neatly aligned along horizontal sill line. NEVER overlap window glass!
+     - Color jitter: warm aged off-white (#D2CEC4 -> #B8B2A4 yellowing on older west facades).
+  5. Vertical Rainwater Downpipes & Collar Clamps (2 draw calls):
+     - Real dimensions: PVC/CI pipe radius 0.045 m (dia 90 mm), vertical run spanning roof
+       scupper (y = totalH - 0.15 m) down to footpath discharge elbow (y = 0.26 m above pavers,
+       elbow kicked outward 0.14 m toward gutter!).
+     - Collar clamp rings spaced every 1.80 m anchored tight against facade wall face.
+     - Material: faded pale grey PVC (#9FA3A6, roughness 0.62) or dark cast iron (#333638,
+       metalness 0.58, roughness 0.68).
+  6. Shop Awnings (1 draw call per material type: striped canvas, corrugated tin, HDPE tarp):
+     - Projected 1.25..1.85 m, sloped 18-26 deg downward toward street, thickness 0.025 m box
+       or wavy sine-profile corrugated plane. Two diagonal steel tie-rods connect awning outer
+       lip to masonry wall above hood box.
+  7. Drying Laundry Lines & Draped Cloth Cards (2 draw calls):
+     - Thin rope/wire catenary line (dia 4 mm) stretched across recessed balcony width.
+     - Cloth cards (saree, kurta, bedsheet, towel): curved 6x8 subdivided planes pinned along
+       top edge (uv.y = 1.0), animated via shared vertex wind shader driven strictly by frame
+       `time` and instance attribute `aSeed`.
+     - Restrained everyday Indian palette: faded indigo (#44586E), terracotta (#9E5E49), dusty
+       mustard (#B59449), muted teal (#4E7370), off-white cotton (#D6D0C4), pale maroon (#78474B).
+     - NEVER neon primaries! Limit to 12-25% of residential balconies so it feels natural.
+  8. Weathering Stain & Rising-Damp Decals (2 draw calls):
+     - Alpha-cut/soft-gradient PlaneGeometry offset 0.008 m proud of host wall with
+       polygonOffset={true}, polygonOffsetFactor={-1}, depthWrite={false}, castShadow={false}.
+     - Drawn strictly inside wall bounds — clip width/height so decals NEVER stick out past
+       building corners into open sky!
+  9. Lit Interior Window Cards (1 draw call):
+     - Placed recessed behind glass pane (z_offset -0.06 m from frame front); uses custom
+       instance attribute `aGlowColor` (2700K warm #FFD29B / 5000K tube #D6E4F0 / unlit #000000)
+       scaled down strongly during dry late afternoon and raised modestly in wet overcast rain.
+
+6.4 Three.js InstancedMesh Setup Rules (Zero Leaks & Correct Colors)
+  - Always set `material.vertexColors = false` on InstancedMesh when using `setColorAt()`,
+    because Three.js multiplies instanceColor automatically — setting vertexColors=true without
+    a vertex `color` attribute turns every instance pitch black!
+  - Call `mesh.instanceMatrix.needsUpdate = true` and `if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true`
+    after population inside `useLayoutEffect`.
+  - Compute combined static bounds (`mesh.computeBoundingSphere()` / `mesh.frustumCulled = false`
+    ONLY if bounds are unreliable, otherwise compute tight combined Box3 so frustum culling works!).
+  - NEVER allocate `new THREE.Object3D()` or `new THREE.Color()` inside a per-frame loop;
+    hoist scratch objects (`_dummy`, `_color`, `_mat4`) outside loop scope.
+  - Dispose manually created BufferGeometry/Material in React cleanup (`useEffect` return)
+    when mounted dynamically so multi-composition renders don't leak GPU memory in SwiftShader.
+  - IMPORTANT: Do NOT set `castShadow={true}` on tiny decals, collar clamps, laundry wire lines,
+    or far-block AC units — keep shadow casting strictly on silhouette-defining geometry
+    (balcony slabs, solid walls, awnings, poles, tree trunks/canopies, vehicles, NPCs).
+
+6.5 Target Draw-Call & Triangle Budget (Surat Street Active Scene)
+  - Total draw calls (dry scene): target <= 160 (hard cap <= 240 including vehicles & NPCs).
+  - Total draw calls (wet scene): target <= 175 (adds puddle shader + instanced rain).
+  - Total triangles in frustum: target <= 280k (hard cap <= 450k).
+  - InstancedMesh count across facade kit: ~16-20 consolidated batches replacing >1,400 meshes.
+
+================================================================================
+7. SURAT STREET MICRO-DETAILS & CULTURAL GROUNDING
+--------------------------------------------------------------------------------
+Every hero detail below anchors Portrait 9:16 lower-third storytelling and close-up stills.
+
+7.1 Roadside Tea Stall ("TapiChaiArcade" Hero Upgrade — world/shops.tsx)
+  Location: West sunlit footpath adjacent to TapiChaiArcade (plinth around x = -8.4..-6.9, z = -7.8..-5.6).
+  Must read cleanly at both wide establishing shot AND low-angle close-up:
+    - Brushed Stainless-Steel Service Counter:
+        * Footprint: 1.65 m wide (along Z) x 0.68 m deep (X) x 0.92 m tall.
+        * Lower recessed storage shelf at y = 0.24 m with steel tray & milk crate.
+        * Raised rear glass sneeze-shield rail / corner rack holding 2 matte plastic biscuit jars
+          (amber/white lids, abstract colored biscuit silhouettes inside — no brand labels!).
+        * Four tubular steel legs fitted with rubber leveling feet resting strictly on footpath y.
+        * Material: brushed stainless steel (#BFC4C8, metalness 0.88, roughness 0.30..0.38 with
+          directional horizontal brush normal streaks).
+    - Gas Burner & Aluminium Kettle:
+        * Cast-iron single-ring stove grate recessed slightly into stainless counter recess.
+        * Subtle warm orange-blue burner base glow hint underneath kettle (very subtle, unclipped).
+        * Spun aluminium Indian chai kettle: tapered cylinder body (r_bot=0.11 m, r_top=0.075 m,
+          h=0.22 m), domed snap lid with dark bakelite knob, curved spout tube, bent wire bale
+          handle with dark wooden grip. Roughness 0.36..0.44, metalness 0.85, slight soot darkening
+          on lower 35 mm rim.
+    - Cutting-Chai Glass Holder & Glasses:
+        * Folded wire carrying caddy (6 slots) on counter corner holding 4-6 fluted glass tumblers
+          (r=0.032 m, h=0.088 m, IOR 1.52, thin-wall glass transparency) filled 65% with warm
+          milky amber tea liquid (#A86E3E) on the lower 45 mm.
+    - Plastic / Painted Tubular Stools (4 stools, seeded rotation/offset):
+        * Height 0.45 m, seat radius 0.16 m; muted dusty blue (#4E6478), maroon (#6E4140), or
+          olive (#515E4D) molded HDPE plastic with molded center lift-hole & 4 splayed legs.
+        * Grounded precisely on footpath surface (including footpath 1.5% cross-slope!).
+        * Soft contact shadow disc directly beneath each stool leg cluster.
+    - Soft Rising Steam Curl (Deterministic GLSL, ZERO particle simulation state!):
+        * Spawns strictly from kettle spout tip world coordinate.
+        * Implementation: 3 overlapping curved camera-facing ribbon planes (billboarded softly
+          around Y axis) running custom fragment shader scrolling seamless 2D curl-warped value
+          noise upward over `uTime`:
+            float rise = vUv.y;
+            vec2 warp = vec2(sin(rise * 6.0 - uTime * 1.4), cos(rise * 4.5 - uTime * 1.1)) * 0.12 * rise;
+            float n = fbm(vec2(vUv.x * 2.5 + warp.x, vUv.y * 2.2 - uTime * 0.85 + warp.y));
+            float maskX = smoothstep(0.0, 0.35, vUv.x) * smoothstep(1.0, 0.65, vUv.x);
+            float maskY = smoothstep(0.0, 0.16, rise) * smoothstep(1.0, 0.25, rise);
+            float alpha = clamp(n * maskX * maskY * 0.28, 0.0, 0.26);
+        * Tint: warm sunlit cream (#EFE6D8) against shaded arcade backdrop so it reads softly
+          without looking like heavy industrial smoke! Slightly stronger opacity (0.34) in cool
+          wet overcast mood.
+
+7.2 Electric Poles, Cross-Arms, Ceramic Insulators & Real Catenary Wires
+  DEFECT FIX: ZERO wires may terminate in mid-air or on a pole centerline cylinder!
+  Build explicit anchor structs exported from streetFurniture.tsx / worldLayout.ts:
+    export interface WireAnchor {
+      id: string;
+      poleId: string;
+      kind: 'hv-pin' | 'lv-shackle' | 'streetlight-drop' | 'building-bracket';
+      worldPos: THREE.Vector3; // exact top groove of ceramic insulator or eye-bolt!
+    }
+  Pole Assemblies:
+    - Boulevard Galvanized Streetlamp Poles (height 7.20 m, base flanged plate bolted to
+      0.35 m concrete collar pedestal seated flush at footpath kerb edge x = +-4.95 m):
+        * Tapered tubular steel shaft (r_bot=0.095 m, r_top=0.055 m).
+        * Curved gooseneck/angled luminaire arm (reach 1.48 m toward road center).
+        * Modern LED luminaire head housing with clear polycarbonate lens (dark off in late
+          afternoon; soft warm 3000K amber glow ONLY in dusk/overcast-rain mood!).
+    - Pre-Stressed Concrete (PSC) Utility H-Poles / Rectangular Distribution Poles:
+        * Height 8.40 m, rectangular chamfered concrete cross-section (0.24 x 0.14 m tapering
+          slightly to 0.16 x 0.10 m) with classic Indian recessed weight-saving web slots!
+        * Steel channel cross-arm (width 1.60 m, C-channel profile) bolted at y = 7.45 m and
+          secondary LV shackle cross-arm at y = 6.25 m with diagonal flat-bar knee braces.
+        * Ribbed brown/white glazed porcelain pin & shackle insulators (dia 0.09 m, h=0.13 m,
+          glossy ceramic roughness 0.18, IOR 1.54) mounted cleanly on steel pins.
+        * Compute EVERY WireAnchor worldPos using the exact pole transform + cross-arm offset +
+          insulator groove height.
+  Exact Catenary Wire Geometry:
+    - Compute physical hyperbolic cosine catenary curve (or high-order sampled curve matching
+      horizontal tension `a`):
+        function sampleCatenary(p0: Vector3, p1: Vector3, sagM: number, segments = 24): Vector3[] {
+          const pts: Vector3[] = [];
+          const span = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+          // Solve approximate catenary parameter a from parabolic relation: sag ≈ span^2 / (8a)
+          const a = Math.max(span * 0.5, (span * span) / (8 * Math.max(0.05, sagM)));
+          const coshHalf = Math.cosh(span / (2 * a));
+          for (let i = 0; i <= segments; i++) {
+            const t = i / segments;
+            const base = new THREE.Vector3().lerpVectors(p0, p1, t);
+            const u = (t - 0.5) * span;
+            const drop = (coshHalf - Math.cosh(u / a)) * a;
+            // Scale drop smoothly so mid-span matches sagM exactly even for unequal pole heights
+            const normSag = sagM * (drop / Math.max(1e-5, (coshHalf - 1) * a));
+            base.y -= normSag;
+            pts.push(base);
+          }
+          return pts;
+        }
+    - Sag ratios:
+        * Main taut HV/LV feeder spans (16-22 m): sag = 0.022..0.032 * span (0.38..0.68 m).
+        * Twisted service-drop cables to building facade meter brackets: sag = 0.038..0.055 * span.
+    - Wire radius: 0.011..0.015 m (main conductor), 0.009 m (service drop) — dark matte weathered
+      black/charcoal (#1E2022, roughness 0.82) — NEVER artificially thickened into black ropes!
+    - Subtle wind sway: horizontal perpendicular sag offset `sin(uTime * 1.15 + spanPhase) * 0.035 * sin(PI * t)`
+      pinned strictly to 0.000 at t=0 and t=1 so wires NEVER detach from insulators!
+    - Optional coiled spare cable loop strapped neatly beneath one cross-arm (max 1-2 poles).
+    - Visual Audit Rule: zoom QA close-up onto a pole insulator and confirm zero air gap and zero
+      pass-through clipping!
+
+7.3 Meter Boxes & Fenced Street-Corner Distribution Transformer
+  - Wall-Mounted Electricity Meter / Feeder Boxes (6-8 placed near shop piers & lane mouths):
+      * Galvanized sheet-steel enclosure (0.58 m W x 0.76 m H x 0.24 m D), slightly sloped rain hood,
+        stamped louver vents on side, hinged door seam + padlock hasp, small glass meter reading
+        window recess, 2-3 vertical GI conduit pipes entering bottom and rising neatly into wall.
+      * Painted muted municipal grey (#7F8588) with light corner rust & faded abstract amber
+        warning triangle stencil (ZERO real utility names, phone numbers, or QR codes).
+  - Corner Distribution Transformer Yard (placed naturally near cross-street NE corner setback
+    or side-lane recessed service pocket so it enriches midground without blocking primary footpath):
+      * Raised RCC plinth slab (2.60 m x 2.00 m x 0.38 m high) ringed by crushed grey basalt gravel
+        apron (20 mm gravel noise texture, roughness 0.96).
+      * Main transformer tank (1.25 x 0.85 x 1.15 m) painted faded slate-grey (#596066) with
+        8 vertical cooling radiator fin plates on each long face, top bolted lid, elevated
+        cylindrical oil conservator drum on twin angled brackets, breather tube, HV/LV ceramic
+        bushing stacks (3+4 bushings) wired cleanly up to the adjacent PSC double-pole structure!
+      * Perimeter safety fence: MS angle-iron posts seated in concrete footings (height 1.85 m),
+        wire diamond-mesh / expanded metal alpha-cutout panels (`alphaTest = 0.5`), hinged narrow
+        double gate with padlock latch, plain yellow warning triangle plate (abstract lightning
+        glyph only, zero text).
+
+7.4 Painted Yellow-Black Municipal Kerbs With Chips & Wear
+  - Where applied:
+      * Intersection curb return radii (all 4 corners of Z = -32.0 m cross street).
+      * Raised road divider median nose & intermittent boulevard edge runs.
+      * Foreground hero segment along West & East kerb (adds unmistakable Indian visual rhythm
+        and crisp color contrast in Portrait 9:16 lower third!).
+  - Band dimensions: alternating `0.55 m` traffic yellow (#B58C24 — dusty, desaturated, NOT
+    electric neon yellow!) and `0.55 m` weathered charcoal black (#27292B).
+  - Cross-section: real bevelled kerb block geometry (width 0.20 m, height 0.17 m, outer road-
+    facing top chamfer 0.035 m) separated subtly by faint 6 mm vertical mortar expansion joints.
+  - Chipping & Wear Layer (procedural canvas map + roughness/normal):
+      * Chipped concrete patches along upper chamfer nose exposing pale raw aggregate (#9B9488).
+      * Vertical rubber tire-scuff marks near carriageway gutter edge.
+      * Darkened dust/splash band across bottom 0.05 m meeting wet/dry gutter asphalt.
+      * Slightly rougher raw concrete (0.94) inside chips vs semi-matte municipal enamel (0.76) on
+        intact paint bands.
+
+7.5 Stormwater Drain Grates, Manhole Covers & Roadside Infrastructure
+  - Slotted Cast-Iron Gutter Drain Grates (flush at x = +-4.25 m every ~11-14 m, plus flanking
+    cross-street corners):
+      * Concrete surround frame (0.58 x 0.88 m) flush with gutter slope.
+      * Dark recessed sump void cavity box (depth -0.25 m, dark damp #111314) sitting UNDER grate
+        so no sunlit ground skirt or road plane leaks through the slots!
+      * Slotted iron bar grate (8 parallel transverse ribs, roughness 0.62, metalness 0.72, slight
+        oxide rust tint along edge frame).
+  - Circular Cast-Iron Manhole Covers (placed along sewer line in lanes, avoiding active tire center):
+      * Outer precast concrete collar ring (r_in=0.31 m, r_out=0.43 m) conformed EXACTLY to
+        `getRoadElevation(x, z)` and tilted by `getRoadNormal(x, z)` so rim sits flush!
+      * Raised hatched circular cast-iron lid (r=0.31 m, recessed pry notches, slight radial wear
+        polish on high bumps).
+  - Additional Grounded Furniture:
+      * Concrete cylindrical/chamfered safety bollards (h=0.72 m, dia 0.18 m) protecting
+        transformer yard corner & intersection kerb return; reflective tape band muted off-white.
+      * Municipal twin-bin steel waste unit (matte forest green #3A4D41 & muted slate #48545A) on
+        pole bracket at footpath edge (zero logos).
+      * IRC Green Directional Road Sign (`SuratRoadSign`): dual galvanized posts seated in concrete
+        collars, reflective dark highway green (#214232) matte backing plate, crisp config-driven
+        arrow + bilingual/English destination lines (positioned clear of tree canopies!).
+
+7.6 Patched Asphalt, Potholes, Grit & Sparse Kerb Litter
+  - Bitumen Repair Patches (8-12 irregular organic polygons, NOT identical rectangles!):
+      * Extruded/subdivided thin patches conformed to `getRoadElevation(x, z) + 0.003 m` with
+        polygonOffset. Darker charcoal (#25272A), lower dry roughness (0.78 vs oxidized road 0.94),
+        subtle irregular tar-seal seam ribbon around perimeter.
+  - Shallow Realistic Potholes (3-5 subtle road defects — realistic, NOT a war zone!):
+      * Placement: biased near gutter edge & wheel tracks away from active center crosswalk.
+      * Shape: ragged oval depression (0.45..0.95 m across, depth 0.028..0.052 m) subtracted
+        directly inside `getRoadElevation(x, z)` or modelled as recessed patch mesh exposing
+        brownish sub-base crushed aggregate rim.
+      * In wet mode (`isWet = true`): potholes collect small dark reflective mirror-pools sitting
+        below road crown lip — exceptional close-up realism!
+  - Wheel-Track Polish: subtle dual longitudinal vertex/texture roughness bands per lane
+    (x = +-2.05 +- 0.72 m) showing slightly smoother oil/tire-polished aggregate (roughness
+    0.84 vs 0.95 between tracks).
+  - Sparse Kerb Debris, Fallen Neem Leaves & Gutter Accumulation (CRITICAL RESTRAINT):
+      * Instanced fallen neem leaflets / dry twigs (curved tiny alpha quads, olive-brown to dusty
+        ochre): 140-220 instances clustered STRICTLY in wind-trap eddies: along kerb face
+        (|x| in [4.05, 4.54]), wedged beside drain grate edges, and inside concrete tree pits.
+      * Fine dry roadside grit/sand sweep along gutter lip (subtle alpha edge gradient decal).
+      * Tasteful minimal street litter: ONLY 8-14 total items across the entire 190 m street
+        (e.g., 1 crushed paper chai cup, 2 folded scrap wrappers, 1 faded dry leaf twig bundle)
+        placed strictly beside dustbin base or gutter trap — NEVER scattered across mid-lane like
+        confetti, never legible brand trash!
+
+================================================================================
+8. BOTANICAL SYSTEM — NEEM & GULMOHAR TREES (src/surat/world/vegetation.tsx)
+--------------------------------------------------------------------------------
+8.1 Species Profiles (Authentic Surat Avenue Canopy)
+  A. Neem (`Azadirachta indica`) — evergreen drought-hardy boulevard shade tree:
+     - Total height: 7.4..10.8 m; crown spread radius: 2.8..4.1 m; clear trunk height: 3.1..3.9 m
+       (clears pedestrians, autos, and directional road signs!).
+     - Silhouette: upright leaning rugged trunk breaking into irregular rounded/arching crown
+       lobes with lacy sky-holes visible THROUGH the canopy (never solid green lollipop spheres!).
+     - Foliage color: dusty muted olive-emerald (#4A5D3B .. #5E7047; darker cool shadow side).
+     - Bark: deeply fissured vertical dark grey-brown furrows (#4C443B, roughness 0.94).
+  B. Gulmohar (`Delonix regia` — Royal Poinciana) — Surat summer signature avenue accent:
+     - Total height: 6.2..8.6 m; crown spread radius: 3.6..5.2 m (wider, flatter umbrella silhouette!).
+     - Placement: mix 2-3 gulmohar specimens among 6-8 neem trees (e.g. near cross-street corner &
+       east shade side mid-block) for natural warm-cool botanical color contrast.
+     - Foliage color: airy fern-like compound leaf cards (#52683B) paired with clustered warm
+       muted scarlet-vermilion blossom cards (#B8432D / #C85734 — keep luminance natural so blooms
+       never clip neon orange!) covering 25-40% of upper canopy edge cards.
+     - Bark: smoother pale grey-brown bark with broad flared surface buttress roots (#696054).
+
+8.2 Tapered Multi-Order Branching Trunk Geometry (NO Bare Straight Cylinders!)
+  Build deterministically via `TubeGeometry` along seeded `CatmullRomCurve3` spines with custom
+  radius taper per ring vertex (root flare -> trunk -> primary limbs -> secondary twigs):
+    - Root flare collar (y = 0.00..0.48 m): flared radius 1.38x trunk base radius, subtly fluted
+      with 4-5 sine lobes descending firmly into tree-pit soil (no floating base!).
+    - Primary trunk: 10-12 cross-section radial segments, 9-12 height segments, gentle S-curve
+      lean (offset 0.15..0.38 m from pit center).
+    - Primary limbs (4-6 per tree): fork asymmetrically at y = 2.9..3.9 m, pitch 32-58 deg outward,
+      tapered from 0.52x trunk radius down to 0.18x tip radius.
+    - Secondary twigs / forked branches (2-3 per primary limb = 10-16 per tree): angle outward
+      and upward toward outer canopy card anchors so branches VISIBLY support leaf clusters!
+    - Tree-Pit Curb & Guard:
+      * Precast concrete square/chamfered pit curb (1.18 x 1.18 m, top flush/proud +0.08 m above
+        pavers), dark recessed soil bed (`#473C30`, roughness 0.98) scattered with 6-10 dry neem
+        leaves. On 1-2 smaller saplings, subtle tubular MS green iron tree guard ring.
+
+8.3 Clustered Alpha-Cutout Leaf Cards, Translucency & Shadow Fix
+  CRITICAL SHADOW BUG IN THREE.JS: default shadow pass ignores `alphaTest` on custom shaders
+  and can cast blocky square card shadows if material/depthMaterial are misconfigured!
+  Apply these exact rules:
+    - Texture resolution: 512x512 RGBA procedural canvas leaf-spray atlas (sharp compound pinnate
+      neem leaflets / feathery gulmohar leaflets with crisp alpha channel, edge padding bleed
+      color matching leaf green to prevent white/black bilinear mipmap halo fringes!).
+    - Material settings:
+        * alphaTest: 0.45 (or 0.42..0.52 tested at 4 consecutive frames for minimal shimmer!)
+        * transparent: false (CRITICAL: keeps leaf cards in opaque alpha-test depth buffer so
+          Z-sorting never flickers between intersecting foliage cards!)
+        * side: THREE.DoubleSide
+        * roughness: 0.86..0.92, metalness: 0.01 (slight waxy cuticle sheen in wet rain: 0.42!)
+        * map SRGBColorSpace; optional subtle roughnessMap (NoColorSpace)
+    - Card geometry: slightly cupped/arched 2x2 subdivided plane (curved 12-18 deg instead of flat
+      sheet) grouped into 3-4 intersecting angled planes per twig tip (55-85 cards per hero tree,
+      32-44 cards per midground tree).
+    - Custom Hemisphere Vertex-Normal Shading:
+      Blend each leaf card vertex normal 75% toward `(cardWorldPos - canopyCenter).normalize()`
+      and 25% toward true card geometric normal! Result: outer sunward crown catches warm gold
+      light while inner lower canopy drops into lush soft self-shadow without harsh dark X-seams.
+    - Backlit Subsurface / Translucency Trick (subtle via `onBeforeCompile`):
+      Add `pow(clamp(dot(-viewDir, sunDir), 0.0, 1.0), 3.0) * canopyThinness * uSunColor * 0.14`
+      so leaves seen against late-afternoon sun glow warmly instead of turning muddy brown!
+    - Shadow Casting Depth Material:
+      When adding vertex wind displacement in `onBeforeCompile`, attach a matching
+      `customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex, alphaTest: 0.45 })`
+      sharing the SAME wind displacement hook so dappled leaf shadows match swaying foliage on
+      asphalt and footpaths!
+
+8.4 Hierarchical Deterministic Wind Sway (Strict Frame-Time Driven)
+  Share global wind sample from Module A (Section 12.1) with hierarchical stiffness weights:
+    - Level 0 (root/pit): weight 0.00 (locked strictly to soil).
+    - Level 1 (lower trunk): weight 0.02 (near-imperceptible flex).
+    - Level 2 (primary limbs): weight 0.07 (slow sway period ~4.5-6.5 s).
+    - Level 3 (twig & leaf-card tips): weight 0.18..0.28 (gentle flutter period ~1.8-2.8 s,
+      spatial phase offset `dot(worldPos.xz, vec2(0.37, 0.51))` so neighbouring trees NEVER bob
+      in robotic synchronization!).
+  Wet/Monsoon Wind Multiplier: scale amplitude 1.6x during `overcast-rain`, keeping dry late
+  afternoon gentle and restrained (breeze amplitude ~0.04..0.09 m at outer card tips).
+
+8.5 Roadside Threshold Planters & Small Flora
+  - 6-10 terracotta clay pots & painted blue plastic drum planters flanking shop thresholds and
+    side-lane residential otlas (height 0.30..0.52 m) holding simplified tulsi / bougainvillea /
+    money-plant alpha cards. Grounded strictly at footpath slope y + plinth offset.
+
+================================================================================
+9. DETERMINISTIC MOVING TRAFFIC & FULL-PATH COLLISION VERIFICATION (world/traffic.ts)
+--------------------------------------------------------------------------------
+9.1 Indian Left-Hand-Drive Lane Contract (STRICT!)
+  In Surat / India, ALL traffic keeps LEFT relative to its direction of travel:
+    - Northbound travel (heading `-Z`, `rotationY = Math.PI`):
+        MUST travel on the **WEST** half of the carriageway: `x_center in [-2.65, -1.95] m`!
+        (Outer parked lane reserve: `x in [-4.05, -3.15] m` — clear buffer gap!)
+    - Southbound travel (heading `+Z`, `rotationY = 0`):
+        MUST travel on the **EAST** half of the carriageway: `x_center in [+1.95, +2.65] m`!
+        (Outer parked lane reserve: `x in [+3.15, +4.05] m` — clear buffer gap!)
+    - Cross street (E-W at `z = -32.0 m`):
+        * Eastbound (`+X`): keeps LEFT -> NORTH side of cross street (`z ≈ -33.9 m`)!
+        * Westbound (`-X`): keeps LEFT -> SOUTH side of cross street (`z ≈ -30.1 m`)!
+  Double-check parked vehicle placement so NO parked auto, scooter, or sedan overlaps an active
+  moving lane! If the existing parked GJ-05 auto (`x = -2.75, z = -4.2`) blocks the northbound
+  lane, relocate it cleanly to the parked kerb pocket (`x = -3.45` or East/side-lane bay) and
+  verify >= 0.45 m mirror-to-mirror lateral clearance along the ENTIRE travel path!
+
+9.2 Moving Vehicle Roster (2-3 Hero Passing Vehicles From Prompt 2)
+  Use upgraded vehicle rigs from Prompt 2 (`AutoRickshawGJ05`, `CommuterScooter`, `Sedan` /
+  compact hatchback). Every plate number is fictional/config-driven:
+    1. Vehicle 1 — Passing Northbound `AutoRickshawGJ05` (Green/Yellow Surat auto, plate config):
+       - Lane: Westbound-side northbound (`x = -2.05 m`, moving from `z = +18 m` -> `z = -62 m`).
+       - Cruise speed: `v = 5.4 m/s` (~19.4 km/h — authentic dense city speed past a tea stall!).
+       - Slight smooth lateral weave (`+-0.08 m` max) ONLY if clearance audit stays >= 0.45 m.
+       - Start/end wrapped cleanly behind rear building line / past cross street so no vehicle
+         pops into existence inside the camera frustum!
+    2. Vehicle 2 — Oncoming Southbound `CommuterScooter` (muted slate/maroon scooter + rider):
+       - Lane: East southbound (`x = +2.10 m`, moving from `z = -58 m` -> `z = +24 m`).
+       - Cruise speed: `v = 6.2 m/s` (~22.3 km/h).
+       - Optional subtle rider helmet tilt / lean angle `roll = atan(v^2 * kappa / 9.81)` on curve.
+    3. Vehicle 3 — Cross-Street Turning OR Far Southbound `Sedan` (muted silver/grey hatchback):
+       - Option A (straight southbound behind scooter): `x = +2.05 m`, staggered phase gap >= 18 m.
+       - Option B (cross-street eastbound pass at `z = -33.9 m`, `x = -42 -> +46 m` at `v = 4.8 m/s`):
+         proves cross street has real depth and living urban motion in Portrait/Landscape middle &
+         high-angle QA stills!
+
+9.3 Physically Grounded Distance-Driven Kinematics (Zero Sliding Wheels!)
+  For every vehicle `i` at composition time `t`:
+    - Pure closed-form path position `p(t) = sampleVehiclePath(path, s(t))` where arc length
+      `s(t) = ((s0 + v * t) % loopLength)` (or clamped single-pass eased trajectory).
+    - Tangent heading: `yaw(t) = atan2(dx/ds, dz/ds)`.
+    - Curvature for front-wheel steering: `kappa(t) = (yaw(t + ds) - yaw(t - ds)) / (2 * ds)`
+      -> steering angle `steerRad = clamp(atan(wheelbaseM * kappa), -0.45, +0.45)`.
+    - **EXACT Wheel Angular Rotation** (tied strictly to distance traveled `s(t)`!):
+        `wheelAngleRad = s(t) / wheelRadiusM`
+      Reference wheel radii (verify against exact mesh radii in `src/surat/SuratVehicles.tsx`):
+        * AutoRickshawGJ05: `R ≈ 0.23 m` (4.00-8 scooter-style tire)
+        * CommuterScooter:  `R ≈ 0.24 m` (90/90-12 / 10-inch tire)
+        * Sedan / Hatchback:`R ≈ 0.31 m` (185/65 R15 tire)
+      RULE: When `v = 0` (parked), wheel rotation delta is 0. When vehicle moves forward `+Δs`,
+      wheel spins forward so bottom contact patch velocity relative to road is EXACTLY zero!
+    - Grounding & Camber Pitch/Roll:
+      Sample `getRoadElevation(x, z)` at front-left, front-right, rear-left, rear-right wheel
+      contact points (or center + nose/tail for 3-wheeler auto!).
+        * Base height `y = avg(wheelGroundY)` (tire outer radius bottoms kiss asphalt with
+          `|gap| <= 0.006 m`).
+        * Pitch from speed breaker (`z = -13.5 m`, hump height ~0.065 m) and patches:
+          `pitch = atan2(y_front - y_rear, wheelbaseM) * 0.85` (damped visually by soft suspension).
+        * Roll across road crown: `roll = atan2(y_right - y_left, trackWidthM) * 0.90`.
+    - Wet-Mode Spray Hint (gated strictly on `isWet && v > 1.0`):
+      Tiny muted translucent tire-kick mist quad behind rear wheels (opacity <= 0.16, frame-time
+      animated — subtle cinematic realism!).
+
+9.4 Mandatory Full-Path Swept Collision Audit (world/collisionAudit.ts)
+  NEVER check collisions at a single hero frame (e.g. frame 30 only)!
+  Write a runnable deterministic audit script (executable via `npx tsx` or unit check) sampling
+  EVERY frame `f = 0 .. totalFrames` (minimum step `dt = 1/30 s`, or finer `0.05 s`):
+    - Represent every moving vehicle, parked vehicle, pedestrian NPC, tree-pit curb, pole base,
+      dustbin, tea-stall counter/stool, bollard, transformer fence, and building footprint as an
+      oriented 2D bounding box (OBB) in XZ plus vertical Y interval `[yMin, yMax]`.
+    - Check ALL pairs for intersection (Separating Axis Theorem for XZ OBBs + Y overlap check):
+        1. Moving vehicle vs moving vehicle (minimum clearance >= 0.45 m)
+        2. Moving vehicle vs parked vehicle (minimum clearance >= 0.45 m)
+        3. Moving vehicle vs kerb / footpath / tree / pole / sign / transformer (clearance >= 0.25 m)
+        4. Moving vehicle vs pedestrian NPC (clearance >= 0.65 m; zero road-jaywalking collisions)
+        5. Parked vehicle vs footpath kerb / tree / pole / door swing
+        6. Pedestrian NPC vs tea stall / stools / shop plinth / building wall / pole / tree pit
+        7. Grounding check: every wheel bottom `|wheelBottomY - getRoadElevation(wx, wz)| <= 0.008 m`
+           and every standing/walking NPC foot sole `|footY - surfaceY| <= 0.010 m`.
+    - Output: machine-readable pass/fail summary listing exact failing `(frame, timeSec, entityA,
+      entityB, overlapMeters, worldXYZ)` printed into `TODAY_QA_REPORT.md`! Zero P0 overlaps allowed.
+
+================================================================================
+10. COMPLETE PBR MATERIAL PHYSICS REFERENCE CATALOGUE (src/surat/world/materials.ts)
+--------------------------------------------------------------------------------
+10.1 Single Registry Contract & Reference Verification Rules
+  Create `src/surat/world/materials.ts` as the single typed source of truth for EVERY physical
+  material parameter across Surat world, vehicles, props, clothing, and future scenes.
+  REFERENCE RULE FOR `physicallybased.info`:
+    - Check base color (linear/sRGB reflectance), metalness, roughness, and IOR against
+      https://physicallybased.info/ strictly as a REFERENCE FOR PHYSICAL CONSTANTS.
+    - It is NOT a texture download source.
+    - For organic/weathered/composite surfaces NOT tabulated directly (e.g., dry oxidized Surat
+      asphalt, weathered lime plaster, dirty puddle water, municipal kerb paint, HDPE tarp),
+      explicitly label `sourceType: 'art-directed'` and state the physical reasoning!
+    - Never use pure `#000000` (linear 0.00) or pure `#FFFFFF` (linear 1.00) for dielectrics!
+      Physical charcoal/asphalt/soot sits around sRGB `#1E2022`..`#383A3D` (linear 0.015..0.045);
+      clean white plaster/cotton sits around sRGB `#C8C5BE`..`#DDD9D0` (linear 0.56..0.72) so
+      sunlight never clips highlights into plastic whiteouts.
+
+  export type MaterialSourceType = 'physicallybased.info' | 'art-directed' | 'ambientcg-cc0';
+  export type ArtDirectionProfile = 'photorealistic' | 'hand-painted-anime' | 'stylized-realism';
+
+  export interface MaterialSpec {
+    id: string;
+    name: string;
+    category: 'organic' | 'fabric' | 'polymer' | 'transparent' | 'cryo' | 'mineral' | 'wood' | 'metal' | 'paint' | 'surat-arch';
+    baseColorHex: string;          // representative sRGB dry albedo
+    albedoLinearNote: string;      // safe physical linear reflectance band
+    roughness: number;             // default scalar (when no roughnessMap overrides)
+    roughnessRange: [number, number]; // [micro-smooth, weathered-rough]
+    metalness: number;             // strictly binary ~0.0 (dielectric) or ~0.85-1.0 (bare metal)
+    ior: number;                   // dielectric Index of Refraction (1.50 default if unknown)
+    normalScale: number;           // Three.js normalScale strength
+    displacementMm: number;        // parallax/real height relief reference (mm)
+    aoStrength: number;            // crevice/cavity AO map strength (0..1)
+    clearcoat?: number;            // lacquer / wet coat / glazed ceramic
+    clearcoatRoughness?: number;
+    sheen?: number;                // grazing microfiber velvet/cotton/wool/silk
+    anisotropy?: number;           // hair / brushed stainless / silk weave
+    transmission?: number;         // glass / thin water / ice
+    subsurfaceNote?: string;       // SSS approximation note (skin/leaf/wax/snow)
+    porosity: number;              // 0 = non-porous (metal/glass), 1 = porous (asphalt/brick/soil)
+    wetRoughness: number;          // target roughness at wetness = 1.0
+    wetAlbedoFactor: number;       // linear darkening multiplier at wetness = 1.0
+    sourceType: MaterialSourceType;
+    sourceNote: string;            // citation or art-directed rationale
+    imperfectionGuidance: string;  // mandatory breakup & micro-wear rules
+    artProfile: ArtDirectionProfile;
+    suratActive: boolean;          // false = documented reference preset for future scenes only
+  }
+
+10.2 Full Material Physics Table — Core 25+ Reference Materials
+  NOTE: All roughness values assume GGX microfacet workflow (Three.js MeshStandard/Physical).
+  For pure metals, metalness = 0.90..1.00 and baseColor represents F0 specular tint; painted
+  or heavily oxidized metals (rust!) drop metalness near 0.00..0.15!
+
+  [01] skin-medium-indian (Human Skin — Reference for NPCs/Heroes)
+       Category: organic | sRGB: #B07C5B (linear range 0.22-0.46 across light/medium/deep Indian tones)
+       Roughness: 0.48 [0.34 oily T-zone .. 0.62 dry matte forearm/cheek] | Metalness: 0.00 | IOR: 1.40
+       Normal: 0.18 | Disp: 0.2 mm | AO: 0.35 | Porosity: 0.12 | WetRough: 0.20 | WetDark: 0.88
+       Subsurface: warm reddish-amber dermis bleed (~1.5-2.5 mm scatter radius on ears/nose/knuckles)
+       Source: physicallybased.info (skin IOR 1.40, dielectric reflectance) + art-directed melanin ramp
+       Imperfections: subtle pore micro-normal, knuckle/elbow dryness increase, faint forehead sweat
+         specular breakup, slightly darker warm occlusion in finger webs and nasolabial folds.
+       Profile: photorealistic | SuratActive: yes (character continuity reference)
+
+  [02] hair-dark-indian (Human Hair — Dark Brown-Black Keratin)
+       Category: organic | sRGB: #231D19 (never pure #000000; linear ~0.018-0.032)
+       Roughness: 0.38 [0.26 clean .. 0.54 dusty dry] | Metalness: 0.00 | IOR: 1.55 | Anisotropy: 0.85
+       Normal: 0.30 | Disp: 0.0 mm | AO: 0.45 | Porosity: 0.20 | WetRough: 0.14 | WetDark: 0.58
+       Source: physicallybased.info (human hair keratin IOR 1.55)
+       Imperfections: shifted anisotropic specular band (primary white cuticle glint + secondary warm
+         brown internal bounce), subtle flyaway silhouette breakup, dust softening on outer tips.
+       Profile: photorealistic | SuratActive: yes (character continuity reference)
+
+  [03] fabric-cotton (Woven Cotton — Kurtas, Shirts, Laundry, Curtains)
+       Category: fabric | sRGB: #D2CBBF (palette-tinted per garment) | Linear: 0.04-0.66
+       Roughness: 0.90 [0.82 starched .. 0.96 washed soft] | Metalness: 0.00 | IOR: 1.50 | Sheen: 0.55
+       Normal: 0.32 (plain weave) | Disp: 0.6 mm | AO: 0.55 | Porosity: 0.85 | WetRough: 0.52 | WetDark: 0.52
+       Source: art-directed (matte dielectric textile; sheen calibrated for grazing cotton fuzz)
+       Imperfections: faint seam puckering, crease AO darkening, subtle sun-fade shoulder bleach,
+         underarm/hem dust darkening, soft backlit translucency on curtains and hanging sarees.
+       Profile: photorealistic | SuratActive: yes (laundry, Curtains, NPC clothes)
+
+  [04] fabric-denim (Twill Denim — Trousers, Jeans)
+       Category: fabric | sRGB: #394A5E (indigo warp + pale weft) | Linear: 0.04-0.14
+       Roughness: 0.88 [0.78 worn thigh .. 0.95 raw stiff] | Metalness: 0.00 | IOR: 1.50 | Sheen: 0.40
+       Normal: 0.45 (diagonal 3/1 twill) | Disp: 0.8 mm | AO: 0.60 | Porosity: 0.80 | WetRough: 0.50 | WetDark: 0.55
+       Source: art-directed
+       Imperfections: diagonal weave normal, paler abraded knees/pockets/hem whiskers, dark indigo
+         retention inside belt loops and folded seams, subtle amber top-stitch normal line.
+       Profile: photorealistic | SuratActive: yes (pedestrian attire reference)
+
+  [05] leather-worn (Grained Leather — Auto Seats, Footwear, Satchels)
+       Category: organic | sRGB: #4A3528 | Linear: 0.05-0.14
+       Roughness: 0.56 [0.34 polished crease .. 0.72 scuffed edge] | Metalness: 0.00 | IOR: 1.50
+       Normal: 0.38 (pebbled grain) | Disp: 0.7 mm | AO: 0.50 | Clearcoat: 0.15 | ClearcoatRough: 0.42
+       Porosity: 0.30 | WetRough: 0.24 | WetDark: 0.72
+       Source: art-directed
+       Imperfections: lighter dry scuff marks along raised piping/edges, darkened oil sheen where
+         hands/bodies rub frequently, micro-crackle inside aged fold valleys, stitched border grooves.
+       Profile: photorealistic | SuratActive: yes (auto seats, bags, shoes)
+
+  [06] fabric-silk (Woven Silk — Festive Sarees, Scarves, Dupattas)
+       Category: fabric | sRGB: #8E4B49 (dual-tint warm/cool palette) | Linear: 0.06-0.48
+       Roughness: 0.42 [0.28 lustrous .. 0.56 matte raw tussar] | Metalness: 0.00 | IOR: 1.54
+       Sheen: 0.72 | Anisotropy: 0.65 | Normal: 0.20 (fine weft) | Disp: 0.2 mm | AO: 0.35
+       Porosity: 0.55 | WetRough: 0.22 | WetDark: 0.56
+       Source: physicallybased.info (silk fiber dielectric sheen ref) + art-directed dual-tint
+       Imperfections: subtle warp/weft iridescent grazing color shift, crisp micro-fold creases,
+         narrow woven zari border accents with higher metallic flake tint (metalness 0.78 on border only).
+       Profile: photorealistic | SuratActive: yes (Surat textile hub & drying laundry!)
+
+  [07] fabric-wool (Heavy Wool / Felt — Reference Preset)
+       Category: fabric | sRGB: #6C655D | Linear: 0.08-0.30
+       Roughness: 0.94 [0.88 .. 0.98] | Metalness: 0.00 | IOR: 1.53 | Sheen: 0.85
+       Normal: 0.52 (fuzzy fiber clumping) | Disp: 1.4 mm | AO: 0.70 | Porosity: 0.90
+       WetRough: 0.60 | WetDark: 0.48
+       Source: art-directed
+       Imperfections: strong grazing rim fuzz brightening, matted pilling on friction zones,
+         deep fiber crease shadowing.
+       Profile: photorealistic | SuratActive: no (out-of-season in warm Surat; future winter scenes)
+
+  [08] plastic-molded-hdpe (Molded Plastic — Stools, Water Tanks, Crates, Buckets)
+       Category: polymer | sRGB: #4E6478 (dusty blue stool) / #282A2C (tank) | Linear: 0.03-0.35
+       Roughness: 0.42 [0.24 new gloss .. 0.62 UV-chalked outdoor] | Metalness: 0.00 | IOR: 1.49-1.54
+       Normal: 0.14 (fine mold texture) | Disp: 0.1 mm | AO: 0.30 | Porosity: 0.02
+       WetRough: 0.12 | WetDark: 0.92
+       Source: physicallybased.info (plastic polypropylene/HDPE IOR ~1.49-1.53)
+       Imperfections: chalky white UV oxidation on upward sun-baked surfaces, fine chair/crate
+         drag scratches, dark grime trapped inside structural rib corners and molding seams.
+       Profile: photorealistic | SuratActive: yes (tea stools, water tanks, bins, crates)
+
+  [09] rubber-vulcanized (Tyres, Leveling Feet, Floor Mats, Weather Seals)
+       Category: polymer | sRGB: #252627 (never pure black!) | Linear: 0.018-0.026
+       Roughness: 0.84 [0.68 polished tread .. 0.92 dusty sidewall] | Metalness: 0.00 | IOR: 1.52
+       Normal: 0.55 (tread siping) | Disp: 3.5 mm | AO: 0.65 | Porosity: 0.15
+       WetRough: 0.28 | WetDark: 0.72
+       Source: physicallybased.info (black rubber reflectance ~0.02 linear, dielectric)
+       Imperfections: dry dusty brown road-film trapped in tyre sidewall lettering & tread valleys,
+         darker smoother scrub mark across active crown contact strip, minor kerb rub scuffs.
+       Profile: photorealistic | SuratActive: yes (all vehicle tires, scooter grips, counter feet)
+
+  [10] glass-architectural (Window Float Glass, Windshields, Chai Tumblers)
+       Category: transparent | sRGB: #D8E2E0 (subtle green iron-oxide tint) | Transmission: 0.88-0.96
+       Roughness: 0.04 [0.02 clean .. 0.18 dusty Indian window] | Metalness: 0.00 | IOR: 1.52
+       Normal: 0.05 (subtle wavy float distortion) | Disp: 0.0 mm | AO: 0.00 | Porosity: 0.00
+       WetRough: 0.015 (with normal streak droplets) | WetDark: 1.00
+       Source: physicallybased.info (crown/soda-lime glass IOR 1.52, F0 ~0.043)
+       Imperfections: dusty horizontal wind-film near lower window sash corners, faint wiper-arc
+         scuff on auto/sedan windshields, subtle exterior edge grime, raindrop beads in wet mode.
+       Profile: photorealistic | SuratActive: yes (shopfronts, upper windows, windshields, chai glasses)
+
+  [11] water-clear-puddle (Puddle Thin Film, Gutter Water, River Reference)
+       Category: transparent | sRGB: #1E2426 (dirty shallow urban puddle absorption)
+       Roughness: 0.02 [0.01 calm .. 0.08 wind-rippled] | Metalness: 0.00 | IOR: 1.333
+       Transmission: 0.85 (shallow) | Normal: 0.22 (concentric ripple shader) | Porosity: 0.00
+       Source: physicallybased.info (water IOR 1.333, F0 = 0.020)
+       Imperfections: thin oily rainbow sheen NEVER overdone (max 0.05 near drains), floating tiny
+         dust/neem-leaf edge debris, soft muddy shoreline depth-absorption transition into asphalt.
+       Profile: photorealistic | SuratActive: yes (wet-road puddles, potholes, drain sumps)
+
+  [12] snow-packed (Reference Preset — GATED OFF in Surat Street)
+       Category: cryo | sRGB: #E2E6EA (linear 0.78-0.88; avoid 1.0 blowout!)
+       Roughness: 0.86 [0.68 wind-crust .. 0.94 fresh powder] | Metalness: 0.00 | IOR: 1.31
+       Subsurface: cool cyan-blue shallow scattering (shadow bounce picks up sky hue)
+       Normal: 0.42 | Disp: 8.0 mm | AO: 0.50 | Porosity: 0.75 | WetRough: 0.25 | WetDark: 0.70
+       Source: physicallybased.info (snow albedo/ice IOR 1.31 ref)
+       Imperfections: micro-sparkle specular glints at sparse sun-aligned facets, dirty brownish
+         slush edge transitions near roads, compressed smoother roughness inside footprint troughs.
+       Profile: photorealistic | SuratActive: NO (future Himalayan / winter scene preset ONLY)
+
+  [13] ice-crystalline (Reference Preset — GATED OFF in Surat Street)
+       Category: cryo | sRGB: #C7D9E2 | Transmission: 0.72 | IOR: 1.31
+       Roughness: 0.14 [0.04 clear sheet .. 0.42 frosted rime] | Metalness: 0.00
+       Normal: 0.35 (fractures/bubbles) | Disp: 2.0 mm | AO: 0.20 | Porosity: 0.00
+       Source: physicallybased.info (ice IOR 1.309)
+       Imperfections: internal white air-bubble streaks, sharp stress-fracture normal ridges,
+         frosted opaque roughness along edges and wet melting surface sheen above 0 C.
+       Profile: photorealistic | SuratActive: NO (future winter scene preset ONLY)
+
+  [14] wood-weathered-teak (Heritage Window Frames, Doors, Louvers, Shop Counters)
+       Category: wood | sRGB: #6B4D35 | Linear: 0.08-0.22
+       Roughness: 0.74 [0.50 oiled/varnished .. 0.90 sun-bleached dry] | Metalness: 0.00 | IOR: 1.50
+       Normal: 0.48 (elongated wood grain) | Disp: 1.5 mm | AO: 0.58 | Porosity: 0.55
+       WetRough: 0.32 | WetDark: 0.58
+       Source: art-directed (weathered Indian teak wood)
+       Imperfections: grain-aligned roughness contrast (early/late growth rings), sun-greyed lower
+         door edges, chipped varnish patches exposing paler raw timber, subtle water swell gaps.
+       Profile: photorealistic | SuratActive: yes (KshetrapalHeritageHouse, shutters, doors)
+
+  [15] concrete-raw-rcc (Cast-In-Situ Slabs, Columns, Kerbs, PSC Poles, Medians)
+       Category: mineral | sRGB: #9C968D | Linear: 0.28-0.42
+       Roughness: 0.90 [0.82 troweled .. 0.96 rough porous] | Metalness: 0.00 | IOR: 1.50
+       Normal: 0.52 (formwork + aggregate pit) | Disp: 2.5 mm | AO: 0.62 | Porosity: 0.72
+       WetRough: 0.44 | WetDark: 0.56
+       Source: art-directed (check neutral mineral dielectric baseline vs physicallybased.info concrete)
+       Imperfections: plywood formwork tie-hole dimples, pale white salt efflorescence lines,
+         spalled aggregate corner chips on kerbs, dark monsoon algae bands near horizontal tops.
+       Profile: photorealistic | SuratActive: yes (slabs, kerbs, medians, PSC poles, transformer plinth)
+
+  [16] asphalt-oxidized (Dry Surat Carriageway Asphalt vs Bitumen Patch)
+       Category: mineral | sRGB: #4B4D50 (dry oxidized) / #292B2E (fresh patch)
+       Linear: 0.065-0.088 (dry sun-baked grey!) | Patch linear: 0.024-0.032
+       Roughness: 0.94 [0.80 tire-polish tracks .. 0.97 gritty shoulder] | Metalness: 0.00 (0.02 max artistic)
+       IOR: 1.50 | Normal: 0.58 (crushed basalt aggregate 6-18 mm) | Disp: 4.0 mm | AO: 0.65
+       Porosity: 0.80 | WetRough: 0.26 (film) / 0.04 (puddle) | WetDark: 0.46 (strong darkening!)
+       Source: art-directed (oxidized aggregate bitumen — NOTE: remove metalness=0.14 hack when
+         wet puddles use true clearcoat/Fresnel dielectric water layer instead of metallic fake!)
+       Imperfections: fine alligator cracking near gutters, longitudinal smoother oil/rubber wheel
+         tracks, darker patch overlays, grit dusting along kerb edges, pothole rim exposure.
+       Profile: photorealistic | SuratActive: yes (primary road, cross street)
+
+  [17] stone-granite-kota (Shop Plinth Steps, Heritage Thresholds, Dressed Curbstone)
+       Category: mineral | sRGB: #5C635D (Kota blue-grey-green) / #4B4A4A (granite)
+       Roughness: 0.58 [0.22 polished step tread .. 0.82 honed/chisel edge] | Metalness: 0.00 | IOR: 1.52
+       Normal: 0.36 | Disp: 1.2 mm | AO: 0.48 | Porosity: 0.25 | WetRough: 0.16 | WetDark: 0.72
+       Source: art-directed (Indian architectural Kota limestone & granite reference)
+       Imperfections: glossy foot-worn center strip on shop entry steps contrasting rougher dusty
+         corners, tiny pale chipped arris edges, fine dark mortar seam between slab joints.
+       Profile: photorealistic | SuratActive: yes (shop plinths, steps, corner otlas)
+
+  [18] brick-weathered-clay (Kiln-Fired Indian Red/Terracotta Brick Masonry)
+       Category: mineral | sRGB: #965642 | Linear: 0.10-0.28 across individual bricks
+       Roughness: 0.92 [0.85 .. 0.97] | Metalness: 0.00 | IOR: 1.50
+       Normal: 0.68 (deep 10 mm recessed mortar) | Disp: 6.0 mm | AO: 0.75 | Porosity: 0.82
+       WetRough: 0.52 | WetDark: 0.52
+       Source: art-directed (kiln-fired clay brick variance + grey lime-cement mortar)
+       Imperfections: per-brick warm/cool firing color jitter, pale white efflorescence salt haze,
+         chipped spalled brick faces, soot/damp darkening near ground splash zone and chhajjas.
+       Profile: photorealistic | SuratActive: yes (heritage accents, tank piers, compound walls)
+
+  [19] metal-steel-suite (Structural, Brushed Stainless, Galvanized Pole, Aged Aluminum, Copper)
+       Category: metal | STRICTLY Metalness: 0.90..1.00 (bare unoxidized faces only!)
+       Sub-variants (verified against physicallybased.info metal specular F0 constants):
+         * Brushed Stainless Steel (chai counter): sRGB #C2C7CB | Roughness 0.32 [0.22..0.44] | Anisotropy 0.55
+         * Galvanized Steel (streetlamp poles, meter box): sRGB #9AA0A4 | Roughness 0.48 [0.38..0.62]
+         * Structural Cast Iron (manholes, drain grates): sRGB #454749 | Roughness 0.62 [0.46..0.75]
+         * Anodized Aluminum (window frames, balcony rail): sRGB #B9BFC2 | Roughness 0.36 [0.26..0.48]
+         * Bare Copper (transformer bus/pipe details): sRGB #C47A57 | Roughness 0.28 [0.18..0.42]
+       Normal: 0.18-0.30 | Porosity: 0.00 | WetRough: 0.10-0.18 | WetDark: 1.00 (bare metal does NOT darken!)
+       Source: physicallybased.info (iron/steel/aluminum/copper reflectance constants)
+       Imperfections: directional brush streaks on chai counter, spangle zinc crystal mottling on
+         galvanized poles, grease/fingerprint smudges around handles, polish on manhole top ridges.
+       Profile: photorealistic | SuratActive: yes (chai counter, poles, grates, windows, transformer)
+
+  [20] rust-iron-oxide (Flaked Corrosion Overlay — Grills, Shutter Bottoms, Hinges)
+       Category: metal | sRGB: #6B3A24 (dark red-brown) to #8E4A22 (bright orange flake)
+       Roughness: 0.88 [0.76 .. 0.96] | Metalness: 0.05 (DIELECTRIC oxide — NOT shiny metal!) | IOR: 1.50
+       Normal: 0.62 (pitted flaking blisters) | Disp: 2.0 mm | AO: 0.68 | Porosity: 0.68
+       WetRough: 0.42 | WetDark: 0.60
+       Source: art-directed (iron oxide ferric corrosion crust)
+       Imperfections: clustered strictly around moisture traps — weld joints, anchor bolt holes,
+         lower shutter ground contact, rain-facing horizontal rims, fading vertically as streak tears.
+       Profile: photorealistic | SuratActive: yes (blended/layered onto steel fixtures & older shutters)
+
+  [21] paint-surfaces-suite (Wall Emulsion, Gloss Enamel, Thermoplastic Road Paint)
+       Category: paint | Metalness: 0.00 | IOR: 1.49-1.52
+       Sub-variants:
+         * Exterior Matte Emulsion (building facades): Roughness 0.88 [0.80..0.95] | Porosity 0.55 | WetRough 0.44 | WetDark 0.68
+         * Semi-Gloss Enamel (grills, steel doors, kerb paint): Roughness 0.42 [0.30 gloss..0.68 chalked] | Porosity 0.08 | WetRough 0.14 | WetDark 0.88
+         * Thermoplastic Road Markings (zebra/center dash): sRGB #C7C2B6 | Roughness 0.86 [0.72..0.94] | Porosity 0.30 | WetRough 0.34 | WetDark 0.72
+       Source: art-directed (matte dielectric binder + pigment roughness calibration)
+       Imperfections: roller micro-stipple on walls, UV chalk fade on west sun-facing paint, edge
+         peeling/flaking along damp plinth seams, worn tire gaps erasing 25-40% of zebra stripe edges.
+       Profile: photorealistic | SuratActive: yes
+
+  [22] car-paint-clearcoat (Auto-Rickshaw, Sedan, Commuter Scooter Body Panels)
+       Category: paint | Base Metalness: 0.65-0.85 (metallic sedan) OR 0.05 (solid yellow/green auto)
+       Base Roughness: 0.32 [0.22..0.44] | Clearcoat: 1.00 | ClearcoatRoughness: 0.08 [0.04 clean..0.22 dusty]
+       IOR: 1.50 (clearcoat polyurethane) | Normal: 0.06 (subtle orange-peel) | Porosity: 0.00
+       WetRough: 0.03 (water beads) | WetDark: 1.00
+       Source: physicallybased.info (automotive clearcoat lacquer IOR 1.50) + art-directed Indian fleet tints
+       Imperfections: subtle orange-peel waviness under broad sky reflection, faint dusty lower-door
+         road splash band (raises clearcoatRoughness toward 0.32 near sills!), fine bumper corner scuffs.
+       Profile: photorealistic | SuratActive: yes (AutoRickshawGJ05, CommuterScooter, Parked/Moving Sedan)
+
+  [23] ceramic-glazed (Pole Insulators, Shop Dado Tiles, Tea Cups)
+       Category: mineral | sRGB: #D7D4CE (white tile/porcelain) / #5B3829 (brown HV insulator)
+       Roughness: 0.16 [0.08 glossy glaze .. 0.42 dusty rim] | Metalness: 0.00 | IOR: 1.54
+       Clearcoat: 0.85 | ClearcoatRoughness: 0.10 | Normal: 0.08 | Porosity: 0.00
+       WetRough: 0.05 | WetDark: 0.98
+       Source: physicallybased.info (glazed porcelain ceramic IOR ~1.52-1.56)
+       Imperfections: hairline crazing on old shop tiles, grey dust accumulation on upward insulator
+         sheds, matte grout seams (roughness 0.92) interrupting glossy ceramic tile reflections.
+       Profile: photorealistic | SuratActive: yes (electric pole insulators, shop dado cladding)
+
+  [24] soil-dusty-loam (Tree-Pit Earth, Road Shoulder, Construction Edges)
+       Category: mineral | sRGB: #5B4A38 (dry) / #30261D (wet mud) | Linear: 0.04-0.11
+       Roughness: 0.96 [0.92 .. 0.99] | Metalness: 0.00 | IOR: 1.50
+       Normal: 0.65 (clods/pebbles) | Disp: 5.0 mm | AO: 0.72 | Porosity: 0.95
+       WetRough: 0.30 (mud slick) | WetDark: 0.42
+       Source: art-directed (Gujarat alluvial sandy-loam earth)
+       Imperfections: mixed grit sizes (fine silt + 5-15 mm stones), root-flare dust blending, dark
+         damp shade ring beneath watering spots, scattered dry fallen neem leaflets.
+       Profile: photorealistic | SuratActive: yes (tree pits, ground edges)
+
+  [25] grass-monsoon-tuft (Roadside Verge Tufts & Planter Lawn Reference)
+       Category: organic | sRGB: #59693E (muted olive-green, NOT neon lawn!) | Linear: 0.08-0.15
+       Roughness: 0.78 [0.64 waxy blade .. 0.90 dry straw tip] | Metalness: 0.00 | IOR: 1.45
+       Subsurface: warm yellow-green blade backlight translucency | Normal: 0.35 | Porosity: 0.40
+       WetRough: 0.34 | WetDark: 0.64
+       Source: art-directed (tropical dry-season grass)
+       Imperfections: intermixed dry ochre straw blades (20-35%), brown base root shading, dusty
+         lower millimeter tips near paved kerbs.
+       Profile: photorealistic | SuratActive: sparse (side-lane cracks & planters; full lawn out of scope)
+
+10.3 Surat-Specific Architectural Material Suite (10 Additional Entries)
+  [26] plaster-cream (Heritage Lime-Cement Plaster — KshetrapalHeritageHouse)
+       sRGB: #D6CBB7 | Rough: 0.88 [0.80..0.95] | Metal: 0.00 | IOR: 1.50 | Porosity: 0.72
+       WetRough: 0.44 | WetDark: 0.60 | Source: art-directed
+       Imperfections: subtle trowel undulations (low-freq normal 0.25), warm ochre dust wash near
+         plinth, faint peeling corner revealing grey base coat or red brick edge.
+
+  [27] plaster-ochre (Commercial Arcade Plaster — TapiChaiArcade & Mid-Rise)
+       sRGB: #C4A26E | Rough: 0.89 [0.82..0.95] | Metal: 0.00 | IOR: 1.50 | Porosity: 0.70
+       WetRough: 0.45 | WetDark: 0.58 | Source: art-directed
+       Imperfections: sun-bleached upper south/west wall gradient, dark AC drip & rain streaks.
+
+  [28] plaster-sage & plaster-sandstone (Modern Apartment Blocks)
+       sage sRGB: #9BA597 | sandstone sRGB: #BEA88E | Rough: 0.88 | Metal: 0.00 | IOR: 1.50
+       Porosity: 0.68 | WetRough: 0.44 | WetDark: 0.60 | Source: art-directed
+       Imperfections: horizontal expansion-groove shadow breaks, subtle patch repaint tone deltas.
+
+  [29] terrazzo-floor (Heritage Verandah & Interior Shop Mosaic Floor)
+       sRGB: #BDB6A8 (warm cement matrix + dark grey/ochre marble chips)
+       Roughness: 0.40 [0.24 worn glossy center .. 0.66 dusty edge] | Metalness: 0.00 | IOR: 1.52
+       Normal: 0.14 | Porosity: 0.18 | WetRough: 0.14 | WetDark: 0.82 | Source: art-directed
+       Imperfections: brass/aluminium divider strips every 1.2 m, dull scuff arcs near doorways.
+
+  [30] tin-roof-corrugated (Galvanized Zinc-Steel Shed / Stall Awning Sheet)
+       sRGB: #8E9394 (oxidized zinc) | Roughness: 0.56 [0.38 new zinc..0.88 rust patch]
+       Metalness: 0.76 (drop to 0.05 inside rust patches via metalnessMap!) | IOR: 1.50
+       Normal: 0.72 (sine corrugation 76 mm pitch) | Disp: 18.0 mm | Porosity: 0.05
+       WetRough: 0.18 | WetDark: 0.90 | Source: art-directed + physicallybased.info zinc ref
+       Imperfections: rust bloom radiating around hex fastener washers, overlap seam dirt traps.
+
+  [31] tarpaulin-hdpe (Woven Blue/Grey Stall Monsoon Cover Sheet)
+       sRGB: #3A597A (faded municipal blue) / #6B7074 (slate grey) | Roughness: 0.52 [0.38..0.68]
+       Metalness: 0.00 | IOR: 1.50 | Normal: 0.36 (criss-cross woven HDPE ribbons)
+       Porosity: 0.04 | WetRough: 0.16 | WetDark: 0.86 | Source: art-directed
+       Imperfections: slight translucent backlight glow in direct afternoon sun, brass eyelet
+         grommets along hems, crease fold highlights, dusty sagging ponding fold.
+
+  [32] paver-blocks (Interlocking Concrete Footpath Pavers — Zigzag / Herringbone)
+       sRGB: #A29082 (muted terracotta-dust grey mix, alternating desaturated blocks)
+       Roughness: 0.89 [0.80 worn path .. 0.95 sandy joint] | Metalness: 0.00 | IOR: 1.50
+       Normal: 0.62 (chamfered 200x100 mm joints) | Disp: 4.5 mm | AO: 0.70 | Porosity: 0.75
+       WetRough: 0.40 | WetDark: 0.55 | Source: art-directed
+       Imperfections: subtle block-to-block height wobble, darker sand/moss packed in 4 mm joints,
+         occasional slightly faded dusty yellow tactile strip along curb corner ramp.
+
+  [33] mangalore-tiles (Heritage Sloped Terracotta Clay Roof Tiles)
+       sRGB: #99533B | Roughness: 0.88 [0.76 glazed .. 0.96 moss-covered] | Metalness: 0.00
+       IOR: 1.50 | Normal: 0.70 (deep curved wave overlap) | Disp: 16.0 mm | AO: 0.76
+       Porosity: 0.78 | WetRough: 0.42 | WetDark: 0.52 | Source: art-directed
+       Imperfections: black monsoon fungal streaks inside water channels, cracked/shifted tile edge,
+         lighter pale-orange newer replacement tile breaking uniformity.
+
+  [34] rolling-shutter (Painted Corrugated Steel Shop Security Shutter)
+       sRGB: #5E686F (muted blue-grey) / #716B62 (dusty khaki) | Roughness: 0.54 [0.38..0.76]
+       Metalness: 0.62 (drop where paint peeled/rusted) | IOR: 1.50 | Normal: 0.68 (75 mm slats)
+       Disp: 8.0 mm | AO: 0.62 | Porosity: 0.12 | WetRough: 0.22 | WetDark: 0.82 | Source: art-directed
+       Imperfections: vertical scratch abrasion bands from steel guide channel rub, rust skirt on
+         bottom 150 mm splash strip, chalky dust clinging above horizontal lath beads.
+
+  [35] tree-bark-and-foliage (Neem & Gulmohar Bark / Leaf Cards / Blossom Petals)
+       Bark: sRGB #4E453B | Rough: 0.94 | Metal: 0.00 | Porosity: 0.82 | WetRough: 0.58 | WetDark: 0.50
+       Neem Leaf: sRGB #50633E | Rough: 0.86 | Metal: 0.00 | alphaTest: 0.45 | WetRough: 0.36
+       Gulmohar Petal: sRGB #BC4630 | Rough: 0.74 | Metal: 0.00 | alphaTest: 0.45 | WetRough: 0.34
+       Source: art-directed (botanical field photos + diffuse translucency calibration)
+
+================================================================================
+11. TEXTURES, WORLD-SPACE TEXEL SCALE, TILING BREAKUP & AMBIENTCG CC0 POLICY
+--------------------------------------------------------------------------------
+11.1 World-Space Texel Scale Calibration (Physical Meters Per UV Tile)
+  STOP guessing repeat counts like `repeat(2, 22)`! Compute EVERY repeat strictly from the
+  physical real-world dimensions of the tiled surface so bricks, pavers, and aggregate match
+  human/vehicle scale identically across hero shops, side lanes, and cross streets:
+    function calcRepeat(widthM: number, heightM: number, tileW_M: number, tileH_M: number): [number, number] {
+      return [Math.max(1, widthM / tileW_M), Math.max(1, heightM / tileH_M)];
+    }
+
+  Mandatory Physical Tile Scale Reference Table:
+    Surface Preset          | Real Feature Size             | Tile Coverage (m) | Hero Tex Res
+    ------------------------+-------------------------------+-------------------+-------------
+    asphalt                 | 6-18 mm basalt aggregate      | 3.2 m x 3.2 m     | 1024 x 1024
+    paver-blocks            | 200 x 100 mm interlocking blk | 1.6 m x 1.6 m     | 1024 x 1024
+    brick-weathered         | 230 x 110 x 75 mm Indian brk  | 1.84 m x 1.32 m   | 1024 x 1024
+    plaster-*               | 0.8-1.5 m trowel sweeps       | 4.0 m x 4.0 m     |  512 x  512
+    raw-concrete            | 1.2 x 2.4 m formwork panel    | 3.6 m x 3.6 m     |  512 x  512
+    rolling-shutter         | 75 mm horizontal slat pitch   | 1.2 m x 1.2 m     |  512 x  512
+    mangalore-tiles         | 240 x 400 mm curved clay tile | 1.92 m x 1.60 m   |  512 x  512
+    tin-roof-corrugated     | 76 mm sine ridge pitch        | 1.52 m x 1.52 m   |  512 x  512
+    teak-wood               | 15-40 mm plank grain streaks  | 1.6 m x 1.6 m     |  512 x  512
+    kerb-yellow-black       | 0.55 m yellow / 0.55 m black  | 2.20 m x 0.35 m   | 1024 x  256
+    terrazzo-floor          | 10-25 mm marble chips         | 1.2 m x 1.2 m     |  512 x  512
+    tree-bark               | 25-60 mm vertical bark furrow | 0.9 m x 2.0 m     |  512 x  512
+    neem-foliage / gulmohar | 1 compound twig spray cluster | 1.0 x 1.0 card    |  512 x  512
+    far-skyline-facade      | 3.25 m floor x 3.0 m bay      | whole tower UV    |  256 x  256
+
+11.2 Selective Resolution Upgrade Rule (Memory & Speed Aware)
+  - Raise canvas resolution from 256 -> 1024 ONLY on surfaces the camera gets close to
+    (foreground asphalt road, interlocking pavers, yellow-black kerb, hero heritage brick,
+    foreground chai stall steel & signage, puddle ripple noise).
+  - Keep midground buildings at 512 px; keep Layer-2/3 skyline at 256 px.
+  - Cache ALL generated procedural textures globally in a keyed Map (`preset:res:variant`) so
+    cloning UV repeat offsets NEVER re-runs expensive 1024x1024 canvas noise loops per mesh!
+    Note: when assigning distinct `.repeat` per mesh size, clone only the `THREE.Texture`
+    wrapper sharing the same underlying HTMLCanvasElement (`tex.source`), keeping GPU image
+    upload cost minimal or passing world-space UV scale inside geometry UVs directly!
+
+11.3 Anti-Tiling Breakup (Mandatory For Asphalt, Plaster & Pavers)
+  Single repeating tiles betray CG instantly across a 190 m road or 15 m tall facade.
+  Layer a SECOND macro-scale detail modulation using `onBeforeCompile` or custom world-space UVs:
+    - Macro Albedo/Value Noise: sample low-frequency 2D world-space noise (`freq = 0.08..0.22 / m`)
+      modulating diffuse color +-10% and desaturating slightly in sun-baked patches.
+    - Macro Roughness Modulation: shift roughness +-0.09 across 6-14 m blotches so road sheen
+      breaks up into realistic damp/dry/oil/dust patches under low raking sun!
+    - Dual-Scale Micro-Detail Normal: blend base tile normal with rotated micro-noise normal
+      (`scale = 3.7x`, rotated `37 deg`) on hero asphalt & concrete so close-ups stay crisp without
+      repeating grid spots visible from high-angle QA stills.
+    - Per-Building UV Offset & Tint: seed `uvOffset = [hashFloat01(id, 1), hashFloat01(id, 2)]`
+      on plaster/brick facades so no two adjacent walls share identical stain marks!
+
+11.4 AmbientCG CC0 External Texture Policy & Git LFS Hard Gates
+  Procedural canvas maps cover ~85% of the scene cleanly. External CC0 PBR sets from
+  AmbientCG (https://ambientcg.com/) ARE permitted ONLY under ALL of these rules:
+    1. License: strictly **CC0 1.0 Public Domain** (verified on asset page before download).
+    2. Resolution: **<= 2K (2048x2048) maximum** — prefer 1K for pavers/plaster, 2K ONLY for
+       hero road asphalt or primary brick if visibly superior to procedural canvas.
+    3. Justification: use ONLY for surfaces that visibly benefit in QA stills (e.g. hero Asphalt012,
+       PavingStones092, Brick045, Plaster001) — never hoard unused ZIP downloads in repo!
+    4. Storage: track ALL binary PNG/JPG/EXR files via **Git LFS** (verify `.gitattributes`
+       rules BEFORE committing binary textures). Strip unused maps (omit 16-bit displacement if
+       unneeded on plane).
+    5. Manifest: record EVERY added external asset in `ASSET_MANIFEST.md` with:
+         - Asset ID (e.g. `AmbientCG: Asphalt012`)
+         - Source URL
+         - License (`CC0-1.0`)
+         - Resolution & Channels included (`Color`, `NormalGL`, `Roughness`, `AO`)
+         - File size (MB) & Git LFS path
+         - Target material ID in `src/surat/world/materials.ts`
+    6. HARD SIZE GATE: **STOP AND ASK THE USER before adding more than 100 MB total** of external
+       assets or textures to the repository!
+
+11.5 Color Space, Anisotropy & Filtering Hygiene (Three.js r152+ / Headless Chromium)
+  - `map` (albedo/diffuse) and `emissiveMap`: `tex.colorSpace = THREE.SRGBColorSpace`.
+  - `normalMap`, `roughnessMap`, `metalnessMap`, `aoMap`, `alphaMap`, `displacementMap`:
+    `tex.colorSpace = THREE.NoColorSpace` (linear — WRONG sRGB here causes plastic roughness!).
+  - Normal map convention: use **OpenGL (+Y up) NormalGL**, NEVER DirectX (-Y) maps (which invert
+    cracks and paver bevels into protruding bumps!).
+  - Wrapping: `THREE.RepeatWrapping` for tiling maps; `THREE.ClampToEdgeWrapping` for signage,
+    leaf cards, decals, and contact shadows (prevents edge line bleeding!).
+  - Anisotropy: clamp to `Math.min(renderer.capabilities.getMaxAnisotropy(), 4)` so grazing road
+    lines stay readable without stalling software rasterization.
+
+================================================================================
+12. MODULAR ENVIRONMENTAL PHYSICS ARCHITECTURE & GATED PRESETS
+--------------------------------------------------------------------------------
+12.1 Scene-Gating Architecture (CRITICAL!)
+  Design environmental physics as decoupled, composable modules toggled via explicit config:
+    export interface EnvPhysicsConfig {
+      wind: { enabled: boolean; speedMps: number; directionDeg: number; gustiness: number };
+      water: { enabled: boolean; mode: 'none' | 'puddle-film' | 'gerstner-river'; wetness: number };
+      rain: { enabled: boolean; intensity: number; windowStreaks: boolean; roofDrips: boolean };
+      // ---- GATED PRESETS BELOW: MUST BE FALSE IN SURAT STREET! ----
+      snowIce: { enabled: false; accumulation: number };
+      fireSmoke: { enabled: false; plumes: number };
+      destruction: { enabled: false; cacheUrl?: string };
+      subtleDryDust: { enabled: boolean; intensity: number }; // max 0.12 if enabled
+    }
+  **HARD GATE**: Activate each module ONLY when required by the scene narrative.
+  In the **dry Surat street** composition (`SuratStreet3D`):
+    - `wind.enabled = true` (gentle afternoon breeze: speedMps = 2.4, gustiness = 0.28)
+    - `water.mode = 'none'`, `rain.enabled = false`, `snowIce.enabled = false`,
+      `fireSmoke.enabled = false`, `destruction.enabled = false`.
+  In the **wet Surat street** composition (`SuratWetRain3D`):
+    - `wind.enabled = true` (monsoon breeze: speedMps = 4.8, gustiness = 0.45)
+    - `water.mode = 'puddle-film'`, `wetness = 0.78`
+    - `rain.enabled = true`, `intensity = 0.65`, `windowStreaks = true`, `roofDrips = true`
+    - `snowIce.enabled = false`, `fireSmoke.enabled = false`, `destruction.enabled = false`.
+  NEVER mount snow, ice, fire embers, explosion debris, or heavy smoke in Surat street!
+
+12.2 Module A — Global Deterministic Wind Field (Active in Surat)
+  Single pure function shared across vegetation, hanging laundry, `ClothCurtain`, tea-stall
+  tarp, overhead wire sway, falling neem leaves, rain slant, and steam drift:
+    export function sampleWind(worldX: number, worldY: number, worldZ: number, timeSec: number, cfg: WindConfig): THREE.Vector3 {
+      const dir = (cfg.directionDeg * Math.PI) / 180;
+      const baseX = Math.cos(dir) * cfg.speedMps;
+      const baseZ = Math.sin(dir) * cfg.speedMps;
+      // Height wind shear (boundary layer slows near street walls/ground)
+      const heightFactor = Math.min(1.0, 0.35 + 0.65 * Math.sqrt(Math.max(0, worldY) / 12.0));
+      const phase = worldX * 0.23 + worldZ * 0.19 - timeSec * 1.1;
+      const gust = Math.sin(phase) * 0.55 + Math.sin(phase * 2.13 + worldY * 0.31) * 0.30 + Math.cos(phase * 0.47 - worldZ * 0.11) * 0.15;
+      const mult = heightFactor * (1.0 + gust * cfg.gustiness);
+      return new THREE.Vector3(baseX * mult, gust * cfg.speedMps * 0.04, baseZ * mult);
+    }
+  Consumers:
+    - Neem / Gulmohar leaf card vertex wind (hierarchical weight 0.02 trunk -> 0.24 tip)
+    - Hanging laundry cloth cards & shopfront tarpaulin edges
+    - Existing `ClothCurtain` shader in `physicsSystems.tsx` (sync uniform `uWind`!)
+    - Overhead catenary wire midpoint horizontal oscillation (pinned endpoints t=0, t=1!)
+    - Rain streak slant angle (`atan2(windXZ, terminalFallSpeed ~ 11.5 m/s)`)
+    - Chai kettle steam drift bias.
+
+12.3 Module B — Water Surface & Ripple System
+  Two distinct modes cleanly separated (zero misuse):
+    - Mode 1: `puddle-film` (ACTIVE in `SuratWetRain3D`):
+        * Multi-drop deterministic concentric impact ripple grid (2 staggered octaves of Voronoi
+          cell hashes so raindrop rings never align on a visible rectangular lattice!).
+        * Ripple ring bandwidth damped gracefully with camera distance (`smoothstep(28.0, 8.0, dist)`)
+          so far puddles never alias or strobe across consecutive frames!
+        * Eave drip spawns: deterministic bright circular ripples placed beneath overhead chhajja
+          front noses and awning lips where runoff collects.
+    - Mode 2: `gerstner-river` (DOCUMENTED REFERENCE — Tapi River / Banaras Ghat scenes ONLY):
+        * Sum of 4-6 directional Gerstner trochoidal waves (`Q_i, A_i, w_i, dir_i, phi_i`)
+          producing sharp crests and broad troughs; analytic tangent/binormal normal recomputation;
+          Beer-Lambert depth absorption tint transitioning muddy shallow ochre -> cool deep teal;
+          shoreline foam band driven by `waterY - terrainY` depth factor.
+
+12.4 Module C — Rain, Wetness Progression & Window Streaks (ACTIVE in `SuratWetRain3D`)
+  - Continuous Wetness Parameter `wetness ∈ [0.0, 1.0]`:
+    Applies unified physically grounded shading transform across ALL porous materials:
+      // Porous darkening: trapped water fills micro-air voids, increasing internal light bounces
+      vec3 wetAlbedo = mix(dryAlbedo, pow(dryAlbedo, vec3(1.32)) * (1.0 - 0.42 * uPorosity), uWetness);
+      // Roughness collapse: smooth water meniscus fills surface pits
+      float wetRough = mix(dryRough, mix(0.09, 0.24, 1.0 - uPorosity), uWetness * (0.55 + 0.45 * uPorosity));
+    Verify non-porous metals (`porosity = 0.0`) keep full base reflectance and only drop roughness
+    slightly while brick/asphalt/concrete/pavers (`porosity = 0.72..0.82`) darken dramatically!
+  - Falling Rain System (upgrade existing `RainAndDroplets` in `physicsSystems.tsx`):
+    * Orient elongated translucent streaks cleanly along combined velocity `(windX, -12.5, windZ)`.
+    * Two depth layers: coarse sparse hero streaks near camera (soft fading alpha <= 0.24) + finer
+      dense background veil streaks (opacity <= 0.14) — never thick opaque white rods!
+    * Clip/respawn deterministically per instance modulo street height so zero popping occurs.
+    * Add sparse awning/chhajja eave drip threads descending vertically into gutter puddles.
+  - Window-Pane Rain Streaks Shader (`windowStreaks: true`, close-up hero glass):
+    * Scrolling vertical rivulet normal perturbation in glass shader: slow beaded trickle path
+      with sinusoidal wobble + trailing small droplets; slightly clears blurred interior behind
+      the active rivulet channel! Active ONLY on foreground glass visible to close-up cameras.
+
+12.5 Documented Reusable Presets — OFF BY DEFAULT (NOT FOR SURAT STREET!)
+  Keep interfaces documented cleanly in `src/lifeInMotion/physicsPresets.md` or gated helpers:
+    - Preset D — Snow & Ice System (`snowIce.enabled: false` in Surat):
+        * Upward-facing world-normal accumulation mask: `smoothstep(0.45, 0.85, dot(N_world, vec3(0,1,0)))`
+          modulated by windward noise and roof overhang occlusion mask.
+        * Thin melt-zone wetness rim at snow-to-stone boundary transitioning into dark wet rock.
+        * Pre-baked heightmap footprint trench stamps for walking characters (never live dynamic
+          write across parallel Remotion workers without deterministic closed-form stamping!).
+    - Preset E — Fire, Smoke & Dust Plumes (`fireSmoke.enabled: false` in Surat):
+        * Flames: upward buoyancy advection + curl turbulence, blackbody temperature-to-RGB ramp
+          (core white-yellow 2200K -> orange 1400K -> red 900K -> cool soot smoke).
+        * Smoke: soft radial billboard puffs expanding linearly with age, rotating gently, alpha
+          bell curve fading cleanly without hard pop.
+        * Dry Surat Micro-Dust exception (`subtleDryDust`): optional ultra-subtle sunlit floating
+          air motes (opacity <= 0.06, size 8 mm) ONLY if golden-hour close-up requests atmosphere.
+    - Preset F — Rigid-Body Destruction (`destruction.enabled: false` in Surat):
+        * Pre-fractured Voronoi chunk meshes + offline-baked deterministic transform cache
+          (`JSON`/`Float32Array` keyed by frame index).
+        * NEVER execute live stateful Bullet/Rapier/Ammo physics stepping during parallel Remotion
+          rendering unless the entire sim is pre-baked from frame 0 to N into a deterministic cache!
+        * Secondary debris dust puff triggered deterministically from cached impact timestamps.
+
+12.6 Existing Ambient Life Reuse (`src/lifeInMotion/physicsSystems.tsx`)
+  - `AmbientBird`: place 2-3 perched rock pigeons calmly on heritage balcony cornice or overhead
+    wire crossbar (seated strictly at anchor Y!) + 1 distant slow-gliding flock arc high against
+    sky dome (deterministic `f(time)`, gentle wing-flap cycle). Keep subtle — zero bird spam!
+  - `CeilingFan`: inside open ground-floor TapiChaiArcade interior bay only (visible in shadow
+    recess with slow steady deterministic blade rotation).
+
+================================================================================
+13. CINEMATIC LIGHTING, SHADOWS, WET REFLECTIONS & ATMOSPHERE (world/lighting.tsx)
+--------------------------------------------------------------------------------
+13.1 Natural Daylight Lighting Rig (Synced With src/lifeInMotion/worldConstants.ts)
+  Align all moods strictly with `LIGHTING_PRESETS` (Oppenheimer-inspired natural filmic light:
+  zero neon washes, zero cyan-magenta club gels, zero fake glowing sidewalks):
+
+  Mood A — Dry Late-Afternoon Sun (`afternoon`, DEFAULT for SuratStreet3D):
+    - Key Sun (`directionalLight`, `castShadow = true`):
+        * Position: `[24, 15, 10]` (elevation ~28.5 deg, raking diagonally west-across-east so the
+          sunlit WEST building line catches crisp sculptural shadows from chhajjas, balconies,
+          and neem leaves while the EAST side rests in cool readable shade!).
+        * Color: `#FFF0D4` (warm ~4700-5100K late-afternoon sunlight)
+        * Intensity: `3.05`
+    - Sky / Ground Hemisphere Fill (`hemisphereLight`):
+        * Sky: `#C6D5E4` (cool desaturated slate-blue sky dome)
+        * Ground: `#8C7C68` (warm dusty asphalt/sandstone bounce)
+        * Intensity: `0.92`
+    - Indirect Opposite-Facade Bounce (`directionalLight`, `castShadow = false`!):
+        * Position: `[-18, 9, -8]` | Color: `#D2DCE6` | Intensity: `0.55`
+        * CRITICAL: keep `castShadow = false` so the bounce light never creates unnatural double
+          shadows on footpaths or walls!
+    - Image-Based Lighting (`NaturalDaylightIBL`, `<Environment resolution={128} frames={1}>`):
+        * `environmentIntensity: 0.62` (keep restrained so concrete/plaster never looks shiny!)
+        * Top sky rect (`#B8CBE0`, intensity `1.8`), solar disc circle (`#FFE4B5`, intensity `3.2`),
+          warm facade bounce rect (`#D8CFC2`, intensity `0.9`), muted ground rect (`#6E6356`, `0.55`).
+    - Sky Dome (`NaturalSkyDome`): Rayleigh zenith `#6684A4`, mid `#A6B5C2`, warm dusty horizon
+      `#E3D5BD`, subtle Mie solar forward-scatter halo (`pow(sd, 9.0) * 0.22`) + soft disc core.
+
+  Mood B — Monsoon Overcast Rain (`overcast-rain`, DEFAULT for SuratWetRain3D):
+    - Key Filtered Sun (`directionalLight`, `castShadow = true`):
+        * Position: `[12, 24, 10]` (higher soft diffused zenith break)
+        * Color: `#D8E0E6` | Intensity: `1.40` (soft shadows, lower shadow contrast)
+    - Sky / Ground Hemisphere Fill:
+        * Sky: `#AEB6BC` | Ground: `#606264` | Intensity: `1.15` (ambient dominates!)
+    - Indirect Fill: `[-16, 10, -8]` | Color: `#9DA5AA` | Intensity: `0.45` (`castShadow = false`)
+    - IBL: `environmentIntensity: 0.78` with cooler overcast steel-blue top dome (`#A5B2BC`) so
+      wet asphalt puddles and car clearcoats catch legible bright overcast sky reflections against
+      darkened damp masonry!
+    - Background & Horizon Haze: `#9BA3A8` (clearly darker, cooler, and moodier than dry `#DDD0BA`).
+    - Warm Practical Accent Contrast: slightly boost lit ground-floor shop interiors, tea-stall
+      tube light, and select upper apartment windows (2700K `#FFD29B`) so wet-evening depth pops!
+
+  Mood C — Golden Hour (`golden-hour`, optional variant):
+    - Low sun `[26, 9, 8]` (~18.5 deg elevation), color `#FFE1B0`, intensity `3.10`, horizon
+      `#D8C2A2`, slightly longer dramatic building/tree shadows across the boulevard.
+
+13.2 Tight Shadow Frustum Engineering & Anti-Crawl Texel Snapping
+  DEFECT FIX: Static `left=-22, right=22, top=20, bottom=-14` wastes >65% of the `2048x2048`
+  shadow map on empty backs of far blocks when viewing hero street depth!
+  Upgrade shadow rig inside `world/lighting.tsx`:
+    - Shadow map size: `2048 x 2048` (`PCFSoftShadowMap`, crisp soft penumbra in headless Chromium).
+    - Dynamic / Per-Shot Frustum Fitting (compute once per camera/shot anchor — deterministic!):
+        * Hero street / Portrait shot: fit tightly to visible foreground+midground box
+          (`left = -16, right = +16, top = +18, bottom = -16, near = 4, far = 62`) -> ~1.5 cm/texel!
+        * High-angle overview shot: expand cleanly to `[-28, +28, +26, -24, near=2, far=96]`
+          so no abrupt square shadow clip line cuts across the street!
+    - Shadow-Map Texel Snapping (prevents swimming/crawling diagonal shadows on moving cameras!):
+        const texelSizeWorld = (frustumRight - frustumLeft) / shadowMapRes;
+        targetLightSpace.x = Math.round(targetLightSpace.x / texelSizeWorld) * texelSizeWorld;
+        targetLightSpace.y = Math.round(targetLightSpace.y / texelSizeWorld) * texelSizeWorld;
+    - Bias & Normal Bias Calibration:
+        * Start at `shadow-bias={-0.00028}` and `shadow-normalBias={0.028}` (slightly tighter than
+          baseline `0.035` so vehicle tires & tea stools don't peter-pan away from their contact!).
+        * Verify in low-angle QA close-up: ZERO striped shadow acne on road crown AND ZERO gap
+          between tire rubber / bollard base / NPC shoe and cast shadow root!
+    - Contact Shadows & Crevice AO (grounded weight even inside open shade!):
+        * Soft radial canvas shadow quads (`getContactShadowTexture()`, `depthWrite: false`,
+          `polygonOffset: true`) seated flush (`+0.003 m`) underneath:
+            - every vehicle chassis (elongated soft oval matched to wheelbase x track width)
+            - every NPC foot cluster (dual small soft discs moving with walk phase!)
+            - tea-stall counter & all 4 plastic stools
+            - tree-pit bases, dustbins, transformer plinth, and parked scooters.
+        * Corner crevice AO: baked dark vertical multiply strip (`opacity 0.22..0.34`, height 0.35 m)
+          along building-plinth-to-footpath seam and kerb-to-gutter lip!
+
+13.3 Height-Aware Aerial Perspective Haze (GLSL Upgrade Over Linear Fog)
+  Replace flat linear `<fog args={['#DDD0BA', 30, 140]} />` (which washes tall rooftops identically
+  to dusty ground streets!) with subtle height-aware exponential atmospheric perspective:
+    - Physical model: humid dusty urban boundary layer hugs `y = 0..18 m`; upper sky & Layer-1/2
+      rooftop silhouettes sit in cleaner clearer air.
+    - Shader snippet injected via `onBeforeCompile` (or custom world haze helper):
+        uniform vec3  uHazeColor;      // #DDD0BA dry afternoon / #9BA3A8 wet overcast
+        uniform vec3  uHazeSunColor;   // #FFE5BE subtle forward-scatter tint toward sun
+        uniform vec3  uSunDir;
+        uniform float uHazeDensity;    // dry: 0.0068 | wet: 0.0115
+        uniform float uHazeFalloff;    // height decay k ≈ 0.055 / m (clean above ~30 m)
+        uniform float uHazeStartDist;  // 16.0 m (preserve hero foreground clarity!)
+
+        float computeHeightFog(vec3 camPos, vec3 worldPos) {
+          vec3 ray = worldPos - camPos;
+          float dist = length(ray);
+          float dEff = max(0.0, dist - uHazeStartDist);
+          float hAvg = max(0.0, 0.5 * (camPos.y + worldPos.y));
+          float expH = exp(-uHazeFalloff * hAvg);
+          float opticalDepth = uHazeDensity * dEff * expH;
+          return clamp(1.0 - exp(-opticalDepth), 0.0, 0.78); // cap < 0.80 so silhouettes read!
+        }
+    - Forward-Scatter Solar Tint:
+        float sunAmt = pow(max(0.0, dot(normalize(ray), uSunDir)), 6.0);
+        vec3 finalHaze = mix(uHazeColor, uHazeSunColor, sunAmt * 0.28);
+        col = mix(col, finalHaze, fogFactor);
+    - STRICT RULE: keep `uHazeDensity` modest so midground buildings 35-55 m away retain legible
+      window shadows and NEVER use heavy white-out fog to hide an unmodelled world edge!
+
+13.4 Volumetric & Crepuscular Light Shaft Rules (Performance-Safe)
+  - Forbidden: raymarched full-screen 3D volumetric scattering shaders (severe slowdown on
+    headless SwiftShader CPU rasterizer and temporal noise shimmer!).
+  - Permitted (subtle, optional, dry late-afternoon or misty dawn only):
+      * 2-3 soft additive/alpha-faded angled light-shaft cards slicing cleanly between West
+        building gap (`lane_west_pol`) or upper neem canopy branches toward the carriageway.
+      * Soft radial Fresnel edge fade (`pow(abs(dot(N, V)), 2.2)`) + distance fade so edges vanish
+        seamlessly; peak opacity <= 0.08 (whisper-subtle, cinematic — never sci-fi laser beams!).
+
+13.5 Wet-Look Specular, Puddle Fresnel & Anti-Shimmer Rain Ripples
+  Make DRY vs WET unmistakably different in side-by-side QA stills while staying 100% realistic:
+    1. Darkened Porous Surfaces: asphalt, pavers, concrete kerbs, brick, plaster lower splash zone,
+       and tree bark visibly darken and drop roughness (see formula Section 12.4).
+    2. Realistic Gutter & Low-Spot Puddles:
+       - Pool ONLY where drainage realistically lags: gutter strips (`|x| in [3.10, 4.65]`),
+         side-lane threshold depressions, and recessed pothole bowls (`depth > 0.008 m`).
+       - NEVER turn the elevated parabolic road center crown (`y = 0.065 m`) into a uniform flat
+         wet mirror! Keep center crown damp-rough (roughness 0.26..0.38) with localized tire-track
+         sheen while kerb pools read as glassy liquid (roughness 0.02..0.05).
+    3. Physically Accurate Schlick Fresnel Reflection:
+         float F0 = 0.020; // pure water IOR 1.333
+         float ndotv = clamp(dot(N_rippled, V), 0.0, 1.0);
+         float fresnel = F0 + (1.0 - F0) * pow(1.0 - ndotv, 5.0);
+    4. Readable Sky & Opposing Building Reflections:
+       - Sample scene sky tint (`uSkyTop`/`uHorizon`) PLUS subtle vertical reflection proxy color
+         from opposing warm ochre/sage facades & lit amber shop interiors (projected downward along
+         reflected ray `R = reflect(-V, N_rippled)`) so puddles reflect recognizable bright sky
+         gaps framed by darker shadowed building silhouettes!
+       - Optional planar reflection render target (`Reflector` / half-res 512x256 pass) allowed
+         ONLY if total render time stays <= 2.5x baseline! Otherwise use baked envMap + analytical
+         facade silhouette reflection approximation (10x faster, zero flicker).
+    5. Temporal Anti-Shimmer Ripple Filtering:
+       - Attenuate concentric raindrop ring amplitude by view distance & screen pixel footprint
+         (`fwidth` or `smoothstep(26.0, 7.0, camDist)`) so distant ripples never strobe into noisy
+         high-frequency flicker across consecutive frames!
+       - Verify explicitly using the 4-consecutive-frame shimmer audit (Section 15.3).
+
+13.6 Exposure, Tone Mapping & Filmic Color Grading Lock
+  - Lock ONE project-wide tone mapper inside R3F `<Canvas gl={{ toneMapping, toneMappingExposure }}>`:
+      * Primary: `THREE.ACESFilmicToneMapping` (standard Three.js cinematic highlight roll-off)
+        OR `THREE.AgXToneMapping` (if Three.js >= r158 verified in package.json — preserves vivid
+        gulmohar scarlet and warm yellow kerb hue better without peach-shifting highlights!).
+      * Document exact choice in `TODAY_QA_REPORT.md`; NEVER switch tone mappers inconsistently
+        between dry and wet compositions!
+  - Output Color Space: `THREE.SRGBColorSpace` (`outputColorSpace`).
+  - Locked Exposure per Mood:
+      * `afternoon`:     `1.00` (check sunlit cream plaster peak luminance <= 240/255 sRGB!)
+      * `overcast-rain`: `1.02` (maintain deep damp contrast without crushing shaded shops < 12/255)
+      * `golden-hour`:   `0.98` (preserve warm highlight gradient inside sky solar halo)
+  - Subtle Post-Processing Guardrails:
+      * Bloom: OFF (or threshold >= 1.15, intensity <= 0.08 ONLY for tiny night bulbs — zero
+        hazy daytime bloom!).
+      * Saturation / Contrast: restrained, natural Indian afternoon warmth; ZERO teal-orange LUT
+        over-cranking; ZERO heavy dark vignette hiding lower-third detail!
+
+================================================================================
+14. ART DIRECTION PROFILE SEPARATION (HARD ANTI-MIXING CONTRACT)
+--------------------------------------------------------------------------------
+Never accidentally blend conflicting visual styles in the same composition! Declare an explicit
+top-level profile constant passed to world/materials/lighting/post-processing:
+  export type ArtDirectionProfile = 'photorealistic' | 'hand-painted-anime' | 'stylized-realism';
+
+14.1 Profile A — Photorealistic (LOCKED DEFAULT FOR SURAT STREET!)
+  - Goal: Naturalistic Oppenheimer-inspired documentary cinema in real-world Surat metrics.
+  - Materials: strictly calibrated GGX PBR (`src/surat/world/materials.ts`), accurate IOR &
+    binary metalness, subtle weathering/runoff decals, micro-roughness breakup, zero outlines.
+  - Lighting: physically reasoned sun elevation, cool sky bounce, height-aware aerial haze,
+    ACES Filmic / AgX exposure, natural contact shadows.
+  - Palette: desaturated real-world tones (HSV saturation <= 0.36 for large surfaces; small
+    accents like gulmohar blossom or municipal yellow kerb capped naturally).
+  - FORBIDDEN in Profile A: toon/cel ramp shaders, black inverted-hull ink outlines, spherical
+    blob lollipop trees, emissive neon shop trims, pure `#000000`/`#FFFFFF` albedos, floating
+    ungrounded props, cartoon squash-and-stretch vehicle rigs.
+
+14.2 Profile B — Hand-Painted Anime (Future / Alternate Series Only — DO NOT MIX)
+  - Goal: Expressive Makoto Shinkai / Ghibli-inspired illustrated worlds.
+  - Shading: custom stepped/soft-ramp cel shader (`gradientMap`), painted brush-stroke diffuse
+    textures, chromatic shadow shifts (cool violet-indigo shadows vs warm peach key), clean rim
+    light band, painterly gouache sky clouds, simplified noise frequencies.
+  - Assets: distinct stylized foliage cluster silhouettes, simplified architectural micro-clutter.
+  - Isolation rule: lives in its own material factory; ZERO Profile-A photoreal noisy normal
+    maps mixed alongside stepped cel ramps unless explicitly authored as a hybrid experiment.
+
+14.3 Profile C — Stylized Realism (Future / Alternate Series Only — DO NOT MIX)
+  - Goal: Pixar/Arcane-adjacent clean architectural exaggeration with grounded light transport.
+  - Materials: softer broad-stroke roughness variation, slightly exaggerated silhouette bevels
+    (chamfers 1.8x real size for edge catch-lights), clean curated surface wear (no gritty grime),
+    elevated bounce-fill clarity, controlled harmonious color triads.
+  - Isolation rule: separate palette tokens & bevel geometry scale from Profile A.
+
+14.4 Automated Anti-Mixing Assertion
+  Add a lightweight validation check inside `world/materials.ts` (dev/QA time):
+    export function assertProfileConsistency(activeProfile: ArtDirectionProfile, specs: MaterialSpec[]): void {
+      const mismatched = specs.filter((s) => s.suratActive && s.artProfile !== activeProfile);
+      if (mismatched.length > 0) {
+        throw new Error(`Art-direction profile mismatch for ${activeProfile}: ${mismatched.map((m) => m.id).join(', ')}`);
+      }
+    }
+  Also reject any `MeshToonMaterial` or inverted-hull outline pass whenever `activeProfile === 'photorealistic'`.
+
+================================================================================
+15. WorldQA CAMERA SUITE, PORTRAIT 9:16 SAFE ZONES, SHIMMER & PERF GATE
+--------------------------------------------------------------------------------
+15.1 Required QA Stills Matrix (Output Directory: renders/qa_surat/)
+  Render ALL stills deterministically after every milestone pass, then OPEN & INSPECT EVERY PNG:
+
+  #  | Filename                              | Resolution | Mood | Camera Position [x,y,z] -> LookAt [x,y,z]   | Lens | Purpose
+  ---+---------------------------------------+------------+------+---------------------------------------------+------+-------------------------------------------
+  01 | portrait_start_f000.png               | 1080x1920  | dry  | [-0.8, 1.65,  5.5] -> [-2.2, 2.2, -16.0]    | 35mm | 9:16 Priority opening framing & lower 3rd
+  02 | portrait_mid_f090.png                 | 1080x1920  | dry  | [-0.4, 1.65,  1.2] -> [-1.8, 2.1, -22.0]    | 35mm | 9:16 Mid-pass moving vehicle + chai stall
+  03 | portrait_end_f179.png                 | 1080x1920  | dry  | [ 0.2, 1.70, -5.0] -> [-0.8, 2.5, -34.0]    | 35mm | 9:16 Cross street + skyline closure
+  04 | landscape_start_f000.png              | 1920x1080  | dry  | [ 1.2, 1.85,  6.5] -> [-2.0, 2.6, -18.0]    | 32mm | 16:9 Wide establishing composition
+  05 | landscape_mid_f090.png                | 1920x1080  | dry  | [ 0.5, 1.75,  1.8] -> [-1.2, 2.4, -24.0]    | 32mm | 16:9 Traffic + facades + neem/gulmohar
+  06 | landscape_end_f179.png                | 1920x1080  | dry  | [-0.3, 1.80, -4.5] -> [ 0.0, 2.8, -36.0]    | 32mm | 16:9 Full intersection + rear/far depth
+  07 | hero_low_angle.png                    | 1080x1920  | dry  | [-3.4, 0.52, -0.8] -> [-2.4, 1.8, -14.0]    | 28mm | Kerb chips, grate, tire contact, shadow bias
+  08 | overview_high_angle.png               | 1920x1080  | dry  | [ 0.0, 17.5, 14.0] -> [ 0.0, 1.5, -36.0]    | 28mm | Full corridor, lanes, roofs, tiling, skyline
+  09 | wet_wide_portrait.png                 | 1080x1920  | wet  | [-0.6, 1.65,  3.5] -> [-1.8, 2.2, -20.0]    | 35mm | Wet vs Dry full-frame contrast check
+  10 | wet_puddle_closeup.png                | 1920x1080  | wet  | [-3.5, 0.42, -3.2] -> [-3.8, 0.0, -10.5]    | 50mm | Puddle Fresnel, sky/facade refl, rain rings
+  11 | worldqa_look_left.png                 | 1920x1080  | dry  | [ 0.5, 1.70, -15.5]-> [-28.0, 2.2, -15.5]   | 28mm | Edge audit: West side lane closure (-X)
+  12 | worldqa_look_right.png                | 1920x1080  | dry  | [-0.5, 1.70, -20.5]-> [ 28.0, 2.2, -20.5]   | 28mm | Edge audit: East gali + transformer (+X)
+  13 | worldqa_look_behind.png               | 1920x1080  | dry  | [ 0.0, 1.75, -10.0]-> [ 0.0, 2.4,  28.0]    | 28mm | Edge audit: Rear +Z corridor closure
+  14 | closeup_pole_insulator.png            | 1920x1080  | dry  | [-3.2, 6.20, -2.1] -> [-4.95, 7.15, -4.2]   | 50mm | Verify catenary wire hits ceramic insulator!
+  15 | closeup_tea_stall.png                 | 1080x1920  | dry  | [-5.1, 1.35, -5.2] -> [-7.35, 1.05, -6.9]   | 40mm | Counter, kettle, glasses, stools, steam curl
+  16 | shimmer_p_f060..f063.png (4 files)    | 1080x1920  | wet  | [-0.6, 1.65,  3.5] -> [-1.8, 2.2, -20.0]    | 35mm | 4 consecutive frames temporal shimmer test
+
+  (Adjust exact camera coordinates in `src/surat/world/worldQA.ts` so every camera sits strictly
+   clear of tree trunks, awnings, and buildings while hitting the intended target view!)
+
+15.2 Portrait 9:16 Safe-Zone & Composition Priority Audit (MANDATORY!)
+  Portrait (1080 x 1920) is the primary delivery format for mobile reels/shorts:
+    - TOP 14% DEAD ZONE (`y in [0, 269 px]`): platform username/header/status UI.
+      Must contain sky dome, upper canopy fringe, or background parapet — NEVER primary subject
+      eyes, hero shop signboard, or focal vehicle!
+    - BOTTOM 20% DEAD ZONE (`y in [1536, 1920 px]`): platform caption, audio ticker, progress bar.
+      Must contain grounded foreground context (road crown/pavers/puddle/shadows) — NEVER hero
+      text, focal chai kettle, or cut-off subject feet that must stay readable!
+    - ACTIVE SAFE BAND (`y in [269, 1536 px]`, middle 66%): hero characters, TapiChaiArcade sign,
+      auto-rickshaw, tea stall, key intersection narrative.
+    - LOWER-THIRD QUALITY RULE (`y in [1280, 1920 px]`): MUST hold visually compelling textured
+      detail — chipped yellow-black kerb, paver-block bevel joints, iron drain grate, neem shadow
+      dapple, puddle Fresnel sky/building reflection, auto tire contact, or fallen neem leaves!
+      REJECT any frame whose bottom third is flat featureless blank grey asphalt!
+    - Render optional `--safe-zone` guide overlay (semi-transparent dashed horizontal lines at
+      14% and 80%) on a debug pass to verify alignment mathematically.
+
+15.3 Four-Consecutive-Frame Temporal Shimmer Check (Frames f, f+1, f+2, f+3)
+  Run on 4 consecutive Wet Portrait frames (`shimmer_p_f060.png` .. `f063.png`) AND inspect:
+    - Compute frame-to-frame absolute difference map `|I(t+1) - I(t)|` (ImageMagick / Python).
+    - Known legitimate motion regions: falling rain streaks, passing vehicle, walker NPC,
+      gentle tree/laundry sway, kettle steam curl, slow puddle ripples.
+    - FAIL if shimmering/strobing occurs on STATIC geometry:
+        * alpha-test neem/gulmohar leaf cards flickering white/black pixels
+        * thin overhead catenary wires breaking into crawling dashed pixels
+        * distant shutter slats, MS balcony grills, or brick courses producing moire rainbows
+        * shadow edges crawling/buzzing on stationary buildings or asphalt
+        * puddle ripples aliasing into noisy TV static at distance > 18 m
+    - Mitigation levers: adjust `alphaTest` (0.42..0.52), raise anisotropy up to 4, smooth mip
+      blur on high-freq shutter/brick normals, enforce `fwidth`/distance fade on ripples, snap
+      shadow frustum to texel grid.
+
+15.4 Performance Gate (<= 2.5x Baseline) & 7,200-Frame / 20-Worker Projection
+  Measure wall-clock render time per still (exclude cold Chromium boot; measure average of 3
+  warm frame renders at 1080x1920 on the same machine/renderer backend):
+    - `T_baseline_sec`  = average still time from Commit 1 (post-split visual parity baseline)
+    - `T_expanded_sec`  = average still time from Commit 2 (expanded Surat street)
+    - `Ratio = T_expanded_sec / T_baseline_sec`
+    - **HARD GATE**: `Ratio <= 2.50`.
+  If `Ratio > 2.50`, STOP and optimize BEFORE declaring done:
+    1. Audit renderer.info (`drawCalls`, `triangles`, `textures`, `geometries`).
+    2. Merge static geometry within buildings/skyline; convert missed repeated props to InstancedMesh.
+    3. Drop midground/far textures from 1024 -> 512 / 256; disable `normalMap`/`roughnessMap` on
+       skyline Layer-2/3 meshes.
+    4. Disable `castShadow` on decals, drain clamps, distant trees, far skyline, laundry lines.
+    5. Verify `NaturalDaylightIBL` stays `frames={1}` (NEVER re-render PMREM cube map per frame!).
+    6. Add distance LOD tiers: hero (< 25 m) full balconies/ACs; mid (25-55 m) simplified slabs;
+       far (> 55 m) skyline proxy boxes.
+    7. Re-measure and verify `Ratio <= 2.50`!
+
+  Mandatory 7,200-Frame / 20-Worker Production Projection (log exact numbers in TODAY_QA_REPORT.md):
+    Assume 4 min video @ 30 fps = 7,200 total frames across 20 parallel cloud workers:
+      T_ideal_min    = (7200 * T_expanded_sec) / 20 / 60
+      T_projected_min = T_ideal_min * 1.18   // +18% overhead for boot, IPC, PNG write, ffmpeg mux
+      Example: if T_expanded_sec = 2.0 s -> ideal = 12.0 min, projected ≈ 14.2 min (20 workers)
+               if T_expanded_sec = 5.0 s -> ideal = 30.0 min, projected ≈ 35.4 min (20 workers)
+    Also report peak RAM estimate per headless Chromium worker so 20-worker scheduling won't OOM.
+
+15.5 QA Defect Log Template (Append Into TODAY_QA_REPORT.md)
+  Record every visual finding with exact severity, camera, and coordinate:
+    | ID | Sev | Camera / Frame | Defect Description | Root Cause | Fix Applied | Re-Verify |
+    |---|---|---|---|---|---|---|
+    | D-01 | P0 | worldqa_look_behind | ... | ... | ... | PASS |
+  Severity Definitions:
+    - P0 (Blocker — MUST fix before commit): horizon leak, terrain edge visible, doubled road,
+      entity collision/interpenetration, floating prop/wire, buried puddle, broken shadow frustum,
+      wrong lane driving side (right-hand drive mistake!).
+    - P1 (Major — MUST fix before commit): obvious copy-paste adjacent towers, flat featureless
+      lower-third in 9:16, severe tiling repeat, shimmering static geometry, blown white plaster,
+      dry/wet barely distinguishable, render ratio > 2.5x.
+    - P2 (Polish — fix if quick, otherwise track): minor litter clustering tweak, slight kerb tint
+      shift, subtle steam curl timing, tiny gutter grit gradient smoothness.
+
+================================================================================
+16. FUTURE REFERENCE-ARCHITECTURE GUIDELINES (OUT OF SCOPE FOR TODAY'S COMMIT!)
+--------------------------------------------------------------------------------
+  *** QUARANTINE NOTICE ***
+  DO NOT implement ANY of the four archetypes below inside today's Surat street commit!
+  They are documented strictly as reusable architecture blueprints for subsequent scenes in
+  the pipeline so future prompts maintain consistent metric, PBR, and physics standards.
+
+16.1 Archetype A — Ellora-Style Rock-Cut Excavation (OUT OF SCOPE)
+  - Spatial Logic: negative-space monolithic carving (carved inward courtyard from sheer basalt
+    cliff perimeter) rather than additive plastered masonry blocks.
+  - Material Strategy: horizontal stratified Deccan basalt bands (roughness 0.88..0.96, iron-
+    oxide warm reddish pockets + dark charcoal wet seepage seams), chisel-mark directional normal
+    map along cut faces, recessed carved soot darkening in sanctum interiors.
+  - Details: stepped perimeter rock drain channels, carved monolithic elephant/pillar bases
+    with slight asymmetric hand-cut variance, deep courtyard sky-well high-contrast bounce light.
+  - Gated Modules: wind subtle dust only; wet mode optional dark rain streaks down basalt face.
+
+16.2 Archetype B — Banaras / Varanasi River Ghats (OUT OF SCOPE)
+  - Spatial Logic: multi-tier terraced masonry sandstone stairs descending directly into a wide
+    river plane (`waterMode: 'gerstner-river'`), dense irregular stepped ochre/terracotta shikhara
+    spires and palace facades stacked organically up the embankment slope.
+  - Material Strategy: worn smooth sandstone stair treads (lower center roughness 0.42..0.58)
+    contrasting damp moss-darkened waterline steps (porosity 0.82, wetness gradient `exp(-height*1.4)`).
+  - Details: moored wooden rowboats bobbing deterministically from Gerstner wave height samples,
+    bamboo umbrellas (`chhatris`), hanging brass bell garlands, warm morning river mist sitting
+    low (`heightFalloff = 0.09 / m`) under cool-to-peach dawn sky.
+
+16.3 Archetype C — Indian Railway Station (OUT OF SCOPE)
+  - Spatial Logic: long-span linear corridor (240+ m platform run), curved riveted steel truss
+    canopy with skylight polycarbonate strips, repeating cast-iron column rhythm (spacing 6.5 m).
+  - Material Strategy: oil-stained ballast granite gravel bed, prestressed concrete sleepers,
+    burnished rail-head steel (metalness 0.96, roughness 0.14 along top contact vs rusted flange!),
+    yellow tactile raised platform edge strip (safety blister normal map), dusty terrazzo platform.
+  - Details: overhead OHE catenary masts with tensioned contact wire + messenger wire + vertical
+    dropper rods (zero floating droppers!), steel foot-over-bridge truss, analog/LED platform
+    clock & config-driven indicator boards (zero trademark slogans).
+
+16.4 Archetype D — Dense Deciduous / Monsoon Forest (OUT OF SCOPE)
+  - Spatial Logic: layered ecological strata — ground leaf-litter floor shader -> mossy boulders
+    & ferns (0.3-1.2 m) -> understory saplings (2-5 m) -> tall emergent canopy (12-26 m) ->
+    360-degree cross-quad billboard impostor ring beyond 65 m.
+  - Material Strategy: wet decaying mulch soil (`roughness 0.42`, damp sheen), backlit multi-
+    layered foliage cards with distance-compensated alpha test (prevents mipmap thinning loss!),
+    moss mask on upward/north-facing bark & rock faces (`dot(N, up)` + damp shade AO).
+  - Details: dappled canopy sun-break projector / gobo shadow mask, subtle volumetric dawn mist
+    cards between distant trunks, zero heavy raymarched fog in SwiftShader.
+
+================================================================================
+17. EXECUTION SEQUENCE, COMMIT PLAN & BINARY DEFINITION OF DONE
+--------------------------------------------------------------------------------
+17.1 Exact Step-by-Step Build & Verification Workflow
+  Step 1  : Read all 12 pre-flight files listed in Section 0. Run baseline `npx tsc --noEmit`.
+  Step 2  : Render parity baseline stills (`parity_before_f030_portrait.png` & landscape).
+            Record `T_baseline_sec` (mean of 3 warm renders).
+  Step 3  : Create `src/surat/world/` directory and execute pure mechanical split (Section 2).
+            Keep `src/surat/SuratEnvironment.tsx` as thin re-export wrapper.
+  Step 4  : Typecheck + render `parity_after_f030_*.png` + run pixel diff (RMSE <= 0.002).
+  Step 5  : Stage explicit files and Commit #1:
+              refactor(world): split SuratEnvironment into modular src/surat/world
+  Step 6  : Implement `world/deterministicRng.ts`, `world/worldLayout.ts` (shared camber &
+            anchor structs), `world/materials.ts` (all 35+ specs + profile assertion).
+  Step 7  : Eliminate doubled road! Wire `isWet` / `wetness` / `rainIntensity` into single
+            `<SuratRoad />` mounted once in `SuratEnvironment`. Fix `SuratWetRain3D` in
+            `src/compositions/ALifeInMotion.tsx`. Fix flat puddle plane clipping camber!
+  Step 8  : Build urban scale expansion: cross street (`z = -32 m`, curb radii `4.5 m`, 4-way
+            crosswalks), west pol lane (`z = -15.5 m`), east gali (`z = -20.5 m`), behind-camera
+            `+Z` closure, and 3-layer 360-degree `world/skyline.tsx`.
+  Step 9  : Build `world/facadeKit.tsx` (`InstancedMesh` balconies, grills, shutters, hoods, AC
+            units, drain pipes, awnings, laundry, stain decals, damp bands, lit interior cards)
+            and rooftop assemblies (water tanks, stair heads, parapets, DTH dishes, solar racks).
+  Step 10 : Upgrade `world/shops.tsx` (TapiChaiArcade counter, burner, kettle, cutting-chai
+            glasses, stools, GLSL steam curl) and `world/streetFurniture.tsx` (PSC H-poles,
+            ceramic insulators, `WireAnchor` catenary wires, meter boxes, fenced transformer,
+            chipped yellow-black kerbs, sump-backed drain grates, cambered manholes, bollards).
+  Step 11 : Upgrade `world/vegetation.tsx` (branching Neem + Gulmohar trees, curved alpha leaf
+            cards, hemisphere normals, `customDepthMaterial`, hierarchical wind sway, planters)
+            and sparse kerb/gutter leaf & litter wind-trap clustering.
+  Step 12 : Upgrade `world/lighting.tsx` (afternoon + overcast-rain rigs, tight fitted texel-
+            snapped shadow frustum, contact shadows, height-aware haze GLSL, wet Fresnel puddles
+            with distance-damped rain ripples, locked ACES/AgX tone mapping).
+  Step 13 : Build `world/traffic.ts` (Indian LHD moving vehicles with arc-length wheel rotation,
+            speed-breaker pitch, curvature steer) & `world/collisionAudit.ts` (full-path swept
+            OBB + grounding check across ALL frames). Run audit; fix EVERY P0 overlap!
+  Step 14 : Calibrate world-space texel scale & dual-scale macro/micro breakup in
+            `src/surat/suratTextures.ts` / material hooks. Verify AmbientCG CC0 <= 2K, Git LFS,
+            and `ASSET_MANIFEST.md` (HARD STOP if > 100 MB!).
+  Step 15 : Render ALL 16 QA targets (19 PNGs including 4 shimmer frames) into
+            `renders/qa_surat/`. Visually inspect EVERY single PNG!
+  Step 16 : Log all defects in `TODAY_QA_REPORT.md` (P0/P1/P2). Fix all P0/P1 defects; re-render
+            affected stills; re-inspect; confirm 0 P0 & 0 P1 remaining.
+  Step 17 : Benchmark `T_expanded_sec` vs `T_baseline_sec`. Optimize if ratio > 2.5x. Record
+            7,200-frame / 20-worker projection & worker RAM estimate in `TODAY_QA_REPORT.md`.
+  Step 18 : Run `npx tsc --noEmit` (clean exit 0), run `rg "Math\.random|Date\.now"` across
+            `src/surat/` (must return 0 hits!), inspect full `git diff --stat` and `git diff`,
+            confirm zero secrets/emails/phone numbers/brand logos.
+  Step 19 : Stage explicit files by path (NEVER `git add -A`!) and Commit #2:
+              feat(world): expand Surat street, detail and materials
+
+17.2 Binary Definition of Done (ALL Items Must Be PASS)
+  [ ] Commit #1 (`refactor(world): ...`) isolated with RMSE <= 0.002 parity verified.
+  [ ] `rg "SuratRoad"` proves ONE road source of truth; zero doubled road in `SuratWetRain3D`.
+  [ ] `src/surat/world/materials.ts` contains all 25+ core + 10 Surat materials with constants
+      checked against physicallybased.info or labeled `'art-directed'`, passing profile lock.
+  [ ] Zero horizon leak, terrain skirt gap, or empty void in `lookLeft`, `lookRight`, `lookBehind`,
+      low-angle, high-angle, start, middle, and end QA stills.
+  [ ] Zero adjacent identical buildings/towers; cross street + 2 side lanes + 3 skyline layers read.
+  [ ] Catenary wires start & end strictly on real ceramic insulator/bracket `WireAnchor` points.
+  [ ] All moving vehicles keep LEFT (India), rotate wheels by `s(t)/R_wheel`, pitch over speed
+      breaker, and pass full-path swept OBB + grounding audit across ALL frames (0 overlaps).
+  [ ] Dry vs Wet stills clearly diverge (darkened porous surfaces, gutter/pothole puddles with
+      readable sky+facade reflections, animated ripples, overcast cool lighting, rain streaks).
+  [ ] 4 consecutive wet Portrait frames pass temporal shimmer check (zero static edge buzz/flicker).
+  [ ] Portrait 9:16 keeps subject clear of top 14% & bottom 20% with rich lower-third foreground.
+  [ ] Still render time ratio <= 2.5x baseline; 7,200-frame / 20-worker projection logged.
+  [ ] External CC0 assets (if any) <= 2K, tracked in Git LFS, listed in `ASSET_MANIFEST.md`, <= 100 MB.
+  [ ] Zero `Math.random()`, zero wall-clock time, zero secrets/PII/brand logos, clean `tsc --noEmit`.
+  [ ] `TODAY_QA_REPORT.md` updated with all defects, metrics, parity diff, collision audit & projection.
+  [ ] Explicit file-by-file staging reviewed; Commit #2 message matches:
+        `feat(world): expand Surat street, detail and materials`
+================================================================================
+
+================================================================================
+18. CONFIG SCHEMA, SHADER HOOKS, FAILURE DIAGNOSIS & VERIFICATION RUNBOOK
+--------------------------------------------------------------------------------
+18.1 Domain-Agnostic External Config Schema (Zero Hardcoded Client Copy)
+  All signboard strings, road-sign destinations, vehicle plate prefixes, and mood overrides
+  accept external JSON via `worldConfig` props (keeping the public repo reusable & PII-free):
+    export interface ShopSignConfig {
+      id: string;
+      primaryLine: string;      // e.g. "CHAI HOUSE" (generic default; override via --config)
+      secondaryLine?: string;   // e.g. "SNACKS & TEA"
+      bgHex: string;            // restrained muted background (HSV saturation <= 0.35)
+      textHex: string;
+    }
+
+    export interface RoadSignConfig {
+      topLine: string;          // e.g. "RING ROAD  2.4 km"
+      midLine: string;          // e.g. "GHOD DOD RD"
+      bottomLine?: string;      // e.g. "CITY LIGHT  1.8 km"
+      arrowDir: 'straight' | 'left' | 'right' | 'fork';
+    }
+
+    export interface SuratWorldConfig {
+      activeProfile: ArtDirectionProfile; // strictly 'photorealistic' for Surat street
+      signage: {
+        heritageHouse: ShopSignConfig;
+        chaiStall: ShopSignConfig;
+        loomsArcade: ShopSignConfig;
+        extraShops: ShopSignConfig[];
+        roadSign: RoadSignConfig;
+      };
+      vehicles: {
+        plates: string[];       // fictional prefixes e.g. ["AX 4821", "BT 2093", "CR 1104"]
+        enableMovingTraffic: boolean;
+      };
+      physics: EnvPhysicsConfig;
+      moodOverride?: LightingMood;
+      showQASafeZoneGuides?: boolean; // false in production renders; true on QA debug pass only
+    }
+
+18.2 Three.js `onBeforeCompile` Shader Injection Contract (Safe Program Caching!)
+  When injecting wetness darkening, dual-scale macro noise anti-tiling, or height-aware
+  aerial haze onto `MeshStandardMaterial` / `MeshPhysicalMaterial`, ALWAYS define a unique
+  `customProgramCacheKey()` so Three.js does NOT share a compiled WebGL program between an
+  unmodified material and a modified one (or between materials with differing porosity!).
+    export function applySuratSurfaceEnhancements(
+      mat: THREE.MeshStandardMaterial,
+      opts: {
+        id: string;
+        porosity: number;
+        wetness: number;
+        macroBreakup: number;     // 0.0 (off) .. 0.14 (asphalt/plaster)
+        heightHazeEnabled: boolean;
+        hazeColor: THREE.Color;
+        hazeSunColor: THREE.Color;
+        sunDir: THREE.Vector3;
+        hazeDensity: number;
+        hazeFalloff: number;
+        hazeStartDist: number;
+      }
+    ): void {
+      mat.customProgramCacheKey = () =>
+        `surat_pbr_${opts.id}_h${opts.heightHazeEnabled ? 1 : 0}_m${opts.macroBreakup > 0 ? 1 : 0}`;
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uPorosity = { value: opts.porosity };
+        shader.uniforms.uWetness = { value: opts.wetness };
+        shader.uniforms.uMacroBreakup = { value: opts.macroBreakup };
+        shader.uniforms.uHazeColor = { value: opts.hazeColor };
+        shader.uniforms.uHazeSunColor = { value: opts.hazeSunColor };
+        shader.uniforms.uSunDir = { value: opts.sunDir };
+        shader.uniforms.uHazeDensity = { value: opts.hazeDensity };
+        shader.uniforms.uHazeFalloff = { value: opts.hazeFalloff };
+        shader.uniforms.uHazeStartDist = { value: opts.hazeStartDist };
+        // Inject varying vSuratWorldPos in vertex shader (after #include <worldpos_vertex>)
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vSuratWorldPos;')
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvSuratWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+          );
+        // Inject world-space hash breakup + porous wetness + height haze in fragment shader
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             varying vec3 vSuratWorldPos;
+             uniform float uPorosity, uWetness, uMacroBreakup;
+             uniform vec3 uHazeColor, uHazeSunColor, uSunDir;
+             uniform float uHazeDensity, uHazeFalloff, uHazeStartDist;
+             float sHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+             float sNoise(vec2 p) {
+               vec2 i = floor(p), f = fract(p);
+               vec2 u = f * f * (3.0 - 2.0 * f);
+               return mix(mix(sHash(i), sHash(i + vec2(1., 0.)), u.x),
+                          mix(sHash(i + vec2(0., 1.)), sHash(i + vec2(1., 1.)), u.x), u.y);
+             }`
+          )
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+             float macroN = sNoise(vSuratWorldPos.xz * 0.14) * 0.65 + sNoise(vSuratWorldPos.xz * 0.37) * 0.35;
+             diffuseColor.rgb *= mix(1.0, 0.88 + macroN * 0.24, uMacroBreakup);
+             vec3 wetCol = pow(max(diffuseColor.rgb, vec3(0.001)), vec3(1.32)) * (1.0 - 0.42 * uPorosity);
+             diffuseColor.rgb = mix(diffuseColor.rgb, wetCol, uWetness);`
+          )
+          .replace(
+            '#include <roughnessmap_fragment>',
+            `#include <roughnessmap_fragment>
+             float rMacro = (sNoise(vSuratWorldPos.xz * 0.18 + 7.3) - 0.5) * 0.16 * step(0.01, uMacroBreakup);
+             roughnessFactor = clamp(roughnessFactor + rMacro, 0.04, 1.0);
+             float rWet = mix(0.09, 0.24, 1.0 - uPorosity);
+             roughnessFactor = mix(roughnessFactor, rWet, uWetness * (0.55 + 0.45 * uPorosity));`
+          )
+          .replace(
+            '#include <fog_fragment>',
+            `#include <fog_fragment>
+             if (${opts.heightHazeEnabled ? 'true' : 'false'}) {
+               vec3 hRay = vSuratWorldPos - cameraPosition;
+               float hDist = max(0.0, length(hRay) - uHazeStartDist);
+               float hAvg = max(0.0, 0.5 * (cameraPosition.y + vSuratWorldPos.y));
+               float hFac = clamp(1.0 - exp(-uHazeDensity * hDist * exp(-uHazeFalloff * hAvg)), 0.0, 0.78);
+               float sunFwd = pow(max(0.0, dot(normalize(hRay), normalize(uSunDir))), 6.0);
+               gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uHazeColor, uHazeSunColor, sunFwd * 0.28), hFac);
+             }`
+          );
+      };
+      mat.needsUpdate = true;
+    }
+
+  NOTE: When using the custom height-haze block above on a scene, remove or push back Three.js
+  built-in `<fog>` so fog attenuation is NOT applied twice!
+
+18.3 Common World/Shading Failure Modes & Rapid Diagnosis Table
+  Symptom Observed in QA Still              | Most Likely Root Cause                     | Exact Fix
+  ------------------------------------------+--------------------------------------------+----------------------------------------------------
+  Wet road puddles cut off sharply at mid   | Flat puddle plane at y=0.011 beneath       | Conform puddle mesh to getRoadElevation(x,z) or
+    lane or flicker near kerb               |   crowned road (y=0.065 at center)         |   compute depth-feathered waterLevel > roadY
+  Two overlapping footpaths / double zebra  | SuratWetRain3D mounts <SuratRoad /> AND    | Remove duplicate <SuratRoad />; pass `isWet` prop
+                                            |   <SuratEnvironment /> simultaneously      |   into single unified <SuratEnvironment />
+  InstancedMesh balconies/ACs render black  | `vertexColors: true` enabled with no       | Set `vertexColors: false` (instanceColor multiplies
+                                            |   per-vertex `color` attribute             |   automatically via Three.js shader!)
+  Bricks/pavers look concave-inverted       | DirectX (-Y) normal map loaded instead of  | Flip green channel or fetch AmbientCG `NormalGL`
+                                            |   OpenGL (+Y) NormalGL                     |   (verify normalScale sign > 0)
+  Concrete/plaster looks like wet plastic   | roughnessMap loaded as SRGBColorSpace OR   | Set `tex.colorSpace = THREE.NoColorSpace` on
+                                            |   metalness > 0.1 on dielectric            |   roughness/normal/AO; metalness=0.00 on plaster
+  Blocky square tree shadows on asphalt     | Missing alphaTest / map on shadow pass OR  | Set `transparent:false, alphaTest:0.45` and attach
+                                            |   custom wind vertex shader missing depth  |   matching `customDepthMaterial` w/ RGBADepthPacking
+  Static shadows buzz / crawl across frames | Directional shadow camera target floats    | Snap light-space ortho origin to integer multiples
+                                            |   sub-texel on moving camera               |   of `(frustumWidth / shadowMapSize)`
+  Vehicle tires hover above or sink in road | Tire base computed at flat y=0 ignoring    | Sample `getRoadElevation(wx, wz)` at each wheel
+                                            |   0.065 m crown & speed breaker            |   contact point; apply camber pitch & roll
+  Overhead wire misses insulator tip        | Hardcoded wire endpoint copied manually    | Derive wire start/end directly from pole component's
+                                            |   instead of reading pole local transform  |   exported `WireAnchor.worldPos` array
+  Distant road markings / grates z-fight    | Coplanar decal at identical Y or missing   | Offset +0.004 m above `getRoadElevation` AND set
+                                            |   polygonOffset                            |   `polygonOffset: true, factor: -1, units: -2`
+  Render jumps > 3x slower after expansion  | `<Environment frames={Infinity}>`, 2K maps | Lock `<Environment frames={1}>`, downsample far
+                                            |   on skyline, or castShadow on tiny decals |   textures to 256/512, drop castShadow on decals
+  Out-of-order frames jump/flicker          | `Math.random()` or cumulative state used   | Replace with `hashFloat01(idx, salt)` & pure `f(t)`
+
+18.4 Pre-Commit Verification Command Runbook (Execute Verbatim Before Commit #2)
+  1. TypeScript strict check:
+       npx tsc --noEmit
+  2. Determinism & no-secrets hygiene sweep across modified source:
+       rg -n "Math\.random|Date\.now|performance\.now|crypto\.getRandomValues" src/surat/
+       rg -n "@gmail|@yahoo|\+91|AKIA|ghp_|AIza|sk-" src/surat/ prompts/03_world_and_materials.txt
+     (Expected: ZERO runtime hits!)
+  3. Single-road source-of-truth verification:
+       rg -n "SuratRoad" src/
+     (Expected: mounted ONCE inside `src/surat/world/index.ts`; zero duplicates in ALifeInMotion!)
+  4. External binary & Git LFS size check (must stay <= 100 MB without user approval!):
+       git lfs status
+       du -sh public/textures/ 2>/dev/null || true
+  5. Visual parity diff check (Commit #1 only):
+       compare -metric RMSE renders/qa_surat/parity_before_f030_portrait.png \
+         renders/qa_surat/parity_after_f030_portrait.png /tmp/parity_diff_p.png
+  6. Diff & explicit file-by-file staging audit (NEVER `git add -A`!):
+       git status
+       git diff --stat
+       git diff src/compositions/ALifeInMotion.tsx src/surat/SuratEnvironment.tsx
+  7. Run full-path swept collision & grounding audit script:
+       npx tsx src/surat/world/collisionAudit.ts
+     (Expected: exit code 0, zero P0 overlaps across every frame!)
+================================================================================

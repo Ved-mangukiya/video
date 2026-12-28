@@ -1,0 +1,2157 @@
+================================================================================
+PROMPT 1 OF 5: AUDIT, BASELINE QA, WORKSTATION PROFILE & HONEST DEFECT REPORT
+File: prompts/01_audit_and_baseline.txt
+Repository: Ved-mangukiya/video (PUBLIC view-only; collaborator push only)
+Client Project: M & K Advisor (Surat, Gujarat) — 4-Video Bilingual Bundle
+Phase: ASSET-FIRST (NO FINAL SCRIPT, NO FINAL FORM LIST, NO FINAL CLIENT COPY)
+Change Policy: READ-ONLY ON SCENE CODE — ZERO EDITS TO src/, blender_pipeline/,
+               scripts/, libraries/, config/, OR AUDIO/ IN THIS PROMPT.
+================================================================================
+
+[SECTION 1: ROLE, CONTEXT & VERBATIM MISSION BRIEF]
+
+ROLE
+You are the lead 3D/Remotion engineer on the PUBLIC repo Ved-mangukiya/video,
+working in this checkout.
+Client work: M & K Advisor (Surat), 4 videos of about 4 minutes each.
+Delivery order:
+  1. Hindi 9:16 Portrait (first deliverable — client approval gate)
+  2. English 9:16 Portrait (adapted from approved Hindi script & pacing)
+  3. Hindi 16:9 Landscape (re-framed camera/UI from approved Hindi master)
+  4. English 16:9 Landscape (adapted from approved English script & 16:9 rig)
+Phase: ASSET-FIRST. There is no final script or form list. Do not invent
+client copy. Do not lock unapproved claims, legal disclosures, product names,
+form numbers, phone numbers, email addresses, street addresses, or logos into
+source files. Everything client-specific stays external in untracked or
+override JSON configs supplied via `--config`.
+
+THE 5-PROMPT PLAN (DO ONLY PROMPT 1 NOW)
+  1. Audit, baseline visual QA, workstation profile, defect report (THIS PROMPT)
+  2. Vehicles — 1:1 authentic Surat/Indian replicas (Auto, Scooter, Bike, Sedan)
+  3. World and materials — larger continuous Surat set, PBR maps, wet Fresnel
+  4. Characters and tools — silhouettes/rigs + open-source tool compat matrix
+  5. Branding, cameras, sign-off — flexible 9:16/16:9 slots, 4th-wall rigs, QA
+
+This queue replaces the older one in PROMPTS.txt. When running as the full
+workstation executor, verify that all prompt files live under prompts/ and note
+whether the top of PROMPTS.txt points to them (in Prompt 1 itself, only edit
+documentation explicitly authorized by the caller — never touch scene code).
+
+CORE OUTCOME OF PROMPT 1
+At the end of Prompt 1, the team must possess an indisputable, evidence-backed
+engineering baseline answering six fundamental questions:
+  1. What exact toolchain, runtime versions, GPU drivers, Python packages, and
+     Blender/FFmpeg binaries exist on this workstation right now?
+  2. Which Remotion WebGL backend (`--gl=angle` vs `--gl=swangle` vs platform
+     alternative) produces accurate pixels fastest on this machine?
+  3. What do EVERY key baseline composition and life stage actually look like
+     right now when rendered to PNG and inspected eye-to-eye?
+  4. Which of forensic code leads `a` through `j` (originally logged at commit
+     `63e1c1e`) are CONFIRMED vs REFUTED in the current HEAD checkout?
+  5. Does this client engagement require a paid Remotion Company License based
+     on the vendored `remotion-license` skill and team headcount?
+  6. What are the exact P0, P1, and P2 defects blocking client approval today,
+     with file paths, line numbers, PNG evidence, root causes, and fix-prompt
+     assignments?
+
+NON-NEGOTIABLE SCOPE FENCE FOR PROMPT 1
+- ALLOWED writes (workstation execution): `DOCUMENTATION/TODAY_QA_REPORT.md`
+  (and baseline PNG artifacts strictly inside gitignored `renders/qa_baseline/`).
+- FORBIDDEN writes in Prompt 1: ANY edit to `src/**`, `blender_pipeline/**`,
+  `scripts/**`, `libraries/**`, `config/**`, `AUDIO/**`, `package.json`,
+  `package-lock.json`, `tsconfig.json`, `.github/workflows/**`, or
+  `.claude/skills/**`.
+- If `npm run typecheck` fails, log the exact compiler diagnostics verbatim in
+  `DOCUMENTATION/TODAY_QA_REPORT.md`. Do NOT silently patch scene code to make
+  it pass unless the user explicitly overrides this read-only audit boundary.
+- Do NOT install system-wide packages (`apt`, `brew`, `choco`, `winget`, global
+  `npm -g`, system `pip`) without asking the user first.
+- Do NOT commit renders, `node_modules`, generated `.wav` stems, large binary
+  assets, secrets, tokens, emails, phone numbers, or client logos.
+
+================================================================================
+[SECTION 2: STANDING RULES (ENFORCED ACROSS ALL 5 PROMPTS)]
+================================================================================
+
+STANDING RULES (ALL PROMPTS)
+1. Loop: IMPLEMENT > TYPECHECK > RENDER STILLS > OPEN AND LOOK AT EVERY PNG >
+   LIST DEFECTS > FIX > RE-RENDER > COMMIT.
+   (For Prompt 1 specifically, omit IMPLEMENT and FIX because Prompt 1 is
+   strictly read-only baseline measurement and reporting.)
+2. A render that exits 0 is not a pass. Looking at the image is the pass.
+   A green CLI exit code proves only that Chromium did not crash; it says
+   nothing about black frames, z-fighting, floating tires, inverted normals,
+   blown exposure, clipped Devanagari glyphs, or yellow-drum fenders.
+3. Deterministic only: `useCurrentFrame()` and `fps`. No `Date.now()`,
+   `Math.random()`, `performance.now()`, or `useFrame(delta)`. Parallel
+   20-worker cloud rendering (`render_parallel.yml`) requires bit-identical
+   frame independence regardless of render order or machine clock.
+4. Never hide a defect with a camera angle, crop, fog, or darkness.
+   If a wheel floats, a seam gaps, a fender is rotated 90 degrees, or a horizon
+   terminates abruptly, keep the camera honest in QA stills so the defect is
+   unmistakably visible and gets properly fixed at geometry/shader level.
+5. Never claim a tool, export, shader, or integration works unless you ran it
+   and inspected its output. Write `Unverified` otherwise, alongside the exact
+   reason it could not be verified (missing binary, no GPU, blocked network, etc.).
+6. Public repo: no secrets, API keys, bearer tokens, `.env*` files, client phone
+   numbers, personal emails, unapproved logos, or unapproved client copy.
+   No renders, `node_modules`, `cloud_chunks`, or large binaries in git.
+   (Use Git LFS strictly for approved binary assets tracked in `.gitattributes`.)
+7. Stage files by explicit name (no `git add -A` and no `git add .`).
+   Read the entire staged diff (`git diff --cached`) line by line before each
+   commit. Push only if that diff is clean, scoped, and free of PII/binaries.
+
+================================================================================
+[SECTION 3: THE 18-ROLE STUDIO MINDSET]
+================================================================================
+
+Evaluate the codebase, renders, documentation, and workstation readiness as an
+integrated 18-discipline production studio — never merely as a TypeScript
+compiler check. Every audit note should reflect the relevant specialist lens:
+
+ROLE 01 — Creative Director & Story Architect
+  Focus: Emotional arc of *A Life in Motion*, visual truthfulness of Surat,
+  restraint (Oppenheimer-inspired naturalism vs AI-slop neon), brand-neutral
+  asset flexibility for M & K Advisor's 4-video bundle, audience resonance for
+  Hindi 9:16 mobile viewers first.
+  Audit Question: Does every frame feel like a deliberate film shot rather than
+  a tech demo assembled from stock primitives?
+
+ROLE 02 — Lead 3D Technical Director (TD)
+  Focus: Coordinate system consistency (`1 Three.js unit = 1.0 meter`, `+Y` up,
+  `-Z` forward), scene-graph cleanliness, single-source-of-truth metric tables
+  (`SURAT_STREET_METRICS`), duplicate mesh detection, draw-call hygiene, and
+  clean handoff boundaries between Three.js previz and optional Blender Cycles.
+  Audit Question: Are transforms, origins, pivots, and grounding planes
+  mathematically airtight across compositions?
+
+ROLE 03 — Hard-Surface Vehicle Modeler
+  Focus: 1:1 proportional fidelity of Indian street vehicles — GJ-05 Bajaj RE
+  CNG Auto-Rickshaw (~2.62m x 1.30m x 1.71m), Activa-class commuter scooter,
+  Splendor/Classic commuter motorcycle, Dzire/Swift-class compact sedan, and
+  hospital ambulance. Silhouette curvature, recessed wheel arches, hollow
+  cabins, steering hardware, glazing thickness, tire sidewalls, wheel rims,
+  ground flush seating at `y = 0`.
+  Audit Question: Would any vehicle survive a tight 1080p front-3/4 close-up
+  without immediately reading as RoundedBox/cylinder primitives?
+
+ROLE 04 — Environment & Urban Planning Artist
+  Focus: Continuity of Ghod Dod Road / Kshetrapal Sheri heritage facades,
+  cross-lanes, street depth, multi-tier mid/far skyline variation, balconies,
+  rolling shutters, awnings, rooftop tanks/antennas, electrical poles, sagged
+  catenary wires, storm drains, curbs, potholes, chai tapri micro-details, and
+  botanically believable neem/gulmohar trees.
+  Audit Question: Does the camera ever reveal an abrupt world edge, repeated
+  flat tower silhouette, barren lower third, or sterile empty pavement?
+
+ROLE 05 — Character Anatomy & Digital-Human Lead
+  Focus: Head-to-body ratios across all 8 age stages of Protagonist3D ("Arjun")
+  and street NPCs, shoulder/neck/pelvis transitions, hands/footwear, garment
+  drape (kurta, shirt collar, trousers, saree/dupatta), facial readability,
+  and clear separation between procedural previz silhouettes and hero digital
+  human targets (MPFB2/Rigify in Blender 4.2+).
+  Audit Question: Where do box torsos, cylinder limbs, shoulder/hip gaps, or
+  faceless heads break suspension of disbelief?
+
+ROLE 06 — Rigging, Kinematics & Motion TD
+  Focus: Joint pivot placement, deterministic gait arcs, zero foot sliding,
+  weight shift, subtle breathing, cane contact, steering/wheel rotation coupled
+  to linear velocity (`angle = distance / radius`), curtain wind sway, ceiling
+  fan RPM, bird flight spline orientation, and smooth easing vs robotic linear.
+  Audit Question: Are all moving objects mechanically coupled and grounded, or
+  do wheels slide, feet skate, and limbs detach at extreme poses?
+
+ROLE 07 — PBR Look-Dev & Texture Artist
+  Focus: Physical plausibility validated against `physicallybased.info` values
+  (albedo luminance bounds, dielectric IOR ~1.45–1.55, matte dry asphalt
+  roughness 0.85–0.95 vs wet puddle 0.08–0.18, plaster/brick 0.82–0.96, rubber
+  0.75–0.92, automotive clearcoat 1.0/IOR 1.5, painted metal 0.25–0.42).
+  CanvasTexture resolution, mipmapping, anisotropy, tiling repetition, bump/
+  normal polarity, AO separation, grime/wear variation near ground contact.
+  Audit Question: Do asphalt, brick, skin, rubber, painted steel, and glass
+  actually respond differently under directional sunlight?
+
+ROLE 08 — Cinematography, Lens & Layout DP
+  Focus: Full-frame 35mm focal-length math (`lensMmToFovDeg`), sensor height
+  handling for Portrait 9:16 vs Landscape 16:9, rule-of-thirds composition,
+  eye-level camera heights, headroom, foreground framing layers, lower-third
+  visual weight, dolly ease curves, Catmull-Rom spline continuity, and absence
+  of lens clipping through walls, vehicles, or foliage.
+  Audit Question: Is Portrait 9:16 intentionally composed as a vertical film
+  frame — not an awkward horizontal scene with empty foreground asphalt?
+
+ROLE 09 — Lighting, Atmosphere & Color Grading TD
+  Focus: Key/fill/bounce ratio, sun azimuth/elevation consistency across
+  shadows and sky gradient, hemisphere ground bounce warmth, `ACESFilmicToneMapping`
+  exposure discipline, shadow bias/normalBias acne prevention, shadow frustum
+  coverage, fog near/far natural aerial perspective, zero crushed blacks, zero
+  blown highlights, zero neon/cyan/purple tint leakage.
+  Audit Question: Are contact shadows crisp enough to anchor every tire and
+  shoe, while shaded walls retain warm readable detail?
+
+ROLE 10 — Shader, GLSL & Graphics Engineer
+  Focus: Custom `ShaderMaterial` correctness (`WetRoadPuddleLayer`, water/floor
+  shaders, foliage cards, atmospheric haze, post-processing presets), Fresnel
+  terms, depth-write/depth-test sorting, polygon offset / z-fighting avoidance,
+  transparency renderOrder, uniform determinism (`uTime = frame / fps`), and
+  software-WebGL (`swangle`) shader compilation compatibility.
+  Audit Question: Are wet puddles clearly visible with realistic reflections,
+  free of z-fighting bands, alpha sorting glitches, or NaN shader pixels?
+
+ROLE 11 — Remotion Pipeline & Software Architect
+  Focus: `Root.tsx` composition registry, `calculateMetadata` dynamic duration
+  support for `--props` overrides, `defaultProps` plumbing, `StudioConfig`
+  schema completeness, Portrait parity (`ALifeInMotion-Portrait`), TypeScript
+  strictness, clean module boundaries, zero dead props ignored silently by
+  compositions (`SuratStreet3D` ignoring `config`!).
+  Audit Question: If a client changes video length, locale, logo, or banner in
+  a JSON file passed via `--props`/`--config`, does every target composition
+  actually respond?
+
+ROLE 12 — Spatial Audio & 7.1 Sound Engineer
+  Focus: `AUDIO/spatial_manifest.json` accuracy, 8-channel 48kHz PCM WAV specs
+  in `scripts/spatial_audio_71.py`, headroom/clipping safety, stereo downmix
+  matrix, procedural synth fallback honesty vs real licensed field recordings,
+  `libraries/audio/voiceTags.ts` ElevenLabs cue parsing, `audioTransitions.ts`
+  ducking/crossfade rules, and FFmpeg muxing readiness.
+  Audit Question: What is genuinely tested audio infrastructure versus
+  placeholder synthesis awaiting licensed WAVs?
+
+ROLE 13 — Bilingual Localization & Typography Specialist
+  Focus: Hindi Devanagari (`Noto Sans Devanagari`), Gujarati (`Noto Sans Gujarati`
+  for Surat street signage), and English (`Noto Sans`) font bundling under
+  `public/fonts/` with deterministic `@font-face` / `staticFile()` loading,
+  shaping/ligature integrity, zero hardcoded English strings inside scene/UI
+  components, ElevenLabs `[emotion]` tag stripping in `SubtitleOverlay.tsx`,
+  and ±20s locale duration buffer enforcement.
+  Audit Question: Will Hindi captions and Gujarati shop signs render identically
+  on Linux CI runners, Windows workstations, and macOS laptops with zero
+  system-font fallback surprises?
+
+ROLE 14 — Render Farm, Performance & CI DevOps Engineer
+  Focus: `.github/workflows/render_parallel.yml` 20-worker shard logic,
+  `scripts/render_chunk.mjs` flag alignment (`--gl=angle` vs runner GPU
+  reality), FFmpeg concat + `-movflags +faststart`, zero-padding, deterministic
+  artifact naming, timeout budgets, memory footprint per worker, and frame
+  time profiling across hardware tiers.
+  Audit Question: Can the current repo actually execute a 20-worker shard run
+  end-to-end without failing on missing Chromium GL flags, fonts, or metadata?
+
+ROLE 15 — Open-Source Tooling & Pipeline Researcher
+  Focus: Objective evaluation of MPFB2, Humanoit, MakeHuman, Bob,
+  `physicallybased.info` API, AmbientCG, and `blender-mcp` against actual
+  Blender version, OS requirements, license, Python/CLI automation, and export
+  fidelity — without blind installation or unverified hype.
+  Audit Question: Which upstream tools are documented facts vs unverified claims
+  requiring workstation testing during Prompt 4?
+
+ROLE 16 — Security, Privacy & License Compliance Reviewer
+  Focus: Public-repo hygiene (`Ved-mangukiya/video`), zero leaked credentials,
+  no PII (phone numbers, personal emails, client addresses), no unapproved logos
+  or copyrighted assets, `.gitignore`/`.gitattributes` enforcement, and Remotion
+  Company License threshold assessment (team headcount <= 3 vs > 3).
+  Audit Question: Could an outside visitor scraping the public repo or its git
+  history extract private data, unlicensed assets, or compliance violations?
+
+ROLE 17 — Visual QA & Continuity Inspector
+  Focus: Strict pixel-level inspection of every rendered still, side-by-side
+  defect logging with exact filenames and coordinates, cross-stage continuity
+  of Arjun's appearance/lighting/scale across Stages 01–08, honest severity
+  ranking (`P0` blocker / `P1` major / `P2` polish), zero sugarcoating.
+  Audit Question: If a paying client opened these exact PNGs on their phone
+  today, would they approve production or reject them immediately?
+
+ROLE 18 — Client Delivery & Handoff Producer
+  Focus: Actionable documentation (`DOCUMENTATION/TODAY_QA_REPORT.md`), clear
+  verdict per area (YES/NO + concrete reason), realistic Prompt 2–5 roadmap,
+  exact asset intake checklist when M & K Advisor finalizes the script, clean
+  git staging, and zero-ambiguity handoff between office workstation (Claude
+  Opus) and home PC (Antigravity).
+  Audit Question: Can the next engineer pick up Prompt 2 in under 60 seconds
+  without guessing a single fact or re-running baseline discovery?
+
+================================================================================
+[SECTION 4: 18 STRICT ENGINEERING & DEVELOPMENT RULES]
+================================================================================
+
+RULE 01 — Evidence Over Assumption
+  Every claim about a version, bug, frame appearance, FPS, render speed, GPU
+  capability, or tool behavior must cite direct command output, exact file:line,
+  or an inspected PNG filename. Unchecked items must be labeled `Unverified`.
+
+RULE 02 — Read-Only Audit Integrity (Prompt 1)
+  Do not modify scene code, shader code, geometry, camera code, configs, or
+  dependencies during Prompt 1. Measuring and fixing in the same turn corrupts
+  the baseline and hides regressions.
+
+RULE 03 — Exit Code Zero Is Not Visual Approval
+  Always open and visually inspect every rendered PNG at full resolution (and
+  zoomed crops for wheels, joints, faces, signage, and horizon seams). Never
+  summarize a still you did not actually view.
+
+RULE 04 — Strict Frame Determinism
+  Flag any occurrence of `Date.now()`, `new Date()`, `Math.random()`,
+  `crypto.randomUUID()`, `performance.now()`, or `useFrame((_, delta) => ...)`
+  anywhere in `src/` or `libraries/` as a determinism defect (`P0`/`P1`).
+
+RULE 05 — Real-World Metric Scale (1 Unit = 1.0 Meter)
+  Audit geometry against real physical dimensions (`+Y` up, `-Z` forward):
+  human adults ~1.65–1.78m, Bajaj RE auto ~2.62m L x 1.30m W x 1.71m H, Activa
+  scooter ~1.83m L x 0.70m W, compact sedan ~3.99m L x 1.73m W, road lane,
+  curb ~0.16m, floor height ~3.25m. Flag toy-like or mismatched proportions.
+
+RULE 06 — Zero Ground-Contact Violations
+  Every tire, shoe, chair leg, cane tip, bollard, pole, curb, trash bin, and
+  building plinth must sit flush on its supporting surface (`y = 0` or exact
+  parabolic road crown height `roadCrownY(x)`). Both floating gaps and sunken
+  clipping count as defects.
+
+RULE 07 — Zero Coplanar Z-Fighting
+  Stacked ground layers (e.g., `SuratRoad` inside `SuratEnvironment` PLUS a
+  second `SuratRoad` inside `SuratWetRain3D`) are automatic high-priority
+  audit targets. Check vertical separation, `depthWrite`, and `polygonOffset`.
+
+RULE 08 — Physical Material Plausibility
+  Reject plastic-looking flat surfaces where matte asphalt, weathered plaster,
+  aged wood, cotton fabric, vulcanized rubber, painted automotive sheet metal,
+  or transmissive glass are expected. Check albedo bounds (avoid pure `#000000`
+  and pure `#FFFFFF` diffuse values on real-world surfaces).
+
+RULE 09 — Honest Defect Exposure
+  Never hide flaws behind low exposure, heavy fog, vignette crushing, tight
+  crops, or back-side camera angles. If a baseline shot happens to miss a
+  suspected flaw, note the blind spot explicitly in the QA report.
+
+RULE 10 — Config-Driven Client Modularity
+  Flag any hardcoded client branding, language-locked English captions, static
+  stage names, or ignored `VideoCompositionProps` / `StudioConfig` fields.
+  Every deliverable must accept `--config` / `--props` overrides cleanly.
+
+RULE 11 — Portrait-First Delivery Discipline
+  Because Hindi Portrait (9:16) is delivered FIRST for client approval, every
+  vertical composition check carries equal or higher priority than Landscape
+  (16:9). Flag missing Portrait variants (e.g., `ALifeInMotion-Portrait`).
+
+RULE 12 — Self-Contained Typography & Asset Portability
+  No composition may silently depend on OS-installed system fonts (especially
+  Devanagari/Gujarati). Record absence of `public/` and bundled `.ttf`/`.woff2`
+  files as a cross-machine reproducibility defect.
+
+RULE 13 — Safe Public-Repository Hygiene
+  Scan working files and recent git status for secrets, API keys, `.env*`,
+  tokens, personal emails, real phone numbers, private client logos, and
+  untracked render dumps. Never stage binaries outside configured Git LFS.
+
+RULE 14 — Minimal, Reversible, Explicit Git Operations
+  Never run `git add -A`, `git add .`, `git reset --hard`, or force-push.
+  Stage only named deliverable paths, inspect `git diff --cached`, and verify
+  zero accidental edits leaked into the commit.
+
+RULE 15 — Zero Blind System Installations
+  Never run privileged installers, global package managers, or external repo
+  clones automatically during the audit. Document missing prerequisites with
+  exact recommended install commands for user approval.
+
+RULE 16 — Upstream License & Commercial-Use Verification
+  Before recommending any third-party mesh, texture, HDRI, font, audio WAV,
+  Blender add-on, or Remotion deployment tier, verify the exact license
+  terms and record unresolved questions (e.g., team headcount for Remotion).
+
+RULE 17 — No Premature Optimization Without Measurement
+  Record exact wall-clock seconds per still, frame resolution, GL backend,
+  CPU/GPU utilization, and memory pressure before proposing scene downgrades,
+  LOD reductions, or resolution cuts.
+
+RULE 18 — Actionable Defect Reporting (Zero Vague Critique)
+  Never write "looks bad", "needs polish", or "feels off". Every defect entry
+  must state: (1) unique ID, (2) severity `P0`/`P1`/`P2`, (3) exact PNG
+  filename, (4) observable visual error, (5) verified cause with `file:line`,
+  and (6) exact prompt number (`Prompt 2`–`5`) responsible for fixing it.
+
+================================================================================
+[SECTION 5: PHASE 1 READ-FIRST & RESEARCH-FIRST PROTOCOL]
+================================================================================
+
+Complete this exact reading pass BEFORE running renders or judging code. Do not
+skip files or skim summaries — architectural drift causes false audit notes.
+
+5.1 MANDATORY REPOSITORY DOCUMENTATION READ LIST
+Read each file end-to-end and note any contradictions against the live code:
+  [ ] `CLAUDE.md` — non-negotiable rules, routing matrix, 8-layer WebGL realism
+      pipeline, ElevenLabs tag convention, 20-worker parallel render spec.
+  [ ] `AGENTS.md` — cross-agent compatibility notes, vendored skill policy,
+      domain-agnostic repo policy, public-repo warning.
+  [ ] `DOCUMENTATION/HOME_OFFICE_WORKFLOW.md` — real client goal, asset-first
+      phase, home/office split, distilled 3D realism bar, 7 open-source tools.
+  [ ] `DOCUMENTATION/PRODUCTION_STATUS.md` — claimed "Implemented & Tested"
+      items (treat every claim as a hypothesis to verify against live renders!).
+  [ ] `DOCUMENTATION/NEXT_STEPS.md` — existing roadmap priorities vs new
+      5-prompt plan.
+  [ ] `DOCUMENTATION/PROJECT_ARCHITECTURE.md` — declared engine versions,
+      directory layout, determinism contract, honesty note on missing tools.
+  [ ] `DOCUMENTATION/SCENE_INDEX.md` — declared compositions and scene index.
+  [ ] `DOCUMENTATION/CHARACTER_BIBLE.md` — intended Arjun age specs (cross-check
+      against actual `characterSystem.tsx` visuals).
+  [ ] `DOCUMENTATION/ENVIRONMENT_BIBLE.md` — intended Surat landmarks & scale.
+  [ ] `DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md` — offline Blender specs.
+  [ ] `DOCUMENTATION/LIGHTING_GUIDE.md` — intended natural grading targets.
+  [ ] `DOCUMENTATION/CINEMATOGRAPHY_GUIDE.md` — intended focal lengths & framing.
+  [ ] `DOCUMENTATION/PHYSICS_GUIDE.md` — intended cloth/puddle/rain behavior.
+  [ ] `DOCUMENTATION/AUDIO_GUIDE.md` — intended 7.1 surround & foley workflow.
+  [ ] `DOCUMENTATION/ASSET_MANIFEST.md` — declared asset inventory & licenses.
+  [ ] `DOCUMENTATION/GITHUB_WORKFLOW.md` — CI/cloud shard operating procedure.
+  [ ] `PROMPTS.txt` — legacy prompt queue (superseded by `prompts/` files).
+
+5.2 MANDATORY VENDORED SKILL READ LIST (`.claude/skills/<name>/SKILL.md`)
+Read these local offline skills BEFORE running audits or license assessments:
+  [ ] `.claude/skills/remotion-best-practices/SKILL.md` — composition design,
+      `calculateMetadata`, `staticFile()`, fonts, determinism rules.
+  [ ] `.claude/skills/remotion-render/SKILL.md` — CLI render flags, `--gl`
+      backends (`angle`, `swangle`, `egl`, `vulkan`), concurrency, still export.
+  [ ] `.claude/skills/remotion-license/SKILL.md` — free-tier headcount rule
+      (<= 3 people), Company License criteria, Creator/Automator/render packs.
+  [ ] `.claude/skills/threejs-webgl/SKILL.md` — geometry, PBR materials,
+      lighting, shadows, tonemapping, disposal, shader safety.
+  [ ] `.claude/skills/react-three-fiber/SKILL.md` — R3F declarative pitfalls,
+      `useMemo`, instancing, shadow camera tuning, Remotion integration.
+
+5.3 SUPPLEMENTARY SKILLS TO CROSS-CHECK IF RELEVANT FINDINGS ARISE
+  [ ] `.claude/skills/remotion-captions/SKILL.md` — caption timing/formatting.
+  [ ] `.claude/skills/lightweight-3d-effects/SKILL.md` — Fresnel/atmosphere.
+  [ ] `.claude/skills/blender-web-pipeline/SKILL.md` — GLB/glTF bridge rules.
+  [ ] `.claude/skills/substance-3d-texturing/SKILL.md` — PBR map packing.
+  [ ] `.claude/skills/impeccable/SKILL.md` — anti-AI-slop visual critique bar.
+
+5.4 RESEARCH-FIRST DISCIPLINE (NO BLIND INSTALLS, NO GUESSING)
+When encountering unfamiliar packages, Blender add-ons, or GL backend quirks:
+  Step A — Check local facts FIRST (`package.json`, `package-lock.json`,
+           `tsconfig.json`, `node_modules/<pkg>/package.json`, vendored skills).
+  Step B — Inspect source code line-by-line before quoting any line number or
+           claiming a defect exists in the checkout.
+  Step C — Separate confirmed facts from assumptions using explicit tags:
+             `VERIFIED`   — executed or directly read in this session
+             `CONFIRMED`  — forensic lead proven true by live code +/or PNG
+             `REFUTED`    — forensic lead disproven by live code + PNG
+             `PARTIAL`    — part of the lead is true, part has changed
+             `UNVERIFIED` — could not be executed or inspected here (state why)
+  Step D — Track documentation drift explicitly: if `PRODUCTION_STATUS.md`
+           claims a composition is "Implemented & Tested — visually verified"
+           but your fresh baseline PNG shows clear defects, log the discrepancy
+           honestly in `TODAY_QA_REPORT.md`. Trust pixels over old prose.
+  Step E — Flag version mismatches between `package.json`, `PROJECT_ARCHITECTURE.md`,
+           and vendored skills (example: `remotion` `^4.0.242` in `package.json`
+           vs `version: 4.0.551` in `.claude/skills/remotion-license/SKILL.md`,
+           plus any React 18 / Three 0.169 / R3F 8.17 compatibility notes).
+  Step F — Defer heavy external open-source tool cloning/installation research
+           execution to Prompt 4, while documenting the compatibility matrix
+           schema and any pre-existing workstation binaries (like Blender) now.
+
+5.5 QUICK SANITY CHECK: GIT STATE & CHECKOUT IDENTITY
+Run these read-only commands first and paste exact output summary into the
+audit report header:
+  - `git status --short --branch`
+  - `git rev-parse --short HEAD`
+  - `git log -n 5 --oneline`
+  - `git remote -v` (confirm remote matches `Ved-mangukiya/video`; strip any
+    embedded credentials if present before writing to the report!)
+  - `git lfs env 2>&1 || echo "git-lfs not installed"`
+  - `git ls-files | wc -l`
+  - `du -sh src blender_pipeline scripts libraries config AUDIO DOCUMENTATION .claude`
+Note whether HEAD matches commit `63e1c1e` or has moved forward, because all
+leads `a` through `j` must be re-verified against HEAD — never blindly copied.
+
+================================================================================
+[SECTION 6: TASK 1 — WORKSTATION & ENVIRONMENT AUDIT PROTOCOL]
+================================================================================
+
+Execute every audit probe below in read-only mode. Record EXACT stdout version
+strings (never round `node v22.14.0` to "Node 22" — paste the exact version).
+If a binary is missing, record `NOT INSTALLED` plus impact and whether a user
+decision is needed before installing. Install NOTHING system-wide without
+asking the user first.
+
+6.1 OPERATING SYSTEM, CPU, RAM & DISK PROBE
+Run platform-appropriate read-only commands:
+  Linux:
+    - `uname -a`
+    - `cat /etc/os-release 2>/dev/null | head -n 6`
+    - `nproc && lscpu | grep -E "Model name|Socket|Thread|Core|MHz" || true`
+    - `free -h`
+    - `df -h .`
+  macOS:
+    - `sw_vers && uname -m`
+    - `sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize`
+    - `df -h .`
+  Windows (PowerShell):
+    - `systeminfo | findstr /B /C:"OS Name" /C:"OS Version" /C:"Total Physical Memory"`
+    - `Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors`
+    - `Get-PSDrive -PSProvider FileSystem`
+
+Record free disk space carefully: baseline PNG renders (`~18` 1080p stills)
+take ~40–120 MB; `node_modules` takes ~450–900 MB; Chromium cache takes
+~250–400 MB; future full 4-minute 1080p workprints + Blender caches need
+>= 15–30 GB free headroom.
+
+6.2 GPU, DRIVER & GRAPHICS API PROBE
+Probe all relevant accelerators:
+  - NVIDIA: `nvidia-smi --query-gpu=name,driver_version,memory.total,compute_cap --format=csv`
+  - Vulkan: `vulkaninfo --summary 2>/dev/null | head -n 30 || echo "vulkaninfo not available"`
+  - OpenGL / Mesa (Linux): `glxinfo -B 2>/dev/null || echo "glxinfo not available"`
+  - EGL / DRI devices (Linux): `ls -la /dev/dri 2>/dev/null || echo "no /dev/dri"`
+  - macOS Metal: `system_profiler SPDisplaysDataType 2>/dev/null | head -n 40`
+  - Windows DX/CUDA: `wmic path win32_VideoController get name,driverversion,adapterram`
+Record clearly:
+  - Discrete GPU present? (Yes / No / Integrated only / Virtualized)
+  - VRAM total / available (MB or GB)
+  - Driver version & CUDA / Metal / Vulkan availability
+  - Headless display server status (`echo "${DISPLAY:-unset}"`, `WAYLAND_DISPLAY`)
+  - Practical implication for Remotion WebGL (`angle` vs `swangle`) and Blender
+    Cycles GPU rendering (`OPTIX` / `CUDA` / `METAL` / `HIP` / `CPU only`).
+
+6.3 REQUIRED TOOLCHAIN VERSION CHECKS
+Run and log exact version output for EVERY binary below:
+  - `git --version`
+  - `git lfs version 2>&1 || echo "NOT INSTALLED"`
+  - `node --version`
+  - `npm --version`
+  - `python3 --version` (or `python --version`)
+  - `pip3 --version 2>&1 || echo "NOT INSTALLED"`
+  - `ffmpeg -version 2>&1 | head -n 2 || echo "NOT INSTALLED"`
+  - `ffprobe -version 2>&1 | head -n 2 || echo "NOT INSTALLED"`
+  - `blender --version 2>&1 | head -n 4 || echo "NOT INSTALLED"`
+  - `google-chrome --version 2>&1 || chromium --version 2>&1 || echo "system chrome not found (Remotion downloads headless shell)"`
+  - `which rg jq curl 2>&1 || true`
+Also verify installed Node/Python dependencies:
+  - `npm ci` (reproducible lockfile install — report exact added packages,
+    audit warning count, and wall-clock time; do NOT run `npm audit fix`!)
+  - `node -e "console.log(require('./package.json').dependencies)"`
+  - `npm ls remotion @remotion/cli @remotion/renderer @remotion/three three @react-three/fiber @react-three/drei --depth=0`
+    (catch duplicate React/Three versions or peer-dep drift against `4.0.242` /
+    `three@0.169.0` / `react@18.3.1`!)
+
+6.4 TYPESCRIPT COMPILATION CHECK (`npm run typecheck`)
+Run:
+  `npm run typecheck` (`tsc --noEmit`)
+Capture:
+  - Exact exit code (`0` = clean, non-zero = failed)
+  - Exact elapsed time
+  - Verbatim compiler errors (if any), grouped by file path and TS code
+Remember: do NOT edit any `src/` file to silence an error during Prompt 1.
+Log the failure as a `P0` defect in `DOCUMENTATION/TODAY_QA_REPORT.md` so the
+baseline remains 100% truthful.
+
+6.5 BLENDER & SURAT PIPELINE AUDIT (`setup_and_run_surat.py --audit-only`)
+Run:
+  `python3 blender_pipeline/setup_and_run_surat.py --audit-only`
+Capture verbatim output, including:
+  - Exit code
+  - Whether Blender executable was detected and what exact version
+  - Whether Python packages (`bpy`, `numpy`, `PIL`/`Pillow`, `mediapipe`, etc.)
+    exist in the system Python vs Blender's bundled Python
+  - Whether MPFB2, Rigify, or Blender MCP config files exist
+  - Any path assumptions that fail on Linux/macOS/Windows
+  - Honest status classification: `READY` / `PARTIAL` / `CPU-ONLY` / `NOT INSTALLED`
+
+6.6 OPTIONAL READ-ONLY AUDIO / FONT CHECKS
+Check without modifying anything:
+  - `ls -la public/ 2>&1` (expected check for lead `i` — confirm absence!)
+  - `find . -maxdepth 4 \( -iname "*.ttf" -o -iname "*.otf" -o -iname "*.woff*" \) -not -path "./node_modules/*"`
+    (distinguish fonts bundled inside `.claude/skills/` from fonts actually
+    served to Remotion compositions under `public/fonts/`!)
+  - `fc-list :lang=hi 2>/dev/null | head -n 10 || echo "fc-list unavailable or no Hindi fonts"`
+  - `fc-list :lang=gu 2>/dev/null | head -n 10 || echo "fc-list unavailable or no Gujarati fonts"`
+  - `python3 -c "import wave, math, struct, json; print('audio stdlib ok')"`
+  - `python3 -c "import numpy; print('numpy', numpy.__version__)" 2>&1 || echo "numpy not installed"`
+  - `python3 -c "import scipy; print('scipy', scipy.__version__)" 2>&1 || echo "scipy not installed"`
+  - Check whether any `.wav` / `.mp3` / `.mp4` / `.glb` / `.blend` files already
+    exist outside `node_modules/` and `renders/`.
+  - Check `.gitattributes` to confirm which extensions are Git LFS tracked.
+
+6.7 MISSING-TOOL REPORTING TABLE FORMAT
+For every missing binary or optional library, list:
+  - Tool name
+  - Required for which prompt / milestone (`Prompt 2`–`5`, or final mux)
+  - Impact if absent (e.g., no FFmpeg = cannot run `qa_verify.mjs` or mux MP4)
+  - Safe install command suggestion (for USER approval ONLY — do NOT run it!)
+
+================================================================================
+[SECTION 7: TASK 2 — WEBGL / GL BACKEND BENCHMARK PROTOCOL]
+================================================================================
+
+Remotion renders Three.js scenes through headless Chromium WebGL. Backend
+selection dramatically changes both wall-clock render speed and shader accuracy.
+
+7.1 CANDIDATE BACKENDS TO TEST (IN PRIORITY ORDER)
+  1. `--gl=angle`   (Hardware-accelerated ANGLE via GPU/D3D11/Metal/Vulkan/GL)
+  2. `--gl=swangle` (SwiftShader software WebGL via ANGLE — universal fallback)
+  3. `--gl=egl`     (Optional Linux headless GPU probe ONLY if `angle` fails and
+                     `/dev/dri/renderD128` exists)
+  4. `--gl=vulkan`  (Optional probe ONLY if `vulkaninfo` succeeds and user wants
+                     comparison; never assume stability)
+
+Note: First confirm exact supported `--gl` flags in this repo's installed
+Remotion version via:
+  `npx remotion still --help | grep -A 5 "gl"`
+
+7.2 BENCHMARK PROCEDURE (APPLES-TO-APPLES, IDENTICAL FRAME)
+Use one representative heavy 3D scene (`SuratStreet3D-Landscape`, `--frame=10`,
+`1920x1080`) for controlled comparison. Include both cold-start (first run)
+and warm-run (if bundle cached) where practical, noting Chromium startup cost.
+
+Run:
+  `time npx remotion still src/index.ts SuratStreet3D-Landscape renders/qa_baseline/_bench_angle.png --frame=10 --gl=angle`
+  `time npx remotion still src/index.ts SuratStreet3D-Landscape renders/qa_baseline/_bench_swangle.png --frame=10 --gl=swangle`
+
+Capture for EACH backend:
+  - Exact command & exit code
+  - Wall-clock seconds (total real time, plus Remotion reported render time)
+  - Output file size (bytes) and pixel dimensions (`file` or Python Pillow)
+  - Console errors / WebGL warnings (shader compile errors, context lost,
+    missing extensions, `GL_INVALID_OPERATION`, `MAX_TEXTURE_SIZE` warnings,
+    shadow-map precision issues)
+  - Visual correctness check (open PNG! Confirm non-black, non-solid-color,
+    shadows rendered, textures crisp, ACES tone mapping active)
+
+7.3 PIXEL PARITY CHECK (IF BOTH `angle` AND `swangle` SUCCEED)
+If both backends produce valid images, compare `_bench_angle.png` against
+`_bench_swangle.png` using a read-only Python check (if Pillow/numpy present)
+or visual side-by-side inspection:
+  - Check brightness/exposure shift (gamma or tone-mapping discrepancy)
+  - Check shadow acne or soft-shadow PCF differences (`shadows="percentage"`)
+  - Check wet-shader Fresnel / line-width / anti-aliasing differences
+  - Record mean absolute pixel delta if computed, else mark `visual only`.
+
+7.4 BACKEND SELECTION DECISION RULE
+Pick the fastest backend that passes ALL four gates:
+  Gate 1: Exit code 0 with zero fatal WebGL/context-loss errors.
+  Gate 2: Visually valid frame (no black screen, missing meshes, or garbled UV).
+  Gate 3: Shadow maps and CanvasTextures render faithfully (no dropped shadows).
+  Gate 4: Reproducible across 2 consecutive renders (no random flicker).
+Record the winning flag as `<SELECTED_GL>` for Task 3 baseline rendering.
+Clean up or clearly prefix `_bench_*.png` files so they are not confused with
+official baseline stills (and remember: entire `renders/` stays gitignored!).
+
+7.5 PARALLEL CLOUD CI IMPLICATIONS
+Compare `<SELECTED_GL>` against `.github/workflows/render_parallel.yml`, which
+currently documents `--gl angle` on `ubuntu-latest` workers (no discrete GPU on
+standard GitHub-hosted runners!). Explicitly flag whether `render_parallel.yml`
+should be verified/updated to `--gl swangle` or `angle-egl` in Prompt 5.
+
+================================================================================
+[SECTION 8: HARDWARE & PERFORMANCE PROFILING TIERS]
+================================================================================
+
+Classify this workstation into one of five standardized production tiers based
+on measured Task 1 specs and Task 2 benchmark seconds-per-still. Every future
+prompt (`Prompts 2–5`) uses these tiers to set realistic render budgets.
+
+TIER 1 — DRAFT (CPU-Only / Laptop / Headless CI Fallback)
+  Typical HW:    No discrete GPU (SwiftShader `swangle`), 4–8 vCPU, 8–16 GB RAM
+  Resolution:    960x540 (0.5x proxy) or 1080x1920 @ `--scale=0.5` for layout checks
+  Target FPS:    30 fps (workprint timing checks only; 15 fps emergency previz)
+  GL Backend:    `--gl=swangle`
+  Shadow Map:    1024x1024 PCF (disable high-cost percentage soft shadow tests
+                 only in temporary proxy overrides — never alter production config!)
+  AA / Samples:  MSAA 0, post-processing off on realistic compositions
+  VRAM Budget:   N/A (system RAM budget <= 6 GB per Chromium worker)
+  Target Speed:  <= 12–25 sec / 1080p still; ~2–6 sec / proxy still
+  Gate Use:      Code validation, camera framing, grounding checks, staging tests
+
+TIER 2 — PREVIEW (Integrated GPU / Entry Dedicated / Standard Dev Workstation)
+  Typical HW:    iGPU or 4 GB VRAM GPU, 8–12 CPU threads, 16 GB RAM
+  Resolution:    1080x1920 (9:16) or 1920x1080 (16:9) full-res stills
+  Target FPS:    30 fps (short 6–10s slice workprints)
+  GL Backend:    `--gl=angle` (fallback `swangle` if driver glitches)
+  Shadow Map:    2048x2048 PCFSoft / percentage
+  AA / Samples:  WebGL antialias true, CanvasTextures 1024px max
+  VRAM Budget:   <= 3.0 GB VRAM, <= 8 GB RAM
+  Target Speed:  <= 4–10 sec / 1080p still
+  Gate Use:      Baseline QA renders (Prompt 1), vehicle/street look-dev iterations
+
+TIER 3 — PRODUCTION (Recommended M & K Advisor Delivery Workstation)
+  Typical HW:    6–8 GB+ VRAM GPU (RTX 3060 / 4060 / Apple M2 Pro+), 32 GB RAM
+  Resolution:    1080x1920 & 1920x1080 native (full 4-minute 7,200-frame masters)
+  Target FPS:    30 fps locked, H.264/H.265 + 48kHz stereo/7.1 EAC-3
+  GL Backend:    `--gl=angle` (hardware)
+  Shadow Map:    2048–4096px with tight frustum + tuned bias/normalBias
+  AA / Samples:  WebGL MSAA on, CanvasTextures 1024–2048px, anisotropy 8x
+  VRAM Budget:   <= 5.5 GB VRAM, <= 12 GB RAM
+  Target Speed:  <= 1.5–4 sec / 1080p still; 60–180 min full 4-min local render
+                 (or 10–20 min via 20-worker shard farm)
+  Gate Use:      Client-facing approval reels, Hindi 9:16 master delivery
+
+TIER 4 — CINEMATIC (Hero Blender Cycles + Remotion Hybrid Workstation)
+  Typical HW:    12–16 GB+ VRAM GPU (RTX 4070 Ti / 4080 / M3 Max+), 32–64 GB RAM
+  Resolution:    1920x1080 or 2160x3840 (4K vertical) hero plates / EXR passes
+  Target FPS:    24 or 30 fps (match Remotion composition fps strictly!)
+  GL Backend:    Remotion `--gl=angle` + Blender Cycles `OPTIX` / `METAL` / `HIP`
+  Shadow Map:    Cycles ray-traced path shadows + denoiser (`OpenImageDenoise`)
+  AA / Samples:  Cycles 128–256 spp (hero close-ups), adaptive sampling 0.015
+  VRAM Budget:   <= 10–14 GB VRAM, >= 50 GB free SSD for EXR/GLB/cache
+  Target Speed:  <= 15–45 sec / hero Cycles frame; baked GLB previews instant
+  Gate Use:      Close-up digital-human hero shots (MPFB2), cloth/rain bakes
+
+TIER 5 — ULTRA (Multi-GPU Studio / 4K Master + 12-Layer EXR Compositing)
+  Typical HW:    24 GB+ VRAM (RTX 4090 / A5000 / Studio cluster), 64–128 GB RAM
+  Resolution:    3840x2160 (4K) / 16-bit ACEScg EXR 12-layer passes
+  Target FPS:    30 fps (or 60 fps specialty inserts)
+  GL Backend:    Distributed shard cluster + Blender 4.2+ Cycles GPU farm
+  Shadow Map:    Full ray-traced multi-bounce GI, SSS skin, strand hair grooming
+  AA / Samples:  Cycles 512–1024 spp, volumetric haze, motion blur
+  VRAM Budget:   <= 20 GB VRAM, >= 200 GB NVMe scratch
+  Target Speed:  Batch overnight / farm SLA
+  Gate Use:      Flagship brand film master archival (beyond baseline asset phase)
+
+PROFILING METRICS TO RECORD IN `DOCUMENTATION/TODAY_QA_REPORT.md`
+  - Assigned workstation tier (Tier 1–5) with exact justification
+  - Estimated wall-clock time to render 1 full 4-minute video (7,200 frames @ 30fps)
+    at current per-still throughput (note: video render amortizes browser launch,
+    so clearly mark it as an upper-bound estimate, NOT a measured video benchmark!)
+  - Primary bottleneck identified (CPU SwiftShader / shader compile / texture
+    generation / bundle startup / disk IO / VRAM)
+  - Practical recommendation for Prompts 2–5 (proxy vs full-res QA cadence)
+
+================================================================================
+[SECTION 9: TASK 3 — BASELINE RENDER MATRIX (EXACT COMPOSITIONS & FRAMES)]
+================================================================================
+
+Create the output folder (gitignored — confirm via `git status` after rendering!):
+  `mkdir -p renders/qa_baseline`
+
+First verify exact stage durations inside `src/lifeInMotion/worldConstants.ts`
+(`LIFE_STAGES`) and `fps` inside `config/studio.config.json` (currently `fps=30`).
+Compute the EXACT middle frame of each of the 8 stages in `ALifeInMotion-Landscape`:
+
+Reference calculation at `fps = 30` (RE-VERIFY against live `LIFE_STAGES`!):
+  Stage 01 (`01-birth-hospital`):  12s = 360f | start=0    | end=359  | mid=180
+  Stage 02 (`02-infancy-home`):     8s = 240f | start=360  | end=599  | mid=480
+  Stage 03 (`03-early-childhood`):  8s = 240f | start=600  | end=839  | mid=720
+  Stage 04 (`04-school-years`):     8s = 240f | start=840  | end=1079 | mid=960
+  Stage 05 (`05-adolescence`):      8s = 240f | start=1080 | end=1319 | mid=1200
+  Stage 06 (`06-young-adulthood`):  8s = 240f | start=1320 | end=1559 | mid=1440
+  Stage 07 (`07-family-life`):      8s = 240f | start=1560 | end=1799 | mid=1680
+  Stage 08 (`08-old-age`):         10s = 300f | start=1800 | end=2099 | mid=1950
+  TOTAL = 70s = 2,100 frames (matches `durationInFrames={70 * fps}` in `Root.tsx`)
+
+Verify these numbers mathematically with a quick one-liner before rendering:
+  `node -e "const fps=30; const d=[12,8,8,8,8,8,8,10]; let s=0; d.forEach((sec,i)=>{const f=sec*fps; console.log('S0'+(i+1), 'start='+s, 'dur='+f, 'mid='+(s+Math.floor(f/2))); s+=f;}); console.log('total='+s);"`
+Also verify inside `src/compositions/ALifeInMotion.tsx` whether `<Series>` or
+`<Sequence>` uses the exact `durationSec * fps` values with zero overlap/crossfade
+offset that would shift midpoints!
+
+Base CLI pattern (replace `<GL>` with the winning backend from Task 2):
+  `npx remotion still src/index.ts <ID> renders/qa_baseline/<OUT>.png --frame=<N> --gl=<GL>`
+
+9.1 REQUIRED BASELINE STILLS (17 TOTAL MANDATORY PNGs)
+
+Group A — Surat Street Core (Portrait FIRST — matches delivery priority!)
+  1.  ID: `SuratStreet3D-Portrait`          | Frame: `10`  | Out: `surat_portrait_f010.png`
+      Purpose: Start of dolly; 9:16 lower-third empty-road check, hero auto size, skyline
+  2.  ID: `SuratStreet3D-Portrait`          | Frame: `180` | Out: `surat_portrait_f180.png`
+      Purpose: Mid-dolly; vehicle silhouettes, NPCs, chai stall, overhead wires, framing
+  3.  ID: `SuratStreet3D-Portrait`          | Frame: `340` | Out: `surat_portrait_f340.png`
+      Purpose: End-of-dolly (near frame 359); street termination / horizon leak check
+
+Group B — Surat Street Landscape (16:9 baseline & comparison)
+  4.  ID: `SuratStreet3D-Landscape`         | Frame: `10`  | Out: `surat_landscape_f010.png`
+      Purpose: Wide establishing shot; skyline repetition, parked sedan, rickshaw, shadows
+  5.  ID: `SuratStreet3D-Landscape`         | Frame: `180` | Out: `surat_landscape_f180.png`
+      Purpose: Mid-dolly; road crown, manhole/patches, facade variation, foliage cards
+  6.  ID: `SuratStreet3D-Landscape`         | Frame: `340` | Out: `surat_landscape_f340.png`
+      Purpose: Near-end dolly; far-end world closure, vehicle rear/side geometry, wheel contact
+
+Group C — Wet Rain / Shader Overlap Stress Test
+  7.  ID: `SuratStreet3D-WetRain-Landscape` | Frame: `90`  | Out: `surat_wetrain_f090.png`
+      Purpose: Verify lead `e` — overlapping `SuratRoad` z-fighting, puddle visibility, rain
+
+Group D — Standalone Hero Life Stages & Character Lineup
+  8.  ID: `Stage01-Hospital-Landscape`      | Frame: `90`  | Out: `stage01_hospital_f090.png`
+      Purpose: Hospital portico, ambulance geometry, corridor glazing, nurse, closed door
+  9.  ID: `Stage08-OldAge-Landscape`        | Frame: `90`  | Out: `stage08_oldage_f090.png`
+      Purpose: Armchair grounding, warm bounce, window bird, curtain sway, silver Arjun + cane
+  10. ID: `CharacterLineup-Landscape`       | Frame: `10`  | Out: `character_lineup_f010.png`
+      Purpose: Verify lead `c` — all 8 ages side-by-side (faces, shoulder/hip gaps, feet y=0)
+
+Group E — Full `ALifeInMotion-Landscape` Film (ALL 8 Stage Midpoints)
+  11. ID: `ALifeInMotion-Landscape`         | Frame: `180`  | Out: `film_s01_birth_f180.png`
+  12. ID: `ALifeInMotion-Landscape`         | Frame: `480`  | Out: `film_s02_infancy_f480.png`
+  13. ID: `ALifeInMotion-Landscape`         | Frame: `720`  | Out: `film_s03_childhood_f720.png`
+  14. ID: `ALifeInMotion-Landscape`         | Frame: `960`  | Out: `film_s04_school_f960.png`
+  15. ID: `ALifeInMotion-Landscape`         | Frame: `1200` | Out: `film_s05_adolescence_f1200.png`
+  16. ID: `ALifeInMotion-Landscape`         | Frame: `1440` | Out: `film_s06_youngadult_f1440.png`
+  17. ID: `ALifeInMotion-Landscape`         | Frame: `1680` | Out: `film_s07_family_f1680.png`
+  18. ID: `ALifeInMotion-Landscape`         | Frame: `1950` | Out: `film_s08_oldage_f1950.png`
+      (Note: 18 stills total across Groups A–E + Group F below = 19 stills total!)
+
+Group F — Legacy 3D Wrapper Regression Check (Config-Driven Overlays Benchmark)
+  19. ID: `WrapperScene3D-Portrait`         | Frame: `45`  | Out: `wrapper_portrait_f045.png`
+      Purpose: Verify ModularHeader, FourthWallHook, bloom/vaulted set & Portrait overlay fit
+
+9.2 OPTIONAL BONUS DIAGNOSTIC STILLS (ONLY IF NEEDED TO CONFIRM A LEAD)
+  - If `surat_portrait_f010.png` or `surat_landscape_f010.png` obscures the
+    auto-rickshaw fender, note the obstruction honestly rather than silently
+    patching camera code. You may document the need for close-up QA cameras in
+    Prompt 2 (`VehiclesQA-Landscape`).
+  - Do NOT edit `src/Root.tsx` in Prompt 1 to add new compositions.
+
+9.3 RENDER EXECUTION & FAILURE TRIAGE
+For each of the 19 required stills:
+  - Record start/end wall-clock seconds, exit code, output byte size, and any
+    console stderr warnings.
+  - Immediately check `file renders/qa_baseline/*.png` (or check image dimensions
+    and non-zero byte size) so truncated PNGs never pass silently.
+  - If any single composition crashes (e.g., WebGL context lost, shader compile
+    failure, OOM under `swangle`), retry ONCE with `--concurrency=1` or log the
+    exact stack trace and mark that still `FAILED` (never fabricate a description!).
+  - Open EVERY successful PNG visually using your image-viewing tool and inspect
+    it using Section 15's 12-pass visual protocol.
+
+9.4 CONFIRM `renders/` IS GITIGNORED
+After rendering all stills, run:
+  `git status --short`
+Confirm ZERO files under `renders/` appear as untracked. If any appear, STOP
+and flag `.gitignore` deficiency as a `P0` repo-hygiene defect!
+
+================================================================================
+[SECTION 10: PUBLIC-REPO PRIVACY, SECRET & BINARY AUDIT PROTOCOL]
+================================================================================
+
+`Ved-mangukiya/video` is a **PUBLIC** GitHub repository (view-only to the world;
+push restricted to collaborators). Any accidental commit of credentials, client
+PII, logos, or bloated binaries immediately exposes private data in git history.
+
+10.1 CREDENTIAL & SECRET SCAN (READ-ONLY — NEVER PRINT SECRET VALUES!)
+Run targeted searches across tracked files (use filenames + line numbers; redact
+any matched value immediately in reports!):
+  - Env files tracked?
+    `git ls-files | grep -iE "(^|/)\.env|credentials|secret|token|\.pem$|\.key$|\.p12$"`
+  - Hardcoded token/key prefixes (check exit status; inspect matches carefully):
+    `rg -n --hidden -g '!.git' -g '!node_modules' "(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_|sk-[A-Za-z0-9_-]{20,}|xoxb-|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AIza[0-9A-Za-z_-]{30,}|Bearer [A-Za-z0-9._-]{20,})" .`
+  - Hardcoded generic secret assignments:
+    `rg -ni -g '!.git' -g '!node_modules' -g '!.claude/skills' "(api_key|apikey|client_secret|access_token|auth_token|elevenlabs.*key|openai.*key)\s*[:=]\s*['\"][^'\"]{8,}['\"]" .`
+
+10.2 CLIENT PII & UNAPPROVED COPY AUDIT
+Check tracked files for real phone numbers, personal emails, physical street
+addresses of private clients, or unapproved M & K Advisor marketing claims:
+  - Email pattern check (expect ONLY clearly synthetic placeholders such as
+    `example.org` / `example.com`, or open-source license headers):
+    `rg -n -g '!node_modules' -g '!package-lock.json' "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" src config scripts blender_pipeline AUDIO DOCUMENTATION`
+  - Phone number pattern check (10+ digit sequences or `+<cc>` strings; expect
+    only synthetic placeholders like `+00 00000 00000`):
+    `rg -n -g '!node_modules' -g '!package-lock.json' "(\+[0-9]{1,3}[\s-]?)?[0-9]{5}[\s-]?[0-9]{5}" src config scripts blender_pipeline DOCUMENTATION`
+  - Client name hardcoding check (ensure M & K Advisor branding/copy is NOT
+    hardcoded inside `src/` 3D scenes!):
+    `rg -ni "M\s*&\s*K|MK\s*Advisor|advisor.*phone|helpline" src config AUDIO blender_pipeline`
+  - Check `blender_pipeline/mcp_config.example.json` to ensure it uses dummy
+    placeholder values only (never live keys or local private home paths).
+
+10.3 LARGE BINARY & GIT-LFS HYGIENE CHECK
+Identify any oversized files committed directly to git without LFS:
+  - `git ls-files -z | xargs -0 du -h 2>/dev/null | sort -hr | head -n 25`
+  - Check for accidentally committed renders, archives, audio stems, or models:
+    `git ls-files | grep -iE "\.(mp4|mov|mkv|avi|wav|flac|mp3|blend|glb|gltf|fbx|exr|hdr|psd|zip|tar\.gz)$" | head -n 40`
+  - Check `.gitignore` covers: `node_modules/`, `renders/`, `cloud_chunks/`,
+    `dist/`, `out/`, `.env*`, generated `.wav` stems, `__pycache__/`, `*.pyc`,
+    `.DS_Store`, `*.log`, `*.blend1`.
+  - Check `.gitattributes` declares LFS filters for: `*.wav`, `*.mp4`, `*.blend`,
+    `*.glb`, `*.gltf` (if binary), `*.hdr`, `*.exr`, `*.ttf`/`*.otf` (decide
+    whether small web fonts stay plain git or LFS).
+  - Check `node_modules/` is NOT tracked: `git ls-files node_modules | wc -l` -> `0`.
+
+10.4 PRIVACY AUDIT SEVERITY RULE
+  - Any real API key, private token, `.env`, real client phone/email, or
+    unapproved client logo committed in repo -> IMMEDIATELY `P0` blocker!
+    Stop before pushing anything, report redacted location, and note that
+    rotating compromised credentials is required (deleting in a new commit does
+    NOT erase git history!).
+  - Vendored open-source license emails inside `.claude/skills/**/LICENSE*` ->
+    informational only (NOT a leak).
+
+================================================================================
+[SECTION 11: TASK 5 — REMOTION LICENSE AUDIT PROTOCOL]
+================================================================================
+
+Read `.claude/skills/remotion-license/SKILL.md` carefully before writing this
+section of `DOCUMENTATION/TODAY_QA_REPORT.md`. Do NOT guess licensing rules
+from memory — quote strictly what the vendored skill documents!
+
+11.1 KEY LICENSE RULE VERIFIED FROM `.claude/skills/remotion-license/SKILL.md`
+  - Free-tier threshold: Remotion is free to use for **individuals** and
+    **organizations with a headcount of up to 3 people**.
+  - Paid license trigger: Organizations with a headcount of **4 or more people**
+    require a paid **Company License** (or Enterprise license) per Remotion's
+    License (`https://www.remotion.dev/docs/license.md`).
+  - Reference links cited in the skill (include in report for legal review):
+    * License:        https://www.remotion.dev/docs/license.md
+    * License FAQ:    https://www.remotion.dev/docs/license/faq.md
+    * Terms (4.0):    https://www.remotion.dev/docs/terms-4-0
+    * Terms overall:  https://www.remotion.dev/docs/terms.md
+    * 5.0 changes:    https://www.remotion.dev/docs/license/5-0-changes.md
+    * Pricing:        https://www.remotion.dev/docs/license/pricing
+  - IMPORTANT NOTE: Also note the version delta between `package.json`
+    (`remotion@^4.0.242`) and the vendored skill metadata (`version: 4.0.551`),
+    and that `Terms 4.0` vs upcoming `5.0 changes` should be checked live by the
+    user before any commercial delivery or purchase.
+
+11.2 CLIENT-JOB LICENSE QUESTIONS THE USER MUST CONFIRM
+State clearly in `TODAY_QA_REPORT.md` that you CANNOT determine the legal answer
+alone because headcount and legal entity depend on facts outside this repo. List
+these exact confirmation questions for the user:
+  1. What is the **total headcount** (employees, contractors, partners counting
+     under Remotion's Terms) of the legal entity **producing / operating** the
+     Remotion pipeline? (<= 3 people vs >= 4 people)
+  2. What is the headcount of **M & K Advisor** (the end client) — and does the
+     client merely receive finished MP4 files, OR will M & K Advisor receive the
+     repo / run Remotion Studio / trigger automated renders themselves?
+  3. Will rendering run strictly for manual/freelance video delivery (**Creator**
+     workflow), OR inside an automated app/CI SaaS pipeline generating dynamic
+     client videos (**Automators** + prepaid render packs of 1,000 renders/month)?
+  4. Are any collaborators outside the core team running `remotion studio` or
+     `remotion render` (e.g., office workstation + home PC)?
+  5. Note: Never purchase a license, accept terms, or modify `remotion.config.ts`
+     with a public license key during Prompt 1! Only report the assessment and
+     exact decision tree.
+
+11.3 LICENSE DECISION MATRIX TO INCLUDE IN REPORT
+  | Scenario | Headcount | Delivery Mode | License Needed (per skill) |
+  | --- | --- | --- | --- |
+  | Solo dev / <= 3-person team | <= 3 | Deliver rendered MP4s to client | Free under Remotion License (confirm client does not self-host/run Remotion) |
+  | Agency / org producing videos | >= 4 | Creator seats rendering videos | Paid Company License (Creator seats) |
+  | Automated / programmatic app | >= 4 (or SaaS) | Automated renders / Player | Paid Company License (`automators: true` + render packs as needed) |
+  | Handing repo to M & K Advisor | Client >= 4 | Client runs Remotion directly | Client entity requires Paid Company License (confirm Terms FAQ) |
+  | Unconfirmed team size | Unknown | Pending user input | **Action Required — confirm headcount before commercial delivery** |
+
+11.4 MANDATORY DISCLAIMER
+Include a concise note: "Engineering reading of `.claude/skills/remotion-license/SKILL.md`
+only — not legal advice. Confirm current Terms & FAQ before commercial release."
+
+================================================================================
+[SECTION 12: TASK 4 — FORENSIC CODE LEADS (a–j) VERIFICATION PROTOCOL]
+================================================================================
+
+Leads `a` through `j` originate from a static read of commit `63e1c1e`. Because
+the working tree may have moved forward, you MUST inspect the CURRENT checkout
+line by line AND cross-check against rendered baseline PNGs from Task 3.
+
+Allowed verdicts for each lead:
+  - `CONFIRMED`  — Exact issue verified in current code AND/OR visible in PNG
+  - `PARTIAL`    — Part of the claim holds; note precisely what changed
+  - `REFUTED`    — Fixed or absent in current code AND verified in PNG
+  - `UNVERIFIED` — Could not confirm visually (e.g., render failed/occluded);
+                   record code status separately from visual status
+
+LEAD (a) — Auto-Rickshaw Fender Arch & Shared Wheel Defects
+  Source File: `src/surat/SuratVehicles.tsx`
+  Clues from `63e1c1e` (re-check exact live lines!):
+    - `Wheel` component (near lines 7–41):
+      * Tire uses `<cylinderGeometry args={[radius, radius, width, 24]} />`
+      * Sidewall torus (near line 21): `<mesh position={[0, width * 0.42, 0]} rotation={[Math.PI / 2, 0, 0]}>`
+        Verify whether a sidewall torus exists on ONE side only (missing opposite
+        `-width * 0.42` torus!), making the tire asymmetric from the other angle.
+      * Check whether `Wheel` accepts any `spinAngle` / `wheelRotation` prop or
+        updates rotation from vehicle travel distance — or if it is static.
+    - `AutoRickshawGJ05` (near lines 43+):
+      * Front wheel fender arch (near line 71):
+        `<cylinderGeometry args={[0.25, 0.25, 0.26, 20, 1, false, 0, Math.PI]} />`
+        Inspect parent `<mesh>` rotation! Three.js `CylinderGeometry` has its
+        axis along `+Y` (vertical). Without rotating the cylinder axis onto `X`
+        (`rotation={[0, 0, Math.PI / 2]}` or equivalent half-torus/extruded arch),
+        a vertical half-cylinder reads visually as a yellow half-drum sticking
+        out instead of arching horizontally over the front tire!
+  PNG Evidence to Check: `surat_portrait_f010.png`, `surat_portrait_f180.png`,
+    `surat_landscape_f010.png`, `surat_landscape_f180.png`, `surat_landscape_f340.png`
+  Fix Owner (if confirmed): `Prompt 2`
+
+LEAD (b) — Boxy Vehicle Silhouettes (Sedan, Scooter, Auto, Ambulance)
+  Source File: `src/surat/SuratVehicles.tsx` (also check `SuratAmbulance` in
+    `src/lifeInMotion/stages/Stage01Hospital.tsx` near line 144!)
+  Clues to Verify:
+    - `ParkedSedan`: inspect lower body hull, cabin greenhouse, window block,
+      hood/trunk curve, wheel arch cutouts, bumpers, grille, headlamp optics,
+      alloy spokes, side mirrors, door seams, clearcoat paint response.
+    - `AutoRickshawGJ05`: inspect front nose cowl (`RoundedBox` near line 66),
+      rear tub (`RoundedBox` near line 147), flat roof slab (`RoundedBox` near
+      line 211), seats/handlebars/canopy ribbing.
+    - `CommuterScooter`: inspect leg shield, side cowls, seat, mudguard, exhaust.
+    - Missing `CommuterBike`: confirm whether any Indian motorcycle exists yet.
+    - Hospital ambulance (`Stage01Hospital.tsx`): inspect `RoundedBox` body hull.
+  Visual Bar: Does ANY vehicle pass as a real 1:1 Surat street vehicle in a
+    1080p frame, or do silhouettes read unmistakably as rounded boxes/slabs?
+  PNG Evidence to Check: `surat_landscape_f010.png`, `surat_landscape_f180.png`,
+    `surat_portrait_f010.png`, `stage01_hospital_f090.png`
+  Fix Owner (if confirmed): `Prompt 2`
+
+LEAD (c) — Faceless Mannequin Characters & Joint Gaps
+  Source Files: `src/lifeInMotion/characterSystem.tsx` and
+    `src/surat/SuratCharacters.tsx`
+  Clues to Verify:
+    - Torso geometry: inspect `RoundedBox` torso definitions (e.g.,
+      `characterSystem.tsx` near line 72; `SuratCharacters.tsx` near line 96).
+    - Face anatomy: are eyes, nose, brows, ears, mouth, hairlines, spectacles
+      modeled, or are heads smooth blank spheres/ovoids?
+    - Joint continuity: check shoulder-to-upper-arm offsets and hip-to-thigh
+      offsets across all 8 age scales in `Protagonist3D` and NPCs — do air gaps
+      or harsh flat cylinder caps appear at shoulders, elbows, hips, or knees?
+    - Ground contact: verify shoe soles touch `y = 0` with zero hover/sink.
+    - Silhouettes & clothing: check kurta/shirt/trouser/saree drape, fingers/
+      hands, cane contact in Stage 08.
+  PNG Evidence to Check: `character_lineup_f010.png` (primary!),
+    `stage08_oldage_f090.png`, `film_s02`–`film_s08` midpoints, street NPCs in
+    `surat_landscape_f180.png`
+  Fix Owner (if confirmed): `Prompt 4` (with hero photoreal path noted for MPFB2)
+
+LEAD (d) — Repetitive Flat Skyline & Portrait Lower-Third Framing
+  Source Files: `src/surat/SuratEnvironment.tsx`, `src/surat/suratTextures.ts`,
+    `src/compositions/SuratStreet3D.tsx`
+  Clues to Verify:
+    - Skyline loop in `SuratEnvironment.tsx` / `suratTextures.ts`: check whether
+      distant towers repeat identical flat silhouettes/textures/heights/colors.
+    - Street terminus: inspect far end at `-Z` (frame 340!) for exposed edges,
+      floating skirts, or empty fog voids.
+    - Portrait framing (`SuratStreet3D.tsx` lines 28–35, `fov: isPortrait ? 48 : 38`):
+      Check `surat_portrait_f010.png`, `f180`, `f340` — how much percentage of
+      the vertical 9:16 frame is empty foreground asphalt? How small (pixel
+      height / % width) is the hero GJ-05 auto-rickshaw? Are upper balconies,
+      trees, and heritage facades balanced or cropped awkwardly?
+  PNG Evidence to Check: `surat_portrait_f010.png`, `surat_portrait_f180.png`,
+    `surat_portrait_f340.png`, `surat_landscape_f010.png`, `surat_landscape_f340.png`
+  Fix Owner (if confirmed): `Prompt 3` (skyline/world depth) & `Prompt 5` (9:16 camera)
+
+LEAD (e) — Duplicate `SuratRoad` Overlap, Z-Fighting & Barely Visible Puddles
+  Source Files: `src/compositions/ALifeInMotion.tsx` (near lines 264–290),
+    `src/surat/SuratEnvironment.tsx`, `src/surat/SuratRoad.tsx`,
+    `src/lifeInMotion/physicsSystems.tsx`
+  Clues to Verify:
+    - Confirm whether `SuratEnvironment` ALREADY mounts `<SuratRoad />` internally.
+    - Confirm `SuratWetRain3D` in `ALifeInMotion.tsx` (near lines 287–288) mounts
+      BOTH `<SuratEnvironment time={t} />` AND `<SuratRoad isWet time={t} />`
+      at identical world coordinates (`y = 0`)!
+    - Check whether `SuratRoad` accepts/uses `polygonOffset` or height offset to
+      avoid z-fighting on crown asphalt, zebra stripes, patches, manholes, and
+      speed breakers.
+    - Visually inspect `surat_wetrain_f090.png`: are striped z-fighting artifacts
+      visible on road markings/crown? Are puddles clearly readable with crisp
+      Fresnel sky/building reflections and rain ripples, or barely visible?
+  PNG Evidence to Check: `surat_wetrain_f090.png` (primary!) vs dry
+    `surat_landscape_f010.png` / `f180.png`
+  Fix Owner (if confirmed): `Prompt 3`
+
+LEAD (f) — Missing Header, Hook, Captions & End Card on Core 3D Films
+  Source Files: `src/compositions/SuratStreet3D.tsx`,
+    `src/compositions/ALifeInMotion.tsx`, `src/components/ModularHeader.tsx`,
+    `src/components/FourthWallHook.tsx`, `src/components/SubtitleOverlay.tsx`,
+    `src/components/SignatureEndCard.tsx`
+  Clues to Verify:
+    - Check `SuratStreet3D.tsx` line 15: signature accepts `VideoCompositionProps`
+      (`{ orientation }`), completely ignoring `config` and `locale`! Verify
+      it renders ONLY `<ThreeCanvas>` + vignette div — zero header, hook,
+      captions, or end card. Passing `--config` / `--props` changes nothing
+      visually except maybe orientation if manually set.
+    - Check `ALifeInMotion.tsx` (`ALifeInMotionFilm`): accepts zero props (`React.FC`),
+      ignores `StudioConfig`, renders no `ModularHeader`, `FourthWallHook`,
+      `SubtitleOverlay`, or `SignatureEndCard`.
+    - Contrast against `WrapperScene3D.tsx` (`wrapper_portrait_f045.png`) which
+      DOES mount those overlays.
+  PNG Evidence to Check: `surat_portrait_f010.png`, `film_s01_birth_f180.png`,
+    `wrapper_portrait_f045.png` (reference contrast)
+  Fix Owner (if confirmed): `Prompt 5`
+
+LEAD (g) — Static Duration Import in `Root.tsx` (No `calculateMetadata`)
+  Source File: `src/Root.tsx` (lines 1–151)
+  Clues to Verify:
+    - Check line 3: `import studioConfig from '../config/studio.config.json';`
+    - Check line 21: `const durationInFrames = Math.round(typedConfig.timing.demoDurationSec * fps);`
+    - Check lines 57, 65, 73, 81, 89: hardcoded `70 * fps`, `12 * fps`, `8 * fps`,
+      `4 * fps`, `10 * fps` (note inconsistency too: `Stage08OldAgeFilm` is
+      `8 * fps` in `Root.tsx:73` while `LIFE_STAGES[7].durationSec` is `10` in
+      `worldConstants.ts:164`! Flag that mismatch!).
+    - Confirm zero occurrences of `calculateMetadata` across `src/Root.tsx`
+      (and verify via `rg calculateMetadata src/`).
+    - Consequence: `--props='{"config":{"timing":{"demoDurationSec":240}}}'`
+      cannot change composition duration dynamically at render time!
+  Fix Owner (if confirmed): `Prompt 5`
+
+LEAD (h) — Missing Portrait 9:16 Variant for `ALifeInMotion` (and Stage Films)
+  Source File: `src/Root.tsx`
+  Clues to Verify:
+    - List ALL registered `<Composition id="...">` entries in `src/Root.tsx`:
+      * `WrapperScene3D-Portrait` (1080x1920) & `-Landscape` (1920x1080)
+      * `ALifeInMotion-Landscape` (1920x1080 ONLY — NO Portrait!)
+      * `Stage01-Hospital-Landscape` (1920x1080 ONLY — NO Portrait!)
+      * `Stage08-OldAge-Landscape` (1920x1080 ONLY — NO Portrait!)
+      * `CharacterLineup-Landscape` (1920x1080 ONLY — OK as wide QA sheet)
+      * `SuratStreet3D-WetRain-Landscape` (1920x1080 ONLY — NO Portrait!)
+      * `SuratStreet3D-Landscape` & `SuratStreet3D-Portrait`
+      * `PropsShowcase3D-Landscape` & `PropsShowcase3D-Portrait`
+      * `DiagnosticTimeline2D-Portrait` & `DiagnosticTimeline2D-Landscape`
+    - Delivery conflict: M & K Advisor requires **Hindi Portrait 9:16 FIRST**!
+  Fix Owner (if confirmed): `Prompt 5`
+
+LEAD (i) — Missing `public/` Folder & Zero Bundled Fonts (Hindi/Gujarati Risk)
+  Source Paths: repo root (`public/`), `src/`, `src/components/SubtitleOverlay.tsx`,
+    `src/surat/suratTextures.ts`
+  Clues to Verify:
+    - Confirm `public/` directory does NOT exist at repo root.
+    - Check whether `staticFile()` or `@remotion/google-fonts` or `@font-face`
+      appears anywhere in `src/` (`rg -n "staticFile|@font-face|google-fonts|Noto Sans" src/`).
+    - Check whether `.claude/skills/ui-styling/canvas-fonts/` contains fonts
+      that are NOT accessible to Remotion browser bundle (only `public/` or
+      imported assets load reliably).
+    - Check Hindi Devanagari (`Noto Sans Devanagari`) and Gujarati
+      (`Noto Sans Gujarati`) rendering across Linux/Windows/macOS workstations
+      and CI runners — tofu boxes (`□□□`) or broken matra ligatures risk!
+  Fix Owner (if confirmed): `Prompt 5` (captions/fonts) & `Prompt 3` (Gujarati signage)
+
+LEAD (j) — Hardcoded English Stage Names, Locations & Captions
+  Source Files: `src/lifeInMotion/worldConstants.ts` (lines 156–165),
+    `src/compositions/ALifeInMotion.tsx`, `src/surat/suratTextures.ts`,
+    `src/lifeInMotion/stages/Stage01Hospital.tsx`,
+    `src/lifeInMotion/stages/LifeStages02To08.tsx`
+  Clues to Verify:
+    - `LIFE_STAGES` in `worldConstants.ts` lines 156–165 hardcodes English
+      `title`, `ageRange`, `location` (`'Birth'`, `'0 Days'`,
+      `'Tapi Memorial Hospital, Surat'`, etc.) with zero `en`/`hi`/`gu` locale
+      dictionary keys.
+    - Inspect `ALifeInMotion.tsx` overlay text, `Stage01Hospital.tsx` signage,
+      `suratTextures.ts` shop boards/number plates/bus signs for hardcoded
+      English strings and zero config/locale parameter plumbing.
+    - Cross-check `config/studio.config.json`: `locales.en` and `locales.hi`
+      exist for `DiagnosticTimeline2D`/`WrapperScene3D`, while `ALifeInMotion`
+      and `SuratStreet3D` bypass them entirely.
+  Fix Owner (if confirmed): `Prompt 5` (UI/stage copy localization) & `Prompt 3` (signage slots)
+
+BONUS LEAD CHECKS (PROACTIVE ARCHITECTURAL HYGIENE)
+  - Check `Stage08-OldAge-Landscape` duration mismatch: `Root.tsx` line 73
+    (`8 * fps` = 240f) vs `worldConstants.ts` line 164 (`durationSec: 10`).
+  - Check determinism violations across ALL files in `src/` and `libraries/`:
+    `rg -n "Math\.random|Date\.now|new Date\(|performance\.now|useFrame\([^)]*delta" src/ libraries/`
+  - Check `SuratEnvironment.tsx` and `SceneEnvironment3D.tsx` for unused
+    imports, duplicate lights, un-disposed procedural CanvasTextures/geometries
+    (memory leak risk across multi-stage switches!), or missing `useMemo`.
+  - Check `SuratStreet3D.tsx` camera clip clearance against left/right building
+    lines (`SURAT_STREET_METRICS.buildingLineXM = 8.6`), poles, and trees.
+  - Check `scripts/render_chunk.mjs` and `.github/workflows/render_parallel.yml`
+    for hardcoded `--gl angle`, hardcoded composition IDs, or broken paths.
+
+================================================================================
+[SECTION 13: COMPLETE PER-FILE TECHNICAL AUDIT CHECKLIST]
+================================================================================
+
+Audit EVERY tracked code/config/workflow file listed below. Mark each item
+`[x]` once inspected in read-only mode, noting line count drift, determinism
+risks, visual defects, hardcoded copy, or dead code. (Line counts shown below
+are snapshot reference counts — verify if changed.)
+
+13.1 `src/` — CORE ENTRY, TYPES & COMPOSITIONS (8 FILES)
+  [ ] `src/index.ts` (4 lines)
+      Check: `registerRoot(RemotionRoot)`, clean entrypoint, no side effects.
+  [ ] `src/Root.tsx` (150 lines)
+      Check: All 13 registered compositions, dimensions (1080x1920 vs 1920x1080),
+      fps source, duration mismatches (`Stage08`), lack of `calculateMetadata`,
+      missing Portrait variants (`ALifeInMotion`, `Stage01`, `Stage08`, `WetRain`).
+  [ ] `src/types.ts` (90 lines)
+      Check: `StudioConfig`, `VideoCompositionProps`, `Prop3DType`, `CaptionLine`,
+      optional logo/banner image slots, locale typing (`en` / `hi` / missing `gu`?).
+  [ ] `src/compositions/ALifeInMotion.tsx` (296 lines)
+      Check: Exports `Stage01HospitalFilm`, `Stage08OldAgeFilm`, `ALifeInMotionFilm`,
+      `CharacterLineup3D`, `SuratWetRain3D`; hardcoded English stage cards;
+      overlap `<SuratEnvironment />` + `<SuratRoad isWet />` (lead `e`); `<Series>`
+      exact frame boundaries vs `LIFE_STAGES`; ignored `StudioConfig` (lead `f`).
+  [ ] `src/compositions/SuratStreet3D.tsx` (71 lines)
+      Check: Ignored `config`/`locale` props (lead `f`), Portrait FOV (`48` vs `38`),
+      camera path `[1.15..0.55]` Portrait / `[1.75..0.4]` Landscape, lookAt bias
+      favoring West side, linear-ish ease formula, missing overlays/captions.
+  [ ] `src/compositions/WrapperScene3D.tsx` (265 lines)
+      Check: Legacy 3D milestone corridor, `RoundedBox` geometry, `<EffectComposer>`
+      bloom settings (`multisampling={0}`), config-driven overlays integration,
+      Portrait safe-zone clearances in `wrapper_portrait_f045.png`.
+  [ ] `src/compositions/PropsShowcase3D.tsx` (253 lines)
+      Check: 12-prop PBR gallery, plaque readability, camera orbit determinism.
+  [ ] `src/compositions/DiagnosticTimeline2D.tsx` (147 lines)
+      Check: 2D explainer fallback, `endCardFrames` subtraction, `locale` caption
+      lookup, ElevenLabs `[emotion]` tag stripping, layout safety.
+
+13.2 `src/components/` — SHARED UI OVERLAYS & GALLERY 3D (6 FILES)
+  [ ] `src/components/ModularHeader.tsx` (117 lines)
+      Check: `logoImagePath` fallback vs `logoText`, optional banner slot, accent
+      color contrast, Instagram Reels / YouTube Shorts top safe margin (9:16),
+      long Hindi/English title wrapping without overflow.
+  [ ] `src/components/FourthWallHook.tsx` (125 lines)
+      Check: `durationSec` frame calculation, entrance/exit easing (no linear
+      pops), 9:16 safe-zone padding, z-index over 3D canvas, text legibility.
+  [ ] `src/components/SignatureEndCard.tsx` (121 lines)
+      Check: Config-driven `label`, `creatorName`, `role`, `phone`, `email`,
+      `cta`; zero hardcoded client info; Portrait vs Landscape spacing.
+  [ ] `src/components/SubtitleOverlay.tsx` (82 lines)
+      Check: Calls `parseVoiceLine` to strip `[tags]`, word-highlight timing,
+      font-family declaration (depends on OS Noto Sans Devanagari — lead `i`!),
+      background pill contrast, bottom safe zone clearance for Reels/Shorts UI.
+  [ ] `src/components/SceneEnvironment3D.tsx` (958 lines)
+      Check: Shared `CameraRig` (used by `SuratStreet3D`!), vaulted gallery PBR,
+      `<Environment>` + `<Lightformer>` HDRI synthesis, shadow config, disposal.
+  [ ] `src/components/SceneProps3D.tsx` (1,167 lines)
+      Check: 12 procedural PBR props, `RoundedBox` overuse, `useMemo` caching,
+      determinism across frame scrubbing, `Math.random` check.
+
+13.3 `src/surat/` — REAL-WORLD SURAT SET, VEHICLES & NPCs (5 FILES)
+  [ ] `src/surat/SuratVehicles.tsx` (410 lines)
+      Check: `Wheel` single sidewall torus + no spin (lead `a`), `AutoRickshawGJ05`
+      vertical-axis fender half-cylinder (lead `a`), `RoundedBox` body hulls
+      (lead `b`), `CommuterScooter`, `ParkedSedan`, missing `CommuterBike`,
+      ground contact at `y = 0`, license plate UV/orientation, material roughness.
+  [ ] `src/surat/SuratCharacters.tsx` (298 lines)
+      Check: `StickmanNPC` anatomy, `RoundedBox` torso, head/face blankness,
+      shoulder/hip gaps (lead `c`), walk cycle foot sliding, deterministic motion,
+      clothing variation, footwear grounding at `y = 0`.
+  [ ] `src/surat/SuratRoad.tsx` (165 lines)
+      Check: Parabolic crown math, patches, manholes, speed breaker, grates,
+      zebra alignment to crown, `isWet` mode puddle layer, `polygonOffset` /
+      z-fighting risk when double-mounted by `SuratWetRain3D` (lead `e`).
+  [ ] `src/surat/SuratEnvironment.tsx` (1,037 lines)
+      Check: Internal `<SuratRoad />` mount (lead `e`), building facade diversity,
+      instancing usage vs unbatched draw calls, repetitive flat skyline towers
+      (lead `d`), world closure at `-Z` & `+Z` & `±X`, chai stall props, neem
+      foliage cards, overhead wires, lighting/fog/shadow frustum bounds.
+  [ ] `src/surat/suratTextures.ts` (758 lines)
+      Check: Procedural CanvasTexture resolutions (blurry close-up?), tiling
+      seams, PBR roughness/bump polarity vs `physicallybased.info`, hardcoded
+      English signage/Gujarati fallback font (lead `i`/`j`), `Math.random()`
+      vs seeded PRNG, texture disposal / module cache lifecycle.
+
+13.4 `src/lifeInMotion/` — 8-STAGE FILM SYSTEMS (7 FILES)
+  [ ] `src/lifeInMotion/worldConstants.ts` (181 lines)
+      Check: `LIGHTING_PRESETS` (6 moods, exposure/fog/hemi/sun ratios),
+      `LIFE_STAGES` (8 stages, total 70s, Stage 08 = 10s vs `Root.tsx` = 8s!),
+      hardcoded English titles/locations (lead `j`), `lensMmToFovDeg` vertical
+      sensor math (36mm portrait vs 24mm landscape!), `SURAT_STREET_METRICS`.
+  [ ] `src/lifeInMotion/cameraRigs.ts` (73 lines)
+      Check: Catmull-Rom spline evaluation, banking math, lookAt target lag,
+      frame-time determinism, easing vs constant-speed linear motion, clipping
+      protection, suitability for 4th-wall opener choreography in Prompt 5.
+  [ ] `src/lifeInMotion/characterSystem.tsx` (267 lines)
+      Check: `Protagonist3D` 8-stage age progression ("Arjun"), `RoundedBox`
+      torso/joint gaps/faceless heads (lead `c`), breathing oscillation,
+      age-appropriate proportions (infant -> toddler -> child -> teen -> adult
+      -> senior), cane contact & grounding at `y = 0`, garment realism.
+  [ ] `src/lifeInMotion/physicsSystems.tsx` (297 lines)
+      Check: `ClothCurtain` vertex sway, `WetRoadPuddleLayer` GLSL Fresnel &
+      rain-ripple shader (lead `e` — check visibility, alpha, `depthWrite`!),
+      `Rain`, `Bird`, `Fan` determinism, `swangle` GLSL compile compatibility.
+  [ ] `src/lifeInMotion/spatialAudioComponents.ts` (263 lines)
+      Check: TypeScript world-space audio emitter descriptors, alignment with
+      `AUDIO/spatial_manifest.json`, frame-accurate cue ranges, dead code check.
+  [ ] `src/lifeInMotion/stages/Stage01Hospital.tsx` (300 lines)
+      Check: Hospital portico, windows, `SuratAmbulance` `RoundedBox` hull
+      (lead `b`), glazed corridor, nurse NPC silhouette (lead `c`), closed wing
+      door (verify zero inappropriate delivery-room imagery), signage copy (lead `j`),
+      grounding of ambulance wheels & nurse feet.
+  [ ] `src/lifeInMotion/stages/LifeStages02To08.tsx` (428 lines)
+      Check: Shared home shell across Stages 02–03/05/07/08, classroom (04),
+      architectural studio (06), armchair grounding + window bird + curtains (08),
+      interior lighting bounce, window sky exposure, prop floating/clipping,
+      frame-by-frame visual checks across `film_s02`–`film_s08` midpoints.
+
+13.5 `src/three/` — LEGACY PBR UTILITY (1 FILE)
+  [ ] `src/three/proceduralPBR.ts` (566 lines)
+      Check: Legacy gallery PBR & offline plaque canvas textures, seeded PRNG
+      determinism, texture resolution & roughness plausibility, unused exports.
+
+13.6 `blender_pipeline/` — OPTIONAL OFFLINE CYCLES / BLENDER 4.x PIPELINE (6 FILES)
+  [ ] `blender_pipeline/setup_and_run_surat.py` (121 lines)
+      Check: Run `--audit-only` in Task 1! Verify OS portability, Blender binary
+      detection, hardwired paths, honest exit codes, zero silent installs.
+  [ ] `blender_pipeline/character_mpfb2_rig.py` (266 lines)
+      Check: MPFB2/Rigify API assumptions vs installed Blender version, honest
+      fallback/error messages when `bpy` or MPFB2 is absent. Status: `Unverified`
+      unless actually executed inside Blender!
+  [ ] `blender_pipeline/cycles_12_layer_pipeline.py` (337 lines)
+      Check: 12-layer EXR pass setup, ACEScg/AgX color management, GPU backend
+      detection (`OPTIX`/`CUDA`/`METAL`/`HIP`), denoiser fallback. Status:
+      `Unverified` unless executed inside Blender!
+  [ ] `blender_pipeline/bird_flock_nla.py` (165 lines)
+      Check: NLA flock boids/curve driver determinism, `bpy` import guard,
+      export format (`.glb`/`.abc`).
+  [ ] `blender_pipeline/hand_mediapipe_retarget.py` (169 lines)
+      Check: MediaPipe dependency check, retarget bone mapping assumptions,
+      honest status marking if MediaPipe/OpenCV are not installed.
+  [ ] `blender_pipeline/mcp_config.example.json` (12 lines)
+      Check: Placeholder values only — ZERO real API keys, tokens, or personal
+      filesystem paths leaking into the PUBLIC repo.
+
+13.7 `scripts/` — BUILD, AUDIO, CLOUD SHARD & QA AUTOMATION (7 FILES)
+  [ ] `scripts/spatial_audio_71.py` (278 lines)
+      Check: Pure Python 3.12 8ch 48kHz 7.1 WAV + stereo downmix, peak headroom
+      limiting, `wavFile` real-recording loader vs procedural synth fallback.
+  [ ] `scripts/audio_master.py` (122 lines)
+      Check: FFmpeg loudness normalization (`loudnorm`), codec flags (`eac3`/
+      `aac`), honest handling when `ffmpeg` is missing.
+  [ ] `scripts/sfx_synth.py` (141 lines)
+      Check: Legacy 510-preset synth generator, deterministic seed, output path.
+  [ ] `scripts/build_sound_library_540.py` (906 lines)
+      Check: Sound library manifest/build script, license metadata discipline,
+      no copyrighted asset downloads, no hardcoded absolute developer paths.
+  [ ] `scripts/generate_sfx_catalog.py` (105 lines)
+      Check: Generator feeding `libraries/audio/sfxCatalog.json`, schema parity.
+  [ ] `scripts/render_chunk.mjs` (100 lines)
+      Check: Worker index/total-workers sharding math (`frameRange`), `--gl`
+      passthrough, `--props`/`--config` forwarding, zero-padded chunk naming,
+      exit code propagation on failed renders.
+  [ ] `scripts/qa_verify.mjs` (40 lines)
+      Check: `ffprobe` + `ffmpeg` keyframe extraction, graceful error when
+      `ffmpeg`/`ffprobe` are missing, output dir (`renders/qa_frames/`).
+
+13.8 `libraries/` — SHARED AUDIO & SHADER LIBRARIES (5 FILES)
+  [ ] `libraries/audio/audioTransitions.ts` (76 lines)
+      Check: Deterministic volume envelopes, crossfade/ducking curves, fps safety.
+  [ ] `libraries/audio/sfxLibrary.ts` (35 lines)
+      Check: Typed lookup against `sfxCatalog.json`, missing-ID guard.
+  [ ] `libraries/audio/sfxCatalog.json`
+      Check: Valid JSON, size reasonable for git, zero private/unlicensed URLs.
+  [ ] `libraries/audio/voiceTags.ts` (53 lines)
+      Check: `parseVoiceLine` regex for ElevenLabs `[emotion]` cues, edge cases
+      with Hindi Devanagari punctuation, nested brackets, leading/trailing spaces.
+  [ ] `libraries/effects/ShaderPresets.tsx` (85 lines)
+      Check: Deterministic `uTime` uniforms, `swangle` GLSL compatibility, no
+      unrestrained neon bloom leakage into realistic Surat scenes.
+
+13.9 `config/`, `AUDIO/` & `.github/workflows/` (8 FILES)
+  [ ] `config/studio.config.json` (95 lines)
+      Check: Placeholder-only values (`+00 00000 00000`, `telemetry@example.org`),
+      `demoDurationSec: 12`, `productionTargetSec: 240`, `localeBufferSec: 20`,
+      `en` and `hi` captions, `logoImagePath` empty slot, no M & K Advisor PII.
+  [ ] `AUDIO/spatial_manifest.json` (170 lines)
+      Check: World-space 3D emitter coordinates match scene metrics, `wavFile`
+      slots honestly marked pending/procedural, license notes clean.
+  [ ] `AUDIO/METADATA/AUDIO_INDEX.md`
+      Check: Accurate index of planned vs acquired WAVs; no broken claims.
+  [ ] `AUDIO/METADATA/acquisition_plan.csv`
+      Check: Valid CSV schema, planned sourcing categories, zero copyrighted rip URLs.
+  [ ] `AUDIO/METADATA/licenses.csv`
+      Check: License column populated for every entry; commercial-use eligibility.
+  [ ] `AUDIO/METADATA/sound_library.csv`
+      Check: Consistency with `sound_library.json` and `spatial_manifest.json`.
+  [ ] `AUDIO/METADATA/sound_library.json`
+      Check: Valid JSON, no absolute local paths, zero secrets.
+  [ ] `.github/workflows/render_parallel.yml` (140 lines)
+      Check: 20-worker shard matrix, `--gl angle` risk on GPU-less `ubuntu-latest`
+      runners!, FFmpeg concat step, artifact retention, permissions block,
+      secrets usage (zero leaked plaintext tokens), `workflow_dispatch` inputs
+      (composition ID, config override, locale, orientation).
+
+13.10 `.claude/skills/` — VENDORED SKILLS INVENTORY AUDIT (45 SKILLS)
+Verify all vendored skill directories exist offline with `SKILL.md` present and
+note which skills are directly active for Prompts 1–5 vs auxiliary/web-only:
+  Group A — Core Remotion Pipeline (14 skills — ACTIVE):
+    [ ] `remotion-best-practices`  [ ] `remotion-captions`     [ ] `remotion-create`
+    [ ] `remotion-docs`            [ ] `remotion-elements`     [ ] `remotion-interactivity`
+    [ ] `remotion-license`         [ ] `remotion-maps`         [ ] `remotion-markup`
+    [ ] `remotion-multimedia`      [ ] `remotion-render`       [ ] `remotion-saas`
+    [ ] `remotion-studio`          [ ] `remotion-upgrade`
+  Group B — Core 3D, Shaders, Blender & PBR (6 skills — ACTIVE):
+    [ ] `threejs-webgl`            [ ] `react-three-fiber`     [ ] `lightweight-3d-effects`
+    [ ] `blender-web-pipeline`     [ ] `substance-3d-texturing`[ ] `web3d-integration-patterns`
+  Group C — Motion, Camera & Animation (12 skills — SELECTIVE):
+    [ ] `25d-parallax-camera`      [ ] `motion-design`         [ ] `motion-framer`
+    [ ] `line-art-animation`       [ ] `gsap-core`             [ ] `gsap-frameworks`
+    [ ] `gsap-performance`         [ ] `gsap-plugins`          [ ] `gsap-react`
+    [ ] `gsap-scrolltrigger`       [ ] `gsap-timeline`         [ ] `gsap-utils`
+  Group D — Design, UI, Brand & Anti-Slop Critique (10 skills — SELECTIVE):
+    [ ] `impeccable`               [ ] `ui-ux-pro-max`         [ ] `ui-styling`
+    [ ] `frontend-design`          [ ] `design`                [ ] `design-dna`
+    [ ] `design-system`            [ ] `brand`                 [ ] `banner-design`
+    [ ] `slides`
+  Group E — Interactive / 2D Auxiliary (3 skills — LOW PRIORITY FOR 3D FILM):
+    [ ] `animated-component-libraries` [ ] `pixijs-2d`         [ ] `rive-interactive`
+  Skill Audit Check:
+    - Confirm `CREATIVE_SKILLS_REGISTRY.md` matches the 45 directories on disk.
+    - Flag any skill version drift against `package.json` (e.g., `remotion`
+      `4.0.242` in `package.json` vs `remotion-license` `SKILL.md` `4.0.551`).
+    - Flag bundled fonts inside `.claude/skills/ui-styling/canvas-fonts/` as
+      NOT wired into Remotion (`public/fonts/` missing).
+    - Do NOT modify any skill file during Prompt 1.
+
+================================================================================
+[SECTION 14: COMPLETE 10-DOMAIN VISUAL DEFECT TAXONOMY]
+================================================================================
+
+Use this taxonomy to classify EVERY visual or pipeline flaw spotted during
+baseline inspection. Standardize defect IDs using `<DOMAIN>-<NNN>` (example:
+`VEH-001`, `ENV-003`, `RND-002`) so Prompts 2–5 can track closures cleanly.
+
+SEVERITY DEFINITIONS (STRICT — ZERO DOWNGRADING!)
+  `P0` — BLOCKER: Client rejects immediately, build/typecheck fails, render
+         crashes/black-frames, z-fighting destroys frame integrity, secret/PII
+         exposed in PUBLIC repo, missing delivery-format composition (9:16
+         master missing), hero asset visibly broken (drum fender, floating
+         vehicle, missing Hindi fonts causing tofu boxes), or scene completely
+         ignores `--config` overrides.
+  `P1` — MAJOR: Clearly hurts realism, continuity, or brand polish at 1080p
+         viewing on phone or monitor (boxy vehicle hulls, faceless mannequins,
+         shoulder/hip gaps, repetitive flat skyline, empty Portrait lower third,
+         hardcoded English stage titles, blown highlights, plastic PBR surfaces,
+         barely visible wet puddles, duration mismatch in `Root.tsx`).
+  `P2` — POLISH: Secondary craft detail that elevates from "good previz" to
+         "cinema-grade" (subtle contact grime decals, brake calipers behind
+         spokes, minor texture tiling far off-axis, leaf card density, minor
+         aliasing on distant thin wires, micro-easing curve tuning).
+
+14.1 DOMAIN `CHAR` — HUMAN CHARACTERS & ANATOMY (FIX OWNER: PROMPT 4)
+  `CHAR-001` Faceless mannequin head — smooth sphere/ovoid lacking eyes, brows,
+             nose bridge, lips, ears, jawline, or hairline contour. (P1)
+  `CHAR-002` Box/slab torso silhouette — `RoundedBox` chest/pelvis reads as
+             robot/block figure instead of tapered anatomical ribcage/waist. (P1)
+  `CHAR-003` Shoulder or hip joint gap — visible air slot or flat cylinder cap
+             between torso and upper arm or pelvis and thigh. (P0/P1)
+  `CHAR-004` Knee/elbow break — unjoined cylinder segments intersecting sharply
+             or detaching during bend poses. (P1)
+  `CHAR-005` Wrong head-to-body ratio for age — infant/child shares scaled adult
+             proportions instead of authentic age progression (1:4 to 1:7.5). (P1)
+  `CHAR-006` Floating or sunken footwear — shoe sole misses `y = 0` or clips
+             below floor/road surface, breaking contact shadow. (P0/P1)
+  `CHAR-007` Missing/mitten hands & wrists — raw cylinder ends without palm,
+             thumb mass, or tapering wrist silhouette. (P2)
+  `CHAR-008` Stiff/cardboard clothing — painted body blocks lacking collar,
+             sleeve cuff, kurta hem, saree/dupatta drape, or strap mass. (P1)
+  `CHAR-009` Prop grip mismatch — walking cane, school bag, notebook, or tea
+             cup floats beside hand or clips through thigh/torso. (P1)
+  `CHAR-010` Identical cloned crowd — street NPCs share identical height, skin,
+             pose, and garment palette with obvious visual repetition. (P2)
+  `CHAR-011` Skin/cloth shading plasticity — skin looks glossy/metallic or cloth
+             looks shiny instead of matte diffused roughness (0.75–0.95). (P1)
+  `CHAR-012` Cultural/stage continuity break — Arjun's age look, hairstyle, or
+             facial structure drifts inconsistently across Stages 01–08. (P1)
+
+14.2 DOMAIN `VEH` — SURAT & INDIAN VEHICLES (FIX OWNER: PROMPT 2)
+  `VEH-001` Misrotated fender arch — vertical-axis half-cylinder reads as a
+            yellow side drum instead of arching radially over front tire. (P0)
+  `VEH-002` Asymmetric wheel sidewall — torus sidewall rendered on one side of
+            tire only, exposing flat raw cylinder cap from opposite view. (P1)
+  `VEH-003` Box-with-wheels hull — plain `RoundedBox` chassis/cabin/trunk/roof
+            lacking compound hood slope, fenders, pillars, or crease lines. (P1)
+  `VEH-004` Missing wheel arch cutouts — tire passes straight through solid
+            slab skirt instead of sitting inside a recessed wheel well. (P1)
+  `VEH-005` Floating or sunken tires — tire bottom does not sit flush on road
+            crown `roadCrownY(x)` (check parabolic camber at lane edges!). (P0)
+  `VEH-006` Solid opaque window block — black/grey box substituted for hollow
+            glazed cabin with A/B/C pillars and faint seats/dashboard. (P1)
+  `VEH-007` Missing cockpit/steering hardware — auto-rickshaw lacks handlebar,
+            levers, speedo pod, dash, mirrors, wiper pivot, or contoured seats. (P1)
+  `VEH-008` Slab canopy roof — auto soft-top is a rigid flat `RoundedBox` lid
+            instead of ribbed arched matte canvas with tubular bows/creases. (P1)
+  `VEH-009` Missing/blocky optics — flat glowing circles instead of recessed
+            headlamp bezel, reflector cone, clear glass cover, amber blinkers. (P2)
+  `VEH-010` Missing Indian fleet variety — no authentic commuter motorcycle
+            (Splendor/Classic-class) alongside auto, scooter, sedan, ambulance. (P2)
+  `VEH-011` Unreadable/mirrored GJ-05 plate — license plate UV flipped, stretched,
+            wrong color (commercial yellow vs private white), or clipping bumper. (P1)
+  `VEH-012` Non-spinning wheels on moving vehicle — wheel rotation static while
+            chassis translates forward (`angle != distance / radius`). (P1)
+  `VEH-013` Wrong real-world scale — auto/scooter/sedan looks toy-sized or giant
+            relative to `1.70m` pedestrian or `0.16m` street curb. (P1)
+  `VEH-014` Ambulance box mismatch — `Stage01Hospital.tsx` ambulance lags behind
+            street vehicle detail or clips hospital portico/curb. (P1)
+
+14.3 DOMAIN `ENV` — ENVIRONMENTS, ARCHITECTURE & URBAN SET (FIX OWNER: PROMPT 3)
+  `ENV-001` Exposed world edge / abrupt street cutoff — camera sees slab end,
+            missing ground plane, or blank void beyond road terminus. (P0/P1)
+  `ENV-002` Repetitive flat skyline towers — distant buildings share identical
+            rectangular box silhouettes, heights, and window grids. (P1)
+  `ENV-003` Blank barren midground/background — missing cross-lanes, rooftop
+            water tanks, dish antennas, stairwell penthouses, or rear layers. (P1)
+  `ENV-004` Sterile sidewalk/curb — uniform clean slab lacking yellow-black
+            paint wear, grime, bollards, drain grates, cables, or fallen leaves. (P2)
+  `ENV-005` Floating architectural elements — poles, trees, signage, tea stools,
+            planters, AC units, or furniture hovering above surface plane. (P0/P1)
+  `ENV-006` Primitive sphere/cone trees — foliage lacks multi-branch trunk and
+            varied alpha-tested neem/gulmohar leaf cards. (P1)
+  `ENV-007` Unnatural empty interior — Stages 02–08 feel sparse, echoing box
+            rooms missing wall trim, switches, framed photos, drapes, clutter. (P1)
+  `ENV-008` Unwanted/sensitive hospital detail — verify `Stage01Hospital.tsx`
+            keeps wing door closed (no graphic delivery-room imagery!). (P0)
+  `ENV-009` Missing Surat micro-landmarks — absent tea tapri kettle/glasses,
+            junction/meter boxes, overhead sagged catenary wires, rolling shutters. (P2)
+  `ENV-010` Scale mismatch across rooms/buildings — door height != ~2.1m,
+            floor height != ~3.25m, window sill or desk height out of scale. (P1)
+  `ENV-011` Unwanted wall/mesh intersection — awning piercing tree trunk, car
+            clipping curb/wall, armchair colliding with window sill/wall. (P0/P1)
+  `ENV-012` Coplanar road/prop overlap — duplicate curb, double-rendered road,
+            zebra decal clipping beneath asphalt crown peak. (P0)
+
+14.4 DOMAIN `MAT` — MATERIALS, PBR & TEXTURES (FIX OWNER: PROMPT 3)
+  `MAT-001` Plastic matte-surface sheen — asphalt, brick, plaster, wood, or
+            fabric shows specular plastic gleam (roughness way too low!). (P1)
+  `MAT-002` Missing metallic/dielectric separation — chrome mirrors, steel rims,
+            and painted panels all share identical flat dielectric response. (P1)
+  `MAT-003` Dead automotive paint — sedan/auto lacks clearcoat specular rolloff
+            (`clearcoat: 1.0`, IOR `~1.5`), subtle swirl/dust variation. (P2)
+  `MAT-004` Visible texture tiling grid — obvious repeating CanvasTexture seams
+            on road asphalt, facade plaster, floor tiles, or distant walls. (P1)
+  `MAT-005` Blurry low-res close-up texture — pixelated signage, shop shutter,
+            plate, wall poster, or dashboard gauge at 1080p viewing distance. (P1)
+  `MAT-006` Crushed pure-black or clipped pure-white albedo — diffuse hex values
+            outside physically plausible bounds (`#181818`–`#E6E6E6` range). (P2)
+  `MAT-007` Inverted bump/normal polarity — mortar lines bulge outward, brick
+            recesses inward, tire treads look inverted under grazing sunlight. (P2)
+  `MAT-008` Invisible wet-road puddles — low specular contrast or broken Fresnel
+            mask makes wet rain road look nearly identical to dry asphalt. (P1)
+  `MAT-009` Transparent glass artifact — windshield/window completely invisible,
+            opaque matte grey, or alpha-sorting behind interior geometry. (P1)
+  `MAT-010` Missing edge/ground wear — spotless factory-fresh curbs, shutters,
+            walls, and tires with zero lower-edge dirt gradient or AO grime. (P2)
+
+14.5 DOMAIN `LGT` — LIGHTING, SHADOWS & ATMOSPHERE (FIX OWNER: PROMPT 3)
+  `LGT-001` Missing contact shadows — vehicles, NPCs, chairs, or bollards lack
+            anchored ground shadows, appearing pasted/floating in mid-air. (P0/P1)
+  `LGT-002` Shadow acne or striping — diagonal moire/self-shadowing bands on
+            flat walls, hoods, roads, or hospital corridors (bias tuning!). (P1)
+  `LGT-003` Peter-panning detached shadow — shadow starts visibly offset from
+            tire/shoe base (excessive shadow `bias` or `normalBias`). (P1)
+  `LGT-004` Shadow frustum clipping — crisp shadows abruptly disappear halfway
+            down the street or clip at frame edge during camera dolly. (P1)
+  `LGT-005` Flat uniform ambient wash — hemisphere/ambient too strong relative
+            to key sun, flattening 3D form and depth cues. (P1)
+  `LGT-006` Crushed unreadable shadows — shaded facades or old-age interior
+            corners collapse into pure black noise without warm bounce fill. (P1)
+  `LGT-007` Blown-out sky/window highlights — sunlit plaster, white hospital
+            walls, or window curtains clip featureless pure white. (P1)
+  `LGT-008` AI-slop neon/color cast — unmotivated cyan/purple/magenta washes
+            violating restrained natural grading in realistic compositions. (P1)
+  `LGT-009` Excessive fog hiding defects — fogNear too close, washing out
+            midground contrast or masking unfinished street ends. (P1)
+  `LGT-010` Direction mismatch — painted sky bright zone, lens glare, or window
+            light disagrees with cast shadow direction on the ground. (P2)
+
+14.6 DOMAIN `CAM` — CAMERA, LENS & FRAMING (FIX OWNER: PROMPT 5)
+  `CAM-001` Empty Portrait lower third — 9:16 frame wastes 35–55% bottom height
+            on blank foreground asphalt with no guiding lines/curb/subject. (P1)
+  `CAM-002` Hero subject too small in frame — GJ-05 auto-rickshaw or Arjun
+            occupies too little frame area to read on a 6-inch mobile screen. (P1)
+  `CAM-003` Unintentional crop/cut-off — heads, vehicle wheels, hospital roof
+            sign, or foreground prop sliced awkwardly at frame border. (P1)
+  `CAM-004` Camera clipping through geometry — lens passes inside wall, pillar,
+            tree foliage, awning, or vehicle roof at any frame in shot. (P0)
+  `CAM-005` Reels/Shorts UI safe-zone violation — header, logo, subtitle, or
+            CTA collides with right-rail icons, bottom caption tray, or top bar. (P1)
+  `CAM-006` Horizon tilt / unintentional Dutch angle — level street scenes look
+            crooked or seasick without deliberate narrative motivation. (P2)
+  `CAM-007` Wrong FOV distortion — ultra-wide lens warps edge buildings/faces
+            unnaturally, or cramped telephoto cuts context out in interiors. (P1)
+  `CAM-008` Robotic linear camera drift — constant-velocity dolly/pan with zero
+            ease-in/ease-out, anticipation, or intentional resting beat. (P2)
+  `CAM-009` Missing 9:16 composition parity — film/stage exists ONLY in 16:9
+            while Hindi Portrait 9:16 is the FIRST client deliverable! (P0)
+
+14.7 DOMAIN `ANM` — ANIMATION, PHYSICS & DETERMINISM (FIX OWNER: PROMPTS 2–5)
+  `ANM-001` Non-deterministic code call — `Math.random()`, `Date.now()`,
+            `performance.now()`, or `useFrame(delta)` in any render path. (P0)
+  `ANM-002` Foot sliding / skating — walking NPC translates faster/slower than
+            stance-foot arc speed relative to road ground plane. (P1)
+  `ANM-003` Static wheels on rolling vehicle — tire does not spin proportionally
+            to chassis movement. (P1)
+  `ANM-004` Cloth/curtain clipping wall — `ClothCurtain` vertices pass through
+            window sill, frame, or bed/chair during peak wind sway. (P1)
+  `ANM-005` Frozen rain/birds/fan — animated system appears stuck between early
+            and late baseline frames (time uniform not wired). (P1)
+  `ANM-006` Pop/cut discontinuity — abrupt jump in camera, prop, or fade at a
+            stage boundary frame in `ALifeInMotion`. (P1)
+  `ANM-007` Reverse or unnatural bird/fan motion — bird flies backwards or
+            ceiling fan tilts off vertical spin axis. (P2)
+
+14.8 DOMAIN `RND` — RENDERING, SHADERS & PIPELINE (FIX OWNER: PROMPTS 1/3/5)
+  `RND-001` Coplanar z-fighting — shimmering diagonal zebra/hash bands where
+            duplicate `SuratRoad` meshes fight in the depth buffer. (P0)
+  `RND-002` Black, blank, or solid-color frame — WebGL context lost, shader
+            compile error, or broken camera near/far clip plane. (P0)
+  `RND-003` GL backend divergence — `--gl=angle` and `--gl=swangle` differ in
+            exposure, shadows, transparency, or missing geometry. (P1)
+  `RND-004` TypeScript compile error — `npm run typecheck` returns non-zero. (P0)
+  `RND-005` Static duration lock — `Root.tsx` hardcodes static JSON duration
+            with no `calculateMetadata`, breaking `--props` length overrides. (P1)
+  `RND-006` Stage duration mismatch — `Root.tsx` (`Stage08` = 8s) disagrees
+            with `LIFE_STAGES[7].durationSec` (`10s`). (P1)
+  `RND-007` Dead config props — composition accepts `VideoCompositionProps` but
+            ignores `config`/`locale` (`SuratStreet3D`, `ALifeInMotion`). (P0/P1)
+  `RND-008` Un-disposed GPU resources — repeated CanvasTexture/material/buffer
+            creation causing VRAM/RAM climb during multi-stage sequences. (P2)
+  `RND-009` CI workflow GL mismatch — `render_parallel.yml` passes `--gl angle`
+            on GPU-less `ubuntu-latest` workers without fallback/validation. (P1)
+  `RND-010` Missing `ffmpeg`/`ffprobe` or `blender` — downstream QA slicing,
+            muxing, or offline Cycles renders blocked on current workstation. (P1)
+
+14.9 DOMAIN `TYP` — TYPOGRAPHY, LOCALIZATION & BRANDING (FIX OWNER: PROMPT 5)
+  `TYP-001` Missing bundled fonts — no `public/fonts/` directory; Devanagari
+            and Gujarati depend on OS-installed fonts (tofu `□□□` risk!). (P0)
+  `TYP-002` Broken Hindi/Gujarati shaping — disconnected matras, clipped
+            ascenders/descenders, or wrong conjunct rendering in captions/signs. (P0)
+  `TYP-003` Hardcoded English UI/stage copy — `LIFE_STAGES` titles, hospital
+            signs, or overlays bypass `config.locales[locale]`. (P1)
+  `TYP-004` Unstripped ElevenLabs tags — raw `[curious]` / `[calm]` brackets
+            leak visibly into rendered subtitle captions. (P0)
+  `TYP-005` Missing overlay stack on 3D films — `ModularHeader`, `FourthWallHook`,
+            `SubtitleOverlay`, and `SignatureEndCard` absent on Surat/Life films. (P0/P1)
+  `TYP-006` Insufficient contrast / legibility — white caption text melts into
+            bright sky/road without subtle backing pill/scrim or shadow. (P1)
+  `TYP-007` Hardcoded client branding/PII — unapproved copy, logo, phone, or
+            email baked directly into TSX instead of JSON config slot. (P0)
+  `TYP-008` Text clipping or overflow — long Hindi headline or badge overflows
+            card bounds in 9:16 Portrait width (`1080px`). (P1)
+
+14.10 DOMAIN `AUD` — AUDIO & SPATIAL 7.1 MANIFEST (FIX OWNER: POST-ASSET / P5)
+  `AUD-001` Unlabeled placeholder synth — procedural synth misrepresented as
+            real field-recorded foley WAVs. (P1)
+  `AUD-002` Missing `wavFile` loader / dead manifest path — `spatial_manifest.json`
+            references absent WAV files or unimplemented branch. (P1)
+  `AUD-003` Clipping / headroom risk — peak exceeds `-1.0 dBFS` or invalid
+            7.1 channel ordering (`L R C LFE Ls Rs Lrs Rrs`). (P1)
+  `AUD-004` Unverified voice-tag / caption sync — missing `±20s` locale buffer
+            documentation between Hindi and English scripts. (P2)
+  `AUD-005` Unlicensed third-party audio — missing license row in
+            `AUDIO/METADATA/licenses.csv`. (P0)
+
+================================================================================
+[SECTION 15: BASELINE QA VISUAL INSPECTION PROTOCOL]
+================================================================================
+
+Never glance at a thumbnail and write "looks good." Inspect EVERY rendered PNG
+at native resolution (100%) using this repeatable 12-pass checklist.
+
+15.1 THE 12-PASS PER-PNG INSPECTION PROCEDURE
+  Pass 01 — File Integrity: confirm valid PNG header, exact `1080x1920` or
+            `1920x1080` dimensions, non-trivial byte size, zero partial bands.
+  Pass 02 — Instant Gut Impression (2 seconds): would M & K Advisor approve or
+            reject this frame on sight? Note the single worst flaw FIRST.
+  Pass 03 — Ground-Contact Sweep: trace EVERY object meeting the ground/floor
+            (tires, feet, cane, armchair legs, bollards, poles, trees, plinths,
+            trash bins, curb stones). Log any gap, sink, or detached shadow.
+  Pass 04 — Vehicle Close-Read: inspect silhouette, front cowl, fender orientation,
+            wheel sidewall symmetry, glazing/interior, canopy ribbing, plate UV.
+  Pass 05 — Character Close-Read: inspect age ratio, face anatomy, hair, torso
+            taper, shoulder/hip/knee continuity, hands, clothing drape, prop grip.
+  Pass 06 — Architecture & Depth Sweep: inspect left facade, right facade, street
+            terminus (`-Z`), midground towers, far skyline, sky strip, world edges.
+  Pass 07 — Foliage & Micro-Detail Sweep: check tree trunks/cards, wires, poles,
+            chai stall, shutters, awnings, curb paint, potholes, drain grates.
+  Pass 08 — PBR Material Separation: compare asphalt vs wet puddle vs plaster
+            vs brick vs painted metal vs chrome vs rubber vs glass vs skin.
+  Pass 09 — Lighting, Exposure & Shadow Sweep: check key direction, shadow acne,
+            peter-panning, frustum cutoff, shadow fill readability, blown whites,
+            neon/tint drift, fog density hiding unfinished assets.
+  Pass 10 — Framing, Lens & Safe-Zone Sweep: check rule of thirds, hero screen
+            occupancy (%), Portrait lower-third balance, crop cuts, and virtual
+            Reels/Shorts UI safe zones (top ~14%, bottom ~20%, right ~14% in 9:16).
+  Pass 11 — Overlay, Typography & Branding Sweep: check header, logo slot, hook,
+            stage badge, subtitle pill, Devanagari/Gujarati shaping, contrast,
+            stripped `[emotion]` tags, and end-card modularity.
+  Pass 12 — Cross-Frame Continuity Check: compare sequential frames (`f010 ->
+            f180 -> f340`, and `s01 -> s08`) for z-fighting shimmer, frozen
+            motion, lighting jumps, camera pops, or inconsistent Arjun identity.
+
+15.2 COMPOSITION-SPECIFIC INSPECTION SHEETS (ALL 19 MANDATORY PNGs)
+  `surat_portrait_f010.png` (SuratStreet3D-Portrait @ f10):
+    Check empty lower-third %, GJ-05 auto pixel size & yellow drum fender (lead a),
+    sedan boxiness (lead b), skyline repetition (lead d), missing header/hook/
+    captions (lead f), Reels/Shorts safe zones, sunlight/shadow readability.
+  `surat_portrait_f180.png` (SuratStreet3D-Portrait @ f180):
+    Check midground vehicle passing distance, wheel sidewall symmetry (lead a),
+    street NPC joints/faces (lead c), chai stall readability, wires, foliage.
+  `surat_portrait_f340.png` (SuratStreet3D-Portrait @ f340):
+    Check street terminus closure (`-Z`), horizon leaks, repeated tower silhouettes,
+    far building pop-in, road texture tiling/stretching at low grazing angle.
+  `surat_landscape_f010.png` (SuratStreet3D-Landscape @ f10):
+    Wide baseline comparing left/right facades, skyline silhouette diversity
+    (lead d), parked sedan hull/glass (lead b), auto fender (lead a), shadow angle.
+  `surat_landscape_f180.png` (SuratStreet3D-Landscape @ f180):
+    Road crown profile, zebra alignment, manhole/patch contrast, curb grounding,
+    tree card naturalness, NPC clothing & silhouettes, facade wear/grime.
+  `surat_landscape_f340.png` (SuratStreet3D-Landscape @ f340):
+    End-of-dolly horizon closure, opposite-side vehicle wheels (lead a), rear
+    engine hood/lights/plate on auto, distant shadow frustum cutoff check.
+  `surat_wetrain_f090.png` (SuratStreet3D-WetRain-Landscape @ f90):
+    CRITICAL TEST FOR LEAD (e): hunt hard for coplanar z-fighting stripes on
+    road crown/zebra/patches, puddle visibility/Fresnel reflections, rain streak
+    readability, overcast-rain exposure balance vs dry renders.
+  `stage01_hospital_f090.png` (Stage01-Hospital-Landscape @ f90):
+    Check hospital portico scale, window glazing, GJ-05 ambulance boxiness &
+    wheel contact (lead b), nurse anatomy/grounding (lead c), closed wing door
+    (confirm zero delivery-room content), hardcoded English hospital signage.
+  `stage08_oldage_f090.png` (Stage08-OldAge-Landscape @ f90):
+    Check armchair leg grounding, warm bounce fill, window blown highlights,
+    bird silhouette at window, sheer curtain clipping, silver-haired Arjun
+    face/torso/joints/cane contact (lead c), lived-in room detail level.
+  `character_lineup_f010.png` (CharacterLineup-Landscape @ f10):
+    CRITICAL TEST FOR LEAD (c): examine EVERY single one of the 8 Arjun ages
+    left-to-right — height scaling, head/body ratio, faces, hair, shoulder gaps,
+    hip gaps, knee/elbow breaks, shoe grounding on `y = 0`, cane/bag props.
+  `film_s01_birth_f180.png` (ALifeInMotion-Landscape @ Stage 01 mid):
+    Verify stage match vs `stage01_hospital_f090.png`, check stage title/caption
+    overlay (lead f/j), lens/exposure match to `hospital-corridor` preset.
+  `film_s02_infancy_f480.png` (ALifeInMotion-Landscape @ Stage 02 mid):
+    First dedicated QA render of Stage 02! Check Athwalines home shell, morning
+    lighting, crib/infant scale & proportions, curtains, ceiling fan, walls.
+  `film_s03_childhood_f720.png` (ALifeInMotion-Landscape @ Stage 03 mid):
+    First dedicated QA render of Stage 03! Check courtyard/street continuity,
+    toddler/child scale & grounding, toys, neem foliage, doorway alignment.
+  `film_s04_school_f960.png` (ALifeInMotion-Landscape @ Stage 04 mid):
+    First dedicated QA render of Stage 04! Check classroom desks/chairs/board,
+    blackboard text legibility/hardcoded English, indoor daylight, child seating.
+  `film_s05_adolescence_f1200.png` (ALifeInMotion-Landscape @ Stage 05 mid):
+    First dedicated QA render of Stage 05! Check Ghod Dod Rd study room, laptop/
+    desk/chair grounding, afternoon sun shaft, teen Arjun anatomy & posture.
+  `film_s06_youngadult_f1440.png` (ALifeInMotion-Landscape @ Stage 06 mid):
+    First dedicated QA render of Stage 06! Check architectural studio props,
+    drafting/desk scale, adult Arjun silhouette, afternoon lighting consistency.
+  `film_s07_family_f1680.png` (ALifeInMotion-Landscape @ Stage 07 mid):
+    First dedicated QA render of Stage 07! Check family table/chairs grounding,
+    balcony transition, golden-hour exposure, spouse/child silhouettes & gaps.
+  `film_s08_oldage_f1950.png` (ALifeInMotion-Landscape @ Stage 08 mid):
+    Verify continuity vs standalone `stage08_oldage_f090.png`, check pacing/fade
+    proximity, golden-hour tone, armchair/cane grounding, end-card absence (lead f).
+  `wrapper_portrait_f045.png` (WrapperScene3D-Portrait @ f45):
+    Reference contrast composition WITH config overlays enabled! Inspect
+    `ModularHeader`, `FourthWallHook`, 3D vaulted gallery bloom, text contrast,
+    and Portrait 9:16 safe-zone placement (also check whether any placeholder
+    QRS text/colors look generic or ready to swap cleanly via config).
+
+15.3 EVIDENCE DISCIPLINE FOR `TODAY_QA_REPORT.md`
+  - Every defect row cites an exact PNG filename from Section 9.1.
+  - If a suspected code bug is NOT visible from the available camera angles
+    (for example, opposite-side tire torus facing away from camera), write:
+    `Code-confirmed; hidden by baseline camera angle (needs Prompt 2 close-up QA)`.
+  - Never invent visual flaws you didn't see, and never suppress flaws you DID see.
+
+================================================================================
+[SECTION 16: TOOL COMPATIBILITY MATRIX SCHEMA (SEED FOR PROMPT 4)]
+================================================================================
+
+Do NOT clone, install, or run external 3D repositories during Prompt 1. Seed
+the verification schema now so any workstation clues found in Task 1 (e.g.,
+installed Blender version, CUDA/Metal, Python packages) map cleanly into
+`DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md` during Prompt 4.
+
+16.1 STANDARDIZED TABLE COLUMNS (REQUIRED)
+  | Project | Repo / Source | Primary Role | Blender / OS Req | License |
+  | Automation (CLI/Py/MCP) | Adoption Priority | Known Limitations | Verified Status |
+
+  Column Rules:
+    - `Project`: Exact upstream name (no nicknames).
+    - `Repo / Source`: Canonical GitHub URL or official database domain.
+    - `Primary Role`: One crisp sentence stating what problem it solves here.
+    - `Blender / OS Req`: Verified minimum version (e.g., `Blender 4.2+`) or
+      `Unverified` if not confirmed from live docs/machine.
+    - `License`: Exact SPDX/license string (`AGPL-3.0`, `MIT`, `CC0`, etc.) and
+      commercial-use implication for client MP4 delivery vs bundling code.
+    - `Automation`: Exact scripting interface (`Python bpy`, `REST API`, `CLI`,
+      `MCP`, `Browser export only`, or `Unverified`).
+    - `Adoption Priority`: `PRIMARY` / `SECONDARY` / `REFERENCE` / `EVALUATE` /
+      `SKIP` (avoid recommending 20 tools — pick ONE primary hero-human path!).
+    - `Known Limitations`: Concrete blockers (headcount, GPU VRAM, rigging
+      drift, export loss, hair conversion, license restrictions, repo activity).
+    - `Verified Status`: Strictly one of `VERIFIED` (tested locally),
+      `DOCS-CHECKED` (official docs read, not run locally), or `UNVERIFIED`.
+
+16.2 PRE-REGISTERED CANDIDATES (DO NOT CLAIM VERIFIED UNTIL PROMPT 4!)
+  1. `MPFB2`                — `github.com/makehumancommunity/mpfb2`
+     Role: Primary Blender 4.2+ digital-human base mesh, eyes, hair, Rigify.
+     Prompt 1 check: Note only whether Blender + MPFB2 are present right now.
+  2. `Humanoit`             — `github.com/azakhary/humanoit`
+     Role: Browser face/body sculpting, strand hair, pattern clothing/sewing.
+     Prompt 1 check: Leave `UNVERIFIED` until Prompt 4 doc/export audit.
+  3. `MakeHuman`            — `github.com/makehumancommunity/makehuman`
+     Role: Standalone creator — adopt ONLY if it adds value beyond MPFB2.
+  4. `Bob`                  — `github.com/bndrwe/bob`
+     Role: Procedural modeling/path-tracing/CLI/MCP preview engine (evaluate
+     strictly against Blender; do not replace Blender blindly).
+  5. `Physically Based API` — `physicallybased.info` / `github.com/AntonPalmqvist/physically-based-api`
+     Role: Reference database for real-world IOR, roughness, metalness, albedo.
+     Immediate use: Cross-check `MAT-*` defects in Prompt 3.
+  6. `AmbientCG`            — `ambientcg.com`
+     Role: CC0 PBR texture sets & HDRIs (track resolution & disk/LFS budget).
+  7. `Blender MCP`          — `github.com/ahujasid/blender-mcp`
+     Role: Live Blender bridge (check status honestly — mark `UNVERIFIED` if
+     Blender/MCP server is not running on this workstation!).
+
+16.3 DECISION GATE FOR PROMPT 4
+  Any candidate tool proposed for installation MUST pass all 5 gates:
+    (a) Commercial-safe license compatible with client MP4 delivery
+    (b) Active upstream maintenance or stable archived release
+    (c) Matches actual workstation OS, GPU, VRAM, and Blender version
+    (d) Scriptable / reproducible automation path (zero manual-only trap)
+    (e) Clear net gain over existing Three.js/Blender pipeline (zero bloat)
+
+================================================================================
+[SECTION 17: COPY-READY TEMPLATE FOR `DOCUMENTATION/TODAY_QA_REPORT.md`]
+================================================================================
+
+Write `DOCUMENTATION/TODAY_QA_REPORT.md` using the exact Markdown template
+below. Replace every `<...>` placeholder with VERIFIED data from this session.
+Never leave placeholder text behind and never fabricate unmeasured figures!
+
+--- BEGIN TEMPLATE ---
+# TODAY QA REPORT — Baseline Visual QA & Workstation Audit (Prompt 1 of 5)
+
+- **Date (UTC):** `<YYYY-MM-DD>`
+- **Checkout Commit:** `<short-sha>` (`<clean|dirty>` — branch `<branch>`)
+- **Comparison Reference:** Leads `a`–`j` originally logged at commit `63e1c1e`
+- **Repository:** `Ved-mangukiya/video` (**PUBLIC** — zero secrets/PII policy)
+- **Client Project:** M & K Advisor (Surat, Gujarat) — 4-video bilingual bundle
+- **Delivery Order:** 1. Hindi 9:16 (approval) → 2. English 9:16 → 3. Hindi 16:9 → 4. English 16:9
+- **Project Phase:** **ASSET-FIRST** (no final script, no final form list, no client copy)
+- **Code Changes Made in Prompt 1:** **NONE** (read-only baseline audit & report only)
+
+---
+
+## 1. Executive Summary & Overall Client-Approval Verdict
+
+- **Overall Client Approval Today:** `NO` *(update honestly after viewing every PNG)*
+- **Top 3 Blockers Found Today:**
+  1. `<ID — 1-line factual summary citing PNG + file:line>`
+  2. `<ID — 1-line factual summary citing PNG + file:line>`
+  3. `<ID — 1-line factual summary citing PNG + file:line>`
+- **Workstation Tier Assigned:** `Tier <1–5> (<Draft|Preview|Production|Cinematic|Ultra>)`
+- **Selected GL Backend:** `--gl=<angle|swangle|...>` (`<X.X>` s / 1080p still)
+- **Typecheck Status:** `PASS (0 errors)` / `FAIL (<N> errors — logged below)`
+- **Total Baseline Stills Rendered & Inspected:** `<N> / 19`
+
+---
+
+## 2. Workstation & Toolchain Audit
+
+### 2.1 System Hardware
+| Item | Exact Measured Value | Notes |
+| --- | --- | --- |
+| OS & Kernel | `<uname -a / sw_vers / winver>` | |
+| CPU | `<model, cores/threads>` | |
+| RAM | `<total / available>` | |
+| Free Disk (repo drive) | `<free GB>` | Need >= 15–30 GB for workprints |
+| GPU & VRAM | `<model / none / iGPU>` | `<VRAM GB>` |
+| GPU Driver | `<driver version / N/A>` | |
+| Graphics APIs | `<CUDA / Metal / Vulkan / EGL / none>` | |
+| Display Server | `<DISPLAY / WAYLAND / headless>` | |
+
+### 2.2 Exact Tool & Runtime Versions
+| Tool | Exact Version / Status | Used By | Impact if Missing |
+| --- | --- | --- | --- |
+| `git` | `<exact version>` | All | Core VCS |
+| `git-lfs` | `<exact version / NOT INSTALLED>` | Large `.wav`/`.glb`/`.blend` | Cannot commit LFS binaries safely |
+| `node` | `<exact version>` | Remotion / scripts | Build & render blocker |
+| `npm` | `<exact version>` | Dependencies | `npm ci` reproducibility |
+| `python3` | `<exact version>` | Audio 7.1 & Blender scripts | Audio/audit scripts |
+| `ffmpeg` | `<exact version / NOT INSTALLED>` | `qa_verify.mjs`, muxing | Cannot extract video QA frames or mux MP4 |
+| `ffprobe` | `<exact version / NOT INSTALLED>` | `qa_verify.mjs` | Cannot inspect codecs/streams |
+| `blender` | `<exact version / NOT INSTALLED>` | `blender_pipeline/` | Offline Cycles / MPFB2 hero humans blocked |
+| System Chrome/Chromium | `<version / Remotion shell>` | Remotion headless | Informational |
+
+### 2.3 Install, Typecheck & Pipeline Audit Results
+- **`npm ci`:** `<exit code, duration, audit warning count>`
+- **`npm ls` key versions:** `remotion=<ver>`, `@remotion/three=<ver>`, `three=<ver>`, `@react-three/fiber=<ver>`, `react=<ver>`
+- **`npm run typecheck`:** `<PASS/FAIL, exit code, elapsed s>`
+  *(Paste verbatim compiler errors here if non-zero.)*
+- **`python3 blender_pipeline/setup_and_run_surat.py --audit-only`:**
+  - Exit code: `<n>`
+  - Status: `<READY|PARTIAL|CPU-ONLY|NOT INSTALLED>`
+  - Summary: `<exact key lines from stdout>`
+- **Fonts & `public/` check:** `public/` exists? `<YES|NO>`. Hindi OS fonts: `<list|none>`. Gujarati OS fonts: `<list|none>`.
+- **Installed Python audio libs:** `stdlib=<OK>`, `numpy=<ver|no>`, `scipy=<ver|no>`.
+- **Missing Tools (NO system installs executed without approval):**
+  | Tool | Needed For | Recommended Install Command (For User Approval) |
+  | --- | --- | --- |
+  | `<tool>` | `<prompt/stage>` | `<exact safe command>` |
+
+---
+
+## 3. GL Backend Benchmark & Hardware Tier Profile
+
+Test frame: `SuratStreet3D-Landscape` (`1920x1080`, `--frame=10`).
+
+| Backend | Exit Code | Wall Time (s) | File Size | Console/WebGL Errors | Visual Check | Selected? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--gl=angle` | `<0/err>` | `<s or N/A>` | `<KB>` | `<none / exact err>` | `<pass/fail/notes>` | `<YES/NO>` |
+| `--gl=swangle` | `<0/err>` | `<s or N/A>` | `<KB>` | `<none / exact err>` | `<pass/fail/notes>` | `<YES/NO>` |
+| `--gl=egl` *(optional)* | `<skip/0/err>` | `<s or N/A>` | `<KB>` | `<notes>` | `<notes>` | `<YES/NO>` |
+
+- **Pixel Parity Notes (`angle` vs `swangle`):** `<identical / slight exposure shift / shadow diff / single backend only>`
+- **Assigned Profiling Tier:** `Tier <1–5>` — `<1-sentence justification>`
+- **Primary Bottleneck:** `<SwiftShader CPU / shader compile / CanvasTexture / startup / disk>`
+- **Rough Upper-Bound 4-Min Video Estimate (7,200f @ 30fps):** `<estimate, clearly marked non-measured upper bound>`
+- **CI Drift Note (`.github/workflows/render_parallel.yml`):** `<whether --gl angle on ubuntu-latest needs verification>`
+
+---
+
+## 4. Baseline Render Matrix (`renders/qa_baseline/`, gitignored)
+
+GL backend used: `--gl=<selected>`. Total stills verified on disk: `<N>/19`.
+
+| # | Composition ID | Frame | Output PNG | Dim | Size | Time (s) | Exit | Inspected? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `SuratStreet3D-Portrait` | `10` | `surat_portrait_f010.png` | `1080x1920` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 2 | `SuratStreet3D-Portrait` | `180` | `surat_portrait_f180.png` | `1080x1920` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 3 | `SuratStreet3D-Portrait` | `340` | `surat_portrait_f340.png` | `1080x1920` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 4 | `SuratStreet3D-Landscape` | `10` | `surat_landscape_f010.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 5 | `SuratStreet3D-Landscape` | `180` | `surat_landscape_f180.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 6 | `SuratStreet3D-Landscape` | `340` | `surat_landscape_f340.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 7 | `SuratStreet3D-WetRain-Landscape` | `90` | `surat_wetrain_f090.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 8 | `Stage01-Hospital-Landscape` | `90` | `stage01_hospital_f090.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 9 | `Stage08-OldAge-Landscape` | `90` | `stage08_oldage_f090.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 10 | `CharacterLineup-Landscape` | `10` | `character_lineup_f010.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 11 | `ALifeInMotion-Landscape` | `180` | `film_s01_birth_f180.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 12 | `ALifeInMotion-Landscape` | `480` | `film_s02_infancy_f480.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 13 | `ALifeInMotion-Landscape` | `720` | `film_s03_childhood_f720.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 14 | `ALifeInMotion-Landscape` | `960` | `film_s04_school_f960.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 15 | `ALifeInMotion-Landscape` | `1200` | `film_s05_adolescence_f1200.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 16 | `ALifeInMotion-Landscape` | `1440` | `film_s06_youngadult_f1440.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 17 | `ALifeInMotion-Landscape` | `1680` | `film_s07_family_f1680.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 18 | `ALifeInMotion-Landscape` | `1950` | `film_s08_oldage_f1950.png` | `1920x1080` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+| 19 | `WrapperScene3D-Portrait` | `45` | `wrapper_portrait_f045.png` | `1080x1920` | `<KB>` | `<s>` | `<0>` | `<YES>` |
+
+*(Adjust midpoint frame numbers if live `LIFE_STAGES` durations differ from `[12,8,8,8,8,8,8,10]` at 30fps!)*
+
+---
+
+## 5. Forensic Leads Verification (a–j from commit `63e1c1e`)
+
+| Lead | Summary | Code Status | Visual Status | Final Verdict | Evidence (`file:line` & PNG) | Fix Prompt |
+| --- | --- | --- | --- | --- | --- | --- |
+| `a` | Auto fender vertical half-cylinder + Wheel single torus / no spin | `<...>` | `<...>` | `<CONFIRMED/PARTIAL/REFUTED>` | `<src/surat/SuratVehicles.tsx:...>` | Prompt 2 |
+| `b` | Boxy RoundedBox vehicle hulls (sedan/auto/scooter/ambulance) | `<...>` | `<...>` | `<...>` | `<...>` | Prompt 2 |
+| `c` | Faceless mannequin characters, box torso, shoulder/hip gaps | `<...>` | `<...>` | `<...>` | `<...>` | Prompt 4 |
+| `d` | Repeated flat skyline towers + empty Portrait lower third / small hero | `<...>` | `<...>` | `<...>` | `<...>` | Prompts 3 & 5 |
+| `e` | `SuratWetRain3D` duplicates `SuratRoad` (z-fight) + weak puddles | `<...>` | `<...>` | `<...>` | `<...>` | Prompt 3 |
+| `f` | `SuratStreet3D` & `ALifeInMotion` render no header/hook/captions/end card | `<...>` | `<...>` | `<...>` | `<...>` | Prompt 5 |
+| `g` | `Root.tsx` static JSON duration, zero `calculateMetadata` | `<...>` | `<N/A>` | `<...>` | `<...>` | Prompt 5 |
+| `h` | `ALifeInMotion` exists only in 16:9 (no 9:16 Portrait) | `<...>` | `<N/A>` | `<...>` | `<...>` | Prompt 5 |
+| `i` | No `public/` folder & no bundled fonts (Hindi/Gujarati risk) | `<...>` | `<...>` | `<...>` | `<...>` | Prompts 3 & 5 |
+| `j` | Hardcoded English stage names/captions/signage in compositions | `<...>` | `<...>` | `<...>` | `<...>` | Prompts 3 & 5 |
+
+---
+
+## 6. Master Visual & Engineering Defect Table
+
+| ID | Severity | Still Filename | What Is Wrong | Likely Cause (`file:line`) | Fix Prompt |
+| --- | --- | --- | --- | --- | --- |
+| `VEH-001` | `P0` | `<filename.png>` | `<concrete observed flaw>` | `<file:line>` | Prompt 2 |
+| `ENV-001` | `P1` | `<filename.png>` | `<concrete observed flaw>` | `<file:line>` | Prompt 3 |
+| `CHAR-001` | `P1` | `<filename.png>` | `<concrete observed flaw>` | `<file:line>` | Prompt 4 |
+| `CAM-001` | `P1` | `<filename.png>` | `<concrete observed flaw>` | `<file:line>` | Prompt 5 |
+| `TYP-001` | `P0` | `<filename.png>` | `<concrete observed flaw>` | `<file:line>` | Prompt 5 |
+
+*(List EVERY observed defect across all 19 PNGs and code audits. Sort P0 -> P1 -> P2.)*
+
+---
+
+## 7. Verdict Per Area — Would This Pass Client Approval Today?
+
+| Area | Pass Today? | Concrete Reason (Based on Inspected PNGs & Live Code) | Primary Fix |
+| --- | --- | --- | --- |
+| Vehicles (`Auto`, `Scooter`, `Sedan`, `Ambulance`, `Bike`) | `NO` | `<specific flaws seen>` | Prompt 2 |
+| Surat Street World, Scale & Skyline | `<YES/NO>` | `<specific flaws seen>` | Prompt 3 |
+| Road, Wet Rain & PBR Shaders | `<YES/NO>` | `<specific flaws seen>` | Prompt 3 |
+| Human Characters (Arjun 01–08 & Street NPCs) | `<YES/NO>` | `<specific flaws seen>` | Prompt 4 |
+| Life Stages 01–08 Interiors & Continuity | `<YES/NO>` | `<specific flaws seen>` | Prompts 3 & 4 |
+| Portrait 9:16 Framing & Reels/Shorts Safe Zones | `<YES/NO>` | `<specific flaws seen>` | Prompt 5 |
+| Bilingual Hindi/Gujarati Typography & Fonts | `<YES/NO>` | `<specific flaws seen>` | Prompts 3 & 5 |
+| Config Modularity (`--config`/`--props`, Duration, Overlays) | `<YES/NO>` | `<specific flaws seen>` | Prompt 5 |
+| Audio 7.1 Pipeline (Honest Status) | `<YES/NO>` | `<procedural synth vs licensed WAVs>` | Post-Asset |
+| Repo Hygiene & Privacy (Public Repo) | `<YES/NO>` | `<scan summary>` | Prompt 1 / Immediate |
+
+---
+
+## 8. Remotion License Assessment (Task 5)
+
+*(Per `.claude/skills/remotion-license/SKILL.md` — engineering summary, not legal advice.)*
+- **Rule:** Free for individuals and organizations with headcount **<= 3 people**; paid **Company License** required at **>= 4 people**.
+- **Version Drift Noted:** `package.json` pins `remotion@^4.0.242` while vendored skill metadata reads `4.0.551` (review `terms-4-0` and `5-0-changes` live before delivery).
+- **Questions Requiring User Confirmation:**
+  1. Team headcount of the producing legal entity (`<= 3` vs `>= 4`)?
+  2. Client headcount (M & K Advisor) and whether they receive MP4s only or run Remotion directly?
+  3. Manual Creator delivery vs automated app/CI SaaS renders (`automators` + render packs)?
+- **Current Status:** `PENDING USER CONFIRMATION`
+
+---
+
+## 9. Public-Repo Privacy, Secret, Determinism & Documentation Drift Checks
+
+- **Secret / Token Scan:** `<PASS (0 real secrets) / FAIL (redacted locations)>`
+- **PII / Client Copy Scan:** `<PASS / FAIL — note synthetic placeholders only>`
+- **Large Binaries / `node_modules` / `renders/` Ignored:** `<PASS / FAIL>`
+- **Determinism Scan (`Math.random`, `Date.now`, `useFrame(delta)`):** `<exact hits or 0 hits>`
+- **Documentation Drift Found:** *(e.g., `PRODUCTION_STATUS.md` claims "visually verified" where baseline PNGs show defects; `Root.tsx` Stage08 `8s` vs `LIFE_STAGES` `10s`; `PROJECT_ARCHITECTURE.md` claims `ffmpeg` absent on build VM.)*
+
+---
+
+## 10. Handoff to Prompts 2–5
+
+- **Prompt 2 Priorities (`SuratVehicles.tsx`):** `<top 3–5 concrete vehicle fixes>`
+- **Prompt 3 Priorities (`SuratEnvironment`, `SuratRoad`, `suratTextures`, `physicsSystems`):** `<top 3–5 world/shader fixes>`
+- **Prompt 4 Priorities (`characterSystem`, `SuratCharacters`, Tool Matrix):** `<top 3–5 character/research items>`
+- **Prompt 5 Priorities (`Root`, overlays, fonts, localization, 9:16 cameras, `render_parallel.yml`):** `<top 3–5 pipeline/framing fixes>`
+- **Unverified Items Remaining:** `<list anything marked UNVERIFIED + exact reason>`
+--- END TEMPLATE ---
+
+================================================================================
+[SECTION 18: DEFINITION OF DONE, COMMIT HYGIENE & FINAL READ-ONLY GATE]
+================================================================================
+
+18.1 CHECKLIST — PROMPT 1 IS "DONE" ONLY WHEN EVERY BOX IS TRUE
+  [ ] All required docs (Section 5.1) and 5 mandatory skills (Section 5.2) read.
+  [ ] Exact versions recorded for `git`, `git-lfs`, `node`, `npm`, `python3`,
+      `ffmpeg`, `ffprobe`, `blender` (if present), GPU, and driver.
+  [ ] `npm ci` completed (or exact failure logged verbatim).
+  [ ] `npm run typecheck` run and verified clean (or errors logged verbatim —
+      NO silent code fixes!).
+  [ ] `python3 blender_pipeline/setup_and_run_surat.py --audit-only` executed
+      and exact output recorded.
+  [ ] GL backend benchmark completed (`--gl=angle` vs `--gl=swangle`) with
+      seconds-per-still recorded.
+  [ ] All 19 baseline PNGs rendered into `renders/qa_baseline/` (or failures
+      honestly documented with exact errors) AND every successful PNG opened
+      and visually inspected using Section 15.
+  [ ] Every single lead `a` through `j` explicitly marked `CONFIRMED`, `PARTIAL`,
+      `REFUTED`, or `UNVERIFIED` with exact `file:line` and PNG citations.
+  [ ] Remotion license section written from `.claude/skills/remotion-license/SKILL.md`
+      with exact team-size questions for user confirmation.
+  [ ] Public-repo privacy/secret/binary audit and determinism grep completed.
+  [ ] `DOCUMENTATION/TODAY_QA_REPORT.md` written with workstation audit,
+      defect table (`ID | Severity | Still Filename | What Is Wrong | Likely
+      Cause | Fix Prompt`), AND verdict per area (YES/NO + concrete reason).
+  [ ] ZERO scene code files modified (`src/`, `blender_pipeline/`, `scripts/`,
+      `libraries/`, `config/`, `AUDIO/`, `package.json`, `.github/workflows/`).
+
+18.2 STRICT GIT VERIFICATION & COMMIT PROCEDURE (WORKSTATION EXECUTION)
+Run these exact commands BEFORE committing:
+  1. `git status --short`
+     Expected: ONLY `DOCUMENTATION/TODAY_QA_REPORT.md` (and prompt files /
+     `PROMPTS.txt` pointer ONLY if explicitly part of the workstation prompt
+     session!). ZERO files from `src/`, `renders/`, `node_modules/`, or `.env*`.
+  2. `git diff src/ blender_pipeline/ scripts/ libraries/ config/ AUDIO/ package.json package-lock.json`
+     Expected: EMPTY OUTPUT (proves zero scene code was touched!).
+  3. Stage explicitly by file name (NEVER `git add -A` or `git add .`):
+     `git add DOCUMENTATION/TODAY_QA_REPORT.md`
+  4. Review staged diff completely:
+     `git diff --cached --stat`
+     `git diff --cached`
+     Confirm: zero secrets, zero emails, zero phone numbers, zero client logos,
+     zero rendered PNGs, zero fabricated claims.
+  5. Commit with the EXACT required message:
+     `git commit -m "docs: baseline visual QA and workstation audit"`
+  6. Push ONLY after confirming clean staged diff and collaborator access:
+     `git push origin main` (or report the local commit ready if offline/denied).
+
+18.3 FINAL GUARDRAIL — CHANGE NO SCENE CODE IN PROMPT 1
+If while inspecting `SuratVehicles.tsx`, `ALifeInMotion.tsx`, `Root.tsx`, or
+`SuratEnvironment.tsx` you feel tempted to "quickly fix" the yellow drum fender,
+the duplicate `SuratRoad`, or the missing `calculateMetadata`:
+  STOP. DO NOT EDIT IT.
+Log the exact `file:line`, screenshot evidence, severity, and fix-prompt number
+in `DOCUMENTATION/TODAY_QA_REPORT.md`, complete the audit cleanly, commit with
+`docs: baseline visual QA and workstation audit`, and hand off directly to
+Prompt 2 (`prompts/02_vehicles_overhaul.txt`).
+================================================================================
+END OF PROMPT 1 OF 5 — AUDIT, BASELINE QA & WORKSTATION PROFILE
+================================================================================
+
+================================================================================
+[SECTION 19: APPENDIX — COPY-READY METRIC, PBR & ONE-SHOT AUDIT REFERENCE]
+================================================================================
+
+Use this compact reference while inspecting baseline renders and writing
+`DOCUMENTATION/TODAY_QA_REPORT.md` so judgments rest on real physical values
+rather than subjective taste.
+
+19.1 SURAT REAL-WORLD METRIC CALIBRATION SHEET (`1 unit = 1.0 meter`)
+  Road & Street Metrics (verify against `SURAT_STREET_METRICS` in `worldConstants.ts`):
+    - Road width (`roadWidthM`):                 `9.20 m` (2-lane Indian boulevard)
+    - Footpath width (`footpathWidthM`):         `4.00 m` each side
+    - Curb height (`curbHeightM`):               `0.16 m`
+    - Median width (`medianWidthM`):             `0.42 m`
+    - Building line (`buildingLineXM`):          `±8.60 m` from centerline
+    - Standard floor height (`standardFloorHeightM`): `3.25 m`
+    - Typical door height (reference):           `2.05–2.15 m`
+    - Typical Indian stair riser / desk height:  `0.16 m` / `0.74–0.76 m`
+  Vehicle Target Envelopes (verify visually in Prompt 1, fix in Prompt 2):
+    - Bajaj RE CNG Auto-Rickshaw (GJ-05):        `2.62 m L x 1.30 m W x 1.71 m H`
+      Wheelbase `~2.00 m`, front/rear wheel diameter `~0.40–0.44 m` (r = `0.20–0.22 m`)
+    - Honda Activa-class Commuter Scooter:       `1.83 m L x 0.70 m W x 1.15 m H`
+      Seat height `~0.76 m`, wheel radius `~0.20–0.22 m`
+    - Commuter Motorcycle (Splendor/Classic):    `2.00 m L x 0.72 m W x 1.05 m H`
+      Seat height `~0.78–0.80 m`, front/rear wheel radius `~0.29–0.31 m`
+    - Compact Indian Sedan (Dzire/Swift-class):  `3.99 m L x 1.73 m W x 1.51 m H`
+      Wheelbase `~2.45 m`, tire outer diameter `~0.60–0.63 m` (r = `0.30–0.315 m`)
+    - Ambulance (Tempo Traveller / Van class):   `~5.10–5.50 m L x 2.00 m W x 2.55 m H`
+  Human Height & Proportion Targets (verify in `character_lineup_f010.png`):
+    - Stage 01 Newborn (`0 Days`):               `~0.50 m` (wrapped, ~1:4 head ratio)
+    - Stage 02 Infant (`0–1 Yr`):                `~0.72–0.76 m` (~1:4.5 head ratio)
+    - Stage 03 Early Childhood (`3–6 Yrs`):      `~0.98–1.16 m` (~1:5.5 head ratio)
+    - Stage 04 School Years (`10–12 Yrs`):       `~1.38–1.48 m` (~1:6.5 head ratio)
+    - Stage 05 Adolescence (`16–17 Yrs`):        `~1.66–1.72 m` (~1:7.2 head ratio)
+    - Stage 06 Young Adulthood (`24–26 Yrs`):    `~1.72–1.76 m` (~1:7.5 head ratio)
+    - Stage 07 Family Life (`42–45 Yrs`):        `~1.72–1.75 m` (subtle broader torso)
+    - Stage 08 Old Age (`74–78 Yrs`):            `~1.66–1.70 m` (gentle stoop + cane)
+
+19.2 BASELINE PBR SANITY CHECK TABLE (`physicallybased.info` CROSS-CHECK TARGETS)
+  Surface                       | Metalness | Roughness   | IOR / Clearcoat | Visual Red Flag
+  ---                           | ---       | ---         | ---             | ---
+  Dry weathered asphalt         | `0.00`    | `0.85–0.95` | `1.50` / none   | Glossy plastic sheen
+  Wet rain puddle film          | `0.00`    | `0.06–0.18` | `1.33` / high   | Matte grey / invisible
+  Lime plaster / concrete wall  | `0.00`    | `0.84–0.96` | `1.50` / none   | Smooth shiny ceramic look
+  Painted brick / heritage wall | `0.00`    | `0.82–0.94` | `1.50` / none   | Plastic reflection strip
+  Vulcanized tire rubber        | `0.00`    | `0.78–0.92` | `1.52` / none   | Jet-black `#000` mirror
+  Matte canvas auto canopy      | `0.00`    | `0.88–0.96` | `1.45` / none   | Shiny vinyl slab look
+  Automotive clearcoat paint    | `0.00–0.4`| `0.15–0.32` | `1.50` / `1.0`  | Flat matte toy plastic
+  Bare brushed steel / rim      | `0.85–1.0`| `0.22–0.38` | N/A             | Flat grey non-metal
+  Chrome mirror / grab rail     | `1.00`    | `0.04–0.10` | N/A             | Dull plastic silver
+  Windshield / architectural gl | `0.00`    | `0.02–0.08` | `1.50` / thin   | Solid opaque black block
+  Human skin (previz Three.js)  | `0.00`    | `0.55–0.72` | `1.40` (SSS in Blender) | Shiny wax doll
+  Cotton kurta / shirt fabric   | `0.00`    | `0.86–0.96` | `1.45` / none   | Plastic armor sheen
+  Dry teak / aged wood door     | `0.00`    | `0.68–0.85` | `1.50` / low    | Mirror-varnished slab
+
+19.3 PORTRAIT 9:16 REELS / SHORTS SAFE-ZONE GRID (`1080 x 1920` PIXELS)
+  Use these exact pixel guides when evaluating `surat_portrait_*.png` and
+  `wrapper_portrait_f045.png`:
+    - Top status / search / header overlay zone: `y = 0` to `269 px` (~14%)
+      Keep critical headlines/logos BELOW `y = 220–270 px` (or compact pill).
+    - Right action-rail icon zone (like/share):  `x = 928` to `1080 px` (~14%)
+      Keep subtitles, CTA buttons, and badges LEFT of `x = 920 px`.
+    - Bottom caption / handle / audio bar zone:  `y = 1536` to `1920 px` (~20%)
+      Keep burned-in Hindi/English subtitles ABOVE `y = 1520 px` (around
+      `y = 1320–1500 px`) so platform UI never covers captions!
+    - Primary safe storytelling window:          `x = 64–920 px`, `y = 270–1500 px`
+    - Rule-of-thirds hero vertical anchor:       `y = 640–1280 px` (middle third)
+
+19.4 ONE-SHOT `LIFE_STAGES` MIDPOINT & DETERMINISM AUDIT COMMANDS (READ-ONLY)
+  Check exact `LIFE_STAGES` durations & frame midpoints:
+    `node -e "const fs=require('fs'); const s=fs.readFileSync('src/lifeInMotion/worldConstants.ts','utf8'); const m=[...s.matchAll(/durationSec:\s*(\d+)/g)].map(x=>+x[1]); const fps=30; let c=0; m.forEach((d,i)=>{const f=d*fps; console.log('Stage0'+(i+1), 'sec='+d, 'frames='+f, 'range='+c+'..'+(c+f-1), 'mid='+(c+Math.floor(f/2))); c+=f;}); console.log('TOTAL_SEC='+m.reduce((a,b)=>a+b,0), 'TOTAL_FRAMES='+c);"`
+  Check determinism violations across `src/` and `libraries/`:
+    `rg -n "Math\.random|Date\.now|new Date\(|performance\.now|crypto\.randomUUID|useFrame\([^)]*delta" src/ libraries/ || echo "0 determinism hits"`
+  Check `calculateMetadata` presence:
+    `rg -n "calculateMetadata" src/ || echo "0 hits (confirms lead g)"`
+  Check bundled font loading:
+    `rg -n "staticFile|@font-face|google-fonts|NotoSansDevanagari|NotoSansGujarati" src/ || echo "0 hits (confirms lead i)"`
+  Check duplicate `SuratRoad` mounts:
+    `rg -n "<SuratRoad" src/ || echo "0 hits"`
+  Check `RoundedBox` density in vehicles and characters:
+    `rg -c "<RoundedBox" src/surat/SuratVehicles.tsx src/surat/SuratCharacters.tsx src/lifeInMotion/characterSystem.tsx src/lifeInMotion/stages/Stage01Hospital.tsx`
+  Check all registered compositions & dimensions:
+    `rg -n "id=|width=|height=|durationInFrames=" src/Root.tsx`
+  Check `StudioConfig` fields consumed per composition:
+    `rg -n "ModularHeader|FourthWallHook|SubtitleOverlay|SignatureEndCard|config\." src/compositions/`
+  Verify zero accidental changes to code before final commit:
+    `git status --short && git diff --stat`
+
+19.5 COMMON FALSE-POSITIVE GUARDRAILS (DO NOT MISREPORT!)
+  - `telemetry@example.org` and `+00 00000 00000` in `config/studio.config.json`
+    are INTENTIONAL synthetic placeholders — NOT leaked PII.
+  - Author/maintainer emails inside `.claude/skills/**/LICENSE*.txt` are
+    standard open-source license texts — NOT leaked client data.
+  - `renders/qa_baseline/*.png` existing on disk is expected and REQUIRED;
+    it is a defect ONLY if `git status` shows them as untracked/staged.
+  - `DiagnosticTimeline2D` and `PropsShowcase3D` are preserved legacy
+    compositions; do NOT mark them defective simply for using a dark gallery
+    aesthetic (only realistic Surat/Life compositions follow natural grading).
+  - Blender/MPFB2 scripts are optional offline hero-pipeline files; mark them
+    `UNVERIFIED` (not "broken") when Blender is not installed on this machine.
+  - Procedural 7.1 WAV synthesis in `scripts/spatial_audio_71.py` works as
+    placeholder engineering infrastructure; log it honestly as "implemented
+    with procedural synth — awaiting licensed real-world WAV recordings."
+================================================================================
+END OF APPENDIX — RE-VERIFY `DOCUMENTATION/TODAY_QA_REPORT.md` BEFORE COMMIT
+================================================================================

@@ -1,8 +1,17 @@
-# PROMPTS.txt — Today's 5-Step Execution Queue (Claude Opus)
+# ACTIVE MASTER QUEUE — See `prompts/` (replaces the shorter queue below!)
+#   1. `prompts/01_audit_and_baseline.txt`      — Audit, baseline QA & defect report
+#   2. `prompts/02_vehicles.txt`                — 1:1 authentic Surat vehicles overhaul
+#   3. `prompts/03_world_and_materials.txt`     — Expanded Surat world, micro-details & PBR shaders
+#   4. `prompts/04_characters_and_tools.txt`    — Human silhouettes/IK, Digital Human Bible & tool matrix
+#   5. `prompts/05_branding_camera_signoff.txt` — Swappable branding, 4th-wall cameras & QA sign-off
 #
 # HOW TO USE (minimal typing on office/workstation PC):
 # Paste this single line into Claude Code:
-#   "Read CLAUDE.md, DOCUMENTATION/HOME_OFFICE_WORKFLOW.md, and PROMPTS.txt. Execute the next unchecked [ ] prompt completely (including typecheck, QA renders, visual inspection, honest defect notes, and commit), then mark it [x]."
+#   "Read CLAUDE.md, DOCUMENTATION/HOME_OFFICE_WORKFLOW.md, and execute prompts/01_audit_and_baseline.txt completely (do only Prompt 1 now, then stop for review)."
+# (Then proceed sequentially with 02, 03, 04, and 05.)
+#
+# LEGACY SHORT SUMMARY (kept for reference only — execute `prompts/*.txt` above):
+# PROMPTS.txt — Today's 5-Step Execution Queue (Claude Opus)
 #
 # CURRENT PHASE: ASSET-FIRST SETUP (NO FINAL REEL SCRIPT YET)
 # - Client: M & K Advisor (4-video bundle: Hindi Portrait FIRST, then English Portrait, Hindi Landscape, English Landscape once script is confirmed).

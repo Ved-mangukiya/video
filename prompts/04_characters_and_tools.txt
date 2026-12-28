@@ -1,0 +1,2066 @@
+================================================================================
+PROMPT 04 OF 05 — HUMAN SILHOUETTES, MOVEMENT, CHARACTER-FIRST DIGITAL HUMAN
+BIBLE, AND THE TOOL COMPATIBILITY MATRIX
+================================================================================
+FILE: prompts/04_characters_and_tools.txt
+PROJECT: PROJECT: A LIFE IN MOTION (Surat, Gujarat — Arjun 0 -> 76 Years)
+PRIORITY: #1 USER PRIORITY — CHARACTERS FIRST (HUMANS, ANATOMY, CLOTHING, MOTION)
+EXECUTION TRACKS:
+  Track A (Immediate CPU/WebGL): Stylized-realistic procedural Three.js / Remotion
+  Track B (Workstation GPU/Cycles): Photoreal Blender 4.2+ digital humans & creatures
+  Track C (Research / Docs): Verified Tool Compatibility Matrix & Hero-Human Path
+PUBLIC-REPO SECURITY RULE:
+  This repository is PUBLIC for view-only access across accounts. NEVER commit
+  real person photos, biometric reference scans, private emails, phone numbers,
+  API keys, tokens, credentials, or untracked personal assets.
+================================================================================
+
+--------------------------------------------------------------------------------
+0. HONEST TARGET & DUAL-TRACK ARCHITECTURAL CONTRACT
+--------------------------------------------------------------------------------
+0.1 Honest Target Statement (MANDATORY IN EVERY QA REPORT)
+  - Procedural Three.js in React Three Fiber CANNOT produce photoreal humans.
+  - Honest Track A target: warm, natural, clearly human, stylized-realistic
+    3D figures that sit harmoniously inside the upgraded Surati world, hold
+    unmistakable identity continuity across 8 life stages, walk with planted
+    feet (zero sliding), and carry dignified emotional stillness.
+  - Honest Track B target: cinema-grade photoreal hero humans, reference-matched
+    likenesses (local-only untracked references), pattern-sewn dynamic garments,
+    strand-based hair/fur, and anatomically grounded creatures belong strictly
+    to the Blender 4.2+ Cycles GPU workstation path defined in Parts B & C.
+  - NEVER claim Three.js spheres/lathes are "photoreal". NEVER hide uncanny
+    defects under heavy bloom, fog, silhouette darkness, or extreme motion blur.
+  - Every report, commit summary, and review note must state explicitly which
+    track generated each rendered image or sequence.
+
+0.2 Precedence & Merge Strategy
+  - This specification unifies:
+    (a) Track A operational requirements for Three.js/Remotion character upgrade,
+        `CharacterLineup`, 8-frame walk strip, and Stages 02-07 intersection QA.
+    (b) The Character-First Digital Human Bible (cranial/skull geometry, eyes,
+        nose, mouth/oral cavity, multi-region skin, likeness protocol, body
+        anatomy, quad topology/baking, strand hair/fur, pattern-based sewing,
+        rigging/skinning/facial rig/mocap/secondary motion, creature anatomy).
+    (c) Track C Tool Compatibility Matrix covering core and research repos,
+        security review of `blender-mcp`, ONE recommended hero-human path,
+        approval-gated single-character GPU PoC, and Final Acceptance Tests 1-4.
+  - When Track A geometry budgets conflict with Track B hero specs, Track A
+    follows its stylized-realistic Three.js budget while Track B executes the
+    full Character-First Digital Human Bible without compromise.
+  - Track A serves as blocking/previz/motion reference and real-time fallback;
+    Track B supplies final hero plates (EXR/PNG) composited into Remotion.
+
+0.3 Deterministic Rendering & Verification Invariant
+  - ALL procedural motion, breathing, blinking, saccades, crowd variation,
+    fabric flutter, and NPC seed selection MUST be strictly deterministic
+    functions of frame/time and explicit integer seed (NO `Math.random()`,
+    NO wall-clock `Date.now()`, NO non-deterministic physics stepping without
+    baked cache).
+  - Frame `t` rendered twice must produce bit-identical transforms and pixels.
+  - Standing iteration loop for Track A:
+    implement -> typecheck -> render stills -> inspect EVERY PNG critically ->
+    list concrete defects (with camera/frame/region coordinates) -> fix ->
+    re-render -> verify defect closed -> repeat (minimum 3 rounds) -> commit.
+
+--------------------------------------------------------------------------------
+1. MANDATORY READ-FIRST AUDIT & CURRENT CODEBASE BASELINE
+--------------------------------------------------------------------------------
+1.1 Files You Must Inspect Before Writing Any Code
+  - `TODAY_QA_REPORT.md` (if present in active workspace; note missing defects)
+  - `src/lifeInMotion/characterSystem.tsx` (`Protagonist3D`, `PROTAGONIST_AGE_SPECS`)
+  - `src/surat/SuratCharacters.tsx` (`StickmanNPC`, `StickmanPose`)
+  - `DOCUMENTATION/CHARACTER_BIBLE.md` (identity continuity & age table)
+  - `DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md` (existing Blender 4.x modules)
+  - `blender_pipeline/character_mpfb2_rig.py` (`ARJUN_MPFB_SPECS`, skin/cornea/hand)
+  - `blender_pipeline/mcp_config.example.json` (`blender-mcp` local config template)
+  - Existing Stage 01-08 scenes and any `CharacterLineup` / studio test scene
+
+1.2 Documented Current Defects in `src/lifeInMotion/characterSystem.tsx`
+  - Limb construction uses disconnected `cylinderGeometry` segments with
+    separate `sphereGeometry` caps at hip (`0.058`), knee (`0.048`), ankle
+    (`0.035`), shoulder (`0.05`), and elbow (`0.034`) — creates visible ball
+    bulges, silhouette pinching, and floating seams under oblique lighting.
+  - Torso and pelvis are separate `RoundedBox` primitives (`0.34..0.36 x 0.48`
+    and `shoulderW*0.82 x 0.14`) lacking waist taper, ribcage expansion,
+    lumbar lordosis, clavicular shelf, or continuous hip-to-torso transition.
+  - Head is a single scaled `sphereGeometry` (`radius 0.125`, scale `[0.92, 1.07,
+    0.96]`) with two dark bead spheres (`radius 0.009`) — NO jaw, chin, cheekbones,
+    brow ridge, nose, ears, eyelids, eyebrows, mouth, or age-specific hair
+    (only `old-age` has a partial hemisphere cap `#C8C6C0`).
+  - Hands are single `RoundedBox` blocks (`[0.044, 0.086, 0.066]`) with zero
+    thumb separation, wrist taper, or finger grouping.
+  - Feet are single `RoundedBox` blocks (`[0.09, 0.07, 0.21]`) lacking heel,
+    arch, sole welt, vamp curve, toe box, or footwear type differentiation.
+  - Clothing uses thick blocks/tori (tie is flat box, shawl is torus + hanging
+    box, spectacles are two unconnected rings without bridge or temples!).
+  - Skin/body uses uniform matte ivory `#EAE4DA` across every age; no Indian
+    skin tone palette or subtle warmth variation exists in Three.js yet.
+  - Walk animation is naive sinusoidal hip swing (`Math.sin(time * freq + phase)`)
+    coupled to `Math.max(0, -wc) * 0.42` knee flex — ZERO inverse kinematics,
+    ZERO stance-foot locking, guaranteed foot sliding against the ground plane,
+    no ankle pitch (heel strike / toe off), no pelvic roll/tilt, no weight shift,
+    no blinking, no gaze tracking.
+  - Old-age cane (`cylinderGeometry` + `torusGeometry`) rotates rigidly with
+    the forearm at fixed `0.68 rad` — ferrule floats or pierces floor during
+    walk cycle rather than contacting `y = 0`.
+  - Only `Protagonist3D` exists; no distinct `Mother`, `Father`, `Nurse`,
+    `Doctor`, `Youth`, or `Senior` body archetypes or female clothing shells
+    (saree with pallu, dupatta, blouse, bindi-optional neutral styling).
+
+1.3 Documented Current Defects in `src/surat/SuratCharacters.tsx`
+  - Duplicates the entire cylinder-and-sphere body assembly instead of sharing
+    a single parametric body builder with `Protagonist3D`.
+  - `isKurta` adds a static `RoundedBox` skirt hem (`[0.31, 0.26, 0.2]`) that
+    clips legs violently during `walk` stride (no leg-clearance split or flare).
+  - `stoleColor` renders a torus + two rigid rectangular boxes that do not
+    follow shoulder contour or stoop angle.
+  - Crossbody bag uses a single torus passing diagonally through the torso core
+    with visible intersection at chest and back.
+  - `chai-sip` glass hovers at offset `[0, -0.31, 0.065]` with no finger wrap
+    and no IK coupling to lip height.
+  - Zero blinking, zero finger articulation, zero hair, zero facial structure.
+
+1.4 Documented Existing Strengths in `blender_pipeline/character_mpfb2_rig.py`
+  - Already defines `ARJUN_MPFB_SPECS` for all 8 stages (`01-birth-hospital` at
+    `0.02y / 0.50m` through `08-old-age` at `76.0y / 1.66m`) with South Asian
+    linear RGB base tones progressing subtly with age.
+  - Already enforces a strict anti-primitive gate in `load_or_generate_hero_human`
+    (raises `RuntimeError` if neither `mpfb2` nor `--hero-glb` is provided).
+  - Already sets `RANDOM_WALK` SSS (`weight 0.45`, `scale 0.015`, red-weighted
+    radius `(1.0, 0.35, 0.2)`), spatially varied roughness (`0.28`–`0.55`),
+    micro-pore noise bump (`0.12`), and outer cornea glass (`IOR 1.376`,
+    `Roughness 0.01`, `Transmission 1.0`, `Coat 1.0`).
+  - Already implements pinky-to-index hand curl cascade with wrist lead
+    (2-4 frames), Bezier easing, and F-Curve Noise (`strength 0.008`, `scale 18`),
+    plus non-metronomic blinking (`3.2s`–`4.8s` cadence, 2-frame close / 4-frame
+    open) and gentle chest breathing.
+  - NOTE: Verify Blender 4.x Principled BSDF socket names (`Specular IOR Level`,
+    `Coat Weight`, `Subsurface Weight`, `Subsurface Scale`) before running;
+    the existing file still lacks UDIM maps, eye sclera/iris/lacrimal layers,
+    strand hair/eyebrows/lashes, oral cavity, corrective shape keys, pattern-sewn
+    cloth, and multi-angle likeness checks — all specified in Part B below.
+
+--------------------------------------------------------------------------------
+2. PART A — THREE.JS STYLIZED-REALISTIC CHARACTER ARCHITECTURE
+--------------------------------------------------------------------------------
+2.1 Single Shared Body Builder (`src/characters/bodyBuilder.ts` or unified module)
+  - Refactor BOTH `Protagonist3D` and `StickmanNPC` to call ONE shared factory /
+    React component hierarchy (`HumanFigure` + `buildSkeletonMetrics(spec)`).
+  - Preserve ALL existing public exports, TypeScript types, and prop signatures:
+    - `ProtagonistAge`: `'newborn' | 'infancy' | 'early-childhood' |
+      'school-years' | 'adolescence' | 'young-adulthood' | 'family-life' |
+      'old-age'`
+    - `CharacterPose`: `'sleep' | 'crawl' | 'stand' | 'walk' | 'sit' |
+      'study' | 'cane-walk'` (extend cleanly with optional `'chai-sip' |
+      'conversation' | 'reach'` without breaking callers)
+    - `StickmanPose`: `'walk' | 'stand-relaxed' | 'chai-sip' | 'conversation'`
+    - `Protagonist3D` props: `age, position, rotationY?, pose?, time, phase?, label?`
+    - `StickmanNPC` props: `name, position, rotationY?, pose?, time, phase?,
+      heightScale?, shirtColor, pantsColor, stoleColor?, hasBag?, isKurta?`
+    - `PROTAGONIST_AGE_SPECS` remains exported with backward-compatible fields.
+  - Add new archetype presets reusing the exact same builder:
+    - `Mother` (warm grace, saree/dupatta shell, slightly narrower shoulders,
+      wider pelvic ratio, distinct facial softness, pinned bun/braid hair)
+    - `Father` (broadened adult torso, crisp kurta/shirt, subtle moustache,
+      parted dark hair with minor temple greying in mid/later scenes)
+    - `Nurse` (muted teal/white clinical tunic or scrub + trousers, modest collar,
+      ID badge rectangle + lanyard, neat bun, closed flat clinical shoes)
+    - `Doctor` (white knee-length coat shell over shirt/trousers, lapel collar,
+      tubed stethoscope resting along clavicles/trapezius, breast pocket pen)
+    - `Youth` (athletic slim proportions, casual shirt/tee/hoodie or kurta,
+      contemporary swept hair, canvas sneakers, optional sling/backpack)
+    - `Senior` (distinct from Arjun `old-age`: slight kyphosis variant, grey/white
+      hair style variations, cotton kurta or saree, chappals or soft loafers,
+      optional glasses/shawl/cane)
+  - Street NPC variance generator (pure deterministic hash from `name` + `seed`):
+    - Height variance `0.91..1.08` (male) / `0.86..1.01` (female)
+    - Shoulder/hip/waist ratios (`slim`, `average`, `broad`, `soft`)
+    - Skin tone index across balanced Indian Fitzpatrick III-VI palette
+    - Hair style & hairline height, subtle brow/nose width variance
+    - Garment type (collared shirt, kurta, saree, salwar-dupatta, utility apron)
+    - Earth-toned Surati fabric palette (no neon/saturated primaries!)
+    - Footwear variant (leather oxford, loafer, kolhapuri chappal, sneaker, flat)
+    - Optional accessory (satchel, spectacles, watch, bindi dot, small tote)
+    - Never clone two adjacent street NPCs with identical height + shirt + hair.
+
+2.2 Canonical Named Skeleton Hierarchy (Shared Across Three.js & Conceptually
+    Mirrored to Blender Rigify/MPFB2)
+  - Every `Group` node MUST carry a deterministic `.name` matching this tree:
+    `Root` (grounded at world/local `y = 0`, facing `+Z`)
+      `Pelvis` (local `y = hipHeight`, drives vertical bob, sway, tilt, yaw)
+        `Spine_01` (lumbar curve pivot)
+          `Spine_02` (thoracic / ribcage expansion & breathing scale)
+            `Spine_03` (upper chest / sternum / stoop pivot)
+              `Clavicle_L`, `Clavicle_R` (shoulder shrug/protraction/retraction)
+                `Shoulder_L`, `Shoulder_R`
+                  `Elbow_L`, `Elbow_R`
+                    `Wrist_L`, `Wrist_R`
+                      `Hand_L`, `Hand_R`
+                        `Thumb_01_L/R` -> `Thumb_02_L/R`
+                        `Fingers_Index_L/R` (or grouped curl block on far LOD)
+                        `Fingers_Rest_L/R` (middle/ring/pinky cascade curl)
+                        `PropSocket_L`, `PropSocket_R` (chai glass, cane, book)
+              `Neck_01` -> `Neck_02`
+                `Head`
+                  `Jaw` (subtle speech/expression/neutral hinge)
+                  `Eye_L`, `Eye_R` (independent gaze target rotation)
+                  `Lid_Upper_L/R`, `Lid_Lower_L/R` (blink & gaze follow)
+                  `HairRoot`
+                  `GlassSocket`
+        `Hip_L`, `Hip_R`
+          `Knee_L`, `Knee_R`
+            `Ankle_L`, `Ankle_R`
+              `FootBall_L`, `FootBall_R` (heel-to-toe roll pivot)
+                `Toe_L`, `Toe_R`
+  - Every bone pivot sits at the true anatomical center of rotation:
+    - Shoulder pivot medial to deltoid outer surface (never outside sleeve cap).
+    - Elbow pivot aligned to humeral epicondyle line (flexion only around `X`
+      plus forearm pronation/supination around `Y` where supported).
+    - Hip pivot inside acetabulum (~`0.088m * scale` lateral from midline).
+    - Knee pivot slightly posterior to patella center (prevents calf clipping).
+    - Ankle pivot aligned across malleoli (~`0.068m * scale` above `y = 0`).
+  - Helper utility `getWorldJointPosition(rig, jointName)` allows automated QA
+    tests to verify foot `y`, pelvis-to-seat contact, hand-to-cup, and cane tip.
+
+2.3 Parametric Proportions Table (Track A Stylized-Realistic Adults & Ages)
+  Key anthropometric ratios in meters (normalized adult Arjun = `1.74m` standing,
+  1 head-height = `0.218m` -> ~`7.98` heads tall; children scale smoothly):
+  | Preset          | Height(m) | Heads | HeadH(m) | HipY(m) | ShoulderW | PelvisW | ArmLen | Stoop(rad) |
+  |-----------------|-----------|-------|----------|---------|-----------|---------|--------|------------|
+  | `newborn`       | 0.50      | 4.0   | 0.125    | swaddle | 0.14      | 0.12    | tucked | 0.00       |
+  | `infancy`       | 0.75      | 4.6   | 0.163    | 0.31    | 0.19      | 0.16    | 0.29   | 0.12       |
+  | `early-child`   | 1.05      | 5.6   | 0.188    | 0.49    | 0.25      | 0.20    | 0.42   | 0.00       |
+  | `school-years`  | 1.40      | 6.8   | 0.206    | 0.71    | 0.32      | 0.25    | 0.58   | 0.00       |
+  | `adolescence`   | 1.67      | 7.6   | 0.220    | 0.87    | 0.38      | 0.29    | 0.71   | 0.03       |
+  | `young-adult`   | 1.75      | 7.95  | 0.220    | 0.92    | 0.42      | 0.31    | 0.75   | 0.00       |
+  | `family-life`   | 1.74      | 7.90  | 0.220    | 0.91    | 0.43      | 0.33    | 0.74   | 0.02       |
+  | `old-age`       | 1.65      | 7.55  | 0.218    | 0.86    | 0.39      | 0.32    | 0.72   | 0.18       |
+  | `Mother`        | 1.60      | 7.50  | 0.213    | 0.85    | 0.36      | 0.34    | 0.68   | 0.00       |
+  | `Father`        | 1.76      | 7.95  | 0.221    | 0.92    | 0.44      | 0.33    | 0.75   | 0.02       |
+  | `Nurse`         | 1.62      | 7.55  | 0.215    | 0.86    | 0.37      | 0.33    | 0.69   | 0.00       |
+  | `Doctor`        | 1.74      | 7.90  | 0.220    | 0.91    | 0.42      | 0.32    | 0.74   | 0.01       |
+  | `Youth`         | 1.72      | 7.85  | 0.219    | 0.90    | 0.40      | 0.29    | 0.73   | 0.02       |
+  | `Senior`        | 1.62      | 7.45  | 0.217    | 0.84    | 0.38      | 0.33    | 0.70   | 0.15       |
+  - IMPORTANT: Do NOT scale an adult uniformly with `scale={[h, h, h]}` to fake
+    children or elderly people. Compute limb lengths, head proportion, shoulder
+    width, chest depth, and belly taper directly inside `buildSkeletonMetrics()`
+    so Arjun's 1-year-old, 4.5-year-old, 11-year-old, and 76-year-old forms have
+    genuinely age-accurate skeletal silhouettes.
+  - Keep `newborn` STRICTLY as a serene swaddled infant bundle in cream/muted
+    sage cotton cloth with gentle breathing lift, soft forehead/cheek peek,
+    and zero graphic medical/birth imagery (preserves Stage 01 rule).
+
+2.4 Continuous Lathe / Lofted Limbs & Blended Joints (Zero Floating Spheres)
+  - Replace all cylinder-plus-ball-joint assemblies with procedurally lofted /
+    lathe-turned cross-section `BufferGeometry` meshes (`createLoftedTube` utility):
+    - Multi-ring cross sections with elliptical flattening (`rx != rz`) matching
+      real anatomy: oval thigh (deeper front-to-back near quad), tapered knee,
+      asymmetric calf bulge (gastrocnemius higher/wider posteriorly), narrow
+      Achilles ankle, flat-sided bicep/forearm, wrist broader transversely.
+    - Radial segments: `20`–`24` for hero/close-up (`Arjun`, `Mother`, `Father`,
+      `Nurse`, `Doctor`), `14`–`16` for midground/background street NPCs.
+    - Axial stations: minimum `9`–`12` rings per segment (upper arm, forearm,
+      thigh, shin) with smooth Catmull-Rom or cubic Hermite radius interpolation.
+  - Continuous joint blending protocol:
+    - Option A (Preferred for Track A): Single unified `SkinnedMesh` per limb
+      or full body driven by `THREE.Skeleton` + `Bone` hierarchy, with smooth
+      linear-blend weights across shoulder, elbow, hip, knee, and ankle rings
+      (3-5 blending rings centered on joint pivot, smoothstep weights 0.0 ->
+      0.25 -> 0.50 -> 0.75 -> 1.00). Eliminates ALL seam gaps and popping balls.
+    - Option B (Acceptable fallback ONLY for far street NPCs > 12m): Overlapping
+      rounded sleeve/collar caps extended `0.028m` past pivot with matched radius
+      and vertex normals transferred from joint sphere so shading reads continuous.
+  - Torso loft: continuous multi-station loft from pelvic floor -> iliac crest
+    -> waist pinch -> lower ribcage -> pectorals/bust -> deltoid shelf -> base
+    of neck, with slight anterior-posterior thoracic S-curve baked into neutral
+    rest vertices (flat slab boxes are strictly banned).
+  - Neck loft: blends smoothly out of trapezius slope into cylindrical-ovoid
+    column tapering slightly below jaw; slight forward tilt (`6`–`8 deg`) on
+    adults, increased (`10`–`14 deg`) on `old-age`/`Senior`.
+  - Verify normals via `computeVertexNormals()` on welded seam vertices (never
+    leave duplicate split seam columns creating hard vertical shading lines).
+
+2.5 Stylized-Realistic Head, Facial Features & Per-Age Hairstyles (Track A)
+  - Head shell: lofted/deformed high-res ovoid (`32 x 28` or subdivided quad-like
+    sphere deformation using deterministic anatomical displacement fields):
+    - Narrowed temple planes, subtle brow ridge projection, gentle orbital recess
+      sockets, cheekbone (zygomatic) width slightly wider than jaw, tapered
+      mandible jawline, distinct chin button (mental protuberance), flat occipital
+      base, rounded cranium crown.
+    - Keep Arjun's core facial fingerprint IDENTICAL across stages 03 -> 08:
+      inter-eye spacing ratio (`0.31 * headW`), nose-bridge-to-chin ratio,
+      mildly arched steady eyebrows, warm oval jaw, ear vertical alignment
+      (brow line to nose base). Only age-appropriate fullness, hairline, brow
+      thickness, nasolabial softening, and skin tone/grey hair change.
+  - Nose: sculpted wedge-loft merged/seated cleanly into face (`0.004m` inset
+    base so zero gap at bridge/alae) with bridge plane, rounded tip, slight
+    alar wings, and darkened shallow nostril recesses.
+  - Ears: sculpted curved auricle shells (helix rim + recessed concha bowl +
+    soft lobe) rotated `22 deg` outward laterally, seated at eye-to-nose height.
+  - Eyes (Track A stylized-realistic, NOT flat beads):
+    - Recessed orbital socket housing matte-warm off-white sclera (`#EAE2D8`,
+      never harsh `#FFFFFF`).
+    - Iris disc/cap in warm dark-brown South Asian hue (`#3A261A`..`#4A3122`)
+      with darker limbal ring and crisp pupil center (`#14100E`).
+    - Glossy transparent outer cornea dome (`MeshPhysicalMaterial`,
+      `roughness: 0.04`, `clearcoat: 1.0`, `ior: 1.38`) for golden-hour glint.
+    - Upper & lower sculpted curved eyelid hoods wrapping eye contour; animate
+      upper lid rotation smoothly downward during deterministic blinks.
+    - Minimalist sculpted eyebrow arcs seated on brow ridge (slightly heavier on
+      adult males, softening/silvering in `old-age`).
+  - Mouth: subtle sculpted upper & lower lip contour seated flush on muzzle
+    curve, slightly darker warm-terracotta/mauve-brown tone derived from skin
+    albedo (shifted `-10%` lightness, `+12%` redness), neutral gentle relaxed
+    expression (no manic grins, no scowls, no uncanny open-mouth stares).
+  - Hairstyles per Arjun age + named roles (sculpted multi-shell hair volume
+    with slight edge taper and parted forehead ridge, NEVER flat helmet cap):
+    - `newborn`: fine soft dark peach-fuzz crown tint under swaddle edge.
+    - `infancy`: soft wisps & short rounded dark baby hair (`#1E1916`).
+    - `early-childhood`: neat slightly tousled school-boy crop with soft fringe.
+    - `school-years`: tidy side-parted neat dark hair.
+    - `adolescence`: fuller textured side-sweep / soft volume crop.
+    - `young-adulthood`: clean modern short side-part with subtle temple taper.
+    - `family-life`: slightly receded mature short part with subtle salt-pepper
+      temple blend (`#262220` + `#7D7A74` strands/cards or vertex blend).
+    - `old-age`: dignified thinned receding silver-grey hair (`#C4C0B8` with
+      darker root occlusion `#7D7872`) + optional neat trimmed silver moustache.
+    - `Mother`/`Nurse`: parted dark hair gathered into low sculpted bun/chignon
+      or soft braid resting cleanly clear of collar/pallu shell.
+    - `Father`/`Doctor`: classic Indian side-part; optional subtle moustache.
+    - `Youth`: contemporary textured crop or wavy sweep.
+    - `Senior`: varied thinning silver, side-swept grey, or neat bun (female).
+
+2.6 Hands & Real Footwear Soles (Track A)
+  - Hands (strictly replacing block hands):
+    - Sculpted palm wedge wider at knuckles, tapering to wrist, with fleshy
+      thenar pad at thumb base and slight palmar cup curvature.
+    - Opposable 2-segment thumb angled `35 deg` off palm plane.
+    - Hero/close-up LOD: 4 individually tapered 2-3 segment finger silhouettes
+      (index, middle, ring, pinky) in gentle natural resting curl cascade
+      (pinky curled most, index least).
+    - Mid/far LOD: articulated index finger + sculpted grouped 3-finger mitten
+      shell with grooved inter-finger valley shading so silhouettes read cleanly
+      at 1080p and close-up without ballooned boxes.
+    - Subtle wristbone narrowing + forearm watchband seated flush around wrist.
+  - Footwear (strictly resting with sole bottom at exact local `y = 0.000`):
+    - Multi-part sculpted geometry:
+      1. Grounded rubber/leather outsole (`0.010`–`0.018m` thick) with defined
+         heel block step and slight toe-spring curve at forefoot (`+0.006m`).
+      2. Welt/midsole rim accent line separating sole from upper.
+      3. Anatomically tapered upper vamp, quarter panels, padded collar opening,
+         and rounded almond/square toe box (left/right mirrored asymmetry so
+         big-toe side curves straighter than pinky side!).
+      4. Type variants: everyday leather derby/oxford (school/office/doctor),
+         slip-on soft loafer (Arjun 43y/76y), Surati/Indian kolhapuri or strap
+         chappal revealing foot dorsum & toes (home/street/senior), clean canvas
+         sneaker (youth/adolescence), modest clinical flat (nurse).
+    - Barefoot interior/home variants (where culturally authentic, e.g., home
+      infancy/floor play): sculpted arch, tapered heel, 5 rounded toe pads.
+
+2.7 Separate Slightly Offset Clothing Shells & Indian Skin Tone Range
+  - Every garment renders as its OWN mesh shell offset outward from body mesh
+    by controlled clearance (prevents Z-fighting AND keeps cloth silhouette real):
+    - Base body skin offset: `0.000m`
+    - Inner garment (shirt, blouse, kurta, school shirt, tee): `+0.008m..+0.014m`
+    - Trousers / salwar / dhoti / shorts: `+0.010m..+0.016m`
+    - Over-garments (doctor white coat, school blazer/tie, shawl, saree pallu,
+      dupatta, backpack straps): `+0.018m..+0.028m`
+    - Hide or shrink interior skin triangles completely occluded beneath opaque
+      trousers/shirts when close-up poses bend sharply (eliminates poke-through).
+  - Required Track A garment shells:
+    1. **Collared Shirt**: folded collar stand + crisp points, front button
+       placket ridge with tiny button discs, rolled or cuffed sleeves, curved hem.
+    2. **Trousers**: waist band + belt loops + leather belt/buckle, crease fold
+       taper along thigh/shin, cuffed hem stopping cleanly above shoe vamp.
+    3. **Kurta**: elongated mid-thigh/knee tunic with mandarin band collar,
+       short chest placket, subtle sculpted vertical side-hem folds, AND TRUE
+       SIDE SLITS (`0.22m` height) with front/back articulated hem flaps that
+       follow upper-thigh rotation so walking NEVER clips through the kurta!
+    4. **Saree with Pallu**: fitted blouse shell + pleated lower skirt (sculpted
+       vertical front pleat ridges widening slightly at ankle for stride room) +
+       curved waist tuck + diagonal sweeping pallu draped across chest over left
+       shoulder with subtle hanging border accent (no rigid floating plank!).
+    5. **Dupatta**: soft arched curved-ribbon shell draped across front chest
+       or resting symmetrically over both shoulders following clavicle/torso stoop.
+    6. **School Uniform & Bag**: crisp white shirt, maroon tie following chest
+       contour (NOT a flat vertical box), navy shorts/trousers, double-strap
+       canvas backpack conforming to shoulder/upper-back curve with zero strap
+       floating or chest piercing.
+    7. **Shawl**: wrapped curved shoulder mantle following `Spine_03` stoop +
+       draped front end with subtle woven fringe hem texture.
+    8. **Spectacles**: thin bridge connecting left/right rims, nose pads touching
+       nasal bridge, left/right temple arms running cleanly over ear tops,
+       subtle low-opacity tinted lenses (`opacity 0.14`, glossy clearcoat).
+    9. **Wooden Walking Cane**: ergonomic curved J-handle seated directly in
+       `PropSocket_R` finger curl, tapered hardwood shaft with brass ring accent,
+       black rubber ferrule dynamically oriented so tip plants on `y = 0.000`
+       during `cane-walk` stance!
+    10. **Crossbody Bag**: body-conforming strap computed as ellipse curve wrapping
+        torso shell `+0.022m` outward (NEVER a torus slicing through chest!).
+  - Material response for garments (Track A):
+    - Matte woven cotton/linen/khadi: `roughness 0.86..0.95`, `metalness 0.0`,
+      subtle procedural micro-weave bump/normal texture (zero plastic sheen).
+    - Silk saree border / zari accent: subtle `sheen` / slight anisotropic look,
+      `roughness 0.45..0.62`, muted heritage gold/terracotta/indigo accents.
+    - Leather belt/shoes/satchel: `roughness 0.48..0.68`, faint specular edge.
+  - Balanced Indian Skin Tone Range (Track A sRGB display approximations; convert
+    to linear for shader calibration; warm natural undertones, never grey/plastic):
+    - `fair_warm`: `#DCAD8C` (subtle peach-wheat undertone)
+    - `wheatish_light`: `#CB9672` (classic Gujarati/North Indian warm)
+    - `wheatish_mid`: `#B67E59` (Arjun core reference mid-range)
+    - `olive_bronze`: `#9C6A48` (sun-kissed golden-brown)
+    - `deep_bronze`: `#7F5235` (rich warm brown)
+    - `deep_ebony`: `#5E3C27` (warm deep South Indian brown)
+    - Include subtle darker lip/knuckle/joint crease tinting and slight rosy
+      cheek/ear warmth modulation across the face texture canvas.
+
+--------------------------------------------------------------------------------
+3. PART A — MOVEMENT, ANALYTICAL TWO-BONE FOOT IK & PROCEDURAL LIFE
+--------------------------------------------------------------------------------
+3.1 Analytical Two-Bone Leg IK Solver (`src/characters/ikSolver.ts`)
+  - Solve Hip -> Knee -> Ankle in character local space using exact law of cosines:
+    - Inputs: `hipPos` (Vector3), `targetAnklePos` (Vector3), `poleDir` (forward
+      knee hint Vector3, slightly outward `+0.08 * side`), upper leg length `L1`,
+      lower leg length `L2`.
+    - Clamp reach distance `d = clamp(dist(hipPos, targetAnklePos), 0.05,
+      (L1 + L2) * 0.995)` so knee never snaps into straight-line singularity
+      or tears geometry when pelvis rises.
+    - Law of cosines interior angles:
+      `cosAlpha = clamp((L1^2 + d^2 - L2^2) / (2 * L1 * d), -1, 1)`
+      `cosBeta  = clamp((L1^2 + L2^2 - d^2) / (2 * L1 * L2), -1, 1)`
+      `hipBend  = acos(cosAlpha)`, `kneeFlex = PI - acos(cosBeta)`.
+    - Compute orthonormal basis (`forward = normalize(target - hip)`,
+      `bendAxis = normalize(cross(forward, poleDir))`, `planeUp = cross(bendAxis, forward)`),
+      yielding deterministic knee world position and exact thigh/shin quaternions.
+    - Verify ankle counter-rotation keeps foot sole strictly parallel to ground
+      (`pitch = 0`) during flat-foot stance, and smoothly pivots on heel/ball
+      during heel-strike and push-off.
+
+3.2 Stride-Matched Zero-Sliding Walk Cycle (Mathematical Guarantee)
+  - NEVER drive legs with arbitrary `Math.sin(time * 4.0)` disconnected from
+    world travel velocity `v`.
+  - Couple stride directly to horizontal displacement `s = distanceTraveled`:
+    - Choose natural cadence-coupled step length `L_step` (`0.62m` adult normal,
+      `0.42m` elderly cane-walk, `0.34m` early-childhood, `0.24m` infancy).
+    - Full gait cycle length `L_cycle = 2 * L_step`.
+    - Normalized gait phase `u = ((s / L_cycle) + phaseOffset) mod 1.0`.
+    - Left leg phase = `u`; Right leg phase = `(u + 0.5) mod 1.0`.
+    - **Stance Phase (`0.0 <= p < 0.56`)**:
+      - Foot world `Z` moves linearly backward relative to pelvis at EXACTLY
+        `-v` (meaning `footWorldZ = plantedWorldZ = CONSTANT`!).
+      - Foot world `Y = ankleHeight` (`0.068m * scale`) during flat-foot
+        (`0.10 <= p < 0.44`).
+      - Heel-strike (`0.00 <= p < 0.10`): heel touches `y = 0`, sole pitch `+14 deg -> 0 deg`.
+      - Toe-off (`0.44 <= p < 0.56`): ball stays locked at `y = 0`, heel lifts,
+        sole pitch `0 deg -> -24 deg`.
+    - **Swing Phase (`0.56 <= p < 1.0`)**:
+      - Foot advances forward via smooth Hermite ease from trailing toe-off
+        position to next landing heel-strike position (`+L_step`).
+      - Parabolic/cubic vertical clearance peak `0.075m` (adult) / `0.045m`
+        (elderly) at `p = 0.78`, guaranteeing zero floor scrape and zero drag.
+    - **Pelvis Height & Weight Shift**:
+      - Vertical pelvis bob `y_hip` computed from IK constraint: drops slightly
+        at double-support heel-strike (`-0.022m`), peaks at mid-stance (`+0.015m`),
+        always strictly bounded so `dist(hip, plantedAnkle) <= (L1 + L2) * 0.992`.
+      - Lateral pelvis sway: shifts `+0.024m` over whichever leg is planted
+        (smooth cosine at half-cycle frequency).
+      - Pelvic obliquity (list): drops `3.5 deg` slightly on swing-leg side.
+      - Pelvic yaw rotation: `+-5 deg` synchronized with advancing leg, countered
+        by opposite thorax (`Spine_02`/`Spine_03`) rotation `-+6 deg`!
+    - **Arm Counter-Swing**:
+      - Opposite phase to ipsilateral leg (right arm swings forward with left
+        leg), upper arm `+20 deg..-24 deg`, elbow slight lazy flex `-12..-34 deg`,
+        shoulder lag `0.06` cycle behind hip, wrist drag `0.04` cycle behind elbow.
+  - **In-Place Treadmill Mode (for `CharacterLineup` Walk Strip)**:
+    - Pass explicit `travelSpeed` parameter (`e.g. 1.15 m/s` adult); either
+      translate character forward across a fixed ground grid OR scroll ground
+      grid backward at EXACTLY `-travelSpeed * t` so the planted foot's grid
+      coordinate stays locked to the exact tick mark across all stance frames!
+
+3.3 Breathing, Blinking, Gaze & Full Pose Library
+  - **Breathing** (`0.22..0.28 Hz`, ~`3.6..4.5s` period, slower in sleep/elderly,
+    faster in childhood): ribcage radial X/Z expand `+1.8%`, `Spine_03` pitch
+    `-0.015 rad` lift, `Clavicle_L/R` subtle `+0.008m` rise, gentle abdominal
+    shift in seated/standing idle.
+  - **Blinking**: deterministic pseudo-random inter-blink interval `3.2..4.8s`
+    seeded from character `name` + `phase` (never synchronized across crowd!).
+    Profile: fast close (`2 frames @ 24fps` / `83ms`), brief hold (`1 frame`),
+    softer open (`4 frames` / `167ms`), plus occasional double-blink (~12% of
+    events) and gentle blink accompanying large head turns (> `25 deg`).
+  - **Head Turn & Gaze**: eyes lead head turn by `120ms`, neck distributes
+    rotation smoothly (`Neck_01` 30%, `Neck_02` 30%, `Head` 40%), subtle
+    micro-sway drift prevents mannequin freeze during `stand` and `sit`.
+  - **Required Pose Implementations**:
+    - `sleep` (newborn swaddle or child/elderly supine resting breath, lids shut)
+    - `crawl` (infancy quadruped hand/knee contact locked at `y = 0`, curved spine)
+    - `stand` (relaxed contrapposto weight shift 60/40 onto one leg, slight
+      pelvis tilt, subtle shoulder drop, loose hands beside thighs, gentle sway)
+    - `walk` (analytical two-bone foot IK zero-sliding cycle described above)
+    - `sit` (explicit `seatHeight` parameter defaulting to `0.45m`; pelvis seated
+      so bottom of glute/thigh shell touches cushion `y = seatHeight` with zero
+      air gap and zero sink; thighs horizontal, calves near vertical, feet flat
+      on `y = 0` via IK; torso relaxed upright or mild backrest recline)
+    - `study` (seated variant leaning forward `10 deg`, forearms/wrists resting
+      cleanly ON desk surface `deskHeight` — default `0.74m` — zero pass-through)
+    - `chai-sip` (cutting-chai glass gripped inside right hand curl, elbow
+      tucked near ribs, cyclic lift up to mouth height pausing gently near lips
+      while head dips `6 deg` to meet rim, never clipping chin or nose)
+    - `conversation` (expressive asymmetric hand gestures near chest/navel
+      with wrist lead and finger cascade, head tilt/nod rhythm, listener stance
+      offset cleanly from speaker phase so two NPCs read as genuinely talking)
+    - `cane-walk` (three-point gait: slower cadence `0.62..0.78 m/s`, stoop
+      preserved, right arm advances cane to meet contralateral left heel-strike;
+      solve exact cane pitch/length so rubber ferrule locks onto `y = 0` during
+      cane stance with zero floor penetration or floating!).
+
+--------------------------------------------------------------------------------
+4. PART A — `CharacterLineup`, WALK-STRIP PROOF & STAGES 02-07 QA PROTOCOL
+--------------------------------------------------------------------------------
+4.1 Extended `CharacterLineup` Composition (Studio QA Harness)
+  - Render neutral cyclorama / calibrated studio floor (`#D8D3CA`, subtle
+    `0.10m` hairline grid, `1.0m` major lines, neutral 5500K soft key + cool
+    fill + gentle rim so silhouette & seam defects are immediately visible).
+  - Required views for EVERY hero & archetype preset:
+    1. **Front** (0 deg orthographic/long-lens 85mm equivalent)
+    2. **Side Left & Right** (90 deg / 270 deg — checks posture, S-curve, nose,
+       chin, neck lean, shoe arch, backpack/pallu clearance, cane contact)
+    3. **Back** (180 deg — checks scapula/spine silhouette, hair nape, collar
+       back, saree drape/blouse back, backpack straps, heel counters)
+    4. **3/4 Hero** (35 deg yaw, subtle elevated eye-level)
+    5. **Clay Mode Override** (uniform neutral matte clay `#B8B3AA`, `roughness
+       0.85`, `metalness 0.0` on ALL meshes — strips color/texture so floating
+       joints, boxy limbs, pinched elbows, and bad silhouettes cannot hide!)
+  - Required Macro Close-Ups:
+    - **Face Close-Up Sheet**: front + 3/4 + profile of Arjun (stages 03, 04, 06,
+      07, 08) + Mother + Father + Nurse + Doctor (checks jaw/chin/nose/ears/lids/
+      eyes/cornea glint/brows/lips/hairline/spectacle bridge).
+    - **Hand Close-Up Sheet**: relaxed hanging hand, finger-cascade grip on
+      cutting-chai glass, hand gripping walking-cane J-handle, thumb-to-index
+      silhouette clarity.
+    - **Footwear Ground-Contact Macro**: low ground-grazing camera (`y = 0.08m`)
+      proving outsole bottom sits flush on `y = 0.000` with crisp contact AO.
+  - Required **Portrait 9:16 Street Interaction Still**:
+    - At least 3 Surati figures (e.g., Arjun young-adult in shirt, Senior in
+      kurta/shawl, Mother/NPC in saree with pallu) conversing / sipping chai on
+      the actual upgraded Surat street prop set with natural spacing & shadows.
+  - Required **8-Frame Walk Strip** (`walk_strip_8f.png`):
+    - Horizontal contact sheet of 8 evenly spaced frames spanning 1 full gait
+      cycle (`u = 0.00, 0.125, 0.25, 0.375, 0.50, 0.625, 0.75, 0.875`).
+    - Rendered side-on (90 deg) over a high-contrast `0.10m` ground grid with
+      vertical datum tick lines every `0.20m` AND colored marker pins dropped at
+      planted heel/toe contact coordinates.
+    - Quantitative pass gate: planted foot horizontal drift across stance frames
+      `<= 0.005m` (5mm), vertical penetration `< 0.002m`, floating gap `< 0.004m`.
+
+4.2 Stages 02-07 Intersection & Contact Audit Checklist
+  - Re-render stills from Stages `02` through `07` (plus `01` smoke check to
+    verify swaddled newborn rule and Nurse/Doctor variants, and `08` cane check).
+  - Inspect EVERY rendered PNG at full resolution for:
+    - [ ] Clothing-to-body poke-through (kurta hems on legs during stride, saree
+          pleats on calves, shirt collar into neck, coat lapels into chest).
+    - [ ] Accessory collisions (crossbody bag strap inside torso, backpack
+          straps floating off shoulders, spectacles floating off nose or
+          clipping brow, stethoscope hovering above clavicles).
+    - [ ] Furniture contacts (chair cushion vs seated pelvis/thighs, desk top
+          vs study forearms, bed mattress vs swaddle/sleeping figure, doorstep/
+          footpath curb height vs planted shoe soles).
+    - [ ] Character-to-character clipping (parent holding infant/child,
+          conversation pair spacing >= `0.55m` center-to-center).
+    - [ ] Neutral gentle expressions across all stages; zero birth imagery in 01.
+    - [ ] Ground shadows anchored directly beneath sole contact points.
+
+4.3 Mandatory Minimum 3 Fix Rounds & Defect Log Format
+  - Do NOT stop after Round 1. Execute AT LEAST 3 logged visual fix rounds:
+    Round 1: Structural body/joint/limb lofting, proportions, head/hands/shoes.
+    Round 2: Clothing shell clearance, hair/accessories, IK foot-lock & poses.
+    Round 3: Stage 02-07 scene intersections, clay silhouette polish, lighting
+             response on skin tones & matte fabrics, macro close-up cleanup.
+  - Record each round in a structured defect table:
+    `| Round | File/Preset | View/Frame | Defect (measured) | Fix | Re-render Status |`
+  - Every defect marked `FIXED` must cite the re-rendered PNG that proves it.
+  - Remaining Track A limitations (inherent to stylized Three.js vs photoreal
+    Blender) must be listed honestly under "Known Non-Blocking Track A Limits".
+
+================================================================================
+PART B — CHARACTER-FIRST DIGITAL HUMAN BIBLE (BLENDER 4.2+ CYCLES HERO SPEC)
+================================================================================
+Priority Mandate: Realistic humans are the #1 visual anchor of cinema work.
+Every section below defines concrete, verifiable anatomy, shading, topology,
+grooming, cloth, rigging, and creature specifications — NO vague adjectives
+("make it look nice/realistic"). Every requirement has observable geometry,
+optical constants, numeric ranges, or visual validation tests.
+
+--------------------------------------------------------------------------------
+5. DIGITAL HUMAN PRIORITY HIERARCHY & UNCANNY-VALLEY FAILURE MODES
+--------------------------------------------------------------------------------
+5.1 Production Order of Operations (Strict — Never Jump Ahead!)
+  1. Proportion & Osteology Lock (skeleton landmarks, age ratios, plumb line)
+  2. Primary Sculpt & Silhouette Lock in Neutral Clay (front/3-4/profile/back)
+  3. Reference-Pack Overlay Validation (local untracked refs only!)
+  4. Secondary Anatomy (fat pads, muscles, eyelids, ears, lips, knuckles, nails)
+  5. Clean Quad-Dominant Retopology & UDIM Unwrap (deformation edge loops)
+  6. Multires Tertiary Detail & 32-bit EXR Displacement/Normal Baking
+  7. Eyes, Tear Meniscus, Lacrimal & Oral Cavity (teeth/gums/tongue)
+  8. Multi-Region Skin SSS, Specular/Oil, Roughness & Melanin Calibration
+  9. Strand-Based Hair, Eyebrows, Eyelashes, Beard & Body Hair Groom
+  10. Pattern-Based Clothing & Sewing Simulation (layered collisions)
+  11. Production Rig, Weight Painting, Corrective Shapes & Facial Rig (FACS)
+  12. Motion, Gaze/Saccades, Lip-Sync & Secondary Soft-Body/Cloth Dynamics
+  13. Multi-Light Relight Stress Test & Final Acceptance Tests 1-4
+
+5.2 Top 12 Uncanny-Valley Failure Modes (Zero-Tolerance Checklist)
+  1. **Dead Glass-Bead Eyes**: missing outer corneal bulge/refraction, flat
+     iris decal, pure `#FFFFFF` sclera, absent tear meniscus, zero catchlights.
+  2. **Paper-Thin Eyelids**: sharp knife-edge lids with zero 1.8-2.5mm tarsal
+     thickness or missing wet inner conjunctiva strip; lids clipping eyeball.
+  3. **Plastic / Waxy Skin**: uniform roughness across whole face, over-cranked
+     SSS turning ears/nose into glowing jelly, missing pore/vellus breakup.
+  4. **Mirror-Symmetric Face**: sterile mathematically perfect left/right halves
+     lacking subtle cranial, orbital, brow, nasal, ear, and lip asymmetries.
+  5. **Inflated Tube Neck**: cylinder neck without sternocleidomastoid V-form,
+     suprasternal notch, laryngeal cartilage, or smooth trapezius transition.
+  6. **Flat Painted Hair Helmet**: opaque cap silhouette, uniform thickness from
+     root to tip, missing flyaways, zero scalp melanin occlusion beneath parts.
+  7. **Floating / Paper Clothing**: zero fabric thickness/hem turnover, missing
+     seams/buttons/topstitching, stiff plastic bending, clipping under motion.
+  8. **Piano-Key Teeth**: uniform pure-white strip card with no individual tooth
+     shape variation, zero enamel translucency, missing scalloped gums/tongue.
+  9. **Sausage / Balloon Hands**: even-thickness cylindrical fingers, flat box
+     palm, missing MCP knuckle spacing, absent nails/lunula/dorsal creases.
+  10. **Frozen Statue Pose**: symmetrical T/A-pose carry-over, zero gaze drift,
+      dead metronomic blinking, linear keyframes, locked shoulders/breath.
+  11. **Fur-Covered Bad Anatomy**: grooming hair/fur over an unvalidated lumpy
+      mesh (especially catastrophic on bears, dogs, birds, and beards).
+  12. **Color-Shift / Exposure Fraud**: hiding unfinished skin/topology under
+      crushed shadows, orange-wash tinting, or blown-out rim glare.
+
+--------------------------------------------------------------------------------
+6. CRANIAL, SKULL, HEAD STRUCTURE, FACIAL ASYMMETRY, EARS & NECK TRANSITIONS
+--------------------------------------------------------------------------------
+6.1 Bony Cranial & Facial Landmarks (Required in Clay Sculpt Before Pore Work)
+  - Neurocranium (vault): frontal eminences, superciliary brow arches, glabella
+    keystone plane, temporal line ridge separating frontalis from temporalis
+    hollow, parietal eminences (widest posterior skull points), occipital bun
+    and nuchal ridge where neck extensors attach.
+  - Viscerocranium (face mask): orbital rim sharpness (superior rounded, lateral
+    sharper, inferior infraorbital flattening), zygomatic arch sweep into cheek
+    bone peak, piriform aperture recess anchoring nasal wings, maxillary barrel
+    curvature supporting upper lip (critical! teeth arc curves backward laterally),
+    mandibular body, gonial jaw angle (more crisp/square in males, softer/higher
+    in females & children), mental protuberance (chin plane distinct from jaw),
+    mastoid process anchoring sternocleidomastoid behind ear lobule.
+
+6.2 Classical & Age-Dependent Head Proportions
+  - Adult vertical thirds (allow +/- 4% natural individual variation):
+    - Upper third: hairline (trichion) -> brow line (glabella)
+    - Middle third: brow line (glabella) -> nose base (subnasale)
+    - Lower third: nose base (subnasale) -> chin bottom (menton)
+    - Within lower third: upper lip vermilion junction sits ~`1/3` down from
+      subnasale to menton; labiomental crease sits ~`1/2` to `2/3` down.
+  - Adult horizontal fifths:
+    - Each fifth equals 1 palpebral fissure width (outer-to-inner canthus).
+    - Intercanthal distance = `1` eye width (matching alar base width roughly).
+    - Lateral temple widths each ~`1` eye width beyond outer canthi.
+  - Vertical eye-line rule: horizontal eye axis sits ~`48-50%` down from vertex
+    to menton in adults; drops LOWER to ~`56-62%` in newborns/infants (larger
+    frontal cranium, smaller jaw/midface!).
+  - Age progression morph rules (mandatory for Arjun 0.02y -> 76y):
+    - `0-2y`: large vaulted forehead, tiny retruded chin, short flat nasal bridge,
+      full buccal fat pads, soft double-fold chin, small soft ears.
+    - `4-11y`: facial elongation, emerging nasal bridge, milk/mixed dentition
+      arch, slender neck relative to cranium, lively brow smoothness.
+    - `16-25y`: full mandibular ramus development, sharp gonial angle, defined
+      zygomatic cheekbones, dense skin elasticity, taut jawline & eyelids.
+    - `40-50y`: slight lateral temple hollowing, incipient nasolabial crease,
+      subtle glabella/crow's-feet lines, slight submental fullness, mild
+      recession at frontotemporal hair corners, early lower-lid tear trough.
+    - `68-78y`: orbital rim bony visibility, cheek malar fat pad descent, deeper
+      nasolabial & marionette folds, mild upper-lid hooding (dermatochalasis),
+      jowl slackening softening gonial line, elongated earlobes (+2..4mm gravity),
+      vertical perioral lines, thinned lip volume, prominent sternocleidomastoid
+      & platysmal neck bands, nasal tip slight downward ptosis.
+
+6.3 Natural Facial Asymmetry Matrix (Subtle, Believable, Never Caricatured)
+  - Apply deterministic low-amplitude asymmetry AFTER primary symmetrical clay
+    approval (never sculpt wild asymmetry before structure is solved!):
+    - Left vs right eye vertical offset: `0.5 - 1.5 mm`
+    - Eye aperture width/tilt (canthal tilt): `0.5 - 2.0 deg`
+    - Eyebrow arch height & medial density: `1.0 - 2.5 mm`
+    - Nasal septum/bridge micro-deviation: `0.5 - 1.5 mm` off midline
+    - Nostril aperture & alar flare width: `0.5 - 1.2 mm`
+    - Zygomatic cheek projection: `0.8 - 1.8 mm`
+    - Oral commissure (lip corner) resting height: `0.5 - 1.8 mm`
+    - Ear height & outward splay angle: `1.0 - 3.0 mm` / `1.5 - 4.0 deg`
+    - Jaw/chin center deviation: `0.5 - 1.5 mm`
+    - Hairline whorl/parting & freckle/mole/scar placement: non-mirrored.
+  - QA test: mirror the rendered face horizontally in image viewer; if flipped
+    version looks eerily identical, asymmetry is too weak; if person looks like
+    someone else entirely, asymmetry is too strong.
+
+6.4 Outer Ear (Auricle) Engineering Specification
+  - Sculpt ALL 9 anatomical ear landmarks (never smooth C-shape discs!):
+    1. Helix (rolled outer rim turning inward smoothly at crus helicis)
+    2. Antihelix (Y-shaped curved inner ridge bifurcating superiorly)
+    3. Triangular fossa (concave pocket between antihelix forks)
+    4. Scapha (curved groove between helix and antihelix)
+    5. Concha (deep bowl entering external acoustic meatus shadow cavity)
+    6. Tragus (cartilaginous flap shielding anterior ear canal opening)
+    7. Antitragus (smaller nodule facing tragus above lobule)
+    8. Intertragic notch (clean dip between tragus and antitragus)
+    9. Lobule (soft fatty lobe — attached or detached per character spec)
+  - Orientation & placement:
+    - Vertical span aligned between brow arch (superior helix) and nasal base
+      (inferior lobule).
+    - Posterior tilt: `15 - 20 deg` (roughly parallel to nasal bridge angle).
+    - Cranial protrusion angle (auriculocephalic): `20 - 30 deg` outward.
+    - Back of ear MUST have clean posterior conchal convexity and deep attached
+      sulcus crease (not glued flat to scalp!).
+    - SSS tuning: ears receive thin-cartilage red-orange backlighting boost
+      (subsurface scale slightly higher locally via thickness/transmission map).
+
+6.5 Neck & Upper-Thorax Transitions
+  - Cross-section is NOT a circle: anteriorly tapered triangular-oval due to
+    two converging sternocleidomastoid (SCM) muscle bellies anchoring at the
+    mastoid behind ears and descending to manubrium sternum + medial clavicle.
+  - Central anterior landmarks: hyoid recession, thyroid cartilage (subtle
+    laryngeal prominence — stronger in adult males), cricoid ring, trachea,
+    distinct suprasternal (jugular) notch hollow between clavicular heads.
+  - Lateral/posterior landmarks: gentle concave curve under ear sloping into
+    trapezius ridge (`~30-40 deg` slope male, slightly softer/longer female),
+    prominent C7 spinous process at base of neck posteriorly, two parallel
+    nuchal muscle bands flanking midline furrow.
+  - Dynamic rotation coupling: turning head right tenses LEFT SCM cord and
+    compresses right submandibular skin fold.
+  - Never allow sharp hard-edge ring seam between head and neck meshes or
+    clothing collar cutting through floating skin.
+
+--------------------------------------------------------------------------------
+7. COMPLETE EYE ENGINEERING SPECIFICATION (OPTICS, LIDS, LACRIMAL & GAZE)
+--------------------------------------------------------------------------------
+7.1 Dual-Mesh Optical Eyeball Architecture
+  - Adult eyeball diameter: `24.0 mm` (radius `12.0 mm`; range `23.5-24.5 mm`).
+  - NEVER model a single flat sphere with a painted iris decal! Build 4 distinct
+    nested/adjacent anatomical sub-meshes per eye:
+    1. **Outer Cornea / Sclera Wet Shell** (`Cornea_Outer_L/R`):
+       - Spherical base (`r = 12.05 mm`) blending into a steeper anterior
+         refractive corneal dome (`r_curvature = 7.8 mm`, base diameter `11.5 mm`,
+         protrusion `~2.6 mm` anterior to scleral-limbal plane).
+       - Material: transparent glass/wet meniscus film — Cycles Principled BSDF:
+         `Base Color (1, 1, 1)`, `Transmission Weight 1.0`, `IOR 1.376`
+         (human cornea refractive index), `Roughness 0.008 - 0.015`,
+         `Coat Weight 1.0`, `Coat Roughness 0.005`, `Specular IOR Level 0.52`.
+       - Enable shadow-transparency bypass (`Light Path -> Is Shadow Ray` mixed
+         with `Transparent BSDF` so the iris inside is NOT thrown into black
+         refractive shadow in Cycles!).
+    2. **Inner Sclera Shell** (`Sclera_Inner_L/R`):
+       - Radius `12.0 mm` with smooth limbal depression / hole meeting the iris
+         margin at `~5.75 mm` from optical axis.
+       - Base color: warm ivory-cream (`sRGB #E8DFD6` young adult; slight
+         ochre/grey shift `#DDD1C2` elderly — NEVER pure `#FFFFFF`).
+       - Micro-detail: fine branching episcleral capillary veins painted/mapped
+         denser near medial and lateral canthi, fading gently toward limbus;
+         subtle bluish-grey scleral thinning tint for infants (`0-2y`).
+       - Subsurface: `RANDOM_WALK`, `Subsurface Weight 0.25`, `Scale 0.008`,
+         `Radius (1.0, 0.45, 0.30)`, `Roughness 0.18` (soft diffuse under wet coat).
+    3. **Concave Iris & Pupil Disc** (`Iris_Inner_L/R`):
+       - Positioned `2.6 - 3.2 mm` posterior to anterior corneal apex so oblique
+         side angles exhibit authentic parallax depth and corneal magnification!
+       - Concave inward dish profile curving slightly toward central pupil plane
+         (real iris dips inward slightly rather than bulging outward!).
+       - Radial fibrous anatomy baked/procedural (2048px tile minimum per eye):
+         - Outer **limbal ring**: soft darkened band (`1.0-1.4 mm` wide) giving
+           youthful contrast (slightly blurred/arcus senilis halo in 70y+).
+         - **Ciliary zone**: radial stromal fiber ridges, tiny crypts, subtle
+           concentric contraction furrows for realistic relief bump (`0.08`).
+         - **Collarette**: ragged scalloped circular transition ~1/3 outward
+           from pupil margin separating ciliary and pupillary zones.
+         - **South Asian iris pigmentation**: rich deep espresso `#261810` to
+           warm dark amber-brown `#4B2F1D` with subtle golden-hazel radial
+           highlights revealed strictly under direct golden-hour/sun rays.
+       - **Pupil aperture**: recessed pure-absorptive cavity (`Base Color #020202`,
+         `Roughness 0.9`, `Specular 0.0`) inside iris center; NO painted dot.
+       - **Pupil dilation shape key** (`pupil_dilate` `-1.0..+1.0`):
+         - Bright daylight: `2.0 - 2.8 mm` diameter
+         - Neutral indoor / exterior overcast: `3.5 - 4.5 mm`
+         - Warm evening / dim interior / emotional cue: `5.5 - 7.0 mm`
+    4. **Tear Meniscus, Lacrimal Caruncle & Plica Semilunaris**:
+       - **Tear line meniscus** (`TearLine_L/R`): razor-thin concave water
+         ribbon (`0.6 - 1.0 mm` tall) running snugly along lower eyelid margin
+         bridging lid tarsal shelf to wet cornea (`IOR 1.336`, `Roughness 0.004`,
+         `Transmission 1.0`, shadow-transparent). Produces the signature moist
+         sparkle strip across lower eye rim in close-ups!
+       - **Lacrimal caruncle**: small nodular pink-reddish tissue mound tucked
+         in medial canthus (`#B96B64`, `Roughness 0.14`, high SSS).
+       - **Plica semilunaris**: thin vertical crescent fold laterally adjacent
+         to caruncle (`#C9827A`, wet specular `0.12`).
+       - **Punctum**: microscopic dark tear-drainage pinpoint on medial lower
+         lid crest (visible only in extreme macro < 0.35m).
+
+7.2 Eyelid Thickness, Lash Shelf & Eye-Lid Coupling
+  - Upper & lower lids MUST have real geometric thickness (`1.8 - 2.5 mm`
+    tarsal margin flat plane facing the eyeball + rounded outer skin bevel).
+  - Paint/assign moist inner conjunctiva transition strip (`Roughness 0.10`,
+    warmer pink-coral albedo) along the posterior lid edge contacting cornea.
+  - Contact gap tolerance: `0.15 - 0.35 mm` off corneal surface — NEVER clip
+    eyeball through closed lids and NEVER leave dark black floating cavity gap!
+  - Lateral canthus sits slightly higher (`+1.5 to +3.0 deg` positive tilt)
+    than medial canthus in youth; softens toward neutral/downward in old age.
+  - **Corneal Bulge / Gaze-Follow Coupling**:
+    - As eye rotates left/right/up/down, the `2.6 mm` corneal dome gently
+      pushes the overlying upper/lower lid mesh outward via driver-linked
+      corrective shape keys (`lid_bulge_U/D/L/R`).
+    - Upper lid tracks upward/downward gaze by `30 - 40%` of eye pitch;
+      lower lid follows upward/downward gaze by `15 - 22%`.
+  - Default resting upper lid covers top `1.5 - 2.5 mm` of iris limbal ring
+    (avoids panicked "wide-eyed stare"); lower lid kisses bottom iris border.
+
+7.3 Gaze Tracking, Micro-Saccades, Vergence & Catchlight QA
+  - **Vergence**: left and right optical axes converge precisely at focus target
+    distance `D_focus` (avoid cross-eyed near targets or wall-eyed divergence).
+    Angle per eye: `alpha = atan((IPD / 2) / D_focus)`, default `IPD = 63 mm`.
+  - **Micro-saccades**: tiny rapid involuntary gaze flicks (`0.5 - 2.2 deg`,
+    1-2 frame jump, held `0.35 - 1.4 s`) seeded deterministically — even while
+    "staring at camera", eyes stay subtly alive and never lock dead center.
+  - **Saccade-blink link**: gaze shifts exceeding `25 deg` automatically trigger
+    a natural leading blink during the turn midpoint.
+  - **Catchlight verification**: every beauty close-up MUST exhibit one clear,
+    undistorted primary key-light reflection across the glossy cornea dome
+    (plus subtle secondary soft sky reflection) offset symmetrically on both
+    eyes relative to camera angle. Double/mangled flat catchlights indicate
+    corneal normal corruption or duplicate clearcoat stacking.
+
+--------------------------------------------------------------------------------
+8. NOSE, MOUTH, LIPS, ORAL CAVITY & MULTI-REGION SKIN SHADING
+--------------------------------------------------------------------------------
+8.1 Nose Anatomical Blueprint (10 Required Landmarks)
+  - Never sculpt a triangular prism glued onto the face. Define:
+    1. **Nasion**: concave bridge dip between glabella and nasal bones.
+    2. **Rhinion**: subtle bony-to-cartilaginous junction ridge (~1/3 down).
+    3. **Dorsum**: slightly convex/straight bridge with dorsal plane facets.
+    4. **Supratip break**: delicate soft depression immediately above tip.
+    5. **Tip-defining points**: dual subtle dome facets of lower lateral cartilages.
+    6. **Columella**: central fleshy divider descending slightly below alar rim.
+    7. **Alar wings (alae)**: curved rounded lateral nostril walls with crisp
+       alar-facial groove separating wing from cheek/nasolabial plane.
+    8. **Alar rim thickness**: realistic `2.0 - 3.2 mm` wall bevel (no paper edge).
+    9. **Nostril sill**: soft horizontal shelf separating floor from upper lip.
+    10. **Internal vestibule cavity**: deep occluded pocket (`Roughness 0.55`,
+        gradually darkening to near-black interior; warm red SSS glow only along
+        thin outer alar wing edge under strong backlight!).
+  - South Asian nasal morphology variety: support straight, mildly aquiline,
+    and soft-rounded bridge/tip variants across Arjun, Mother, Father, and NPCs.
+
+8.2 Mouth, Lips & Perioral Architecture
+  - Lips wrap AROUND the curved dental cylinder (`maxillary arch`!) — NEVER
+    flat front-facing slabs. Profile shows upper lip overhanging lower slightly.
+  - Required landmarks: **philtrum columns** (two soft vertical ridges flanking
+    central philtral dimple), **white roll** (crisp faint pale ridge bordering
+    vermilion), **Cupid's bow** double peak, central **tubercle** fullness,
+    **vermilion body** with fine vertical crease texture (`bump 0.08 - 0.14`,
+    less porous than cheek skin), **oral commissures** (deep tucked corners
+    anchored into modiolus muscular node), **labiomental crease** below lower lip.
+  - Dual-zone lip shading:
+    - Outer dry vermilion: `Roughness 0.34 - 0.48`, subtle fine vertical cracks,
+      lower redness saturation in darker Fitzpatrick tones (warm plum-brown
+      upper lip naturally slightly darker than lower lip in Indian skin!).
+    - Inner wet mucosa (visible slightly during open mouth/speech):
+      `Roughness 0.08 - 0.14`, `Coat Weight 0.7`, higher vascular pink-red SSS.
+
+8.3 Full Oral Cavity (Teeth, Gums, Tongue & Inner Buccal Vault)
+  - Strictly required whenever character speaks, smiles slightly, or breathes
+    through parted lips. Zero flat white "denture card" geometry!
+  - **Dental arches (maxillary & mandibular)**:
+    - Individually shaped crowns matching real anatomy: central incisors,
+      narrower lateral incisors, slightly pointed canines, premolars, molars.
+    - Subtle natural irregularity (tiny `0.1 - 0.4 mm` twist/height offset,
+      slight interdental embrasure V-gaps and contact darkening — zero clones).
+    - Shading: enamel translucency gradient (translucent bluish-grey incisal
+      edge shifting to warm ivory-cream cervical neck; `IOR 1.54`, `Roughness
+      0.10 - 0.16`, `Subsurface Weight 0.35`, `Scale 0.004`, `Coat 0.8` saliva).
+      Elderly teeth (`Arjun 76y`): slightly warmer ivory `#CFC1A3`, subtle edge
+      attrition wear and natural micro-staining near gingival crevice.
+  - **Gingiva (gums)**: scalloped interdental papillae wrapping tooth necks
+    with zero gap; moist stippled coral-pink/melanin-mottled mucosa (subtle
+    natural brownish melanin stippling on Indian/darker-skin characters!);
+    `Roughness 0.12 - 0.20`, `Coat Weight 0.65`, `Subsurface Weight 0.65`.
+  - **Tongue**: muscular curved blade resting inside mandibular arch with
+    central dorsal sulcus, textured filiform papillae micro-bump (`0.12`),
+    moist saliva sheen (`Roughness 0.16`, `Coat 0.6`), underside lingual
+    frenulum, rigged with 3-4 chain bones (`tongue_01..04`) for Hindi/English
+    retroflex & dental speech articulation!
+  - **Inner buccal cheeks & soft palate**: sealed dark enclosing mouth bag so
+    side angles never show empty sky or light leaking out behind teeth.
+
+8.4 Multi-Region Skin Texture Channel Stack (UDIM-Ready, 4K Per Tile Minimum)
+  Required texture maps for Blender Cycles hero human:
+  1. `albedo` (sRGB color, neutral diffuse de-lit — zero baked shadows/AO/gloss!)
+  2. `melanin_hemoglobin` breakup mask (optional control channel for fine mottling)
+  3. `specular_oil` mask (drives `Specular IOR Level` + `Coat Weight` T-zone shine)
+  4. `roughness` (linear 16-bit, spatially calibrated per facial zone below)
+  5. `sss_weight` & `thickness` (linear: boosts ears, nostrils, eyelids, lips)
+  6. `cavity_ao` (linear subtle micro-crevice occlusion darkening pores/folds)
+  7. `normal_macro` + `normal_micro` (blended tangent-space OpenGL normals)
+  8. `displacement` (32-bit float OpenEXR from Multires sculpting)
+  9. `wrinkle_compression` / `tension` (animated blend mask driving dynamic
+     forehead, glabella, crow's-feet, and nasolabial crease depth in FACS poses)
+  10. `vellus_density` (peach-fuzz sheen distribution mask for cheeks/jaw/ears)
+
+8.5 12-Zone Facial Skin Shading Calibration Table (Cycles Principled BSDF)
+  | Facial Zone          | Roughness | Spec IOR Lvl | Coat (Oil) | SSS Wt | SSS Scale | Pore Scale | Vellus Sheen | Tint Notes              |
+  |----------------------|-----------|--------------|------------|--------|-----------|------------|--------------|-------------------------|
+  | Forehead (T-zone)    | 0.28-0.36 | 0.56         | 0.18       | 0.40   | 0.014     | Medium     | Low (0.10)   | Slight golden/olive     |
+  | Glabella / Brow      | 0.30-0.38 | 0.54         | 0.16       | 0.42   | 0.014     | Fine-Med   | Low (0.12)   | Mild warm crease        |
+  | Temples              | 0.42-0.50 | 0.46         | 0.06       | 0.42   | 0.013     | Fine       | Med (0.25)   | Subtle vein/cool tint   |
+  | Upper/Lower Eyelids  | 0.30-0.40 | 0.52         | 0.14       | 0.52   | 0.010     | Very Fine  | Minimal      | Slightly darker taupe   |
+  | Under-Eye Tear Trough| 0.36-0.46 | 0.48         | 0.08       | 0.48   | 0.011     | Very Fine  | Low (0.08)   | Subtle cool-brown depth |
+  | Cheeks / Malar       | 0.46-0.56 | 0.45         | 0.05       | 0.46   | 0.016     | Med-Broad  | High (0.42)  | Warm capillary blush    |
+  | Nose Bridge & Tip    | 0.24-0.33 | 0.60         | 0.24       | 0.50   | 0.016     | Deep Pores | Low (0.05)   | Oily sheen + red tip    |
+  | Nose Alae (Wings)    | 0.26-0.36 | 0.58         | 0.20       | 0.62   | 0.018     | Deep Pores | Minimal      | Strong backlight glow   |
+  | Philtrum / Upper Lip | 0.34-0.44 | 0.50         | 0.10       | 0.44   | 0.013     | Fine       | Low-Med      | Subtle shadow/stubble   |
+  | Vermilion Lips (Dry) | 0.32-0.46 | 0.52         | 0.12       | 0.58   | 0.010     | Linear crk | Zero         | Plum-rose / brown edge  |
+  | Chin / Jawline       | 0.38-0.50 | 0.48         | 0.08       | 0.40   | 0.015     | Medium     | Med (0.30)   | Slight pore + stubble   |
+  | Ears / Neck / Clav.  | 0.44-0.56 | 0.46         | 0.05       | 0.65E* | 0.019E*   | Very Fine  | Med (0.32)   | Ears backlit red glow   |
+  - `*E` denotes ear cartilage thickness mask boost; neck/clavicle matches body
+    `SSS Weight 0.42`, `SSS Scale 0.015`.
+  - **Random Walk SSS Radius**: `(1.0, 0.35, 0.20)` baseline; shift gently warmer
+    for deeper Fitzpatrick V-VI tones `(1.0, 0.28, 0.16)` while keeping diffuse
+    SSS intensity physically restrained so skin never looks waxy or neon-red!
+  - **Indian / South Asian Melanin & Regional Variation**:
+    - Knuckles, elbows, knees, posterior neck, and lip perimeter exhibit subtle
+      natural hyperpigmentation (`-8% to -18%` value, warmer umber-olive shift).
+    - Palms of hands and plantar soles exhibit lighter desaturated warm pink-tan
+      (`+18% to +28%` value) with crisper flexion crease maps.
+    - Mid-life & elderly progression (`43y -> 76y`): add subtle sun-exposed
+      cheek/forehead solar lentigines, reduced dermal oiliness (`+0.08` global
+      roughness), deeper fine micro-wrinkle cross-hatching, and subtle cool
+      vein translucency at temples and dorsal hands.
+
+--------------------------------------------------------------------------------
+9. REFERENCE-PHOTO LIKENESS ANALYSIS & MULTI-ANGLE OVERLAY VALIDATION
+--------------------------------------------------------------------------------
+9.1 PUBLIC-REPOSITORY PRIVACY HARD GATE (ZERO EXCEPTIONS)
+  - NEVER commit real person photographs, selfie datasets, 3D face scans,
+    biometric landmark JSONs, or personal likeness textures into this PUBLIC
+    repository (`Ved-mangukiya/video`), git history, PR comments, or docs!
+  - When a user requests an exact likeness match on their private workstation:
+    - Store all real-person reference images STRICTLY inside an external folder
+      or git-ignored local directory (`LOCAL_PRIVATE_REFS/` — confirm present in
+      `.gitignore` BEFORE copying files!).
+    - Keep tracked repository artifacts strictly generic/synthetic (e.g., Arjun
+      original fictional protagonist or documented CC0 synthetic references).
+    - Confirm explicit consent for any real-person likeness requested locally.
+
+9.2 Reference Pack Intake Specification (Local Workstation Only)
+  - Minimum acceptable set for exact likeness matching:
+    1. **Front (0 deg)** — neutral relaxed expression, closed mouth, level chin.
+    2. **Left & Right 3/4 (40-45 deg)** — shows zygoma/brow/nasal projection.
+    3. **Left & Right Profile (90 deg)** — locks dorsum, chin, lip, jaw, ear.
+    4. **Camera metadata note**: focal length (`50mm`/`85mm`/`105mm` preferred —
+       wide `< 35mm` smartphone selfies distort nose width by `+15-25%`!),
+       distance to subject, approximate lighting direction.
+    5. **Optional**: slight smile (reveals teeth/dimples/nasolabial pattern),
+       looking up/down (reveals nostril sill, orbital depth, jawline underbelly).
+  - Do NOT treat harshly lit flash/selfie photos as ground-truth albedo color;
+    extract structural ratios from geometry lines, calibrate skin tone from
+    mid-tone non-specular cheek regions under neutral light reference.
+
+9.3 Quantitative Landmark Ratio Matrix (Measure Before Finalizing Sculpt)
+  Measure ratios relative to `bizygomatic_width (W_biz)` and `facial_height
+  (H_tr_me = trichion to menton)` directly in front & profile orthos/matched cams:
+  - Intercanthal ratio: `intercanthal_dist / W_biz` (typ. `0.21 - 0.25`)
+  - Outer-canthal span: `biocular_width / W_biz` (typ. `0.64 - 0.72`)
+  - Palpebral fissure ratio: `eye_height / eye_width` (typ. `0.28 - 0.36`)
+  - Bigonial taper: `bigonial_jaw_width / W_biz` (typ. `0.72 - 0.84`)
+  - Nasal index: `alar_width / nasion_to_subnasale` (typ. `0.62 - 0.85`)
+  - Lip-to-mouth ratio: `mouth_width / interpupillary_dist` (typ. `0.75 - 0.86`)
+  - Lower-face ratio: `subnasale_to_menton / glabella_to_menton` (`0.46 - 0.54`)
+  - Profile nasofacial angle (`nasion-tip` vs vertical face plane): `30 - 40 deg`
+  - Profile nasolabial angle (`columella` vs `upper lip`): `90 - 110 deg`
+  - Profile mentolabial depth & chin projection relative to lower lip vertical.
+  - Deviation tolerance for likeness pass: `<= 2.0%` on primary facial ratios,
+    `<= 2.5 deg` on profile angles, `<= 1.5 mm` relative contour error.
+
+9.4 Multi-Angle Perspective-Matched Overlay Validation Protocol
+  1. Create a locked reference camera in Blender matching photo focal length
+     (`sensor_width = 36mm`), subject-to-lens distance, yaw/pitch/roll, and
+     horizon height (never validate a `28mm` photo against an `85mm` camera!).
+  2. Render neutral clay shaded view (or crisp matcap highlighting ridges) with
+     reference image overlaid as camera background at **50% opacity**.
+  3. Capture 3 diagnostic passes per angle (`front`, `3/4 L/R`, `profile L/R`):
+     - **Pass A**: 50% alpha blend overlay (checks feature centers & planes).
+     - **Pass B**: Side-by-side flipboard / split-wipe at eye/nose/lip midline.
+     - **Pass C**: Edge/silhouette contour overlay (checks outer jaw/cheek/brow
+       profile and computes Silhouette IoU target `>= 0.94` for exact match).
+  4. Re-check under neutral key + rim lighting AFTER shaders/hair are applied
+     because dark hair/brows and SSS visually alter perceived face width.
+
+9.5 Unseen-Angle Interpolation Rules (Occipital, Crown, Posterior Ear, Jaw Under)
+  - When photo pack lacks rear/top/under-chin shots:
+    - Derive cranial vault depth using population cephalic index norms (`0.75 -
+      0.83` width/length) anchored smoothly to visible forehead & mastoid line.
+    - Anchor posterior jaw ramus height straight down from ear tragus line.
+    - Align auriculocephalic protrusion (`20-30 deg`) consistently with frontal
+      ear silhouette width.
+    - Explicitly log interpolated angles as `ESTIMATED (no reference photo)` in
+      the character validation sheet so stakeholders can review honestly.
+
+--------------------------------------------------------------------------------
+10. COMPLETE BODY ANATOMY & MUSCLE LANDMARK CHECKLIST
+--------------------------------------------------------------------------------
+10.1 Axial Skeleton, Torso & Back Landmarks
+  - **Clavicles**: distinct S-curve (medial convex forward, lateral concave
+    forward) running from sternal notch out to acromion shoulder point;
+    create visible bony highlight even on average-build characters.
+  - **Sternum & Rib Cage**: manubrium angle (Angle of Louis), central sternal
+    plane, thoracic arch curving downward at 10th rib flare, subtle serratus
+    anterior fingerings laterally beneath pectorals on lean figures.
+  - **Abdomen & Obliques**: gentle convex curve of rectus abdominis (never
+    washboard blocks on ordinary civilians!), soft iliac flank pad (external
+    oblique transition above iliac crest), natural umbilical recess position.
+  - **Pelvis**: Anterior Superior Iliac Spine (ASIS), sweeping iliac crest rim,
+    greater trochanter lateral hip bony prominence, Posterior Superior Iliac
+    Spines (sacral dimples of Venus/back lower pelvis).
+  - **Spine & Back**: true sagittal S-curve (cervical lordosis -> thoracic
+    kyphosis -> lumbar lordosis -> sacral curve); central vertical furrow
+    between erector spinae columns; spinous process tips subtle under skin
+    along lower thoracic/lumbar curve and prominent C7 at base of neck.
+  - **Scapulae**: triangular wing outline, scapular spine ridge, medial border
+    sliding over ribcage as shoulders protract/retract/elevate, inferior angle.
+
+10.2 Upper Limbs (Shoulder, Arm, Forearm)
+  - **Deltoid**: 3 distinct visual heads (anterior, lateral acromial, posterior)
+    interlocking between pectoralis major insertion and triceps/biceps groove.
+  - **Upper Arm**: NOT a cylinder! Wider front-to-back near biceps/triceps
+    belly, distinctly narrower side-to-side near deltoid insertion; medial
+    bicipital groove; bony medial/lateral humeral epicondyles flanking elbow.
+  - **Elbow & Antecubital Fossa**: olecranon process sharp posteriorly when
+    bent `90 deg`; diagonal brachioradialis ridge sweeping forward over outer
+    antecubital hollow when flexed.
+  - **Forearm**: flat-sided muscular taper — widest proximally (pronator teres,
+    brachioradialis, extensor wad), flattening cleanly into tendonous wrist
+    defined by sharp dorsal **ulnar styloid bump** (pinky side) and broader
+    **radial styloid** (thumb side).
+
+10.3 Hands & Fingernails (Extreme Close-Up Hero Standard)
+  - **Palm proportions**: palm height ~= middle finger length; palm width
+    slightly wider distally across MCP knuckles than at wrist crease.
+  - **Pads & Creases**: fleshy **thenar eminence** (thumb ball), narrower
+    **hypothenar eminence** (pinky edge), concave palmar cup, heart/head/life
+    flexion creases matching finger bend axes, dorsal extensor tendon lines
+    appearing when fingers extend.
+  - **Knuckle Arc**: MCP knuckles form a curved convex arch peaking at middle
+    finger (NEVER a straight horizontal bar!).
+  - **Thumb**: saddle-joint CMC base angled forward `35-45 deg` allowing true
+    opposition touching index/middle/ring/pinky pads.
+  - **Individual Fingers**: tapering asymmetric phalanges (distal pad slightly
+    rounded downward, subtle narrowing at joints vs bony knuckle widths),
+    realistic webbing sloping lower on palmar side than dorsal side, 3 crisp
+    dorsal crease folds per PIP/DIP knuckle.
+  - **Fingernails**: separately beveled nail plates embedded into lateral/
+    proximal nail folds with:
+    - Thin translucent free white-ivory edge extending `0.5 - 1.5 mm`
+    - Pale crescent **lunula** near proximal cuticle fold (strongest on thumb)
+    - Smooth thin **eponychium / cuticle** rim (no boxy step!)
+    - Subtle warm pink translucent nail bed (`Roughness 0.14 - 0.22`,
+      `Coat Weight 0.75`, slight longitudinal ridging bump `0.03`).
+
+10.4 Lower Limbs (Thigh, Knee, Calf, Ankle)
+  - **Thigh**: forward-curving femoral shaft angle (slight inward valgus tilt
+    from hip to knee). Quadriceps asymmetry: **vastus medialis** hangs lower
+    as a teardrop bulge immediately above inner knee; **vastus lateralis**
+    peaks higher on outer thigh. Sartorius diagonal sweep. Posterior hamstring
+    bellies frame crisp diamond **popliteal fossa** hollow behind knee.
+  - **Knee**: triangular-shield **patella**, straight vertical patellar tendon
+    to tibial tuberosity, subtle infrapatellar fat pads flanking tendon, bony
+    medial/lateral femoral condyles.
+  - **Lower Leg**: sharp anterior **tibial crest** (shin bone slightly curved
+    laterally) with minimal soft tissue; posterior **gastrocnemius** dual
+    bellies (medial belly hangs LOWER and fuller than lateral belly!); wide
+    soleus below tapering sharply into taut cord-like **Achilles tendon**.
+  - **Ankle Malleoli**: CRITICAL asymmetry — **medial (inner) malleolus sits
+    HIGHER and slightly anterior**; **lateral (outer) malleolus sits LOWER and
+    slightly posterior**. Never mirror ankles symmetrically!
+
+10.5 Feet & Toenails (Ground-Contact & Chappal Standard)
+  - **Foot tripod**: calcaneus heel pad (slightly flattened under body weight!),
+    1st metatarsal head (big-toe ball), and 5th metatarsal head carry load.
+  - **Medial longitudinal arch** rises cleanly off floor; **lateral border**
+    runs nearly flush with ground line.
+  - **Dorsum**: gentle arch taper carrying subtle extensor tendons to toes.
+  - **5 Individual Toes**: natural Egyptian/Greek cascade (never rectangular
+    blocks!), slight toe curl gripping floor, distinct web gaps, curved realistic
+    toenails with cuticles and free edges (visible whenever wearing chappals,
+    kolhapuris, sandals, or barefoot indoors!).
+  - **Plantar & Heel Detail**: slightly thickened warm-tan calloused skin on
+    heel rim and forefoot ball (`Roughness 0.62 - 0.75`, micro-cracked bump).
+
+10.6 Posture, Center of Mass & Weight Distribution
+  - **Neutral Standing Plumb Line** (side view): external auditory meatus (ear)
+    -> acromion (shoulder) -> greater trochanter (hip) -> slightly anterior to
+    knee center -> immediately anterior to lateral malleolus (ankle).
+  - **Contrapposto Balance** (relaxed human standing — NEVER stiff A-pose!):
+    - Load-bearing leg straightens slightly, angled inward beneath sternum
+      center-of-mass (`x ~ 0.0` over support foot).
+    - Pelvis drops `3-5 deg` toward relaxed bent free leg.
+    - Ribcage/shoulders counter-tilt `3-5 deg` in opposite direction.
+    - Spine forms subtle graceful S-curve laterally as well as sagittally.
+  - **Age-Specific Center-of-Gravity Shifts**:
+    - Toddler/infant: mild anterior pelvic tilt, protruding belly, wider base.
+    - Young/mature adult: balanced plumb line, crisp relaxed shoulder width.
+    - Elderly (`Arjun 76y`): mild thoracic kyphosis pushing head slightly forward
+      (`+4..8 cm` anterior to ankle plumb line), softened knees (`4-8 deg`
+      flex), widened stance or cane triad expanding support polygon.
+
+--------------------------------------------------------------------------------
+11. QUAD-DOMINANT TOPOLOGY, MULTIRESOLUTION, EDGE LOOPS & BAKING RULES
+--------------------------------------------------------------------------------
+11.1 Subdivision Hierarchy & Polygon Budgets (Hero Cycles vs Real-Time GLB)
+  - Maintain a CLEAN all-quad Level 0 production cage (`< 2%` triangles ONLY
+    at occluded inner ear/mouth/scalp terminations; ZERO n-gons anywhere on
+    deforming skin!).
+  - **Multiresolution Sculpt Levels (Blender `Multires` Modifier)**:
+    - Level 0 (`~16k - 24k quads` full body incl. hands/feet/ears): animatable
+      base cage, UV-unwrapped, skinned, shape-keyed.
+    - Level 1-2 (`~100k - 380k quads`): skeletal landmarks, clavicles, jaw
+      angle, eyelids, ear helices, knuckles, patella, ankle malleoli.
+    - Level 3-4 (`~1.5M - 6M quads`): fat pad transitions, nasolabial folds,
+      tendon striations, eyelid creases, fingernail beds, palmar pads.
+    - Level 5-6 (`~24M quads` max, or separate head tile `Multires` `~16M`):
+      tertiary micro-pores, fine crow's-feet, lip vertical fissures, knuckle
+      wrinkles, skin cross-hatching baked cleanly to 32-bit EXR displacement.
+  - **Derived Real-Time / Three.js GLB Budgets (Only When Needed)**:
+    - Hero close-up LOD0: `25k - 45k tris` body + `10k - 25k tris` hair cards
+    - Midground NPC LOD1: `10k - 18k tris` body + `4k - 8k tris` hair cards
+    - Crowd background LOD2: `3k - 6k tris` body + simple hair shell.
+
+11.2 Mandatory Facial Edge-Loop Topology Blueprint
+  Deformation-ready loops MUST follow underlying facial musculature (NOT uniform
+  projected grids or ZRemesher spirals!):
+  1. **Orbicularis Oculi Loop (Eyes)**: minimum `4 - 6` concentric closed quad
+     rings encircling both upper and lower eyelids; extend outer ring into
+     lateral crow's-feet flow. Match upper-to-lower vertex count 1:1 on the
+     lid margin so blinks close zipper-clean with zero skew!
+  2. **Orbicularis Oris Loop (Mouth)**: minimum `5 - 7` concentric closed quad
+     rings hugging lip vermilion, inner mucosa edge, and philtrum base;
+     vertically matched upper/lower lip column count for crisp lip seal (`P/B/M`).
+  3. **Nasolabial / Muzzle Kite Loop**: continuous sweeping quad loop wrapping
+     FROM glabella/nasal bridge -> down side of nose -> AROUND alar wing ->
+     sweeping diagonally OUTSIDE nasolabial fold -> circling underneath chin.
+     Prevents flat diagonal pinching during smiles, sneers, and speech!
+  4. **Nasal Bridge & Alar Loop**: crisp loops circling nostril openings
+     connecting cleanly into cheek/upper-lip flow (supports flare shape key).
+  5. **Zygomatic-to-Mandible (Jaw) Loop**: clean continuous band following
+     jawline from gonial angle beneath chin separating face mask from neck.
+  6. **Forehead & Brow Fan**: horizontal brow-furrow quads supporting frontalis
+     raise + vertical inter-brow quads for corrugator frown compression.
+  7. **Ear Spiral Flow**: concentric loops tracing helix rim -> scapha ->
+     antihelix -> concha bowl entering auditory canal.
+  8. **Pole Placement Rule**: NEVER leave 5-pole or 3-pole valence stars directly
+     inside blinking crease, lip corner roll, nasolabial trough, or eyeball rim;
+     park stars safely on rigid bony zones (lateral forehead, cheek prominence,
+     mid-temple, posterior scalp).
+
+11.3 Joint & Body Deformation Topology Rules
+  - Every primary hinge joint (`elbow`, `knee`, `finger PIP/DIP`, `toe`, `wrist`,
+    `ankle`) requires **3-to-5 closely spaced quad loops** centered on the pivot:
+    - Classic `3-loop` minimum for minor phalanges; `5-loop` preferred for
+      elbows and knees to retain volume on acute `120 - 140 deg` bends.
+    - **Diamond/kite expansion strip** (optional production upgrade on elbow
+      olecranon & knee patella): outer side carries extra radial loop slack so
+      full bend preserves crisp bony silhouette instead of flattening into tube.
+  - **Shoulder / Deltoid Loop**: ring sweeps OVER acromion curving into
+    pectoral-axilla (armpit) seam — separates ribcage expansion from arm raise
+    so raising arm `150 deg` never pulls chest cavity straight upward.
+  - **Hip / Glute / Crotch Loop**: figure-eight inguinal crease loop wraps
+    diagonally from ASIS down into inner thigh/perineum crease; separates thigh
+    flexion cleanly from abdomen compression during seated `90 deg` poses.
+  - **Forearm & Shin Twist Loops**: evenly spaced cylindrical quads between
+    elbow-wrist (and knee-ankle) supporting linear `0.0 -> 1.0` twist weighting
+    without "candy-wrapper" collapse!
+  - **Check Normals & Manifold Integrity**: zero non-manifold edges, zero
+    internal stray faces, zero flipped face normals (`Shift+N` verify outside),
+    zero zero-area degenerate quads, symmetry tolerance `< 0.05 mm` BEFORE
+    applying deliberate asymmetry pass.
+
+11.4 UDIM Layout & Texel Density Specification
+  Consistent UV texel density ensures macro pores and fabric weaves match scale
+  across the entire hero character (target `~10 - 16 px/mm` on face hero tile):
+  - **UDIM 1001**: Head, face, ears, front/side/back neck (maximize face area —
+    keep face/lips/eyelids distortion-free `< 3%` area stretch!)
+  - **UDIM 1002**: Upper & lower torso, clavicles, shoulders, pelvis
+  - **UDIM 1003**: Left & right arms, forearms, hands, dorsal/palmar skin
+  - **UDIM 1004**: Left & right thighs, knees, shins, calves, feet, toes
+  - **UDIM 1005**: Nails (hand + toe), oral cavity (teeth, gums, tongue),
+    inner eye sclera/caruncle/cornea UVs (separate non-overlapping islands)
+  - **Seam Hiding Rules**:
+    - Place head seam strictly along mid-occiput under hairline + behind ear.
+    - Place torso seams along lateral rib flanks under armpits + shoulder tops.
+    - Place arm seams along inferior ulnar edge; leg seams along medial inseam.
+    - Margin padding between UV islands: minimum `12 px` @ 4K (`24 px` @ 8K)
+      to prevent mipmap bleeding in Cycles and WebGL.
+    - Validate every UV tile with angled high-contrast checkerboard shader
+      showing crisp square tiles and zero diagonal shearing or overlapping islands.
+
+11.5 Normal, Displacement & Curvature Baking Protocol
+  - **Displacement Maps**: bake from highest `Multires` level down to Level 0
+    (or Level 1 subdivided) as **32-bit float OpenEXR** (`Non-Color` color
+    space, Midlevel `0.0` scalar or `0.5` if 16-bit signed shift needed).
+    Verify zero clipping in histogram; test render against raw high-poly clay
+    to confirm silhouette & pore match within `0.1 mm`.
+  - **Tangent-Space Normal Maps**:
+    - Blender/OpenGL/Three.js convention: **`+Y` up** (DirectX requires `-Y`
+      flip ONLY if targeting Unreal/Windows DX engines).
+    - Bake **16-bit PNG/EXR**, `Non-Color`, with UV dilation/margin `16 - 32 px`.
+    - For low-to-high-poly cage bakes, use **explicit inflated cage mesh**
+      (`0.5 - 2.0 mm` offset) rather than naive ray distance so fingers/toes/
+      eyelids/lips never pick up rays from opposing adjacent surfaces!
+  - **Macro / Meso / Micro Layering**: never crush sculpted primary anatomy and
+    tiny skin pores into a single uneditable normal map! Separate:
+    - Macro: large folds, clavicles, knuckles (baked displacement + normal)
+    - Meso: nasolabial/forehead/crow's-feet creases (tension-driven blend masks)
+    - Micro: dermal pores, lip cracks, grain lines (tiled/blended normal overlay)
+  - **Vector Displacement / Curvature / Cavity AO**: bake curvature (convex/
+    concave) to drive natural dry highlights on nose/brow/knuckles and cavity
+    micro-AO to seat pores and ear crevices without muddying global GI.
+
+--------------------------------------------------------------------------------
+12. STRAND-BASED HAIR, BEARD, EYEBROWS, EYELASHES, BODY HAIR & ANIMAL FUR
+--------------------------------------------------------------------------------
+12.1 Blender Curves Hair Groom Architecture (Track B Hero Standard)
+  - Use **Blender 4.x Geometry Nodes Curves Hair** (modern replacement for
+    legacy Particle Hair) grouped into modular groom collections:
+    - `Hair_Scalp_Primary`: macro parting mass, crown flow, bangs/fringe, nape
+    - `Hair_Scalp_Flyaways`: sparse stray wispy hairs catching golden-hour rim
+    - `Hair_Scalp_BabyHairs`: ultra-fine short tapered hairs around temples,
+      forehead hairline, and nape softening scalp transition
+    - `Hair_Brows_L/R`, `Hair_Lashes_Upper/Lower_L/R`
+    - `Hair_Beard_Cheeks`, `Hair_Mustache`, `Hair_Jawline`, `Hair_Neck_Stubble`
+    - `Hair_Body_Arms/Hands/Chest` (subtle age/gender-authentic density)
+  - **Scalp Density & Growth Map (4K linear)**:
+    - NEVER emit uniform hair density right up to a razor-sharp painted line!
+    - Feather hairline over `6 - 12 mm` transition strip using noisy wispy
+      follicle distribution; respect temporal recession patterns in Arjun `43y`
+      and crown/frontotemporal thinning in Arjun `76y`!
+    - Paint **darkened scalp albedo/melanin occlusion tint** directly beneath
+      dense hair regions so skin parting lines never glow starkly white-pink.
+  - **Parting, Crown Whorl & Guide Interpolation**:
+    - Define `250 - 600` hand-combed hero guide curves anchored to true scalp
+      UVs (`Attach Curves to Surface` modifier).
+    - Interpolate `40k - 120k` child strands with smooth clump regions
+      (never uniform broom bristles!): mix large macro clumps (`scale 0.65`),
+      medium locks (`scale 0.40`), and loose breaking flyaways (`5 - 12%`).
+    - Establish authentic crown **whorl/cowlick** spiraling slightly off-center
+      so top/rear camera angles read organically.
+
+12.2 Principled Hair BSDF (Physically Accurate Melanin Parameters)
+  - Use Blender Cycles **`Principled Hair BSDF` (`Chiang` or `Huang` model)**
+    — NEVER diffuse/plastic Principled BSDF for hero strand hair!
+  - **South Asian / Indian Hair Progression Presets**:
+    | Preset / Age            | Melanin | Melanin Red | Tint / Var      | Rough | Radial R | Coat | IOR  | Cuticle |
+    |-------------------------|---------|-------------|-----------------|-------|----------|------|------|---------|
+    | Arjun Child/Youth (1-25)| 0.88    | 0.14        | Natural warm    | 0.28  | 0.34     | 0.15 | 1.55 | 2.5 deg |
+    | Mother / Nurse (Dark)   | 0.90    | 0.12        | Subtle oiled    | 0.24  | 0.30     | 0.25 | 1.55 | 2.2 deg |
+    | Arjun Family (43y)      | 0.82*   | 0.12        | 15% silver strs | 0.30  | 0.36     | 0.10 | 1.55 | 2.8 deg |
+    | Arjun Old Age (76y)     | 0.14*   | 0.04        | 80% white/grey  | 0.36  | 0.42     | 0.05 | 1.55 | 3.2 deg |
+    | Senior Salt-Pepper      | 0.48*   | 0.08        | Per-strand rand | 0.34  | 0.38     | 0.08 | 1.55 | 3.0 deg |
+    - `*` Drive greying with **per-strand random float** (`Curve Info -> Random`
+      thresholded smoothly by vertex density map concentrating white hairs first
+      at temples and beard chin!). Do NOT turn whole hair uniformly murky grey!
+  - **Root-to-Tip Taper & Shape**:
+    - Realistic adult scalp hair shaft diameter: `0.065 - 0.095 mm` (never
+      thick spaghetti noodles at `0.5 mm`!).
+    - Smooth exponential tip taper (`radius tip = 15-25% of root`; finer on
+      wisps/baby hairs/lashes!).
+    - Slightly darker root occlusion (`-20%` value first `10 mm`) to ground hair
+      cleanly into scalp shadow.
+
+12.3 Grooming Detail: Eyebrows, Eyelashes, Beard & Body Hair
+  - **Eyebrows** (`450 - 900` strands per brow):
+    - STRICT directional flow map: medial head stands upward/slightly nasal ->
+      body sweeps laterally upward -> arch bends outward/downward -> tail tapers
+      narrowly downward. Slightly coarser/bushier & occasional stray long
+      hairs on `Arjun 76y` and `Father`.
+  - **Eyelashes** (`90 - 150` upper, `50 - 80` lower per eye):
+    - Rooted precisely inside outer edge of tarsal lid shelf (never floating
+      in front of skin or stabbing backward into eyeball!).
+    - Upper lashes: longer centrally/laterally (`7 - 11 mm`), gracefully curled
+      upward, subtly clumped in tiny irregular triangles of 3-5 hairs.
+    - Lower lashes: shorter (`4 - 6 mm`), sparser, curving downward cleanly.
+  - **Beard / Mustache / Stubble** (adult male archetypes as styled):
+    - Respect real follicular growth boundaries: bare philtral dimple dip or
+      softened center, natural jawline fade, upward-curving cheek border,
+      submental whirl convergence beneath chin, slightly coarser wire diameter
+      (`0.09 - 0.14 mm`) than scalp hair and subtle higher curl/frizz.
+    - Stubble (`0.5 - 3 mm`): ultra-short tapering tips angled downward/outward
+      with matching faint follicle shadow tint baked onto skin albedo.
+  - **Body Hair**: subtle sparse fine dark vellus strands on dorsal forearms,
+    fingers (proximal phalanx), legs, and subtle pale translucent peach fuzz
+    across cheeks/jaw/ears catching warm rim backlight.
+
+12.4 Hair Clumping, Frizz, Wind & Secondary Dynamics
+  - Layer noise deformations in controlled frequency bands:
+    - Macro wave/curl (wavelength `60 - 140 mm`)
+    - Medium clumping pull toward guide centers (`0.35 - 0.65` shape factor)
+    - Fine frizz / stray breakaway (`2 - 6%` strands excluded from tight clumps)
+  - Subtle deterministic wind field + head-turn inertia lag (follow-through
+    `2 - 5 frames` after rapid head motion; damped settling without jitter).
+  - Collision proxy: shrink-wrapped smooth invisible collision scalp + neck +
+    shoulder capsules (`margin 3 - 5 mm`) so long braids/hair never pierce chest.
+
+12.5 Animal Fur Architecture (Undercoat + Guard Hairs)
+  - Mandatory TWO-LAYER fur stack on furry mammals (never single uniform fur!):
+    1. **Undercoat (Wool)**: high density, shorter (`35 - 55%` of guard length),
+       high curl/kink, finer diameter, matte softer value, provides insulating
+       volume and prevents bald skin peeking through silhouette bends.
+    2. **Guard Hairs**: lower density, longer, stiffer taper, higher specular
+       sheen & directional gloss, carries color banding/agouti ticking/mud tips.
+  - Zone-length maps: ultra-short velvety fur across muzzle/nose bridge/eyelids/
+    ear backs; medium plush fur along flanks/limbs; long ruff/mane/scruff over
+    neck/shoulders/hindquarters; damp dark clumping around paws/chin/mouth.
+
+12.6 CRITICAL GLB EXPORT CAVEAT — Strand Hair Does NOT Survive glTF/GLB
+  - Standard Blender `.glb`/glTF exporters **DROP** native Geometry Nodes
+    Curves Hair and Particle Hair completely (no dynamic curve primitive exists
+    in core glTF 2.0!). NEVER promise "we'll just export the Cycles strand hair
+    straight into Three.js".
+  - **Two Valid Production Routes**:
+    - **Route 1 (Preferred for Photoreal Hero Video)**: Keep native Curves Hair
+      strictly inside Blender Cycles; render high-bit-depth **EXR/PNG plates**
+      (with alpha/cryptomatte) and composite cleanly inside Remotion.
+    - **Route 2 (When Real-Time WebGL / Three.js `.glb` Is Required)**: Convert
+      groomed curves into **anisotropic Hair Cards**:
+      1. Generate low-poly curved quad-ribbon strips layered root-to-tip in
+         3 tiers (dense inner volume base -> medium lock ribbons -> wispy outer
+         alpha flyaway cards).
+      2. Bake native strand groom ortho-top-down onto `2K/4K` hair card atlases:
+         `Alpha` (crisp anti-aliased tip fade), `ID/Depth` (strand separation),
+         `Root-to-Tip Gradient`, `Normal`, and `Direction/Flow` map.
+      3. Transfer smooth custom vertex normals FROM an underlying head-hugging
+         egg/sphere proxy onto hair cards so lighting wraps smoothly across
+         crown without ugly faceted ribbon seams!
+      4. Enforce alpha-clip/cutout + sorted outer translucent pass + shadow
+         proxy mesh in Three.js (`THREE.DoubleSide`, `depthWrite` tuned cleanly
+         to eliminate sorting flicker).
+
+--------------------------------------------------------------------------------
+13. PATTERN-BASED CLOTHING & SEWING SIMULATION SPECIFICATION
+--------------------------------------------------------------------------------
+13.1 2D Pattern Drafting Architecture (Real Tailoring, NOT Inflated Body Masks!)
+  - Real clothing hangs, gathers, creases, and breaks over shoulders/hips based
+    on **2D flat sewing patterns**, NOT Shrinkwrap offsets copied from bare skin.
+  - Required garment pattern pieces (authored in Blender cloth-sewing mode,
+    Marvelous Designer, CLO3D, or verified pattern-addon workflow):
+    - **Collared Shirt**: front left/right bodices (button placket allowance),
+      back bodice + shoulder yoke, 2-piece shaped sleeves + wrist cuffs/plackets,
+      2-piece collar (inner stand + folded leaf), chest patch pocket, curved hem.
+    - **Trousers**: front L/R legs (darts/pleats + slant pocket openings),
+      back L/R legs (seat dart + curved crotch rise!), waistband, belt loops,
+      zip fly shield & facing.
+    - **Indian Kurta**: straight/subtle A-line front & back panels, side gusset
+      or kali flares, true open side slits (`20 - 25 cm` above hem), mandarin
+      band collar, front buttoned placket, straight or cuffed sleeves.
+    - **Saree with Pallu**: fitted cropped blouse pattern + `5.5m - 6.3m` drape
+      length segmented into pinned waist tuck, `5 - 7` deep front accordion
+      pleats anchored cleanly at navel waist, and sweeping diagonal **pallu**
+      draping over left shoulder with weighted ornamental zari border edge.
+    - **Dupatta / Shawl**: long rectangular woven panels (`2.0 - 2.4m x 0.9 -
+      1.1m`), folded pleat pins over shoulder or wrapped warm mantle around
+      upper torso; fringe tassels modeled or alpha-carded at short ends.
+    - **School Uniform & Backpack**: crisp shirt + tapered tie loop wrapping
+      neck beneath collar (never clipping shirt top!) + navy pleated shorts/
+      trousers + structured canvas pack with curved padded shoulder straps.
+    - **Clinical Garments (`Nurse`/`Doctor`)**: teal/white modest scrub tunic
+      with V-neck facing; knee-length doctor white coat with notched lapels,
+      rear vent slit, waist pockets, stitched shoulder seam, and drape clearance
+      over inner shirt/trousers.
+
+13.2 Virtual Sewing, Construction Details & Layer Stack
+  - **Blender Sewing Workflow**:
+    1. Arrange flat 2D quad-triangulated (even-density isotropic remesh,
+       `5 - 12 mm` edge length for hero!) pattern islands around body in A-pose
+       with `10 - 20 mm` clearance so zero pattern starts intersecting skin.
+    2. Connect matching seam borders with **edge-only sewing springs** (`Cloth ->
+       Shape -> Sewing` enabled, `Max Sewing Force 10 - 30`, subtle `Shrinking
+       Factor -0.02..+0.04` for crisp tailored ease).
+    3. Run `24 - 48` settling frames with gentle gravity + collision body so
+       seams pull closed organically before any character walk/action starts!
+    4. Remove/weld closed seams (or apply subtle pinched seam puckering normal),
+       add real **`Solidify`** thickness (`0.8 - 2.5 mm` fabric-dependent!) with
+       rim bevels on collar edges, hems, cuffs, pockets, and saree borders.
+  - **Micro-Construction Hardware (Close-Up Realism)**:
+    - **Topstitching**: fine curved thread-row geometry or normal/alpha dash
+      band `2 - 4 mm` inside collar, cuffs, pocket tops, and denim seams.
+    - **Buttons**: 3D 4-hole discs seated with thread shank resting slightly ON
+      placket surface (never glued flat or hovering!) + stitched buttonhole slit.
+    - **Zippers**: modeled/instanced interlocked metallic teeth, pull tab,
+      fabric tape backing (trouser fly/backpack/jacket).
+    - **Seam Piping & Folded Hems**: doubled thickness rim at bottom hems,
+      saree pallu edge weight band, kurta side-slit corner reinforcement bar-tack.
+  - **Garment Layer Collision Ordering (Strict Inside-Out Stack)**:
+    - Layer 0: Character body collision mesh (static/animated skin cage)
+    - Layer 1: Inner base garment (blouse / vest / shirt / undershirt)
+    - Layer 2: Mid garments (trousers / petticoat / kurta / tie)
+    - Layer 3: Outer garments (white coat / jacket / shawl / saree pallu /
+      dupatta / backpack straps / stethoscope)
+    - Rule: outer layers collide against BOTH body AND baked inner layers
+      (never run 4 simultaneous live layers fighting unstable solver order!).
+
+13.3 Physical Fabric Solver & Optical Material Calibration Table
+  Relative Blender Cloth Solver (`Tension / Compression / Shear / Bending`) +
+  Principled BSDF optical parameters across core fabrics:
+  | Fabric        | GSM     | Tension | Shear | Bending | Damping | Friction | Roughness | Sheen | Optical / Drape Notes              |
+  |---------------|---------|---------|-------|---------|---------|----------|-----------|-------|------------------------------------|
+  | Cotton Poplin | 110-150 | 18-28   | 15-22 | 0.4-1.2 | 6-10    | 5-8      | 0.86-0.94 | 0.25  | Crisp creases, matte weave, breathable |
+  | Khadi / Linen | 160-240 | 22-35   | 18-28 | 1.2-3.0 | 8-12    | 8-12     | 0.90-0.96 | 0.18  | Irregular slub bump, architectural fold|
+  | Denim (12oz)  | 340-410 | 45-70   | 35-55 | 6.0-14  | 10-15   | 10-16    | 0.82-0.92 | 0.30  | Rigid knee stacks, twill weave normal  |
+  | Leather       | 600-900 | 70-120  | 50-85 | 15-40   | 12-18   | 12-20    | 0.38-0.64 | 0.05  | Broad rounded creases, spec wear edges |
+  | Silk (Saree)  | 55-95   | 12-20   | 8-14  | 0.08-0.3| 3-6     | 3-5      | 0.32-0.50 | 0.60  | Fluid ripples, glossy aniso sheen/zari |
+  | Chiffon/Voile | 35-60   | 8-14    | 6-10  | 0.04-0.1| 2-5     | 3-5      | 0.55-0.75 | 0.45  | Airy float, subtle backlight transmiss.|
+  | Wool / Shawl  | 280-420 | 28-45   | 22-34 | 2.5-6.5 | 10-14   | 12-18    | 0.92-0.98 | 0.75  | Thick soft rounded folds, fuzzy rim    |
+  - Scale cloth `Vertex Mass` proportionally to GSM (`0.12 - 0.80 kg`), enable
+    `Air Viscosity` (`1.0 - 2.5`, higher for silk/chiffon floating hems).
+  - Add fine procedural/tiled `Normal` micro-weave (plain, twill, herringbone,
+    zari brocade) + slight macro dust/wear/crease AO modulation on trouser knees,
+    cuffs, elbows, and seat. Zero perfectly flat single-color fabric shaders!
+
+13.4 Solver Stability, Collision Hygiene & Baking Workflow
+  - **Substeps & Quality**: `Quality Steps = 12 - 20`; `Collision Quality = 6 -
+    10`; object/self-collision distance:
+    - Body collision `Outer Thickness = 0.002 - 0.004 m` (`Inner 0.005 m`)
+    - Cloth-to-cloth `Distance Min = 0.0015 - 0.003 m`
+    - `Self-Collision Distance = 0.0012 - 0.002 m` (enable on loose pleats,
+      pallu, kurta hems, shawl ends — watch for initial self-intersections!).
+  - **Pin Groups**: gently pin waistband inner ring, saree shoulder pin safety
+    location, shirt collar top edge, and tucked pocket openings where real
+    tailoring anchors fabric to body or fasteners.
+  - **Pre-Roll & Cache**: run `24 - 48` frame neutral transition from A-pose to
+    action start frame BEFORE shot frame 1; bake deterministically to **Alembic
+    (`.abc`)** or **MDD** point cache so scrubbing/rendering frames out of order
+    never explodes or desyncs!
+  - **Post-Sim Polish**: apply subtle `Delta Mush` or targeted `Corrective Smooth`
+    (`iterations 4-8`) for minor micro-jaggies + shot-specific sculpt fix layer
+    ONLY if a deep armpit/crotch compression pokes through 1-2 frames.
+  - **Anti-Clipping Audit**: run scripted surface-penetration raycast check
+    verifying `< 0.1%` vertex inversion beneath body cage across every key pose
+    (`stand`, `walk`, `sit`, `reach`, `cane-walk`).
+
+--------------------------------------------------------------------------------
+14. RIGGING, SKINNING, IK/FK, MOCAP, SHAPE KEYS, FACIAL RIG & SECONDARY MOTION
+--------------------------------------------------------------------------------
+14.1 Production Armature Architecture (Rigify / MPFB2 Standard)
+  - Separate bones cleanly into 3 functional layers/collections:
+    - **DEF (Deformation)** — skin weights bind ONLY to `DEF-*` bones (clean,
+      minimal hierarchy suitable for glTF/game export!).
+    - **MCH (Mechanism)** — IK/FK blending constraints, twist helpers, pole
+      stabilizers, eyelid-gaze drivers (hidden from animator).
+    - **CTL (Control)** — intuitive viewport shapes (`IK`, `FK`, `Torso`, `Hips`,
+      `Head`, `EyeTarget`, `FootRoll`, `HandGrasp`, `Jaw`, `Props`).
+  - Bone roll hygiene: `X`-axis aligned cleanly across true flexion hinges
+    (knees, elbows, fingers, jaw); consistent `L/R` mirror suffixes (`.L`/`.R`).
+  - Preserve MPFB2/Rigify compatibility with existing `hand_mediapipe_retarget.py`
+    and `character_mpfb2_rig.py` bone names (`f_index.01..03.R`, `f_middle`,
+    `f_ring`, `f_pinky`, `hand_ik.R`, `chest`).
+
+14.2 Skinning, Weight Painting & Volume Preservation
+  - Strict normalization: sum of vertex weights = `1.000` on every vertex.
+  - Influence cap: max `4` bones per vertex for Three.js/glTF exports (unlimited
+    OK inside Blender Cycles, though keeping `<= 6` prevents muddy blends).
+  - **Critical Weight Zones**:
+    - **Shoulder / Clavicle**: distribute upper-arm raise (`0 -> 90 deg`: ~70%
+      upper arm, 30% clavicle; `90 -> 150 deg`: scapula/clavicle lifts up to
+      45%!). Smooth axilla drop to avoid hollow pancake armpit.
+    - **Forearm Twist Bones**: split pronation/supination across 3-4 twist
+      segments (`0.00 -> 0.33 -> 0.66 -> 1.00`) so rotating wrist `90 deg`
+      never pinches elbow or creates candy-wrapper collapse!
+    - **Thigh / Pelvis / Glute**: blend smoothly across inguinal fold; keep
+      glute mass anchored largely to pelvis/hip split (`50/50`) with gentle
+      volume preserve so seated `90 deg` pose maintains natural cushion curve.
+    - **Knees / Elbows**: enable `Preserve Volume` (Dual Quaternion) in Cycles
+      (NOTE: glTF uses Linear Blend Skinning — compensate with **corrective
+      shape keys** when exporting real-time characters!).
+    - **Fingers / Knuckles**: tight crisp falloff centered over dorsal crease
+      so knuckles stay bony/angular on fist curl rather than rubber tubing.
+
+14.3 IK/FK Switching, Foot Roll & Space Switching
+  - Seamless IK/FK switch + match-snap operator on both arms and legs:
+    - Leg default: **IK** (locks feet firmly to floor during walks/sits/turns).
+    - Arm default: **FK** for broad gestural arcs / walk swing; **IK** for
+      surface contacts (`desk study`, `cane grip`, `chai glass`, `wall lean`).
+  - **Full Foot-Roll Rig** (pivots in exact biomechanical order):
+    `Heel_Pivot` (heel strike) -> `Ball_Pivot` (toe-off lift) -> `Toe_Pivot`
+    (tip push) -> `Bank_Inner` / `Bank_Outer` (lateral ground unevenness).
+  - **Space Switching**: `EyeTarget` (Head / World / Camera), `Hand_IK`
+    (World / Pelvis / Chest / Prop), `Head` (Neck-follow vs World-stabilized
+    so character head holds steady gaze on subject while walking!).
+
+14.4 Mocap & Video Retargeting Pipeline
+  - **Full-Body Mocap** (`Rokoko/rokoko-studio-live-blender` `.fbx`/`.bvh`):
+    - Retarget onto matching Rigify T-pose or A-pose rest posture (verify
+      shoulder angle delta `<= 2 deg` before retargeting!).
+    - Run mandatory post-retarget cleanup stack:
+      1. **Foot-lock pass**: pin planted feet vertically & horizontally to
+         `y = 0` during stance windows (zero float/skate!).
+      2. **Quaternion continuity filter**: eliminate `180 deg` Euler/quat flips.
+      3. **Shoulder-lift & wrist-offset correction**: resolve proportions
+         mismatch between actor and Arjun age variant.
+      4. **Mild Butterworth/Gaussian curve smoothing**: strip optical/IMU
+         jitter WITHOUT killing crisp natural micro-accents or impacts.
+  - **Hand Motion Retargeting** (`blender_pipeline/hand_mediapipe_retarget.py`):
+    - Extracts 21-point 3D hand landmarks from reference clips via
+      `google-ai-edge/mediapipe` (or `geopavlakos/hamer` optional upgrade).
+    - Maps curl vectors onto `f_index/middle/ring/pinky/thumb` segments using
+      Bezier easing + subtle F-Curve Noise (`strength 0.008`, `scale 18`) so
+      resting hands stay softly alive and never freeze like wax casts.
+
+14.5 Shape Keys, FACS Facial Rig & Corrective Pose-Space Deformers (PSD)
+  - **Base Expression / ARKit-52 Compatible Shape Keys** (split L/R asymmetric!):
+    - Brows: `browDownL/R`, `browInnerUp`, `browOuterUpL/R`
+    - Eyes/Lids: `eyeBlinkL/R`, `eyeSquintL/R`, `eyeWideL/R`, `eyeLookU/D/In/Out`
+    - Nose/Cheek: `noseSneerL/R`, `cheekPuff`, `cheekSquintL/R`
+    - Jaw: `jawOpen`, `jawForward`, `jawLeft`, `jawRight`
+    - Lips/Mouth: `mouthClose`, `mouthFunnel`, `mouthPucker`, `mouthLeft/Right`,
+      `mouthSmileL/R`, `mouthFrownL/R`, `mouthDimpleL/R`, `mouthStretchL/R`,
+      `mouthRollLower/Upper`, `mouthShrugLower/Upper`, `mouthPressL/R`,
+      `mouthLowerDownL/R`, `mouthUpperUpL/R`, `tongueOut`
+    - **NOTE**: sculpt **curved eyelid blink travel** (arcing over eyeball
+      radius!) or pair with eyelid bone rotation — linear straight-line shape
+      key interpolation clips the cornea midway at `blink = 0.5`!
+  - **Mandatory Corrective Shape Keys (PSD Drivers)**:
+    - `corr_shoulder_up_90/140_L/R` (restores deltoid dome, softens trap bunch)
+    - `corr_shoulder_fwd_90_L/R` (clean pectoral compression crease)
+    - `corr_elbow_flex_120_L/R` (sharp olecranon elbow + biceps peak bulge)
+    - `corr_wrist_flex_ext_L/R` (preserves flat palmar/dorsal wrist width)
+    - `corr_hip_flex_90/115_L/R` (clean seated hip/glute contact volume)
+    - `corr_knee_flex_130_L/R` (sharp patella + clean calf-thigh pinch!)
+    - `corr_lid_gaze_U/D/L/R` (corneal bulge sliding beneath closed/open lids)
+    - `corr_neck_turn_L/R` (sternocleidomastoid tension ridge under skin)
+    - Drive every PSD via **mapped Euler/quaternion angle drivers** (`0.0 -> 1.0`)
+      and test combined extremes (`smile + jawOpen + blink`, `shoulderUp + elbow`).
+
+14.6 Lip-Sync & Speech Articulation (Hindi + English Dual Coverage)
+  - Build viseme shapes covering BOTH English AND Gujarati/Hindi phonetics:
+    - Bilabial closure: `P / B / M` (firm lip seal, slight orbicularis press)
+    - Labiodental: `F / V` (upper incisors kissing inner lower lip — subtle!)
+    - Dental / Interdental (Hindi `त थ द ध न`, English `TH`): tongue tip forward
+      against upper incisor backs
+    - Retroflex (Hindi `ट ठ ड ढ ण`): curled tongue tip elevated toward palate
+    - Alveolar / Sibilant (`S / Z / SH / च छ ज झ`): narrow jaw gap, mild spread
+    - Velar (`K / G / क ख ग घ`): open jaw, elevated tongue dorsum
+    - Rounded vowels (`O / U / OO / ओ औ उ ऊ`): lip funnel/pucker anticipation
+    - Open vowels (`AA / A / आ ए`): crisp jaw drop + relaxed lower lip curve
+  - Timing rules:
+    - **Jaw anticipation**: open jaw `1 - 2 frames` BEFORE vowel acoustic peak.
+    - **Coarticulation**: blend adjacent visemes smoothly (never hit `1.0` ->
+      `0.0` stiffly per syllable!); keep slight natural lip asymmetry during
+      conversational speech.
+    - **Secondary face life**: subtle brow emphasis pulses on stressed syllables,
+      tiny head micro-nods, gentle breathing pause between phrases.
+
+14.7 Secondary Motion & Micro-Life System
+  - **Soft-Tissue Jiggle / Spring Dynamics**: subtle damped harmonic springs on
+    cheeks (on heavy steps/laughs), jawline/submental soft tissue (`old-age`),
+    abdomen (heavy breath/walk), calves, and fleshy shoulder pads — amplitude
+    kept restrained (`1 - 4 mm` subtle life, NEVER cartoon rubber wobble!).
+  - **Wardrobe & Accessory Pendulums**: damped swing/wind on saree pallu end,
+    dupatta tail, school tie tip, hanging shawl flap, backpack key tag, earring
+    studs/jhumkas (if present on NPC), subtle watch/cane inertia.
+  - **Continuous Breathing + Anti-Freeze Rule**:
+    - Never hold any frame range completely static! Stack subtle low-frequency
+      F-Curve Noise (`strength 0.004 - 0.010`, `scale 16 - 30`) on chest,
+      clavicles, neck, head, wrists, and fingers across idle/dialogue shots.
+
+--------------------------------------------------------------------------------
+15. CREATURE & ANIMAL ANATOMY-FIRST PIPELINE
+--------------------------------------------------------------------------------
+15.1 Universal Anatomy-First Mandate (NEVER Hide Broken Anatomy Under Fur!)
+  Mandatory build order for ALL creatures (mammals, birds, reptiles, aquatic,
+  fantasy/hybrid):
+  1. **Osteology / Skeletal Proxy**: verify spine curve, ribcage volume, limb
+     segment ratios, skull shape, and stance class (`plantigrade` / `digitigrade`
+     / `unguligrade`).
+  2. **Primary Muscle & Fat Silhouette**: sculpt major functional muscle groups
+     (scapula, deltoid, trapezius, latissimus, gluteals, gastrocnemius, masseter)
+     and inspect in **neutral matte clay** from front/side/back/3-4 + top.
+  3. **Gait & Joint Range Validation**: pose extremes (`full stride`, `reach`,
+     `crouch`, `turn`) in bare clay BEFORE grooming a single hair or feather!
+  4. **Micro Skin / Pads / Nose / Claws / Scales / Beak**: rhinarium pebble
+     texture, paw pad callouses, keratinized claws/hooves, eyelids, wet cornea.
+  5. **Fur / Feathers / Scales Groom**: groom strictly over approved anatomy!
+  6. **Secondary Muscle Slide / Skin Jiggle / Fur Dynamics**: breathing ribcage,
+     loose shoulder/scruff skin slide over moving scapula, ear flicks, tail sway.
+
+15.2 Class-Specific Anatomy & Material Rules
+  | Class     | Stance / Skeleton Key                     | Skin / Cover Spec                      | Gait & Micro-Life Key                    |
+  |-----------|-------------------------------------------|----------------------------------------|------------------------------------------|
+  | Mammals   | Sliding scapula (no clavicle!), paw pads, | Dual-layer undercoat + guard fur; wet  | Quadruped footfall phase, loose scruff   |
+  |           | digitigrade/plantigrade/unguligrade check | pebbled rhinarium; vibrissae whiskers  | skin slide, ear/tail micro-twitches      |
+  | Birds     | Keel sternum, fused carpometacarpus wing, | Layered asymmetric primary/secondary/  | 14-frame asymmetric wingbeat (`bird_     |
+  |           | tibiotarsus-tarsometatarsus reverse "knee"| covert feathers; backlit sheen + SSS   | flock_nla.py`), head-bob stabilization   |
+  | Reptiles  | Sprawling/semi-erect limbs, deep caudal   | Overlapping directional osteoderms &   | Lateral S-wave spine undulation, throat  |
+  |           | muscle tail, nictitating eyelid membrane  | scales (varied ventral vs dorsal!)     | gular pulse, slit/round glossy cornea    |
+  | Aquatic   | Fusiform hydrodynamic torso, fin-ray      | Translucent wet mucus clearcoat (`IOR  | Traveling body-to-caudal wave, pectoral  |
+  |           | cartilaginous fans, gill operculum flaps  | 1.34`, `Rough 0.04`), caustic rim SSS  | micro-trim, floating suspended inertia   |
+  | Fantasy   | Functional physics! Winged creatures need | Believable skin-to-scale/feather       | Grounded CoM over support polygon; heavy |
+  | / Hybrid  | keel/chest muscle anchor for lift!        | transition border (never abrupt seam!) | mass inertia matching scaled body weight |
+
+15.3 Detailed Reference Example — Grizzly Bear Validation Spec (Test 3 Basis)
+  Use this exact biological checklist for quadruped/mammal realism validation:
+  - **Silhouette Signature (MUST Read Correctly in Bare Clay!)**:
+    - Prominent **muscular shoulder hump** above scapulae (defining grizzly
+      distinction vs black bear — built from massive supraspinatus, trapezius,
+      and rhomboid mass sliding across tall thoracic neural spines!).
+    - Heavy **plantigrade** posture: FULL sole from heel pad through toes lands
+      flat on ground on hind feet AND forepaws (unlike digitigrade dogs/cats!).
+    - Broad massive **skull** with pronounced dish-shaped concave facial profile,
+      wide zygomatic arches, heavy masseter jaw muscles, small **rounded fuzzy
+      ears** set wide apart on skull crown.
+    - Stocky thick neck merging seamlessly into shoulder hump (no giraffe neck!).
+    - Deep heavy abdomen & broad rounded hindquarters tapering into tiny stub tail.
+  - **Feet, Claws & Rhinarium (Close-Up Checks)**:
+    - 5 broad toes per paw with distinct thick grainy **rubber-leather pads**
+      (`Roughness 0.52 - 0.68`, deep pebble bump) resting flat on terrain.
+    - Long slightly curved **non-retractile pale ivory-amber front claws**
+      (`5 - 9 cm`, keratin ridge lines, dirty soil-stained tips, `Roughness 0.35`).
+    - Wide **black pebbled rhinarium (nose leather)** with deep comma-shaped
+      nostrils, moist specular film (`Roughness 0.14 - 0.24`, `Coat 0.65`),
+      subtle dew/saliva shine along philtrum split.
+    - Deep dark amber-brown glossy eyes (`IOR 1.376`) recessed deeply beneath
+      heavy supraorbital ridge (small proportional to head — never cartoon big!).
+  - **Dual-Layer Fur Groom (ONLY Applied After Clay Sign-Off!)**:
+    - Thick matte dense dark-brown **undercoat wool** providing insulation mass.
+    - Longer coarse **guard hairs** with classic **grizzled silver-tan frosted
+      tips** along shoulder hump, flanks, and back (`agouti` root-to-tip ramp!).
+    - Short velvety dense hair on muzzle, bridge, eye rims, and ear edges;
+      longer matted damp fur skirting belly, inner legs, and paws.
+    - Clear parting creases & dynamic loose-skin fold bunching behind elbows
+      and front of hind legs as scapula slides across ribcage.
+  - **Gait & Weight**:
+    - Characteristic lumbering **lateral/pacing walk**: heavy weight drop on
+      each front paw impact, visible shoulder-hump roll & lateral sway, loose
+      belly bounce lagging 3-4 frames behind foot strike, ground dust/mud print.
+
+================================================================================
+PART C — TOOL COMPATIBILITY MATRIX, RECOMMENDED HERO-HUMAN PATH & GPU TESTS
+================================================================================
+
+--------------------------------------------------------------------------------
+16. TOOL COMPATIBILITY MATRIX (RESEARCH-FIRST — ZERO BLIND INSTALLS)
+--------------------------------------------------------------------------------
+16.1 Verification Rules & Output Target
+  - Write the live verified output to **`DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md`**.
+  - On execution day, inspect EACH official GitHub repository / website LIVE
+    before finalizing cells (README, LICENSE, releases, extension manifest,
+    recent commit timestamp, issues/limitations).
+  - **ZERO guessing or stale memory fabrication**: every cell MUST be either
+    sourced directly from the live official repo/site OR explicitly marked
+    `Unverified`.
+  - Allowed `Verified status` values (EXACT enum):
+    - `Read docs` — official repo/docs inspected live on execution day
+    - `Ran it` — actually executed & tested locally in this environment
+    - `Unverified` — could not access or not yet checked live (state reason!)
+  - Do NOT blindly run `pip install`, `npm install`, `uvx`, or Blender add-on
+    installs during Part C research!
+
+16.2 Required Matrix Schema (EXACT 11 Columns)
+  `DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md` MUST contain a Markdown table
+  with ALL 11 columns below verbatim:
+  1. `Project`
+  2. `URL`
+  3. `Role`
+  4. `Blender/OS requirement`
+  5. `License of code`
+  6. `License of exported assets`
+  7. `Automation (Python/CLI/API/MCP)`
+  8. `Export formats`
+  9. `Last commit date`
+  10. `Known limits`
+  11. `Verified status`
+
+16.3 Baseline Seed Matrix (Verify Live on Execution Day — Replace Unverified!)
+  Note: Static baseline facts below reflect pre-run architectural expectations
+  from this repo's docs and MUST be live-verified (commit dates, exact license
+  files, Blender version tags, and asset terms) when authoring
+  `DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md`.
+
+  | Project | URL | Role | Blender/OS Req | Code License | Asset License | Automation | Export Formats | Last Commit | Known Limits | Verified Status |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | `MPFB2` | `https://github.com/makehumancommunity/mpfb2` | Parametric human generator, rigging, skin/eyes/hair/clothes inside Blender | Blender 4.2+ Extension (confirm exact min/max live); Win/macOS/Linux | Check live (`AGPLv3` expected — verify LICENSE) | Verify live (`CC0` core assets expected; verify third-party packs!) | Blender Python API (`HumanService`, `RigService`), headless `--background` | `.blend`, `.glb`/`.gltf`, `.fbx`, `.obj` (via Blender) | Verify live | Strand/particle hair drops on GLB export; Rigify requires retargeting/baking for glTF; infant/elderly morphs need custom sculpting polish | Unverified (verify live) |
+  | `Humanoit` | `https://github.com/azakhary/humanoit` | Face editing, strand grooming, pattern cloth & sewing evaluation | Verify live (Blender version / OS / deps) | Verify live | Verify live | Verify live (Python/GUI/CLI/API) | Verify live (what ACTUALLY exports cleanly vs GUI-only!) | Verify live | Potential early-stage stability, export gaps for sewn cloth/strands, check issue tracker | Unverified (verify live) |
+  | `MakeHuman` | `https://github.com/makehumancommunity/makehuman` | Standalone legacy desktop human generator | Standalone desktop (Win/macOS/Linux; check Python/Qt) | Verify live (`AGPLv3` expected) | Verify live (`CC0` expected) | Desktop GUI / MHX2 bridge / limited CLI | `.mhx2`, `.dae`, `.obj`, `.fbx`, `.bvh` | Verify live | Largely superseded inside Blender by MPFB2; check if ANY asset/tool remains exclusive beyond MPFB2 | Unverified (verify live) |
+  | `Bob` | `https://github.com/bndrwe/bob` | Procedural modeling, renderer, CLI/MCP maturity check | Verify live | Verify live | Verify live | Verify live (CLI/MCP/API) | Verify live | Verify live | Assess maturity, human-anatomy capability vs general props, renderer parity with Cycles | Unverified (verify live) |
+  | `physically-based-api` / `physicallybased.info` | `https://github.com/AntonPalmqvist/physically-based-api` | Ground-truth measured PBR optical constants (IOR, albedo, metalness, roughness) | OS-agnostic / HTTP JSON API + static web | Verify live | Verify live (reference values / DB license) | REST/JSON API + static dataset | JSON PBR parameters (manual/script map to Principled BSDF) | Verify live | No geometry or textures; optical scalars only — still needs spatial maps (pores/oil/dirt) | Unverified (verify live) |
+  | `AmbientCG` | `https://ambientcg.com` | Library of PBR material maps, HDRIs, decals & models | Browser / HTTPS API / OS-agnostic | N/A (asset site; check API terms) | Verify live (`CC0 1.0` expected — confirm site FAQ!) | HTTPS download API / JSON listings | PNG/JPG/EXR PBR sets (`1K-8K`), SBSAR, HDRI, select OBJ/GLTF | Rolling updates (verify live) | General environment/fabric/wood/stone PBR; NOT human face/skin hero anatomy or rigs | Unverified (verify live) |
+  | `blender-mcp` | `https://github.com/ahujasid/blender-mcp` | MCP bridge connecting AI agents to live Blender + Poly Haven / Sketchfab / Hyper3D Rodin | Blender 3.x/4.x + `uvx blender-mcp` (check exact live reqs) | Verify live | Per third-party source! (Poly Haven CC0, Sketchfab per-model CC/NC/ND, Rodin ToS) | MCP stdio + local TCP socket (`localhost:9876`) executing Python | Whatever Blender & fetched sources emit | Verify live | **HIGH SECURITY RISK**: arbitrary code exec in Blender, unauthenticated local socket, untrusted asset fetches | Unverified (verify live) |
+  | `avatar-studio` | `https://github.com/memoriesrohit/avatar-studio` | Additional research: web/3D avatar creation studio & workflow comparison | Verify live (Node/Python/WebGL/Blender) | Verify live | Verify live | Verify live (API/CLI/GUI) | Verify live (GLB/VRM/PNG?) | Verify live | Evaluate stylized vs photoreal fidelity, custom clothing/Indian skin support, dependency freshness | Unverified (verify live) |
+  | `three.ws-3D-AI-Agents-Framework` | `https://github.com/Pendia/three.ws-3D-AI-Agents-Framework` | Additional research: Three.js AI-agent 3D scene/character orchestration | Verify live (Node/Three.js versions) | Verify live | Verify live | Verify live (agent API/MCP/CLI) | Verify live (Three.js scene / GLB?) | Verify live | Evaluate deterministic rendering compatibility with Remotion, quality ceiling vs hand-rigged assets | Unverified (verify live) |
+
+16.4 Mandatory Per-Tool Deep Investigation Checklist (Answer in Matrix Doc!)
+  - **`MPFB2`** (`github.com/makehumancommunity/mpfb2`):
+    1. Confirm exact Blender `4.2+` Extensions Platform compatibility & install zip.
+    2. Confirm headless Python creation (`HumanService`, target morphs, age `0..1`,
+       ethnicity South Asian targets, skin/eye/brow/lash/hair/clothes packs).
+    3. Confirm built-in rigs (`default`, `rigify`, `game_engine`, `mixamo`) and
+       exact twist/finger/face bone support.
+    4. Document skin shader nodes (Random Walk SSS compatibility on 4.2/4.3/4.4+).
+    5. Confirm what survives `.glb` export (mesh, rig, weights, baked maps) vs
+       what breaks (procedural nodes, curve hair, subsurf modifiers).
+    6. Clarify exact license of MPFB2 Python code vs exported `.glb`/rendered EXR
+       (note: rendered video frames from AGPL software vs code redistribution!).
+  - **`Humanoit`** (`github.com/azakhary/humanoit`):
+    1. Confirm exact feature completeness: face morph editing, strand hair
+       grooming, 2D pattern clothing drafting, and sewing simulation solver.
+    2. Record WHICH outputs genuinely export (mesh, UVs, rig, shape keys, baked
+       cloth `.abc`/`.obj`, hair cards vs strands) vs remain locked inside GUI.
+    3. Check commit velocity, open critical bugs, GPU/Blender version lock-in.
+  - **`MakeHuman`** (`github.com/makehumancommunity/makehuman`):
+    1. Verify whether standalone MakeHuman offers ANY feature, asset, or target
+       morph NOT already available inside MPFB2 inside Blender.
+    2. State explicit verdict: `Needed alongside MPFB2` or `Superseded by MPFB2`.
+  - **`Bob`** (`github.com/bndrwe/bob`):
+    1. Document core modeling paradigm (procedural CSG/nodes/SDF/Python?),
+       rendering backend, CLI/MCP tool surface, maturity (stars, releases,
+       breaking changes, test coverage).
+    2. Assess whether useful for hero humans, props/architecture, or skip.
+  - **`physically-based-api` & `physicallybased.info`**:
+    1. Confirm endpoint structure, JSON schema, measured material categories
+       relevant to us (skin, hair/keratin, cornea/water, cotton, silk, leather,
+       brass/steel/chai glass, lime plaster, Surat sandstone/concrete).
+    2. Confirm exact license for embedding queried numeric constants in repo
+       shader scripts.
+  - **`AmbientCG`**:
+    1. Verify `CC0 1.0` public-domain license (commercial/public-repo friendly)
+       and check whether any asset tier requires attribution or account.
+    2. Record available resolutions (`1K`, `2K`, `4K`, `8K`), map formats
+       (PNG/JPG/EXR), API rate limits, and ideal role (clothing micro-weaves,
+       plaster, asphalt, wood, leather, HDRI — NOT hero facial sculpting).
+  - **`blender-mcp`** (`github.com/ahujasid/blender-mcp`):
+    1. Confirm current maintenance status, supported Blender version, and
+       available tool endpoints (scene inspection, Python execution, Poly Haven,
+       Sketchfab, Hyper3D Rodin, Hunyuan3D if added).
+    2. Document exact **`Security Effect`** (Section 16.5 below — MANDATORY!).
+  - **`memoriesrohit/avatar-studio`**:
+    1. Inspect architecture, dependencies, avatar customization depth, Indian
+       clothing/age range, export formats, license, maintenance recency.
+    2. Verdict: adopt component / reference idea / reject for this pipeline.
+  - **`Pendia/three.ws-3D-AI-Agents-Framework`**:
+    1. Inspect how AI agents author/drive Three.js scenes, deterministic frame
+       control feasibility for Remotion, license, security model, maturity.
+    2. Verdict: adopt component / reference idea / reject for this pipeline.
+  - **Cross-Referenced Existing Pipeline Tools** (include compact addendum table
+    citing `DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md`):
+    - `vchoutas/smplx` (check non-commercial research license!! — CRITICAL flag!)
+    - `google-ai-edge/mediapipe` (`Apache 2.0`, 21-point hand extraction)
+    - `Rokoko/rokoko-studio-live-blender` (check GPL/commercial retarget terms)
+    - `VAST-AI-Research/TripoSR` (check MIT code vs fallback prop quality).
+
+16.5 MANDATORY Security Threat Model for `blender-mcp` (Write Into Matrix Doc!)
+  Running `blender-mcp` executes LLM-generated Python inside a full desktop
+  Blender process AND fetches remote third-party 3D assets. Document ALL 7 risks
+  and exact mitigations before anyone enables it:
+  1. **Arbitrary Code Execution (ACE)**: `execute_blender_code` runs unsandboxed
+     `exec()` with the host user's filesystem, env vars, and network privileges.
+     *Mitigation*: NEVER run on a machine holding production secrets/SSH keys;
+     isolate in a dedicated non-privileged user/container/VM with workspace-only
+     bind mount; review generated scripts before execution when possible.
+  2. **Unauthenticated Local TCP Socket (`localhost:9876`)**: default MCP add-on
+     listens without strong authentication or TLS — any local process or rogue
+     browser-adjacent exploit reaching loopback can inject commands into Blender.
+     *Mitigation*: bind strictly to `127.0.0.1` (NEVER `0.0.0.0`), run only
+     during active authoring sessions, disable add-on when idle.
+  3. **Prompt Injection via Third-Party Asset Metadata**: malicious Sketchfab/
+     web descriptions, file names, or `.blend` embedded text blocks can hijack
+     agent context to run unintended Python commands.
+     *Mitigation*: strip/sanitize external metadata, never pass raw scraped
+     descriptions into privileged code-execution prompts.
+  4. **Malicious `.blend` Embedded Auto-Run Scripts**: downloaded `.blend` files
+     can carry `Register`-flagged Python scripts executing on open!
+     *Mitigation*: ALWAYS open untrusted `.blend` files with `--disable-autoexec`
+     (keep Preferences -> Save & Load -> Auto Run Python Scripts **OFF**);
+     prefer pure `.glb`/`.gltf`/`.obj` + PNG/EXR texture imports over `.blend`.
+  5. **Third-Party Asset Licensing Contamination**: Sketchfab/AI-generated
+     meshes may carry `CC-BY` (attribution mandatory), `NC` (non-commercial),
+     `ND` (no derivatives), or unknown training-data provenance — dangerous for
+     commercial/public repos.
+     *Mitigation*: enforce per-asset provenance JSON (`source_url`, `author`,
+     `license`, `download_date`); prefer `CC0` (Poly Haven / AmbientCG / MPFB2).
+  6. **Supply-Chain Risk (`uvx blender-mcp` unpinned)**: floating package tags
+     pull latest upstream code silently on every launch.
+     *Mitigation*: pin exact verified version (`blender-mcp==<VER>`) or run from
+     audited local checkout hash; inspect `git diff` on updates.
+  7. **Outbound Secret Leakage**: if API keys (Sketchfab, Rodin, etc.) exist in
+     shell env, an injected script could exfiltrate them.
+     *Mitigation*: pass ONLY dedicated scoped low-privilege keys via explicit
+     secret injection; NEVER commit populated `mcp_config.json` (keep only
+     `mcp_config.example.json` tracked in git!).
+
+--------------------------------------------------------------------------------
+17. ONE RECOMMENDED HERO-HUMAN PATH (DECISION, STEPS, HARDWARE, RISKS)
+--------------------------------------------------------------------------------
+17.1 Single Recommended Architecture (Update Only If Live Research Refutes!)
+  **RECOMMENDED PATH:**
+  `MPFB2 (base South Asian anatomy + 8 ages)`
+    `> Rigify (DEF/MCH/CTL + foot roll + twist + facial bone/FACS layer)`
+    `> Sculpt Polish + UDIM Multi-Region Skin (SSS/Pores/Oil) + Dual-Mesh Eyes (IOR 1.376)`
+    `> Blender Curves Hair (scalp/brows/lashes/beard) + Pattern-Sewn Cloth (.abc cache)`
+    `> Blender 4.2+ Cycles GPU Render (16/32-bit OpenEXR/PNG plates w/ Alpha & Cryptomatte)`
+    `> Remotion 4K/1080p Compositing (with native 7.1 surround WAV audio)`
+
+  - **Optional Derivative Branch (Only If Real-Time Three.js Playback Needed)**:
+    `Baked Anisotropic Hair Cards + Simplified LBS Rig (<=4 influences) + 2K/4K Baked Maps -> .glb -> React Three Fiber`
+    (Explicitly note quality drop: real-time GLB loses Cycles Random Walk SSS,
+    native strand hair translucency, live cloth self-collision, and refractive
+    tear-meniscus optics — use ONLY for interactive previews/background crowds!)
+
+17.2 Why This Path Beats Alternatives (Evidence Criteria)
+  - Rejects `pure primitive Three.js` for photoreal heroes (fails anatomy/skin/eye
+    physics unconditionally — keep Track A strictly as stylized-realistic!).
+  - Rejects `SMPL-X` as primary commercial hero base until license terms are
+    explicitly cleared (verify non-commercial academic restriction live!).
+  - Rejects `AI-only single-shot mesh generators (TripoSR/Rodin)` for hero
+    humans (unusable facial edge loops, fused fingers, no UDIMs, dead eyes,
+    poor age consistency across Arjun 0 -> 76y).
+  - Keeps `AmbientCG` + `physicallybased.info` as **supporting material truth**
+    sources, NOT geometry replacements.
+  - Keeps `blender-mcp` as an **optional, isolated authoring assistant** — NOT
+    a mandatory runtime dependency — because headless deterministic Python
+    scripts (`blender --background --python ...`) are safer, reproducible,
+    version-controllable, and CI-auditable.
+
+17.3 End-to-End 10-Step Execution Workflow
+  1. Generate base Arjun age morph(s) via MPFB2 (`HumanService`) -> lock height/
+     head ratios -> apply subtle natural South Asian cranial & facial landmarks.
+  2. Neutral clay turnaround sign-off (`front`, `3/4 L/R`, `side L/R`, `back`).
+  3. Reference-pack overlay match (IF requested locally; zero photos in git!).
+  4. Retopo/verify clean quad loops (orbicularis oculi/oris, nasolabial kite,
+     elbow/knee/shoulder loops), UDIMs `1001-1005`, multires sculpt & EXR bake.
+  5. Install dual-mesh optical eyes (`IOR 1.376` cornea, concave iris, tear
+     meniscus, caruncle) + full oral cavity (individual teeth, scalloped gums,
+     rigged tongue).
+  6. Paint/wire 12-zone skin shader (`RANDOM_WALK` SSS, spatially mapped T-zone
+     roughness `0.24-0.56`, pore bump/disp, vellus peach-fuzz sheen).
+  7. Groom modular Curves Hair (`Principled Hair BSDF`, melanin table, brows,
+     eyelashes, beard/stubble, greying per-strand variation for `43y`/`76y`).
+  8. Draft & virtually sew 2D pattern garments (cotton kurta/shirt, trousers,
+     silk saree/pallu, shawl, footwear), run pre-roll settle + bake `.abc` cache.
+  9. Bind Rigify rig, clean weights, author ARKit-52 facial shape keys + PSD
+     correctives, drive motion via IK/FK + `hand_mediapipe_retarget.py` + blinks/
+     gaze saccades/breathing/Hindi-English lip-sync.
+  10. Render 3-frame Cycles QA strip (`128 samples`, AgX, OpenImageDenoise) ->
+      inspect macro face/eye/hand/cloth -> run full shot render (`256-512`
+      samples EXR/PNG RGBA) -> composite over background in Remotion.
+
+17.4 Hardware, Effort & Risk Register
+  - **Minimum Workstation Hardware** (CPU-only devbox VM CANNOT run hero Cycles!):
+    - GPU: NVIDIA RTX `3060 12GB` minimum; **`RTX 4080/4090 16-24GB`** recommended
+      (VRAM drives 4K UDIMs + Cycles BVH + dense hair curves!).
+    - System RAM: `32 GB` minimum (`64 GB` recommended for 16M multires + cloth).
+    - Storage: `100 GB` free NVMe SSD (UDIM EXRs, `.abc` caches, render plates).
+    - Software: Blender `4.2 LTS+` (verify exact MPFB2 supported version),
+      CUDA/OptiX driver, FFmpeg (`libx264` + `eac3`), Python `3.11+`.
+  - **Estimated Engineering Effort (Single Hero Character — First Pass)**:
+    - Base MPFB2 + clay + topo/UDIM check: `1.5 - 3 days`
+    - Eyes + oral cavity + 12-zone skin + Multires pores: `2 - 4 days`
+    - Strand hair/brows/lashes/beard groom: `1.5 - 3 days`
+    - Pattern-sewn multi-layer garment + `.abc` sim: `2 - 4 days`
+    - Rigging, weights, FACS + PSD correctives + mocap/test walk: `2 - 4 days`
+    - Relight tests, QA fixes & Remotion plate composite: `1 - 2 days`
+    - **Total**: `~10 - 20 engineering days` for FIRST hero benchmark (subsequent
+      Arjun age stages reuse topo/shaders/rig and drop to `~3 - 6 days` each).
+  - **Top 6 Project Risks & Mitigations**:
+    1. *Strand hair lost in GLB*: keep Cycles plates for hero video; build baked
+       hair-card pipeline ONLY if real-time WebGL hero is explicitly required.
+    2. *AgX / ACES color mismatch (Cycles -> Remotion)*: export linear EXR or
+       consistent AgX-baked sRGB 16-bit PNG; lock color-management LUT once.
+    3. *Cloth simulation explosion / clipping*: enforce layer-order baking,
+       substeps 12-20, pre-roll 24-48 frames, `.abc` deterministic cache.
+    4. *Uncanny-valley face close-ups*: gate beauty renders behind clay sign-off,
+       eye-catchlight macro, and multi-light relight test (no hiding in darkness!).
+    5. *Public-repo license or privacy leak*: audit every external asset license,
+       never commit real-person reference photos, verify `.gitignore` early.
+    6. *Render-time overrun*: render 3-frame QA strips at `720p/64spp` first,
+       optimize hair children & adaptive sampling threshold (`0.015-0.025`),
+       and composite static clean plates separately from moving hero alpha.
+
+--------------------------------------------------------------------------------
+18. APPROVAL-GATED SINGLE-CHARACTER PROOF OF CONCEPT (GPU WORKSTATION ONLY)
+--------------------------------------------------------------------------------
+18.1 Mandatory Hardware Probe (Run Read-Only First!)
+  Before proposing installation of ANY package or add-on, audit environment:
+  - `python3 blender_pipeline/setup_and_run_surat.py --audit-only`
+  - `blender --version` (check `>= 4.2.0`)
+  - `nvidia-smi` (check GPU model, VRAM >= `8-12GB`, driver version)
+  - On CPU-only VMs without Blender 4.2+ / GPU: **STOP gracefully**, record
+    `GPU PoC DEFERRED — no Blender 4.2+ GPU host detected`, and finish Tracks A & C.
+
+18.2 STRICT STOP-AND-WAIT APPROVAL GATE
+  Even IF Blender 4.2+ and a GPU ARE detected:
+  - **DO NOT** install MPFB2, Humanoit, `blender-mcp`, `mediapipe`, or download
+    any external asset pack autonomously!
+  - Present a concise **1-Character PoC Proposal** listing:
+    1. Exact character chosen (`Arjun 76y` recommended — hardest stress test:
+       silver hair, spectacles, wrinkles, shawl, cane — OR `Arjun 25y` neutral).
+    2. Exact add-ons/packages to install (pinned versions + source URLs + sizes).
+    3. Estimated disk usage, VRAM peak, and render time per frame.
+    4. Exact rollback command to remove every installed file cleanly.
+  - **WAIT FOR EXPLICIT USER APPROVAL** before installing or running anything!
+
+18.3 Approved PoC Deliverables & Quantitative Exit Criteria
+  - 1 neutral clay turnaround (`front / 3-4 / side / back` @ 1080p)
+  - 1 beauty headshot (`85mm`, golden-hour key + cool sky fill, `128+ spp`)
+  - 1 macro eye & skin pore close-up (`100mm`, verifying cornea IOR `1.376`,
+    tear meniscus glint, iris depth, Random Walk SSS, T-zone roughness shift)
+  - 1 macro hand & nail close-up (verifying knuckle arc, curl cascade, nails)
+  - 1 48-frame idle/blink/gaze/breath turntable clip @ 24fps composited cleanly
+    into Remotion proof shot (timing + VRAM + render sec/frame benchmark logged!).
+
+--------------------------------------------------------------------------------
+19. FINAL ACCEPTANCE TESTS 1-4 (BLENDER GPU WORKSTATION MANDATORY SIGN-OFF)
+--------------------------------------------------------------------------------
+Execute ALL 4 tests on the GPU workstation before declaring the Track B Digital
+Human & Creature Pipeline production-ready. Track A (Three.js) does NOT satisfy
+Tests 1-4!
+
+19.1 Test 1 — Photoreal Human (Neutral Hero Bust & Full Body)
+  - **Subject**: Original synthetic South Asian hero (`Arjun 25y` or `76y`).
+  - **Required Renders**:
+    - Neutral clay + wireframe topology overlay (front, 3/4, profile, back)
+    - Beauty full-body + waist-up under 3 distinct lighting rigs:
+      (a) neutral 5500K studio diffuse (exposes raw geometry & albedo honesty!)
+      (b) 3500K Surat golden-hour low sun + cool skylight fill (backlit ears!)
+      (c) soft interior tungsten + dim bounce (tests eye catchlights & noise)
+    - Macro close-ups: eye/lid/tear-line, nose/philtrum/lips/parted teeth, ear
+      (front + back sulcus), hand/knuckles/fingernails, barefoot/chappal toes.
+    - 120-frame motion test: blink, saccade, head turn, smile-to-neutral, gentle
+      speech line (`Hindi + English`), breathing, seated -> standing transition.
+  - **Hard-Fail Gates**: dead glass-bead eyes, knife-edge lids, waxy uniform
+    roughness, floating/cardboard hair, mirror-symmetric uncanny face, piano-key
+    teeth, clipped fingernails, candy-wrapper wrist/shoulder twist, frozen pose.
+
+19.2 Test 2 — Reference-Matched Human (Local-Only Untracked References!)
+  - **Privacy Gate**: Confirm `LOCAL_PRIVATE_REFS/` is `.gitignore`d and ZERO
+    real-person images/landmarks/textures are staged in git (`git status`).
+  - **Required Renders**:
+    - Perspective-matched camera overlay sheet (front, 3/4 L/R, profile L/R) at
+      50% alpha blend + split-wipe + silhouette edge contour overlay.
+    - Exact numeric comparison table for all ratios in Section 9.3.
+    - Unseen-angle renders (rear head, posterior ear, crown, under-chin) tagged
+      explicitly `ESTIMATED (no reference photo)`.
+    - Dual relight beauty renders proving likeness survives light rotation!
+  - **Pass Gate**: primary facial ratios within `<= 2.0%`, profile angles within
+    `<= 2.5 deg`, Silhouette IoU `>= 0.94`, recognizable identity at 3/4 & side.
+
+19.3 Test 3 — Animal Realism (Anatomy-First Grizzly Bear + Optional Pigeon)
+  - **Required Renders**:
+    - **Stage A (Mandatory Before Fur!)**: Bare-clay anatomical sculpt showing
+      shoulder hump, broad dish-profile skull, small rounded ears, plantigrade
+      hind feet, thick limbs, claws, and dynamic stride pose from 4 views.
+    - **Stage B (Groomed Beauty)**: Dual-layer fur (dense matte undercoat +
+      grizzled silver-tipped guard hairs), wet pebbled black rhinarium, recessed
+      dark glossy eyes, keratin claws, dirt/damp fur variation around paws/chin.
+    - **Stage C (Motion)**: 96-frame lumbering pacing walk showing scapular
+      hump roll, heavy paw compression, belly secondary lag, planted feet
+      (zero sliding!), subtle ear twitch & breathing.
+    - Optional secondary check: feathered pigeon using `bird_flock_nla.py`
+      confirming asymmetric backlit feather sheen & 14-frame wingbeat cycle.
+  - **Hard-Fail Gates**: fur applied before clay approval, digitigrade wrong
+    hind leg, missing shoulder hump, dry plastic nose, foot sliding, stiff torso.
+
+19.4 Test 4 — Pattern-Based Clothing Simulation (Multi-Layer Garment Stress)
+  - **Required Garment Suite** (at least 4 distinct fabric physics profiles):
+    - Crisp **Cotton** shirt/kurta (with collar, placket, buttons, side slits)
+    - Structured **Denim** or **Twill** trousers (belt loops, fly, hem cuffs)
+    - Fluid **Silk** saree with pleated front & draped **pallu** (or dupatta)
+    - Thick **Wool** shawl draped across shoulders (or **Leather** satchel/strap)
+  - **Required Renders & Checks**:
+    - 2D flat pattern screenshot + seam sewing layout + settled rest pose
+    - 4-view close-up of seams, topstitching, 3D buttons/shanks, collar fold,
+      zipper/pocket, hem turnover thickness, and saree zari border glint
+    - Dynamic stress sequence (`160+ frames`, baked `.abc`): brisk walk -> sharp
+      90-deg turn -> sit on `0.45m` chair -> reach forward -> stand up!
+    - Macro armpit, crotch, knee-fold, waist-tuck, and shoulder-pallu contact
+      audit + scripted penetration check report.
+  - **Pass Gate**: `< 0.1%` inverted clipped vertices, zero simulation pops or
+    explosions, visually distinct drape speed/fold stiffness across cotton vs
+    denim vs silk vs wool, believable thickness at hems, crisp button/seam seating.
+
+19.5 Acceptance Test Scoring Rubric (0-5 Scale per Criterion)
+  - `0` Missing / broken / hard-fail defect
+  - `1` Primitive / placeholder / severe uncanny valley
+  - `2` Recognizable but obvious defects visible at normal viewing size
+  - `3` Stylized / acceptable previz; subtle defects visible in close-ups
+  - `4` Strong production quality; minor polish notes only
+  - `5` Feature-film believable under neutral diffuse + golden-hour macro scrutiny
+  - **Sign-Off Threshold**: Mean score `>= 4.2 / 5.0` across all rubric items
+    for each Test (Anatomy, Optics/Materials, Hair/Fur/Fabric Physics, Topology/
+    Rigging, Motion/Grounded Contact, Lighting Honesty) with **ZERO items < 3**
+    and **ZERO hard-fail gates triggered**.
+
+--------------------------------------------------------------------------------
+20. DONE-WHEN CRITERIA, VERIFICATION CHECKLIST & GIT COMMIT DISCIPLINE
+--------------------------------------------------------------------------------
+20.1 Mandatory Done-When Checklist (Check Every Box Before Finishing!)
+  Track A (Three.js Characters & QA):
+  - [ ] One shared body builder powers `Protagonist3D`, `StickmanNPC`, and all
+        new archetypes (`Mother`, `Father`, `Nurse`, `Doctor`, `Youth`, `Senior`).
+  - [ ] All 8 Arjun ages remain unmistakably the same person with age-accurate
+        proportions (NOT uniform adult scaling!).
+  - [ ] Continuous lofted/lathed limbs with blended joints — ZERO floating
+        spheres or shoulder/elbow/hip/knee gaps in clay mode.
+  - [ ] Head includes jaw, chin, nose, ears, eyelids, eyes, brows, mouth, and
+        per-age hairstyle; hands have thumb + finger grouping; real shoe soles.
+  - [ ] Separate offset clothing shells: collared shirt, trousers, kurta (with
+        side slits), saree + pallu, dupatta, school uniform + bag, shawl,
+        spectacles (with bridge/temples!), cane (ferrule grounded), Indian skin
+        tone palette across street NPCs with zero adjacent clones.
+  - [ ] Analytical two-bone foot IK walk with stride matched to travel speed;
+        8-frame walk strip over `0.10m` grid proves planted foot drift `<= 5mm`.
+  - [ ] All poses verified: `sleep`, `crawl`, `stand`, `walk`, `sit` (exact seat
+        contact), `study`, `chai-sip`, `conversation`, `cane-walk`, plus
+        weight shift, breathing, blinking, and smooth head turns.
+  - [ ] Neutral gentle faces everywhere; ZERO birth imagery in Stage 01 (serene
+        swaddled infant preserved).
+  - [ ] Extended `CharacterLineup` rendered: front, side, back, 3/4, clay mode,
+        face close-ups, hand close-ups, footwear contact macro, portrait 9:16
+        street interaction, and `walk_strip_8f.png`.
+  - [ ] Stages 02-07 re-rendered and inspected for clothing/furniture/prop
+        intersections; **minimum 3 logged visual fix rounds** completed.
+  - [ ] `tsc --noEmit` / project typecheck passes with ZERO errors.
+
+  Track C (Tool Compatibility Matrix & Hero-Human Decision):
+  - [ ] `DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md` written with ALL 11
+        required columns and ALL 9 target repos/sites (`MPFB2`, `Humanoit`,
+        `MakeHuman`, `Bob`, `physically-based-api`/`physicallybased.info`,
+        `AmbientCG`, `blender-mcp`, `memoriesrohit/avatar-studio`,
+        `Pendia/three.ws-3D-AI-Agents-Framework`) plus cross-referenced pipeline
+        tools (`smplx`, `mediapipe`, `rokoko`, `TripoSR`).
+  - [ ] Every matrix cell is EITHER live-sourced OR explicitly marked `Unverified`.
+  - [ ] Full `blender-mcp` security threat model & mitigations documented.
+  - [ ] Ends with ONE recommended hero-human path (steps, hardware, effort,
+        risks incl. strand hair GLB loss).
+  - [ ] Hardware probed; if Blender 4.2+ GPU exists, 1-character PoC proposed
+        and **PAUSED for explicit user approval** before installing anything!
+
+  Public-Repo & Git Hygiene:
+  - [ ] Zero real-person photos, likeness scans, emails, phone numbers, secrets,
+        tokens, or populated `mcp_config.json` anywhere in tracked diff.
+  - [ ] Stage files explicitly BY NAME (NEVER `git add -A` or `git add .`).
+  - [ ] Inspect full `git diff --cached` before each commit.
+  - [ ] Create clean separated commits matching exact naming convention:
+        - `feat(characters): shared lofted body builder, two-bone foot IK, clothing shells, and lineup QA`
+        - `docs: tool compatibility matrix`
+
+20.2 Required Final Summary Output Format
+  Close the execution run with a crisp factual summary containing:
+  1. Honest target statement distinguishing stylized-realistic Three.js (Track A)
+     from photoreal Blender 4.2+ Cycles hero humans (Track B).
+  2. Artifact index (every rendered lineup/macro/walk-strip/stage PNG inspected).
+  3. Fix-round summary (defect counts found & closed in Rounds 1, 2, 3+).
+  4. Quantitative walk-strip drift measurement (`mm`) and seat/cane contact check.
+  5. Matrix verification tally (`Read docs` / `Ran it` / `Unverified` counts)
+     and ONE recommended hero-human path summary.
+  6. Hardware gate status (`GPU PoC proposed — awaiting approval` OR `Deferred:
+     no Blender 4.2+ GPU host`) + Final Acceptance Tests 1-4 readiness status.
+  7. Exact commit hashes & `tsc --noEmit` status.
+================================================================================
+END OF PROMPT 04 OF 05 — characters_and_tools
+================================================================================
