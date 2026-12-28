@@ -1,428 +1,311 @@
 import React, { useMemo } from 'react';
-import { RoundedBox } from '@react-three/drei';
+import * as THREE from 'three';
+import { Human, type Outfit } from '../../humans/Human';
+import { WARDROBE } from '../../humans/wardrobe';
+import { SuratWindow } from '../../surat/SuratEnvironment';
 import { getSuratPBR } from '../../surat/suratTextures';
+import { AgedMaterial } from '../../world/AgedMaterial';
+import { Indoors, Outdoors, SKY, SkyDome, Sun, type RoomLook } from '../../world/Atmosphere';
+import { Curtain } from '../../world/Curtain';
+import { Almirah, Block, Bookcase, Books, Chair, fabric, Grounding, HomeRoom, metal, Picture, plain, Plant, Rod, RoomCreases, Rug, Table, timber, Tumbler, Turned, WallClock, wallPaint, type V3 } from '../../world/Interior';
+import { MirrorSurface } from '../../world/MirrorSurface';
+import { surface, weathered } from '../../world/surfaces';
+import { Tree } from '../../world/Tree';
 import { Protagonist3D } from '../characterSystem';
-import { AmbientBird, CeilingFan, ClothCurtain } from '../physicsSystems';
+import { AmbientBird, CeilingFan } from '../physicsSystems';
 
-/** Shared Indian family room architectural shell showing continuity across Stages 02, 05, 07, and 08 */
-const FamilyHomeRoomShell: React.FC<{
-  wallColor: string;
-  floorColor: string;
-  time: number;
-  curtainColor?: string;
-  wind?: number;
-}> = ({ wallColor, floorColor, time, curtainColor = '#E2DDD0', wind = 0.14 }) => {
-  const teak = useMemo(() => getSuratPBR('teak-wood', 2, 1, 128), []);
+/** Point on a straight walk that starts at `from`, faces `ry` and moves at exactly `speed` m/s. */
+const walkTo = (from: V3, ry: number, speed: number, time: number): V3 => [from[0] + Math.sin(ry) * speed * time, from[1], from[2] + Math.cos(ry) * speed * time];
+
+const canvasMap = (w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d')!);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+};
+
+const Paper: React.FC<{ at: V3; size: [number, number]; ry?: number; map?: THREE.Texture; color?: string }> = ({ at, size, ry = 0, map, color = '#ece7da' }) => (
+  <mesh position={at} rotation={[-Math.PI / 2, 0, ry]} castShadow receiveShadow><boxGeometry args={[size[0], size[1], 0.0015]} /><meshStandardMaterial color={map ? '#ffffff' : color} map={map ?? null} roughness={0.92} /></mesh>
+);
+
+const DeskLamp: React.FC<{ at: V3; ry?: number }> = ({ at, ry = 0 }) => {
+  const m = plain('#2f4238', 0.35);
   return (
-    <group name="SharedFamilyRoomShell">
-      {/* Mosaic / Terrazzo Floor */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[8.4, 7.6]} />
-        <meshStandardMaterial color={floorColor} roughness={0.62} />
-      </mesh>
-      {/* Back Wall with Open Balcony Window Letting Natural Sunlight Pour In */}
-      <mesh position={[-2.6, 1.7, -3.7]} receiveShadow>
-        <boxGeometry args={[3.2, 3.4, 0.22]} />
-        <meshStandardMaterial color={wallColor} roughness={0.9} />
-      </mesh>
-      <mesh position={[2.6, 1.7, -3.7]} receiveShadow>
-        <boxGeometry args={[3.2, 3.4, 0.22]} />
-        <meshStandardMaterial color={wallColor} roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 0.45, -3.7]} receiveShadow>
-        <boxGeometry args={[2.0, 0.9, 0.22]} />
-        <meshStandardMaterial color={wallColor} roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 2.95, -3.7]} receiveShadow>
-        <boxGeometry args={[2.0, 0.9, 0.22]} />
-        <meshStandardMaterial color={wallColor} roughness={0.9} />
-      </mesh>
-      {/* Teak Window Frame */}
-      <mesh position={[-1.0, 1.7, -3.7]}>
-        <boxGeometry args={[0.08, 1.68, 0.26]} />
-        <meshStandardMaterial map={teak.map} roughness={0.72} />
-      </mesh>
-      <mesh position={[1.0, 1.7, -3.7]}>
-        <boxGeometry args={[0.08, 1.68, 0.26]} />
-        <meshStandardMaterial map={teak.map} roughness={0.72} />
-      </mesh>
-      {/* Left & Right Walls + Ceiling */}
-      <mesh position={[-4.2, 1.7, 0]} receiveShadow>
-        <boxGeometry args={[0.22, 3.4, 7.6]} />
-        <meshStandardMaterial color={wallColor} roughness={0.9} />
-      </mesh>
-      <mesh position={[4.2, 1.7, 0]} receiveShadow>
-        <boxGeometry args={[0.22, 3.4, 7.6]} />
-        <meshStandardMaterial color={wallColor} roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 3.4, 0]}>
-        <boxGeometry args={[8.6, 0.2, 7.8]} />
-        <meshStandardMaterial color="#E5DFD2" roughness={0.92} />
-      </mesh>
-      {/* Wind-Driven Pinned Cloth Curtains */}
-      <ClothCurtain position={[-0.78, 1.65, -3.48]} width={0.75} height={2.15} color={curtainColor} opacity={0.88} windStrength={wind} time={time} />
-      <ClothCurtain position={[0.78, 1.65, -3.48]} width={0.75} height={2.15} color={curtainColor} opacity={0.88} windStrength={wind} time={time + 0.9} />
-      {/* Classic Indian Ceiling Fan */}
-      <CeilingFan position={[0, 3.02, -0.4]} time={time} speed={2.2} />
+    <group position={at} rotation={[0, ry, 0]}>
+      <mesh position={[0, 0.012, 0]} material={m} castShadow><cylinderGeometry args={[0.075, 0.08, 0.024, 36]} /></mesh>
+      <Rod a={[0, 0.02, 0]} b={[0, 0.22, -0.07]} r={0.006} m={metal()} /><Rod a={[0, 0.22, -0.07]} b={[0, 0.4, 0.08]} r={0.006} m={metal()} />
+      <group position={[0, 0.39, 0.1]} rotation={[0.55, 0, 0]}><Turned at={[0, -0.05, 0]} profile={SHADE} m={m} /><mesh position={[0, -0.025, 0]}><sphereGeometry args={[0.022, 18, 14]} /><meshStandardMaterial color="#fff4dd" emissive="#ffdfae" emissiveIntensity={1.4} /></mesh></group>
+    </group>
+  );
+};
+const SHADE: Array<[number, number]> = [[0.078, -0.01], [0.074, 0.01], [0.045, 0.06], [0.022, 0.08], [0.02, 0.1], [0, 0.1], [0.018, 0.078], [0.042, 0.057], [0.071, 0.008], [0.078, -0.01]];
+
+const Laptop: React.FC<{ at: V3; ry?: number }> = ({ at, ry = 0 }) => {
+  const screen = useMemo(() => canvasMap(320, 200, (x) => {
+    x.fillStyle = '#d9dcd6'; x.fillRect(0, 0, 320, 200); x.fillStyle = '#4a5560'; x.fillRect(0, 0, 320, 14); x.fillStyle = '#8d959a';
+    for (let i = 0; i < 13; i++) x.fillRect(24, 28 + i * 12, 110 + ((i * 47) % 130), 4);
+  }), []);
+  const m = metal('#8f9496', 0.38);
+  return (
+    <group position={at} rotation={[0, ry, 0]}>
+      <Block at={[0, 0.009, 0]} size={[0.33, 0.014, 0.23]} m={m} round={0.005} />
+      {Array.from({ length: 5 }, (_, r) => <Block key={r} at={[0, 0.017, -0.075 + r * 0.021]} size={[0.28, 0.002, 0.016]} m={plain('#1d1e20', 0.6)} />)}
+      <group position={[0, 0.014, -0.115]} rotation={[-0.32, 0, 0]}><Block at={[0, 0.112, 0]} size={[0.33, 0.215, 0.007]} m={m} round={0.003} /><mesh position={[0, 0.112, 0.0045]}><planeGeometry args={[0.31, 0.19]} /><meshStandardMaterial map={screen} emissiveMap={screen} emissive="#ffffff" emissiveIntensity={0.42} roughness={0.2} /></mesh></group>
     </group>
   );
 };
 
-/** STAGE 02 — INFANCY: FIRST HOME (Surat 2BHK Flat) */
+/** STAGE 02, INFANCY: first home. */
 export const Stage02InfancyHome: React.FC<{ time: number }> = ({ time }) => {
-  const teak = useMemo(() => getSuratPBR('teak-wood', 2, 1, 128), []);
+  const m = timber('teak'), a = timber('teak', true);
   return (
     <group name="Stage02_InfancyHome">
-      <color attach="background" args={['#DCE2E4']} />
-      <hemisphereLight args={['#D2DEE8', '#8B7D6B', 0.95]} />
-      <directionalLight position={[5, 6, -12]} intensity={2.7} color="#FFF2DC" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-      <pointLight position={[0, 2.6, 1.2]} intensity={1.1} color="#FFF0D6" distance={10} />
-
-      <FamilyHomeRoomShell wallColor="#D9D1C3" floorColor="#BDB6A8" time={time} curtainColor="#DFD8CB" wind={0.14} />
-
-      {/* Wooden Teak Baby Crib / Cradle */}
+      <HomeRoom time={time} wall="#d6c9b0" curtain="#e3dac6" wind={1.1} />
+      {/* Slatted cradle: mattress top at 0.5 m */}
       <group position={[-0.4, 0, -1.2]}>
-        <RoundedBox args={[0.92, 0.08, 1.38]} radius={0.02} position={[0, 0.45, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color="#D8CFC0" roughness={0.92} />
-        </RoundedBox>
-        {[-0.44, 0.44].map((x) =>
-          [-0.66, 0.66].map((z) => (
-            <mesh key={`${x}-${z}`} position={[x, 0.5, z]} castShadow>
-              <boxGeometry args={[0.06, 1.0, 0.06]} />
-              <meshStandardMaterial map={teak.map} roughness={0.68} />
-            </mesh>
-          ))
-        )}
-        {/* Slatted wooden crib rails */}
-        {Array.from({ length: 7 }, (_, i) => (
-          <mesh key={i} position={[0.44, 0.68, -0.5 + i * 0.165]}>
-            <cylinderGeometry args={[0.014, 0.014, 0.46, 8]} />
-            <meshStandardMaterial map={teak.map} roughness={0.7} />
-          </mesh>
-        ))}
-        {/* Serene Swaddled Newborn Infant */}
-        <Protagonist3D age="newborn" position={[0, 0.48, -0.1]} time={time} />
+        <Grounding size={[1.5, 2]} strength={0.6} />
+        <Block at={[0, 0.4, 0]} size={[0.8, 0.04, 1.3]} m={a} />
+        <Block at={[0, 0.455, 0]} size={[0.76, 0.1, 1.26]} m={fabric('#e6dfd0')} round={0.04} />
+        {[-1, 1].flatMap((x) => [-1, 1].map((z) => <group key={`${x}${z}`}><Rod a={[x * 0.42, 0, z * 0.67]} b={[x * 0.42, 0.93, z * 0.67]} r={0.024} m={m} /><mesh position={[x * 0.42, 0.95, z * 0.67]} material={m} castShadow><sphereGeometry args={[0.034, 20, 16]} /></mesh></group>))}
+        {[-1, 1].map((x) => <group key={x}>{[0.36, x > 0 ? 0.68 : 0.84].map((y) => <Rod key={y} a={[x * 0.42, y, -0.67]} b={[x * 0.42, y, 0.67]} r={0.015} m={a} />)}{Array.from({ length: 11 }, (_, i) => <Rod key={i} a={[x * 0.42, 0.36, -0.56 + i * 0.112]} b={[x * 0.42, x > 0 ? 0.68 : 0.84, -0.56 + i * 0.112]} r={0.008} m={m} />)}</group>)}
+        {[-1, 1].map((z) => <group key={z}>{[0.36, 0.84].map((y) => <Rod key={y} a={[-0.42, y, z * 0.67]} b={[0.42, y, z * 0.67]} r={0.015} m={a} />)}{Array.from({ length: 6 }, (_, i) => <Rod key={i} a={[-0.3 + i * 0.12, 0.36, z * 0.67]} b={[-0.3 + i * 0.12, 0.84, z * 0.67]} r={0.008} m={m} />)}</group>)}
+        <Protagonist3D age="newborn" position={[0, 0.505, -0.05]} time={time} />
       </group>
-
-      {/* Wooden Almirah Wardrobe & Framed Family Photo */}
-      <mesh position={[3.2, 1.15, -2.5]} castShadow receiveShadow>
-        <boxGeometry args={[1.1, 2.3, 0.65]} />
-        <meshStandardMaterial map={teak.map} roughness={0.72} />
-      </mesh>
-      <mesh position={[-3.95, 1.8, -0.5]} rotation={[0, Math.PI / 2, 0]}>
-        <boxGeometry args={[0.82, 0.56, 0.04]} />
-        <meshStandardMaterial color="#5A4636" roughness={0.78} />
-      </mesh>
-      {/* Toy block & feeding bottle on low stool */}
-      <mesh position={[1.15, 0.25, -1.6]} castShadow>
-        <boxGeometry args={[0.5, 0.5, 0.5]} />
-        <meshStandardMaterial map={teak.map} roughness={0.74} />
-      </mesh>
-      <mesh position={[1.15, 0.58, -1.6]}>
-        <cylinderGeometry args={[0.04, 0.045, 0.16, 12]} />
-        <meshPhysicalMaterial color="#ECEAE2" transparent opacity={0.8} roughness={0.22} />
-      </mesh>
-
-      {/* Mother standing gently beside cradle */}
-      <Protagonist3D age="young-adulthood" position={[0.68, 0, -0.75]} rotationY={-1.9} pose="stand" time={time} phase={0.7} />
+      <Almirah at={[3.0, 0, -3.35]} />
+      <Picture at={[-2.75, 1.75, -3.69]} seed={1} /><Picture at={[-4.19, 1.8, -0.9]} ry={Math.PI / 2} seed={2} size={[0.66, 0.46]} />
+      <WallClock at={[-4.19, 2.25, 0.3]} ry={Math.PI / 2} hour={8.4} time={time} />
+      <Table at={[1.5, 0, -2.75]} size={[0.6, 0.55, 0.45]}>
+        <Turned at={[-0.12, 0, 0.03]} profile={BOTTLE} m={plain('#e8e4d8', 0.3)} />
+        <Tumbler at={[0.12, 0, 0.06]} />
+        <Block at={[0.05, 0.03, -0.11]} size={[0.24, 0.05, 0.16]} m={fabric('#a9bcc2')} round={0.018} />
+      </Table>
+      <Plant at={[-3.35, 0, -3.1]} time={time} seed={3} k={1.2} />
+      <Rug at={[0.1, -0.4]} size={[2.6, 1.7]} color="#7a3f31" accent="#d8c39a" />
+      <Human name="Mother" who="mother" outfit={WARDROBE.mother} action="stand" position={[0.66, 0.01, -0.95]} rotationY={-1.75} time={time} phase={0.7} stoop={0.07} look={[0.34, 0, 0]} breeze={[0.1, 0, 0.2]} />
     </group>
   );
 };
+const BOTTLE: Array<[number, number]> = [[0, 0], [0.027, 0], [0.029, 0.006], [0.028, 0.1], [0.024, 0.115], [0.027, 0.118], [0.027, 0.138], [0.012, 0.142], [0.007, 0.165], [0, 0.17]];
 
-/** STAGE 03 — EARLY CHILDHOOD (Residential Courtyard & Play Area) */
+/** STAGE 03, EARLY CHILDHOOD: courtyard with washing on the line. */
 export const Stage03Childhood: React.FC<{ time: number }> = ({ time }) => {
-  const pavers = useMemo(() => getSuratPBR('paver-blocks', 4, 4, 256), []);
-  const brick = useMemo(() => getSuratPBR('brick-weathered', 4, 1, 256), []);
+  const pavers = useMemo(() => getSuratPBR('paver-blocks', 16, 16, 512), []);
+  const ground = useMemo(() => weathered(new THREE.MeshStandardMaterial({ map: pavers.map, normalMap: pavers.normalMap, roughness: 0.92 }), { stain: 0.5, scale: 0.5 }), [pavers]);
+  const brick = useMemo(() => getSuratPBR('brick-weathered', 6, 1, 512), []);
+  const toy = (c: string) => plain(c, 0.55);
+  const ry = 1.15, speed = 0.52;
   return (
     <group name="Stage03_EarlyChildhood">
-      <color attach="background" args={['#DCE2E4']} />
-      <fog attach="fog" args={['#DCE2E4', 18, 65]} />
-      <hemisphereLight args={['#CADAE8', '#8B8071', 0.95]} />
-      <directionalLight position={[-14, 14, 12]} intensity={2.8} color="#FFF2DA" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-
-      {/* Courtyard Pavers */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[18, 18]} />
-        <meshStandardMaterial map={pavers.map} normalMap={pavers.normalMap} roughness={0.88} />
-      </mesh>
-      {/* Low Compound Wall */}
-      <mesh position={[0, 0.75, -6.5]} castShadow receiveShadow>
-        <boxGeometry args={[16, 1.5, 0.3]} />
-        <meshStandardMaterial map={brick.map} normalMap={brick.normalMap} roughness={0.92} />
-      </mesh>
-      {/* Muted Toy Blocks & Rubber Ball */}
-      <mesh position={[-0.75, 0.14, -1.2]} rotation={[0, 0.3, 0]} castShadow>
-        <boxGeometry args={[0.28, 0.28, 0.28]} />
-        <meshStandardMaterial color="#9E5242" roughness={0.82} />
-      </mesh>
-      <mesh position={[-0.4, 0.11, -1.0]} rotation={[0, -0.4, 0]} castShadow>
-        <boxGeometry args={[0.22, 0.22, 0.22]} />
-        <meshStandardMaterial color="#587058" roughness={0.82} />
-      </mesh>
-      <mesh position={[0.95, 0.18, -1.4]} castShadow>
-        <sphereGeometry args={[0.18, 18, 16]} />
-        <meshStandardMaterial color="#B55B44" roughness={0.62} />
-      </mesh>
-      {/* Perched Bird on Courtyard Compound Wall */}
-      <AmbientBird position={[2.2, 1.58, -6.45]} rotationY={-0.6} mode="perched" time={time} />
-      <AmbientBird position={[-1.8, 1.58, -6.45]} rotationY={0.4} mode="perched" time={time} phase={1.5} />
-
-      {/* Protagonist Age 4 Walking Playfully */}
-      <Protagonist3D age="early-childhood" position={[Math.sin(time * 0.45) * 0.6, 0, -0.8]} rotationY={0.45} pose="walk" time={time} />
+      <Outdoors look={SKY.morning} time={time} range={9} ahead={6} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} material={ground} receiveShadow><planeGeometry args={[18, 18]} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow><planeGeometry args={[200, 200]} /><AgedMaterial color="#8f8570" roughness={1} stain={0.5} ageScale={0.2} /></mesh>
+      {/* Compound wall, coping and iron gate */}
+      <mesh position={[-1.6, 0.8, -6.5]} castShadow receiveShadow><boxGeometry args={[12.8, 1.6, 0.26]} /><AgedMaterial map={brick.map} normalMap={brick.normalMap} roughness={0.95} stain={0.4} damp={0.5} /></mesh>
+      <mesh position={[-1.6, 1.64, -6.5]} castShadow receiveShadow><boxGeometry args={[12.9, 0.08, 0.38]} /><AgedMaterial color="#b3ab9b" roughness={0.93} stain={0.6} ageScale={2} /></mesh>
+      {[4.95, 7.4].map((x) => <mesh key={x} position={[x, 1.05, -6.5]} castShadow receiveShadow><boxGeometry args={[0.42, 2.1, 0.42]} /><AgedMaterial color="#c6b699" roughness={0.93} stain={0.5} damp={0.5} /></mesh>)}
+      {Array.from({ length: 14 }, (_, i) => <Rod key={i} a={[5.3 + i * 0.137, 0.12, -6.5]} b={[5.3 + i * 0.137, 1.75 + 0.12 * Math.sin((i / 13) * Math.PI), -6.5]} r={0.009} m={metal('#2e3a34', 0.5)} />)}
+      {[0.2, 1.1, 1.7].map((y) => <Rod key={y} a={[5.2, y, -6.5]} b={[7.2, y, -6.5]} r={0.014} m={metal('#2e3a34', 0.5)} />)}
+      {/* House wall with a shuttered window and a shady step */}
+      <mesh position={[-6.2, 2.4, -1.6]} castShadow receiveShadow><boxGeometry args={[0.4, 4.8, 9.6]} /><AgedMaterial {...surface('plaster', [6, 3], 0.8)} color="#d2b483" roughness={1} stain={0.42} damp={0.5} /></mesh>
+      <SuratWindow position={[-5.99, 1.75, -3.6]} rotationY={Math.PI / 2} variant={1} hasShutters />
+      <Block at={[-5.75, 0.12, -0.6]} size={[0.6, 0.24, 2]} m={wallPaint('#a79d8b', 0.5)} />
+      {/* Washing line: two sheets of simulated cloth */}
+      <Rod a={[-5.95, 2.17, -4.4]} b={[3.4, 2.17, -4.9]} r={0.004} m={plain('#d5cfbd', 0.8)} />
+      <Rod a={[3.4, 0, -4.9]} b={[3.4, 2.3, -4.9]} r={0.03} m={metal('#77756f', 0.55)} />
+      <Curtain position={[-2.9, 2.145, -4.56]} rotationY={0.053} width={1.5} height={1.35} color="#e8e1d2" time={time} wind={2.4} washing />
+      <Curtain position={[-0.7, 2.145, -4.68]} rotationY={0.053} width={1.1} height={1.05} color="#8fa7ae" time={time} wind={2.4} washing phase={1.7} />
+      <Tree position={[2.2, 0, -9.6]} time={time} seed={1} scale={1.15} /><Tree position={[-5.2, 0, -10.5]} time={time} seed={3} scale={1.25} rotationY={2} />
+      <Plant at={[-5.45, 0, -2.3]} time={time} seed={1} k={1.25} /><Plant at={[-5.4, 0, -4.9]} time={time} seed={5} k={1} /><Plant at={[4.3, 0, -5.95]} time={time} seed={7} k={1.3} />
+      {/* Well-used toys */}
+      <Block at={[-0.85, 0.07, -1.9]} size={[0.14, 0.14, 0.14]} m={toy('#97492f')} rot={[0, 0.3, 0]} round={0.012} /><Block at={[-0.66, 0.06, -1.72]} size={[0.12, 0.12, 0.12]} m={toy('#4d6b52')} rot={[0, -0.4, 0]} round={0.012} /><Block at={[-0.83, 0.2, -1.88]} size={[0.12, 0.12, 0.12]} m={toy('#c29a42')} rot={[0, 0.75, 0]} round={0.012} />
+      <group position={[1.35, 0.12, -2.4]} rotation={[0.4, 0.6, 0.3]}><mesh castShadow receiveShadow><sphereGeometry args={[0.12, 40, 28]} /><meshPhysicalMaterial color="#a8452f" roughness={0.45} clearcoat={0.3} /></mesh><mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.1195, 0.004, 8, 60]} /><meshStandardMaterial color="#e5d8bd" roughness={0.6} /></mesh></group>
+      <AmbientBird position={[2.2, 1.78, -6.5]} rotationY={-0.6} time={time} /><AmbientBird position={[1.85, 1.78, -6.48]} rotationY={0.7} time={time} phase={1.5} />
+      <Protagonist3D age="early-childhood" position={walkTo([-2.0, 0, -1.75], ry, speed, time)} rotationY={ry} pose="walk" speed={speed} time={time} breeze={[0.2, 0, 0.3]} />
+      <Human name="Mother" who="mother" outfit={WARDROBE.mother} action="stand" position={[-3.3, 0, -3.3]} rotationY={0.95} time={time} phase={0.7} look={[0.16, 0, 0]} breeze={[0.3, 0, 0.5]} />
     </group>
   );
 };
 
-/** STAGE 04 — SCHOOL YEARS (Classic Surat Classroom) */
+const CLASS_LOOK: RoomLook = { wall: '#d3c8ae', ceiling: '#e3ddcd', floor: '#98907f', window: '#e4edf4', windowPower: 8, windowSide: [1, 0.1, 0.1], ambient: 1 };
+/** The bag comes off when he sits down. */
+const SEATED_ARJUN: Outfit = { ...WARDROBE.arjunSchool, backpack: undefined };
+const uniform = (hair: Outfit['hair'], tone: string): Outfit => ({ ...WARDROBE.arjunSchool, backpack: undefined, tie: undefined, hair, tone });
+const CLASSMATE_BOY = uniform({ style: 'crop' }, '#7f5c42');
+const CLASSMATE_GIRL: Outfit = { ...uniform({ style: 'ponytail' }, '#a17a5b'), top: { ...WARDROBE.arjunSchool.top, look: { color: '#e9e7df', placket: true } } };
+
+/** STAGE 04, SCHOOL YEARS: sunlit classroom. */
 export const Stage04School: React.FC<{ time: number }> = ({ time }) => {
-  const teak = useMemo(() => getSuratPBR('teak-wood', 2, 1, 128), []);
+  const W = 4.6, H = 3.4, back = -4.5, front = 4;
+  const board = useMemo(() => canvasMap(1024, 340, (x) => {
+    x.fillStyle = '#26382f'; x.fillRect(0, 0, 1024, 340);
+    for (let i = 0; i < 90; i++) { x.strokeStyle = `rgba(225,232,222,${0.012 + 0.02 * ((i * 37 % 17) / 17)})`; x.lineWidth = 16 + (i * 13) % 34; x.beginPath(); const y = (i * 61) % 340; x.moveTo((i * 97) % 900, y); x.quadraticCurveTo((i * 97) % 900 + 160, y + 24, (i * 97) % 900 + 320, y - 8); x.stroke(); }
+    // Geometry lesson: figures only, so the board needs no translation.
+    x.strokeStyle = 'rgba(236,238,228,0.82)'; x.lineWidth = 3; x.beginPath(); x.moveTo(110, 262); x.lineTo(330, 262); x.lineTo(110, 92); x.closePath(); x.stroke(); x.strokeRect(110, 240, 22, 22);
+    x.beginPath(); x.arc(520, 176, 84, 0, 6.29); x.moveTo(520, 176); x.lineTo(594, 136); x.stroke();
+    x.font = 'italic 34px Georgia, serif'; x.fillStyle = 'rgba(236,238,228,0.82)'; x.fillText('a² + b² = c²', 690, 130); x.fillText('A = πr²', 690, 196); x.fillText('a', 82, 184); x.fillText('b', 212, 296); x.fillText('c', 232, 166); x.fillText('r', 548, 144);
+  }), []);
+  const paint = wallPaint('#d9cba9', 0.2), white = wallPaint('#e7e1d2', 0.1), dado = wallPaint('#8a9a86', 0.25);
+  const floor = useMemo(() => new THREE.PlaneGeometry(W * 2, front - back), []);
+  const tiles = useMemo(() => new THREE.MeshStandardMaterial({ ...surface('terrazzo', [8, 7.4], 0.25, 512), color: '#cfc6b6', roughness: 1 }), []);
+  const mid = (front + back) / 2, L = front - back;
   return (
     <group name="Stage04_SchoolYears">
-      <color attach="background" args={['#CFC7B8']} />
-      <hemisphereLight args={['#CED6DC', '#7E7264', 0.92]} />
-      <directionalLight position={[10, 8, 8]} intensity={2.4} color="#FFF1D6" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[10, 10]} />
-        <meshStandardMaterial color="#ACA596" roughness={0.78} />
-      </mesh>
-      {/* Back Classroom Wall + Green Chalkboard */}
-      <mesh position={[0, 1.8, -4.6]} receiveShadow>
-        <boxGeometry args={[10, 3.6, 0.2]} />
-        <meshStandardMaterial color="#D4CEBE" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 1.65, -4.46]}>
-        <boxGeometry args={[4.4, 1.45, 0.06]} />
-        <meshStandardMaterial color="#274032" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 0.9, -4.38]}>
-        <boxGeometry args={[4.5, 0.08, 0.14]} />
-        <meshStandardMaterial map={teak.map} roughness={0.72} />
-      </mesh>
-      {/* Student Wooden Desk-Bench Rows */}
-      {[-1.9, 0.0, 1.9].map((dx) =>
-        [-2.2, -0.4].map((dz) => (
-          <group key={`${dx}-${dz}`} position={[dx, 0, dz]}>
-            <mesh position={[0, 0.72, 0]} castShadow receiveShadow>
-              <boxGeometry args={[1.25, 0.055, 0.56]} />
-              <meshStandardMaterial map={teak.map} roughness={0.72} />
-            </mesh>
-            <mesh position={[0, 0.36, 0]} castShadow>
-              <boxGeometry args={[1.15, 0.72, 0.05]} />
-              <meshStandardMaterial color="#404548" roughness={0.62} />
-            </mesh>
-            {/* Steel tiffin & notebook on center desk */}
-            {dx === 0 && dz === -0.4 && (
-              <>
-                <mesh position={[-0.25, 0.77, 0]} castShadow>
-                  <boxGeometry args={[0.26, 0.03, 0.34]} />
-                  <meshStandardMaterial color="#E6DFCE" roughness={0.9} />
-                </mesh>
-                <mesh position={[0.28, 0.81, -0.05]}>
-                  <cylinderGeometry args={[0.07, 0.07, 0.12, 12]} />
-                  <meshStandardMaterial color="#A8B0B2" metalness={0.85} roughness={0.32} />
-                </mesh>
-              </>
-            )}
-          </group>
-        ))
-      )}
-      <CeilingFan position={[0, 3.2, -1.6]} time={time} speed={2.9} />
-
-      {/* Protagonist Age 11 in Indian School Uniform */}
-      <Protagonist3D age="school-years" position={[0, 0, 0.1]} rotationY={Math.PI} pose="sit" time={time} />
+      <Indoors look={CLASS_LOOK} backdrop="#dfe3e2" /><SkyDome look={SKY.morning} time={time} />
+      <Sun dir={[0.85, 0.62, 0.22]} color="#ffe6c0" intensity={7} range={7} ahead={4.5} />
+      <MirrorSurface geometry={floor} material={tiles} height={0} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, mid]} time={time} look={{ f0: 0.03, strength: 0.5, blur: 3.8 }} resolution={720} />
+      <Block at={[0, H / 2, back - 0.12]} size={[W * 2 + 0.5, H, 0.24]} m={paint} /><Block at={[0, H / 2, front + 0.12]} size={[W * 2 + 0.5, H, 0.24]} m={paint} />
+      <Block at={[-W - 0.12, H / 2, mid]} size={[0.24, H, L]} m={paint} /><Block at={[0, H + 0.1, mid]} size={[W * 2 + 0.5, 0.2, L + 0.5]} m={white} />
+      {/* Window wall: piers, sill wall and lintel around three openings */}
+      <Block at={[W + 0.12, 0.5, mid]} size={[0.24, 1, L]} m={paint} /><Block at={[W + 0.12, 2.95, mid]} size={[0.24, 0.9, L]} m={paint} />
+      {[-4.15, -1.7, 0.75, 3.35].map((z, i) => <Block key={z} at={[W + 0.12, 1.75, z]} size={[0.24, 1.5, i === 3 ? 1.3 : 0.75]} m={paint} />)}
+      {[-2.925, -0.475, 1.73].map((z) => <group key={z}>{[-0.8, 0, 0.8].map((d) => <Block key={d} at={[W + 0.1, 1.75, z + d]} size={[0.06, 1.5, 0.05]} m={timber('darkwood')} />)}{Array.from({ length: 9 }, (_, i) => <Rod key={i} a={[W + 0.16, 1.1 + i * 0.16, z - 0.85]} b={[W + 0.16, 1.1 + i * 0.16, z + 0.85]} r={0.006} m={metal('#4c4a46', 0.5)} />)}</group>)}
+      <Block at={[0, 0.6, back + 0.004]} size={[W * 2, 1.2, 0.008]} m={dado} /><Block at={[-W + 0.004, 0.6, mid]} size={[0.008, 1.2, L]} m={dado} />
+      <RoomCreases x={W} zBack={back} zFront={front} h={H} />
+      <Tree position={[8.6, -1.5, -3.5]} time={time} seed={2} scale={1.1} /><Tree position={[9.6, -1.5, 2]} time={time} seed={1} scale={1.1} />
+      {/* Chalkboard and teacher's table */}
+      <Block at={[-0.3, 1.72, back + 0.03]} size={[4.0, 1.4, 0.05]} m={timber('darkwood', true)} />
+      <mesh position={[-0.3, 1.72, back + 0.058]} receiveShadow><planeGeometry args={[3.86, 1.26]} /><meshStandardMaterial map={board} roughness={0.92} /></mesh>
+      <Block at={[-0.3, 1.0, back + 0.09]} size={[3.9, 0.025, 0.1]} m={timber('teak', true)} />{[-0.9, -0.72, 0.4].map((x) => <Rod key={x} a={[x, 1.02, back + 0.1]} b={[x + 0.06, 1.02, back + 0.11]} r={0.005} m={plain('#eeece4', 0.95)} />)}
+      <Picture at={[2.9, 1.95, back + 0.01]} seed={6} size={[0.8, 0.56]} /><WallClock at={[2.9, 2.65, back + 0.01]} hour={10.3} time={time} /><Picture at={[-W + 0.01, 1.9, -1.5]} ry={Math.PI / 2} seed={7} size={[0.9, 0.62]} />
+      <Table at={[-2.7, 0, -3.35]} size={[1.2, 0.76, 0.6]}><Books at={[0.3, 0, -0.1]} length={0.3} seed={9} /><Paper at={[-0.2, 0.002, 0.05]} size={[0.21, 0.3]} ry={0.2} /></Table>
+      {/* Desk-bench sets: desk 0.68 m, bench 0.40 m */}
+      {[-1.9, 0, 1.9].flatMap((x) => [-2.0, -0.4].map((z) => (
+        <group key={`${x}${z}`} position={[x, 0, z]}>
+          <Grounding at={[0, 0.2]} size={[1.7, 1.5]} strength={0.55} />
+          <Block at={[0, 0.665, 0]} size={[1.16, 0.03, 0.4]} m={timber('teak', true, '#d9c4aa')} round={0.008} rot={[0.05, 0, 0]} />
+          <Block at={[0, 0.5, 0.0]} size={[1.06, 0.016, 0.32]} m={timber('teak', true, '#b39a7f')} />
+          <Block at={[0, 0.39, 0.56]} size={[1.14, 0.03, 0.27]} m={timber('teak', true, '#d9c4aa')} round={0.008} />
+          {[-0.5, 0.5].map((s) => <group key={s}><Rod a={[s, 0.65, -0.14]} b={[s, 0, -0.18]} r={0.014} m={metal('#4b5550', 0.5)} /><Rod a={[s, 0.65, 0.12]} b={[s, 0.03, 0.12]} r={0.014} m={metal('#4b5550', 0.5)} /><Rod a={[s, 0.03, -0.18]} b={[s, 0.03, 0.66]} r={0.014} m={metal('#4b5550', 0.5)} /><Rod a={[s, 0.38, 0.6]} b={[s, 0.03, 0.62]} r={0.014} m={metal('#4b5550', 0.5)} /></group>)}
+          <Paper at={[0.02, 0.688, 0.03]} size={[0.3, 0.21]} ry={0.05} />
+        </group>
+      )))}
+      <Tumbler at={[0.42, 0.69, -0.46]} /><Books at={[-0.4, 0.686, -0.44]} length={0.12} seed={12} />
+      <CeilingFan position={[0, 2.98, -1.4]} time={time} speed={2.9} />
+      <Human name="Protagonist_school-years" who="arjun_school" outfit={SEATED_ARJUN} position={[0, 0, 0.14]} rotationY={Math.PI} action="study" seat={0.405} desk={0.69} time={time} look={[-0.1, -0.5, 0]} />
+      <Human name="Classmate_A" who="daughter" outfit={CLASSMATE_GIRL} action="study" seat={0.405} desk={0.69} position={[-1.9, 0, -1.46]} rotationY={Math.PI} time={time} phase={2.1} />
+      <Human name="Classmate_B" who="arjun_school" outfit={CLASSMATE_BOY} action="study" seat={0.405} desk={0.69} position={[1.9, 0, -1.46]} rotationY={Math.PI} time={time} phase={4.3} />
+      <Human name="Teacher" who="woman_mid" outfit={WARDROBE.autoPassenger} action="conversation" position={[-1.75, 0, -3.35]} rotationY={0.35} time={time} phase={1.1} />
     </group>
   );
 };
 
-/** STAGE 05 — ADOLESCENCE (Teenage Study Bedroom) */
-export const Stage05Adolescence: React.FC<{ time: number }> = ({ time }) => {
-  const teak = useMemo(() => getSuratPBR('teak-wood', 2, 1, 128), []);
-  return (
-    <group name="Stage05_Adolescence">
-      <color attach="background" args={['#D8CCB8']} />
-      <hemisphereLight args={['#C6D5E4', '#867866', 0.88]} />
-      <directionalLight position={[8, 7, -10]} intensity={2.6} color="#FFEBD0" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-
-      <FamilyHomeRoomShell wallColor="#CFCBC0" floorColor="#B6B0A4" time={time} curtainColor="#B8C0C4" wind={0.18} />
-
-      {/* Study Desk with Laptop & Books */}
-      <group position={[0, 0, -2.1]}>
-        <mesh position={[0, 0.74, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.65, 0.06, 0.78]} />
-          <meshStandardMaterial map={teak.map} roughness={0.68} />
-        </mesh>
-        {[-0.72, 0.72].map((lx) => (
-          <mesh key={lx} position={[lx, 0.37, 0]} castShadow>
-            <boxGeometry args={[0.06, 0.74, 0.68]} />
-            <meshStandardMaterial color="#3A3D40" roughness={0.62} />
-          </mesh>
-        ))}
-        {/* Open Laptop */}
-        <mesh position={[-0.1, 0.78, -0.05]}>
-          <boxGeometry args={[0.38, 0.02, 0.26]} />
-          <meshStandardMaterial color="#35383B" metalness={0.7} roughness={0.35} />
-        </mesh>
-        <mesh position={[-0.1, 0.9, -0.18]} rotation={[-0.25, 0, 0]}>
-          <boxGeometry args={[0.38, 0.25, 0.015]} />
-          <meshStandardMaterial color="#252B30" emissive="#4E6575" emissiveIntensity={0.35} />
-        </mesh>
-        {/* Book stack */}
-        <mesh position={[0.48, 0.82, 0.05]} castShadow>
-          <boxGeometry args={[0.24, 0.1, 0.32]} />
-          <meshStandardMaterial color="#6C5242" roughness={0.85} />
-        </mesh>
-      </group>
-      {/* Bookshelf */}
-      <mesh position={[-3.2, 1.0, -2.2]} castShadow>
-        <boxGeometry args={[0.45, 2.0, 1.5]} />
-        <meshStandardMaterial map={teak.map} roughness={0.74} />
-      </mesh>
-
-      {/* Protagonist Age 16 Studying with Headphones */}
-      <Protagonist3D age="adolescence" position={[0, 0, -1.35]} rotationY={Math.PI} pose="study" time={time} />
+/** STAGE 05, ADOLESCENCE: study by the window. */
+export const Stage05Adolescence: React.FC<{ time: number }> = ({ time }) => (
+  <group name="Stage05_Adolescence">
+    <HomeRoom time={time} wall="#b9bfb2" curtain="#8f9fa6" look={SKY.lateAfternoon} sunColor="#ffdcae" sunDir={[0.5, 0.55, -0.7]} wind={1.2} />
+    <Table at={[0, 0, -2.75]} size={[1.6, 0.74, 0.7]}>
+      <Laptop at={[-0.32, 0, -0.08]} ry={0.35} /><DeskLamp at={[0.62, 0, -0.16]} ry={-0.9} />
+      <Paper at={[0.08, 0.002, 0.16]} size={[0.3, 0.21]} ry={0.06} /><Paper at={[0.07, 0.004, 0.15]} size={[0.28, 0.2]} ry={-0.05} color="#f0ecdf" />
+      <Books at={[0.36, 0, -0.2]} length={0.2} seed={21} /><Block at={[-0.66, 0.02, 0.1]} size={[0.17, 0.035, 0.23]} m={plain('#6c2f2a', 0.7)} rot={[0, 0.2, 0]} /><Block at={[-0.65, 0.052, 0.1]} size={[0.16, 0.026, 0.22]} m={plain('#2f4a5a', 0.7)} rot={[0, -0.1, 0]} />
+    </Table>
+    <Chair at={[0, 0, -2.08]} ry={Math.PI} cushion="#4d5a52" />
+    <Bookcase at={[-2.9, 0, -3.5]} />
+    {/* Bed along the wall */}
+    <group position={[-3.15, 0, 0.1]}>
+      <Grounding size={[2.2, 3.2]} strength={0.7} />
+      <Block at={[0, 0.27, 0]} size={[1.5, 0.12, 2.05]} m={timber('darkwood', true)} /><Block at={[0, 0.42, 0]} size={[1.44, 0.2, 1.98]} m={fabric('#ddd6c6')} round={0.07} /><Block at={[0, 0.46, 0.3]} size={[1.5, 0.17, 1.42]} m={fabric('#5d6f78')} round={0.07} />
+      <Block at={[0, 0.58, -0.72]} size={[0.7, 0.14, 0.42]} m={fabric('#e4dfd2')} round={0.065} rot={[0.1, 0.06, 0]} /><Block at={[0, 0.62, -1.04]} size={[1.54, 1.0, 0.06]} m={timber('darkwood')} round={0.015} />
+      {[-0.68, 0.68].flatMap((x) => [-0.95, 0.95].map((z) => <Block key={`${x}${z}`} at={[x, 0.11, z]} size={[0.08, 0.22, 0.08]} m={timber('darkwood')} />))}
     </group>
-  );
-};
+    <Almirah at={[3.0, 0, -3.35]} />
+    <Picture at={[-4.19, 1.75, 0]} ry={Math.PI / 2} seed={11} size={[0.9, 0.6]} /><WallClock at={[1.95, 2.25, -3.69]} hour={17.2} time={time} />
+    <Plant at={[1.95, 0, -3.25]} time={time} seed={6} k={0.95} />
+    <Protagonist3D age="adolescence" position={[0, 0, -2.06]} rotationY={Math.PI} pose="study" seat={0.475} desk={0.742} time={time} look={[0, -0.12, 0]} />
+  </group>
+);
 
-/** STAGE 06 — YOUNG ADULTHOOD (Modern Surat Architectural Office) */
+/** STAGE 06, YOUNG ADULTHOOD: architect's studio, late sun behind him. */
 export const Stage06YoungAdulthood: React.FC<{ time: number }> = ({ time }) => {
-  const concrete = useMemo(() => getSuratPBR('raw-concrete', 2, 1, 256), []);
-  const teak = useMemo(() => getSuratPBR('teak-wood', 2, 1, 128), []);
+  const plan = useMemo(() => canvasMap(900, 620, (x) => {
+    x.fillStyle = '#ebe7dc'; x.fillRect(0, 0, 900, 620); x.strokeStyle = '#3a4248'; x.lineWidth = 7; x.strokeRect(90, 80, 560, 420);
+    x.lineWidth = 6; [[90, 260, 330, 260], [330, 80, 330, 330], [460, 260, 650, 260], [460, 260, 460, 500], [330, 400, 330, 500]].forEach(([a, b, c, d]) => { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); });
+    x.lineWidth = 1.4; x.strokeStyle = '#6d767b'; [[330, 330, 70, Math.PI / 2, Math.PI], [460, 500, 60, Math.PI, 4.71]].forEach(([a, b, r, s, e]) => { x.beginPath(); x.arc(a, b, r, s, e); x.stroke(); });
+    for (let i = 0; i < 12; i++) x.strokeRect(480 + i * 13, 420, 13, 80); x.strokeRect(130, 110, 120, 90); x.strokeRect(120, 330, 90, 130); x.strokeRect(520, 110, 90, 60);
+    for (const y of [545, 565]) { x.beginPath(); x.moveTo(90, y); x.lineTo(650, y); x.stroke(); } for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(90 + i * 140, 538); x.lineTo(90 + i * 140, 572); x.stroke(); }
+    x.strokeRect(700, 80, 160, 460); for (let i = 0; i < 8; i++) x.strokeRect(712, 100 + i * 52, 136, 34);
+  }), []);
+  const card = plain('#e6e0d2', 0.9);
   return (
     <group name="Stage06_YoungAdulthood">
-      <color attach="background" args={['#DDD0BA']} />
-      <hemisphereLight args={['#C6D5E4', '#867B6C', 0.92]} />
-      <directionalLight position={[12, 10, 6]} intensity={2.75} color="#FFF0D4" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[12, 10]} />
-        <meshStandardMaterial color="#9C9A92" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 1.9, -4.4]} receiveShadow>
-        <boxGeometry args={[12, 3.8, 0.24]} />
-        <meshStandardMaterial map={concrete.map} normalMap={concrete.normalMap} roughness={0.86} />
-      </mesh>
-      {/* Work Desk & Dual Monitors */}
-      <group position={[0, 0, -1.4]}>
-        <mesh position={[0, 0.76, 0]} castShadow receiveShadow>
-          <boxGeometry args={[2.1, 0.06, 0.9]} />
-          <meshStandardMaterial map={teak.map} roughness={0.62} />
-        </mesh>
-        {[-0.36, 0.36].map((mx) => (
-          <mesh key={mx} position={[mx, 1.06, -0.22]} rotation={[0, mx > 0 ? -0.18 : 0.18, 0]}>
-            <boxGeometry args={[0.62, 0.38, 0.025]} />
-            <meshStandardMaterial color="#1F2428" emissive="#475A66" emissiveIntensity={0.28} />
-          </mesh>
-        ))}
+      <HomeRoom time={time} wall="#c3bdb0" curtain="#d9d2c2" look={SKY.lateAfternoon} sunColor="#ffd9a6" sunDir={[-0.42, 0.55, -0.74]} floor="planks" floorTint="#e3d6c4" wind={0.8} fan={false} />
+      <group position={[0, 0, -1.75]} rotation={[0, 0.3, 0]}>
+        <Chair at={[0, 0, -0.04]} cushion="#3b3f42" wood="darkwood" />
+        <Protagonist3D age="young-adulthood" position={[0, 0, 0]} pose="study" seat={0.475} desk={0.745} time={time} look={[0.02, 0.05, 0]} />
+        <Table at={[0, 0, 0.72]} size={[1.9, 0.74, 0.86]}>
+          <Paper at={[0.02, 0.002, -0.14]} size={[0.84, 0.58]} ry={Math.PI + 0.04} map={plan} />
+          <Rod a={[0.32, 0.007, -0.22]} b={[0.2, 0.007, -0.05]} r={0.0038} m={plain('#b8862d', 0.5)} /><Block at={[-0.24, 0.006, 0.1]} size={[0.32, 0.004, 0.032]} m={plain('#d8c98d', 0.4)} rot={[0, 0.2, 0]} />
+          <Laptop at={[-0.68, 0, -0.1]} ry={Math.PI - 0.5} />
+          {/* White card massing model */}
+          <group position={[0.68, 0, 0.12]} rotation={[0, -0.3, 0]}><Block at={[0, 0.008, 0]} size={[0.38, 0.016, 0.3]} m={card} /><Block at={[-0.07, 0.076, -0.03]} size={[0.13, 0.12, 0.13]} m={card} /><Block at={[-0.07, 0.142, -0.03]} size={[0.16, 0.007, 0.16]} m={card} /><Block at={[0.07, 0.046, 0.02]} size={[0.14, 0.06, 0.17]} m={card} /><Block at={[0.07, 0.081, 0.02]} size={[0.17, 0.007, 0.2]} m={card} />{[-0.04, 0, 0.04].map((x) => <Rod key={x} a={[0.07 + x, 0.016, 0.125]} b={[0.07 + x, 0.08, 0.115]} r={0.0025} m={card} />)}</group>
+          <Tumbler at={[0.42, 0, -0.3]} />{[0, 1, 2, 3].map((i) => <Rod key={i} a={[0.42, 0.01, -0.3]} b={[0.42 + 0.03 * Math.sin(i * 1.9), 0.17, -0.3 + 0.03 * Math.cos(i * 1.9)]} r={0.0035} m={plain(['#a33b2c', '#2f4a5a', '#c29a42', '#22262a'][i], 0.5)} />)}
+          {[0, 1, 2].map((i) => <Rod key={i} a={[-0.5 + i * 0.045, 0.024, 0.33]} b={[0.14 + i * 0.045, 0.024, 0.35]} r={0.022} m={plain('#e4ddcb', 0.9)} />)}
+        </Table>
       </group>
-      {/* Protagonist Age 25 */}
-      <Protagonist3D age="young-adulthood" position={[0, 0, -0.65]} rotationY={Math.PI} pose="study" time={time} />
+      <Bookcase at={[-2.9, 0, -3.5]} /><Plant at={[2.0, 0, -3.15]} time={time} seed={8} k={1.5} />
+      {[[2.35, 1.95], [3.15, 1.95], [2.75, 1.35]].map(([x, y], i) => <mesh key={i} position={[x, y, -3.694]} rotation={[0, 0, (i - 1) * 0.015]} receiveShadow><planeGeometry args={[0.7, 0.48]} /><meshStandardMaterial map={plan} roughness={0.92} /></mesh>)}
     </group>
   );
 };
 
-/** STAGE 07 — MATURE ADULTHOOD & FAMILY LIFE */
-export const Stage07FamilyLife: React.FC<{ time: number }> = ({ time }) => {
-  const teak = useMemo(() => getSuratPBR('teak-wood', 2, 1, 128), []);
-  return (
-    <group name="Stage07_FamilyLife">
-      <color attach="background" args={['#D8C2A2']} />
-      <hemisphereLight args={['#B8C4D4', '#8A7358', 0.88]} />
-      <directionalLight position={[14, 7, -10]} intensity={2.9} color="#FFE1B0" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+const JUG: Array<[number, number]> = [[0, 0], [0.05, 0], [0.056, 0.01], [0.078, 0.07], [0.074, 0.12], [0.045, 0.17], [0.043, 0.2], [0.055, 0.225], [0.051, 0.224], [0.038, 0.19], [0, 0.18]];
+const THALI: Array<[number, number]> = [[0, 0], [0.14, 0], [0.148, 0.02], [0.151, 0.021], [0.144, 0.005], [0, 0.004]];
+const KATORI: Array<[number, number]> = [[0, 0], [0.028, 0], [0.04, 0.034], [0.042, 0.035], [0.034, 0.024], [0, 0.022]];
+const Meal: React.FC<{ at: V3; ry?: number }> = ({ at, ry = 0 }) => (
+  <group position={at} rotation={[0, ry, 0]}>
+    <Turned at={[0, 0.001, 0]} profile={THALI} m={metal('#c6caca', 0.24)} />
+    {[[-0.075, -0.055, '#a8641f'], [0.0, -0.09, '#5d6b2c'], [0.075, -0.055, '#d9cda9']].map(([x, z, c]) => <group key={x} position={[x as number, 0.006, z as number]}><Turned at={[0, 0, 0]} profile={KATORI} m={metal('#c6caca', 0.24)} /><mesh position={[0, 0.0255, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.0345, 28]} /><meshPhysicalMaterial color={c as string} roughness={0.4} clearcoat={0.3} /></mesh></group>)}
+    {[0, 1, 2].map((i) => <mesh key={i} position={[0.004 * i, 0.009 + i * 0.004, 0.05]} rotation={[0.02 * i, i, 0.02]} castShadow receiveShadow><cylinderGeometry args={[0.063, 0.063, 0.0035, 30]} /><AgedMaterial color="#cda873" roughness={0.95} stain={0.9} ageScale={26} damp={0} /></mesh>)}
+    <Tumbler at={[0.2, 0, -0.06]} />
+  </group>
+);
 
-      <FamilyHomeRoomShell wallColor="#D8CDB9" floorColor="#B3AA9A" time={time} curtainColor="#DFD4BE" wind={0.12} />
+/** STAGE 07, FAMILY LIFE: evening meal. */
+export const Stage07FamilyLife: React.FC<{ time: number }> = ({ time }) => (
+  <group name="Stage07_FamilyLife">
+    <HomeRoom time={time} wall="#d3b78c" curtain="#c98f5a" look={SKY.lateAfternoon} sunColor="#ffcf92" sunPower={7.5} sunDir={[0.46, 0.46, -0.76]} wind={0.8} />
+    <Table at={[-0.05, 0, -1.05]} size={[1.6, 0.75, 0.9]}>
+      <mesh position={[0, 0.002, 0]} receiveShadow><boxGeometry args={[1.3, 0.003, 0.34]} /><primitive object={fabric('#8a3b2c')} attach="material" /></mesh>
+      <Meal at={[-0.52, 0, 0.0]} ry={-Math.PI / 2} /><Meal at={[0.05, 0, -0.24]} ry={Math.PI} /><Meal at={[0.52, 0, 0]} ry={Math.PI / 2} />
+      <Turned at={[-0.1, 0, 0.2]} profile={JUG} m={metal('#b07a45', 0.28)} />
+      <Turned at={[0.22, 0, 0.2]} profile={KATORI} m={metal('#b07a45', 0.3)} />
+    </Table>
+    <Chair at={[-1.23, 0, -1.05]} ry={Math.PI / 2} cushion="#6b4436" /><Chair at={[0, 0, -1.9]} ry={0} cushion="#6b4436" /><Chair at={[1.13, 0, -1.05]} ry={-Math.PI / 2} cushion="#6b4436" /><Chair at={[-0.15, 0, 0.02]} ry={Math.PI + 0.25} cushion="#6b4436" />
+    <Protagonist3D age="family-life" position={[-1.2, 0, -1.05]} rotationY={Math.PI / 2} pose="sit" seat={0.475} time={time} phase={0.2} look={[0.04, 0.12, 0]} />
+    <Human name="Wife" who="mother" outfit={{ ...WARDROBE.wife, hair: { style: 'braid' } }} action="sit" seat={0.475} position={[0, 0, -1.88]} time={time} phase={1.3} look={[0.05, 0.4, 0]} />
+    <Human name="Daughter" who="daughter" outfit={WARDROBE.daughter} action="sit" seat={0.475} position={[1.1, 0, -1.05]} rotationY={-Math.PI / 2} time={time} phase={2.1} look={[0.02, -0.1, 0]} />
+    <Almirah at={[3.0, 0, -3.35]} />
+    <Picture at={[-1.95, 1.95, -3.69]} seed={21} size={[0.5, 0.36]} /><Picture at={[-2.65, 1.95, -3.69]} seed={22} size={[0.5, 0.36]} /><Picture at={[-2.3, 1.45, -3.69]} seed={23} size={[0.6, 0.42]} />
+    <Plant at={[-3.45, 0, -3.05]} time={time} seed={5} k={1.4} /><WallClock at={[-4.19, 2.2, -1]} ry={Math.PI / 2} hour={18.1} time={time} />
+  </group>
+);
 
-      {/* Warm Family Dining Table */}
-      <group position={[0, 0, -0.8]}>
-        <mesh position={[0, 0.76, 0]} castShadow receiveShadow>
-          <boxGeometry args={[2.0, 0.07, 1.1]} />
-          <meshStandardMaterial map={teak.map} roughness={0.64} />
-        </mesh>
-        {[-0.86, 0.86].map((lx) =>
-          [-0.44, 0.44].map((lz) => (
-            <mesh key={`${lx}-${lz}`} position={[lx, 0.38, lz]} castShadow>
-              <boxGeometry args={[0.07, 0.76, 0.07]} />
-              <meshStandardMaterial map={teak.map} roughness={0.68} />
-            </mesh>
-          ))
-        )}
-      </group>
-
-      {/* Protagonist Age 43 + Spouse + Young Child */}
-      <Protagonist3D age="family-life" position={[-0.95, 0, -0.2]} rotationY={1.1} pose="stand" time={time} phase={0.2} />
-      <Protagonist3D age="young-adulthood" position={[0.92, 0, -0.35]} rotationY={-1.2} pose="stand" time={time} phase={1.3} />
-      <Protagonist3D age="early-childhood" position={[0.2, 0, 0.45]} rotationY={0.4} pose="stand" time={time} phase={2.1} />
-    </group>
-  );
-};
-
-/** STAGE 08 — OLD AGE (Quiet Lived-In Home in Late-Afternoon Sun; NO death imagery) */
+/** STAGE 08, OLD AGE: a slow walk past the evening window. No death imagery. */
 export const Stage08OldAge: React.FC<{ time: number }> = ({ time }) => {
-  const teak = useMemo(() => getSuratPBR('teak-wood', 2, 1, 128), []);
+  const ry = 1.3, speed = 0.16, wood = timber('darkwood'), a = timber('darkwood', true), seat = fabric('#6f4a34');
   return (
     <group name="Stage08_OldAge">
-      <color attach="background" args={['#D8C2A2']} />
-      <fog attach="fog" args={['#D8C2A2', 12, 42]} />
-      <hemisphereLight args={['#B8C4D4', '#8A7358', 0.84]} />
-      <directionalLight position={[12, 5.5, -11]} intensity={3.1} color="#FFDFAA" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
-      <pointLight position={[0, 2.4, 1.2]} intensity={2.2} color="#FFE4BC" distance={12} decay={2} />
-
-      <FamilyHomeRoomShell wallColor="#CFC2AC" floorColor="#A39988" time={time} curtainColor="#E0D4BD" wind={0.1} />
-
-      {/* Grounded Aged Wooden Armchair facing late-afternoon window */}
-      <group position={[-0.85, 0, -1.35]} rotation={[0, 0.35, 0]}>
-        {/* 4 solid teak legs touching y = 0 */}
-        {[-0.31, 0.31].map((lx) =>
-          [-0.29, 0.29].map((lz) => (
-            <mesh key={`${lx}-${lz}`} position={[lx, 0.2, lz]} castShadow receiveShadow>
-              <boxGeometry args={[0.065, 0.4, 0.065]} />
-              <meshStandardMaterial map={teak.map} roughness={0.78} />
-            </mesh>
-          ))
-        )}
-        {/* Wooden armrests & front posts */}
-        {[-0.33, 0.33].map((ax) => (
-          <group key={ax}>
-            <mesh position={[ax, 0.62, 0]} castShadow>
-              <boxGeometry args={[0.075, 0.055, 0.66]} />
-              <meshStandardMaterial map={teak.map} roughness={0.74} />
-            </mesh>
-            <mesh position={[ax, 0.5, 0.29]} castShadow>
-              <boxGeometry args={[0.055, 0.24, 0.055]} />
-              <meshStandardMaterial map={teak.map} roughness={0.76} />
-            </mesh>
+      <HomeRoom time={time} wall="#c6ac82" curtain="#dcc9a3" look={SKY.lateAfternoon} sunColor="#ffc27c" sunPower={8} sunDir={[0.5, 0.36, -0.78]} wind={0.7} floorTint="#e6d9c3" ambient={0.85} />
+      {/* His armchair */}
+      <group position={[-1.75, 0, -1.55]} rotation={[0, 0.7, 0]}>
+        <Grounding size={[1.3, 1.3]} strength={0.7} />
+        {[-1, 1].map((s) => (
+          <group key={s}>
+            <Rod a={[s * 0.32, 0, 0.3]} b={[s * 0.32, 0.62, 0.3]} r={0.026} m={wood} /><Rod a={[s * 0.32, 0, -0.34]} b={[s * 0.31, 0.45, -0.28]} r={0.026} m={wood} /><Rod a={[s * 0.31, 0.45, -0.28]} b={[s * 0.3, 1.08, -0.44]} r={0.024} m={wood} />
+            <Block at={[s * 0.32, 0.635, -0.01]} size={[0.085, 0.035, 0.72]} m={a} round={0.014} /><Rod a={[s * 0.32, 0.22, 0.3]} b={[s * 0.32, 0.22, -0.31]} r={0.014} m={wood} />
           </group>
         ))}
-        {/* Seat cushion & backrest */}
-        <RoundedBox args={[0.68, 0.12, 0.66]} radius={0.03} position={[0, 0.43, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color="#7C644C" roughness={0.86} />
-        </RoundedBox>
-        <RoundedBox args={[0.68, 0.72, 0.12]} radius={0.03} position={[0, 0.82, -0.28]} castShadow>
-          <meshStandardMaterial color="#7C644C" roughness={0.86} />
-        </RoundedBox>
+        <Block at={[0, 0.36, 0]} size={[0.62, 0.06, 0.62]} m={a} /><Block at={[0, 0.445, 0.01]} size={[0.58, 0.13, 0.6]} m={seat} round={0.05} /><Block at={[0, 0.79, -0.31]} size={[0.56, 0.62, 0.12]} m={seat} round={0.05} rot={[-0.24, 0, 0]} /><Block at={[0, 1.08, -0.44]} size={[0.68, 0.07, 0.035]} m={a} round={0.012} rot={[-0.24, 0, 0]} />
+        <Block at={[0.05, 0.56, -0.16]} size={[0.36, 0.13, 0.3]} m={fabric('#a98f63')} round={0.06} rot={[-1.15, 0.1, 0.1]} />
       </group>
-      {/* Aged Wooden Cupboard & Family Photo Wall */}
-      <mesh position={[3.1, 1.15, -2.4]} castShadow receiveShadow>
-        <boxGeometry args={[1.15, 2.3, 0.65]} />
-        <meshStandardMaterial map={teak.map} roughness={0.78} />
-      </mesh>
-      {/* Subtle wall clock & old photographs */}
-      <mesh position={[-3.95, 2.2, -1.4]} rotation={[0, Math.PI / 2, 0]}>
-        <cylinderGeometry args={[0.24, 0.24, 0.04, 24]} />
-        <meshStandardMaterial color="#DDD6C6" roughness={0.68} />
-      </mesh>
-      {[-0.2, 0.65, 1.45].map((pz) => (
-        <mesh key={pz} position={[-3.95, 1.55, pz]} rotation={[0, Math.PI / 2, 0]}>
-          <boxGeometry args={[0.58, 0.42, 0.03]} />
-          <meshStandardMaterial color="#5A4838" roughness={0.82} />
-        </mesh>
-      ))}
-      {/* Quiet perched pigeon on open window sill */}
-      <AmbientBird position={[0.55, 0.96, -3.6]} rotationY={-0.6} mode="perched" time={time} />
-
-      {/* Dignified Elderly Protagonist (Age 76) with Silver Hair, Glasses, Shawl & Wooden Cane */}
-      <Protagonist3D age="old-age" position={[0.35, 0, -1.2]} rotationY={Math.PI + 0.28} pose="cane-walk" time={time} />
+      <Table at={[-2.65, 0, -1.15]} size={[0.46, 0.55, 0.46]} wood="darkwood"><Tumbler at={[0.08, 0, 0.05]} /><Books at={[-0.06, 0, -0.08]} length={0.12} seed={31} /></Table>
+      <Almirah at={[3.0, 0, -3.35]} wood="darkwood" />
+      <WallClock at={[1.9, 2.3, -3.69]} hour={17.75} time={time} r={0.17} />
+      {[[-1.95, 1.95], [-2.6, 1.95], [-1.95, 1.45], [-2.6, 1.45]].map(([x, y], i) => <Picture key={i} at={[x, y, -3.69]} seed={31 + i} size={[0.46, 0.34]} />)}
+      <Picture at={[-4.19, 1.75, -1]} ry={Math.PI / 2} seed={36} size={[0.8, 0.56]} />
+      <Plant at={[1.85, 0, -3.2]} time={time} seed={9} k={1} />
+      <Rug at={[0, -1.5]} size={[3, 1.9]} color="#6a3428" accent="#cdb48a" />
+      <AmbientBird position={[0.42, 1.0, -3.72]} rotationY={-0.6} time={time} />
+      <Protagonist3D age="old-age" position={walkTo([-0.55, 0.011, -2.35], ry, speed, time)} rotationY={ry} pose="cane-walk" speed={speed} time={time} look={[0.02, 0.12, 0]} />
     </group>
   );
 };

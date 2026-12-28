@@ -1,88 +1,25 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { Environment, Lightformer, RoundedBox } from '@react-three/drei';
-import { StickmanNPC } from './SuratCharacters';
+import { RoundedBox } from '@react-three/drei';
+import { Human } from '../humans/Human';
+import { WARDROBE } from '../humans/wardrobe';
+import { Outdoors, SKY } from '../world/Atmosphere';
+import { AgedMaterial } from '../world/AgedMaterial';
+import { surface, weathered } from '../world/surfaces';
+import { Tree } from '../world/Tree';
+import { SuratRoad } from './SuratRoad';
 import { AutoRickshawGJ05, CommuterScooter, ParkedSedan } from './SuratVehicles';
 import {
   createChaiInteriorTexture,
-  createNeemFoliageTexture,
   createRoadSignTexture,
   createShopSignTexture,
   createSkylineFacadeTexture,
   createWindowInteriorTexture,
-  getContactShadowTexture,
   getSuratPBR,
 } from './suratTextures';
 
-/**
- * Subtle Natural Daylight Image-Based Lighting (Oppenheimer-inspired)
- * Gives car paint, windshields, chrome rims, and aluminum window frames
- * realistic sky and concrete bounce reflections without artificial glow.
- */
-const NaturalDaylightIBL: React.FC = () => (
-  <Environment resolution={128} frames={1} environmentIntensity={0.62}>
-    <Lightformer form="rect" intensity={1.8} position={[0, 18, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[40, 40, 1]} color="#B8CBE0" />
-    <Lightformer form="circle" intensity={3.2} position={[22, 14, 10]} scale={10} color="#FFE4B5" />
-    <Lightformer form="rect" intensity={0.9} position={[-20, 6, -5]} rotation={[0, Math.PI / 2, 0]} scale={[30, 12, 1]} color="#D8CFC2" />
-    <Lightformer form="rect" intensity={0.55} position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[40, 40, 1]} color="#6E6356" />
-  </Environment>
-);
-
-/**
- * Physical-style Rayleigh/Mie Late-Afternoon Sky Dome (GLSL)
- * Warm dusty horizon haze fading naturally to restrained desaturated slate-blue zenith.
- */
-const NaturalSkyDome: React.FC = () => {
-  const uniforms = useMemo(
-    () => ({
-      uZenith: { value: new THREE.Color('#6684A4') },
-      uMid: { value: new THREE.Color('#A6B5C2') },
-      uHorizon: { value: new THREE.Color('#E3D5BD') },
-      uSunDir: { value: new THREE.Vector3(24, 15, 10).normalize() },
-      uSunColor: { value: new THREE.Color('#FFF0D1') },
-    }),
-    []
-  );
-
-  return (
-    <mesh position={[0, 0, -25]} renderOrder={-10}>
-      <sphereGeometry args={[175, 32, 24]} />
-      <shaderMaterial
-        side={THREE.BackSide}
-        depthWrite={false}
-        uniforms={uniforms}
-        vertexShader={`
-          varying vec3 vDir;
-          void main() {
-            vDir = normalize(position);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `}
-        fragmentShader={`
-          uniform vec3 uZenith;
-          uniform vec3 uMid;
-          uniform vec3 uHorizon;
-          uniform vec3 uSunDir;
-          uniform vec3 uSunColor;
-          varying vec3 vDir;
-          void main() {
-            float h = clamp(vDir.y, 0.0, 1.0);
-            vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.24, h));
-            col = mix(col, uZenith, smoothstep(0.22, 0.88, h));
-            // Subtle Mie atmospheric solar glow
-            float sd = max(0.0, dot(normalize(vDir), uSunDir));
-            col += uSunColor * pow(sd, 9.0) * 0.22;
-            col += vec3(1.0, 0.96, 0.88) * pow(sd, 120.0) * 0.45;
-            gl_FragColor = vec4(col, 1.0);
-          }
-        `}
-      />
-    </mesh>
-  );
-};
-
 /** Recessed authentic Indian window with dark frame, interior depth curtain texture, glass pane & chhajja sun-hood */
-const SuratWindow: React.FC<{
+export const SuratWindow: React.FC<{
   position: [number, number, number];
   rotationY?: number;
   width?: number;
@@ -200,13 +137,13 @@ const KshetrapalHeritageHouse: React.FC = () => {
       {/* Exposed weathered brick base plinth */}
       <mesh position={[4.02, 0.45, 0]} receiveShadow>
         <boxGeometry args={[0.16, 0.9, 11.42]} />
-        <meshStandardMaterial map={brick.map} normalMap={brick.normalMap} roughnessMap={brick.roughnessMap} roughness={0.92} />
+        <AgedMaterial map={brick.map} normalMap={brick.normalMap} roughnessMap={brick.roughnessMap} roughness={0.92} />
       </mesh>
       {/* Molded Art-Deco horizontal stucco floor cornices */}
       {[3.45, 6.9, 10.45].map((cy, i) => (
         <mesh key={i} position={[4.08, cy, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.32, i === 2 ? 0.34 : 0.22, 11.55]} />
-          <meshStandardMaterial color="#C8BBA2" roughness={0.88} />
+          <AgedMaterial color="#C8BBA2" roughness={0.88} />
         </mesh>
       ))}
       {/* Ground-floor carved teak double entrance doors & steps */}
@@ -217,7 +154,7 @@ const KshetrapalHeritageHouse: React.FC = () => {
         </mesh>
         <mesh position={[0, 1.38, 0.12]}>
           <boxGeometry args={[2.45, 0.22, 0.34]} />
-          <meshStandardMaterial color="#B5A68C" roughness={0.88} />
+          <AgedMaterial color="#B5A68C" roughness={0.88} />
         </mesh>
         {/* Heritage painted nameplate */}
         <mesh position={[0, 1.88, 0.08]}>
@@ -228,12 +165,12 @@ const KshetrapalHeritageHouse: React.FC = () => {
       {/* Stone entrance steps seated cleanly on footpath */}
       <mesh position={[4.35, 0.15, -1.8]} castShadow receiveShadow>
         <boxGeometry args={[0.72, 0.3, 2.5]} />
-        <meshStandardMaterial color="#AEA28D" roughness={0.9} />
+        <AgedMaterial color="#AEA28D" roughness={0.9} />
       </mesh>
       {/* Mangalore-tiled sloping heritage eave awning over ground floor */}
       <mesh position={[4.68, 3.22, 0]} rotation={[0, 0, -0.34]} castShadow receiveShadow>
         <boxGeometry args={[1.55, 0.1, 11.2]} />
-        <meshStandardMaterial map={tiles.map} normalMap={tiles.normalMap} roughnessMap={tiles.roughnessMap} roughness={0.86} />
+        <AgedMaterial map={tiles.map} normalMap={tiles.normalMap} roughnessMap={tiles.roughnessMap} roughness={0.86} />
       </mesh>
       {/* Ground floor flanked louvered windows */}
       <SuratWindow position={[4.0, 1.85, 2.8]} rotationY={Math.PI / 2} width={1.45} height={1.65} variant={0} hasShutters hasHood={false} />
@@ -243,7 +180,7 @@ const KshetrapalHeritageHouse: React.FC = () => {
       <group position={[4.55, 3.65, 0]}>
         <mesh castShadow receiveShadow>
           <boxGeometry args={[1.15, 0.16, 8.6]} />
-          <meshStandardMaterial color="#C8BBA2" roughness={0.88} />
+          <AgedMaterial color="#C8BBA2" roughness={0.88} />
         </mesh>
         {/* Top wooden handrail */}
         <mesh position={[0.52, 0.96, 0]} castShadow>
@@ -280,7 +217,7 @@ const KshetrapalHeritageHouse: React.FC = () => {
       {/* Rooftop terracotta water-storage parapet accent & stair bulkhead */}
       <mesh position={[-1.2, 11.4, -2.5]} castShadow receiveShadow>
         <boxGeometry args={[2.8, 1.6, 2.8]} />
-        <meshStandardMaterial color="#C8BBA2" roughness={0.9} />
+        <AgedMaterial color="#C8BBA2" roughness={0.9} />
       </mesh>
       <mesh position={[3.6, 10.95, 3.2]} castShadow>
         <cylinderGeometry args={[0.48, 0.48, 0.98, 16]} />
@@ -316,13 +253,13 @@ const TapiChaiArcade: React.FC = () => {
       {/* Main G+2 ochre-plaster commercial-residential structure */}
       <mesh position={[0, 5.1, 0]} castShadow receiveShadow>
         <boxGeometry args={[8.0, 10.2, 10.6]} />
-        <meshStandardMaterial map={ochre.map} normalMap={ochre.normalMap} roughnessMap={ochre.roughnessMap} roughness={0.9} />
+        <AgedMaterial map={ochre.map} normalMap={ochre.normalMap} roughnessMap={ochre.roughnessMap} roughness={0.9} />
       </mesh>
       {/* Concrete structural fascia beams */}
       {[3.4, 6.8, 10.05].map((by) => (
         <mesh key={by} position={[4.08, by, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.26, 0.24, 10.7]} />
-          <meshStandardMaterial map={concrete.map} normalMap={concrete.normalMap} roughness={0.88} />
+          <AgedMaterial map={concrete.map} normalMap={concrete.normalMap} roughness={0.88} />
         </mesh>
       ))}
       {/* Ground Floor Left Bay: Tapi Chai House inhabited warm recess */}
@@ -367,7 +304,7 @@ const TapiChaiArcade: React.FC = () => {
         <group key={fy} position={[4.45, fy, 0]}>
           <mesh castShadow receiveShadow>
             <boxGeometry args={[0.92, 0.14, 9.6]} />
-            <meshStandardMaterial color="#B5A996" roughness={0.88} />
+            <AgedMaterial color="#B5A996" roughness={0.88} />
           </mesh>
           {/* Powder-coated dark MS railings */}
           {[0.32, 0.62, 0.92].map((ry) => (
@@ -493,13 +430,13 @@ const SuratiBuildingBlock: React.FC<{
       {hasBrickAccent && (
         <mesh position={[faceX + signDir * 0.04, totalH * 0.52, widthZ * 0.24]} castShadow receiveShadow>
           <boxGeometry args={[0.14, totalH * 0.72, widthZ * 0.34]} />
-          <meshStandardMaterial map={brickTex.map} normalMap={brickTex.normalMap} roughnessMap={brickTex.roughnessMap} roughness={0.92} />
+          <AgedMaterial map={brickTex.map} normalMap={brickTex.normalMap} roughnessMap={brickTex.roughnessMap} roughness={0.92} />
         </mesh>
       )}
       {/* Parapet coping cap */}
       <mesh position={[0, totalH + 0.45, 0]} castShadow>
         <boxGeometry args={[depthX + 0.16, 0.9, widthZ + 0.16]} />
-        <meshStandardMaterial color="#B5ABA0" roughness={0.9} />
+        <AgedMaterial color="#B5ABA0" roughness={0.9} />
       </mesh>
       {/* Rooftop overhead water tank (iconic Indian skyline signature) */}
       <mesh position={[-signDir * 1.4, totalH + 1.35, -widthZ * 0.2]} castShadow>
@@ -509,7 +446,7 @@ const SuratiBuildingBlock: React.FC<{
       {/* Lift/stair bulkhead */}
       <mesh position={[signDir * 0.6, totalH + 1.75, widthZ * 0.2]} castShadow>
         <boxGeometry args={[2.8, 1.9, 3.0]} />
-        <meshStandardMaterial color="#9E978B" roughness={0.9} />
+        <AgedMaterial color="#9E978B" roughness={0.9} />
       </mesh>
 
       {/* Floors: floor slab ledges + MS grilles + recessed windows */}
@@ -521,7 +458,7 @@ const SuratiBuildingBlock: React.FC<{
               <group position={[faceX + signDir * 0.42, fy, 0]}>
                 <mesh castShadow receiveShadow>
                   <boxGeometry args={[0.92, 0.16, widthZ - 0.8]} />
-                  <meshStandardMaterial color="#BDB3A4" roughness={0.88} />
+                  <AgedMaterial color="#BDB3A4" roughness={0.88} />
                 </mesh>
                 {/* Thin MS balcony railing */}
                 <mesh position={[signDir * 0.42, 0.92, 0]}>
@@ -555,96 +492,16 @@ const SuratiBuildingBlock: React.FC<{
   );
 };
 
-/**
- * Organic Branching Indian Neem / Rain Tree
- * Tapered curved bark trunk splitting into branching limbs with layered
- * muted-olive irregular foliage clusters (zero bright lollipop spheres!).
- */
-const NeemTree: React.FC<{
-  position: [number, number, number];
-  scale?: number;
-  rotationY?: number;
-}> = ({ position, scale = 1, rotationY = 0 }) => {
-  const bark = useMemo(() => getSuratPBR('tree-bark', 1, 3, 128), []);
-  const leafA = useMemo(() => createNeemFoliageTexture(0), []);
-  const leafB = useMemo(() => createNeemFoliageTexture(1), []);
-  const shadowTex = useMemo(() => getContactShadowTexture(), []);
-
-  // Deterministic overlapping botanical leaf-card cluster anchored around branching crown
-  const cards = useMemo(() => {
-    const out: Array<{ pos: [number, number, number]; rot: [number, number, number]; sz: number; v: number }> = [];
-    const centers: Array<[number, number, number, number]> = [
-      [0, 5.2, 0, 2.25],
-      [-1.25, 4.75, 0.45, 1.95],
-      [1.2, 4.85, -0.35, 2.0],
-      [0.35, 5.85, 0.55, 1.85],
-      [-0.55, 5.6, -0.7, 1.9],
-      [0.85, 4.45, 0.85, 1.7],
-      [-0.95, 4.4, -0.75, 1.7],
-      [0, 6.2, -0.15, 1.65],
-    ];
-    centers.forEach(([cx, cy, cz, sz], ci) => {
-      // 4 intersecting angled planes per cluster center so silhouette looks rich from every camera angle
-      for (let k = 0; k < 4; k++) {
-        const yaw = (k / 4) * Math.PI + ci * 0.55;
-        const pitch = ((k % 2 === 0 ? 1 : -1) * 0.35) + ((ci % 3) - 1) * 0.16;
-        const ox = Math.sin(yaw * 2 + ci) * 0.28;
-        const oy = Math.cos(k + ci) * 0.22;
-        const oz = Math.cos(yaw * 2 + ci) * 0.28;
-        out.push({ pos: [cx + ox, cy + oy, cz + oz], rot: [pitch, yaw, (ci + k) * 0.4], sz, v: (ci + k) % 2 });
-      }
-    });
-    return out;
-  }, []);
-
-  return (
-    <group name="NeemTree" position={position} rotation={[0, rotationY, 0]} scale={[scale, scale, scale]}>
-      {/* Square concrete tree-pit curb seated on footpath */}
-      <mesh position={[0, 0.04, 0]} receiveShadow>
-        <boxGeometry args={[1.15, 0.08, 1.15]} />
-        <meshStandardMaterial color="#8F887D" roughness={0.94} />
-      </mesh>
-      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.92, 0.92]} />
-        <meshStandardMaterial color="#4D4235" roughness={0.98} />
-      </mesh>
-      <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[3.2, 3.2]} />
-        <meshBasicMaterial map={shadowTex} transparent opacity={0.44} depthWrite={false} />
-      </mesh>
-      {/* Main slightly leaning tapered trunk */}
-      <mesh position={[0, 1.85, 0]} rotation={[0.04, 0, -0.05]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.15, 0.27, 3.7, 12]} />
-        <meshStandardMaterial map={bark.map} normalMap={bark.normalMap} roughnessMap={bark.roughnessMap} roughness={0.94} />
-      </mesh>
-      {/* Secondary spreading limbs */}
-      {[
-        [0.52, 3.75, 0.15, 0.28, -0.5, 1.75],
-        [-0.55, 3.65, -0.1, -0.22, 0.52, 1.65],
-        [0.05, 3.8, -0.45, -0.5, -0.1, 1.6],
-        [-0.15, 3.7, 0.42, 0.48, 0.22, 1.5],
-      ].map(([bx, by, bz, rx, rz, len], i) => (
-        <mesh key={i} position={[bx, by, bz]} rotation={[rx, 0, rz]} castShadow>
-          <cylinderGeometry args={[0.055, 0.105, len, 10]} />
-          <meshStandardMaterial map={bark.map} roughness={0.94} />
-        </mesh>
-      ))}
-      {/* Lacy multi-card alpha-cutout Neem foliage canopy */}
-      {cards.map((c, i) => (
-        <mesh key={i} position={c.pos} rotation={c.rot} castShadow receiveShadow>
-          <planeGeometry args={[c.sz, c.sz]} />
-          <meshStandardMaterial
-            map={c.v === 0 ? leafA : leafB}
-            alphaTest={0.45}
-            side={THREE.DoubleSide}
-            roughness={0.92}
-            metalness={0.02}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-};
+/** Neem in a square kerbed pit on the footpath. */
+const NeemTree: React.FC<{ position: [number, number, number]; time: number; seed: number; scale?: number; rotationY?: number }> = ({ position, time, seed, scale = 1, rotationY = 0 }) => (
+  <group position={position}>
+    {[[0, 0.52, 1.14, 0.1], [0, -0.52, 1.14, 0.1], [0.52, 0, 0.1, 0.94], [-0.52, 0, 0.1, 0.94]].map(([x, z, w, d], i) => (
+      <mesh key={i} position={[x, 0.05, z]} castShadow receiveShadow><boxGeometry args={[w, 0.1, d]} /><AgedMaterial color="#9d968a" roughness={0.94} stain={0.6} ageScale={2} /></mesh>
+    ))}
+    <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[0.96, 0.96]} /><AgedMaterial color="#5b4935" roughness={1} stain={0.9} ageScale={5} /></mesh>
+    <Tree position={[0, 0, 0]} time={time} seed={seed} scale={scale} rotationY={rotationY} />
+  </group>
+);
 
 /** Galvanized Steel Indian Boulevard Streetlight Pole */
 const StreetLampPole: React.FC<{ position: [number, number, number]; armDir: 1 | -1 }> = ({ position, armDir }) => (
@@ -736,6 +593,9 @@ const DistantSuratSkyline: React.FC = () => {
             <boxGeometry args={[w, h, d]} />
             <meshStandardMaterial map={tex} roughness={0.94} />
           </mesh>
+          {Array.from({ length: Math.floor(h / 3.1) }, (_, f) => (
+            <mesh key={f} position={[0, 3.1 * (f + 1), 0]}><boxGeometry args={[w + 0.7, 0.2, d + 0.7]} /><meshStandardMaterial color="#a39c90" roughness={0.95} /></mesh>
+          ))}
           {/* Rooftop stairwell core silhouette */}
           <mesh position={[0, h + 1.1, 0]}>
             <boxGeometry args={[w * 0.34, 2.2, d * 0.34]} />
@@ -751,98 +611,30 @@ const DistantSuratSkyline: React.FC = () => {
  * Complete Authentic Real-World Surat Street Film Environment
  * Cinematic natural late-afternoon lighting, zero neon/sci-fi, real-world scale.
  */
-export const SuratEnvironment: React.FC<{ time: number }> = ({ time }) => {
-  const asphalt = useMemo(() => getSuratPBR('asphalt', 2, 22, 256), []);
-  const pavers = useMemo(() => getSuratPBR('paver-blocks', 2, 34, 256), []);
+export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ time, wet = false }) => {
+  const pavers = useMemo(() => getSuratPBR('paver-blocks', 3, 100, 512), []);
+  const ground = useMemo(() => weathered(new THREE.MeshStandardMaterial({ color: '#8F877B', roughness: 0.96, ...surface('plaster', [60, 60]) }), { stain: 0.5, scale: 0.12 }), []);
+  const paving = useMemo(() => weathered(new THREE.MeshStandardMaterial({ map: pavers.map, normalMap: pavers.normalMap, roughnessMap: pavers.roughnessMap, roughness: wet ? 0.5 : 0.9, color: wet ? '#9a958f' : '#ffffff' }), { stain: 0.45, scale: 0.35 }), [pavers, wet]);
+  const curb = useMemo(() => weathered(new THREE.MeshStandardMaterial({ color: '#A0998E', roughness: 0.92, ...surface('plaster', [1, 60], 1.5) }), { stain: 0.6, scale: 0.8 }), []);
 
   return (
     <group name="SuratFilmSet">
-      <color attach="background" args={['#DDD0BA']} />
-      {/* Restrained natural late-afternoon atmospheric perspective haze */}
-      <fog attach="fog" args={['#DDD0BA', 30, 140]} />
-
-      <NaturalDaylightIBL />
-      <NaturalSkyDome />
-
-      {/* Oppenheimer-inspired Natural Late-Afternoon Sunlight + Soft Bounce */}
-      <hemisphereLight args={['#C6D5E4', '#8C7C68', 0.92]} />
-      <directionalLight
-        position={[24, 15, 10]}
-        intensity={3.05}
-        color="#FFF0D4"
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-camera-near={2}
-        shadow-camera-far={72}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={20}
-        shadow-camera-bottom={-14}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.035}
-      />
-      {/* Gentle cool-warm indirect facade bounce so shadows retain cinematic detail */}
-      <directionalLight position={[-18, 9, -8]} intensity={0.55} color="#D2DCE6" />
-
-      {/* Weathered Asphalt Two-Lane Road (width 9.2m) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -50]} receiveShadow>
-        <planeGeometry args={[9.4, 145]} />
-        <meshStandardMaterial
-          map={asphalt.map}
-          normalMap={asphalt.normalMap}
-          normalScale={new THREE.Vector2(0.35, 0.35)}
-          roughnessMap={asphalt.roughnessMap}
-          roughness={0.94}
-          metalness={0.02}
-        />
+      <Outdoors look={wet ? SKY.monsoon : SKY.lateAfternoon} time={time} range={18} ahead={13} />
+      <SuratRoad isWet={wet} time={time} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, -55]} material={ground} receiveShadow>
+        <planeGeometry args={[320, 320]} />
       </mesh>
-      {/* Ground skirt outside buildings so horizon never leaks */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, -55]}>
-        <planeGeometry args={[220, 220]} />
-        <meshStandardMaterial color="#8F877B" roughness={0.96} />
-      </mesh>
-
-      {/* Faded White Thermoplastic Center Dashed Line & Zebra Crossing */}
-      {Array.from({ length: 18 }, (_, idx) => {
-        const z = -9 - idx * 5.2;
-        return (
-          <mesh key={idx} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, z]}>
-            <planeGeometry args={[0.14, 2.5]} />
-            <meshStandardMaterial color="#C8C3B8" roughness={0.9} transparent opacity={0.78} />
-          </mesh>
-        );
-      })}
-      {/* Subtle worn foreground zebra crossing */}
-      {[-3.4, -2.55, -1.7, -0.85, 0, 0.85, 1.7, 2.55, 3.4].map((zx) => (
-        <mesh key={zx} rotation={[-Math.PI / 2, 0, 0]} position={[zx, 0.007, 1.2]}>
-          <planeGeometry args={[0.45, 2.2]} />
-          <meshStandardMaterial color="#C9C4B8" roughness={0.92} transparent opacity={0.62} />
-        </mesh>
-      ))}
       {/* Clean raised concrete road divider median strip past intersection */}
       <mesh position={[0, 0.08, -42]} castShadow receiveShadow>
         <boxGeometry args={[0.42, 0.16, 62]} />
-        <meshStandardMaterial color="#9E968B" roughness={0.92} />
+        <AgedMaterial color="#9E968B" roughness={0.92} />
       </mesh>
 
-      {/* Interlocking Paver-Block Footpaths (West & East, top surface at y = 0.16) */}
+      {/* Paver-block footpaths, top at y = 0.16, with weathered kerbs */}
       {[-6.6, 6.6].map((fx) => (
         <group key={fx}>
-          <mesh position={[fx, 0.08, -50]} receiveShadow>
-            <boxGeometry args={[4.0, 0.16, 145]} />
-            <meshStandardMaterial
-              map={pavers.map}
-              normalMap={pavers.normalMap}
-              roughnessMap={pavers.roughnessMap}
-              roughness={0.88}
-            />
-          </mesh>
-          {/* Weathered Concrete Curb Edge */}
-          <mesh position={[fx > 0 ? 4.55 : -4.55, 0.09, -50]} receiveShadow castShadow>
-            <boxGeometry args={[0.2, 0.18, 145]} />
-            <meshStandardMaterial color="#A0998E" roughness={0.92} />
-          </mesh>
+          <mesh position={[fx, 0.08, -50]} material={paving} receiveShadow><boxGeometry args={[4.0, 0.16, 145]} /></mesh>
+          <mesh position={[fx > 0 ? 4.55 : -4.55, 0.09, -50]} material={curb} receiveShadow castShadow><boxGeometry args={[0.2, 0.18, 145]} /></mesh>
         </group>
       ))}
       {/* Cast-iron gutter drain grates along west curb */}
@@ -937,12 +729,12 @@ export const SuratEnvironment: React.FC<{ time: number }> = ({ time }) => {
       />
 
       {/* Organic Neem Trees framing the boulevard with natural dappled shade */}
-      <NeemTree position={[-5.35, 0.16, 3.2]} scale={1.08} rotationY={0.4} />
-      <NeemTree position={[-5.35, 0.16, -16.8]} scale={1.18} rotationY={2.1} />
-      <NeemTree position={[5.35, 0.16, -2.2]} scale={1.12} rotationY={1.3} />
-      <NeemTree position={[5.35, 0.16, -21.5]} scale={1.02} rotationY={3.8} />
-      <NeemTree position={[-5.35, 0.16, -34.0]} scale={1.06} rotationY={0.9} />
-      <NeemTree position={[5.35, 0.16, -38.5]} scale={1.1} rotationY={2.7} />
+      <NeemTree time={time} seed={2} position={[-5.35, 0.16, 3.2]} scale={1.08} rotationY={0.4} />
+      <NeemTree time={time} seed={3} position={[-5.35, 0.16, -16.8]} scale={1.18} rotationY={2.1} />
+      <NeemTree time={time} seed={1} position={[5.35, 0.16, -2.2]} scale={1.12} rotationY={1.3} />
+      <NeemTree time={time} seed={2} position={[5.35, 0.16, -21.5]} scale={1.02} rotationY={3.8} />
+      <NeemTree time={time} seed={3} position={[-5.35, 0.16, -34.0]} scale={1.06} rotationY={0.9} />
+      <NeemTree time={time} seed={1} position={[5.35, 0.16, -38.5]} scale={1.1} rotationY={2.7} />
 
       {/* Boulevard Streetlights & Restrained Catenary Overhead Utility Wires */}
       <StreetLampPole position={[-4.95, 0.16, -4.2]} armDir={1} />
@@ -963,72 +755,12 @@ export const SuratEnvironment: React.FC<{ time: number }> = ({ time }) => {
       <ParkedSedan position={[2.85, 0, -18.5]} rotationY={Math.PI} bodyColor="#9DA1A4" />
       <AutoRickshawGJ05 position={[2.65, 0, -32.0]} rotationY={Math.PI - 0.08} plateNumber="BT 2093" />
 
-      {/* High-Quality Articulated 3D Stick-Man NPCs (Footpath Level y = 0.16) */}
-      {/* 1. Sipping cutting chai at Tapi Chai House */}
-      <StickmanNPC
-        name="NPC_ChaiCustomer1"
-        position={[-6.45, 0.16, -7.25]}
-        rotationY={2.5}
-        pose="chai-sip"
-        time={time}
-        phase={0.3}
-        heightScale={0.98}
-        shirtColor="#596452"
-        pantsColor="#3A3C3F"
-        isKurta
-      />
-      {/* 2. Talking warmly outside Tapi Chai House */}
-      <StickmanNPC
-        name="NPC_ChaiCustomer2"
-        position={[-6.2, 0.16, -8.35]}
-        rotationY={-0.35}
-        pose="conversation"
-        time={time}
-        phase={1.4}
-        heightScale={1.03}
-        shirtColor="#DFD8CB"
-        pantsColor="#3B4554"
-        stoleColor="#8B5A42"
-      />
-      {/* 3. Walking naturally down sunlit foreground footpath */}
-      <StickmanNPC
-        name="NPC_WalkerWest"
-        position={[-6.45, 0.16, 0.2 - time * 0.62]}
-        rotationY={Math.PI}
-        pose="walk"
-        time={time}
-        phase={0.8}
-        heightScale={1.0}
-        shirtColor="#566370"
-        pantsColor="#2E3033"
-        hasBag
-      />
-      {/* 4. Waiting relaxed near the GJ-05 Auto-Rickshaw */}
-      <StickmanNPC
-        name="NPC_AutoPassenger"
-        position={[-5.35, 0.16, -3.55]}
-        rotationY={1.35}
-        pose="stand-relaxed"
-        time={time}
-        phase={2.2}
-        heightScale={0.94}
-        shirtColor="#9A6048"
-        pantsColor="#D6CFC2"
-        stoleColor="#4E584B"
-        isKurta
-      />
-      {/* 5. Walking along shaded East footpath (midground depth) */}
-      <StickmanNPC
-        name="NPC_WalkerEast"
-        position={[6.25, 0.16, -14.5 + time * 0.55]}
-        rotationY={0}
-        pose="walk"
-        time={time}
-        phase={3.1}
-        heightScale={1.02}
-        shirtColor="#C8C2B4"
-        pantsColor="#383A3D"
-      />
+      {/* People on the footpaths (y = 0.16). Walkers move at exactly the speed their feet expect. */}
+      <Human name="NPC_ChaiElder" who="man_elder" outfit={WARDROBE.chaiElder} action="chai-sip" position={[-6.45, 0.16, -7.25]} rotationY={2.5} time={time} phase={0.3} stoop={0.05} breeze={[0.3, 0, 0.4]} />
+      <Human name="NPC_ChaiFriend" who="man_broad" outfit={WARDROBE.chaiFriend} action="conversation" position={[-6.2, 0.16, -8.35]} rotationY={-0.35} time={time} phase={1.4} />
+      <Human name="NPC_WalkerWest" who="man_slim" outfit={WARDROBE.walkerWest} action="walk" speed={0.95} position={[-6.45, 0.16, 0.2 - time * 0.95]} rotationY={Math.PI} time={time} phase={0.8} />
+      <Human name="NPC_AutoPassenger" who="woman_mid" outfit={WARDROBE.autoPassenger} action="stand" position={[-5.35, 0.16, -3.55]} rotationY={1.0} time={time} phase={2.2} breeze={[0.5, 0, 0.5]} />
+      <Human name="NPC_WalkerEast" who="woman_young" outfit={WARDROBE.walkerEast} action="walk" speed={0.9} position={[6.25, 0.16, -14.5 + time * 0.9]} time={time} phase={3.1} breeze={[0.4, 0, 0]} />
 
       {/* Distant Surat Apartment Skyline */}
       <DistantSuratSkyline />

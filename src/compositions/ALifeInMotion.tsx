@@ -1,6 +1,4 @@
-import React from 'react';
-import * as THREE from 'three';
-import { ThreeCanvas } from '@remotion/three';
+import React, { useMemo } from 'react';
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CinemaSplineCamera } from '../lifeInMotion/cameraRigs';
 import { Protagonist3D, ProtagonistAge } from '../lifeInMotion/characterSystem';
@@ -14,10 +12,14 @@ import {
   Stage07FamilyLife,
   Stage08OldAge,
 } from '../lifeInMotion/stages/LifeStages02To08';
+import type { SignLocale } from '../lifeInMotion/signage';
 import { lensMmToFovDeg, LIFE_STAGES } from '../lifeInMotion/worldConstants';
 import { SuratEnvironment } from '../surat/SuratEnvironment';
 import { AmbientBird, RainAndDroplets } from '../lifeInMotion/physicsSystems';
-import { SuratRoad } from '../surat/SuratRoad';
+import { AgedMaterial } from '../world/AgedMaterial';
+import { Outdoors, SKY } from '../world/Atmosphere';
+import { CinemaCanvas } from '../world/CinemaCanvas';
+import { surface } from '../world/surfaces';
 
 /** Subtle restrained corner stage title (never loud HUD clutter) */
 const SubtleStageCaption: React.FC<{ label: string; sub: string; durationInFrames: number }> = ({
@@ -54,21 +56,15 @@ const SubtleStageCaption: React.FC<{ label: string; sub: string; durationInFrame
 };
 
 /** Hero Standalone Stage 01 — Controlled FPV exterior -> corridor opening (ZERO childbirth imagery) */
-export const Stage01HospitalFilm: React.FC = () => {
+export const Stage01HospitalFilm: React.FC<{ locale?: SignLocale }> = ({ locale }) => {
   const frame = useCurrentFrame();
-  const { fps, width, height, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
   const p = frame / Math.max(1, durationInFrames - 1);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#CBD1CF' }}>
-      <ThreeCanvas
-        width={width}
-        height={height}
-        shadows="percentage"
-        camera={{ fov: lensMmToFovDeg(35), near: 0.15, far: 160 }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.04 }}
-      >
+      <CinemaCanvas fov={lensMmToFovDeg(35)}>
         <CinemaSplineCamera
           progress={p}
           time={t}
@@ -80,8 +76,8 @@ export const Stage01HospitalFilm: React.FC = () => {
             { position: [-0.15, 1.55, -14.8], lookAt: [0, 1.4, -28.0] },
           ]}
         />
-        <Stage01Hospital time={t} />
-      </ThreeCanvas>
+        <Stage01Hospital time={t} locale={locale} />
+      </CinemaCanvas>
       <SubtleStageCaption label="I · Birth" sub="Tapi Memorial Hospital, Surat" durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );
@@ -90,19 +86,13 @@ export const Stage01HospitalFilm: React.FC = () => {
 /** Hero Standalone Stage 08 — Quiet Old Age Finale */
 export const Stage08OldAgeFilm: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps, width, height, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
   const p = frame / Math.max(1, durationInFrames - 1);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#D8C2A2' }}>
-      <ThreeCanvas
-        width={width}
-        height={height}
-        shadows="percentage"
-        camera={{ fov: lensMmToFovDeg(50), near: 0.15, far: 90 }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.98 }}
-      >
+      <CinemaCanvas fov={lensMmToFovDeg(50)}>
         <CinemaSplineCamera
           progress={p}
           time={t}
@@ -112,18 +102,18 @@ export const Stage08OldAgeFilm: React.FC = () => {
           ]}
         />
         <Stage08OldAge time={t} />
-      </ThreeCanvas>
+      </CinemaCanvas>
       <SubtleStageCaption label="VIII · Old Age" sub="Evening Light · Surat" durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );
 };
 
 /** Complete 8-Stage Master Film Sequence */
-export const ALifeInMotionFilm: React.FC = () => {
+export const ALifeInMotionFilm: React.FC<{ locale?: SignLocale }> = ({ locale }) => {
   const { fps } = useVideoConfig();
   let cursor = 0;
 
-  const stageViews: React.FC<{ time: number }>[] = [
+  const stageViews: React.FC<{ time: number; locale?: SignLocale }>[] = [
     Stage01Hospital,
     Stage02InfancyHome,
     Stage03Childhood,
@@ -164,6 +154,7 @@ export const ALifeInMotionFilm: React.FC = () => {
               durationInFrames={durFrames}
               keyframes={kf}
               SceneComponent={Comp}
+              locale={locale}
             />
           </Sequence>
         );
@@ -176,24 +167,19 @@ const StageRunner: React.FC<{
   meta: (typeof LIFE_STAGES)[number];
   durationInFrames: number;
   keyframes: Array<{ position: [number, number, number]; lookAt: [number, number, number] }>;
-  SceneComponent: React.FC<{ time: number }>;
-}> = ({ meta, durationInFrames, keyframes, SceneComponent }) => {
+  SceneComponent: React.FC<{ time: number; locale?: SignLocale }>;
+  locale?: SignLocale;
+}> = ({ meta, durationInFrames, keyframes, SceneComponent, locale }) => {
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
+  const { fps } = useVideoConfig();
   const t = frame / fps;
   const p = frame / Math.max(1, durationInFrames - 1);
   return (
     <AbsoluteFill>
-      <ThreeCanvas
-        width={width}
-        height={height}
-        shadows="percentage"
-        camera={{ fov: lensMmToFovDeg(meta.lensMm), near: 0.15, far: 160 }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
-      >
+      <CinemaCanvas fov={lensMmToFovDeg(meta.lensMm)}>
         <CinemaSplineCamera progress={p} time={t} keyframes={keyframes} />
-        <SceneComponent time={t} />
-      </ThreeCanvas>
+        <SceneComponent time={t} locale={locale} />
+      </CinemaCanvas>
       <SubtleStageCaption
         label={`${meta.stageNumber} · ${meta.title}`}
         sub={`${meta.ageRange} — ${meta.location}`}
@@ -206,8 +192,9 @@ const StageRunner: React.FC<{
 /** 8-Stage Protagonist Age Progression Lineup (QA Proof Shot) */
 export const CharacterLineup3D: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
+  const { fps } = useVideoConfig();
   const t = frame / fps;
+  const floor = useMemo(() => surface('plaster', [24, 24], 0.8), []);
   const ages: ProtagonistAge[] = [
     'newborn',
     'infancy',
@@ -221,24 +208,16 @@ export const CharacterLineup3D: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#DDD4C4' }}>
-      <ThreeCanvas
-        width={width}
-        height={height}
-        shadows="percentage"
-        camera={{ fov: lensMmToFovDeg(42), near: 0.1, far: 60 }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.02 }}
-      >
-        <color attach="background" args={['#DDD4C4']} />
+      <CinemaCanvas fov={lensMmToFovDeg(42)}>
         <CinemaSplineCamera
           progress={0.5}
           time={t}
           keyframes={[{ position: [0, 1.35, 8.2], lookAt: [0, 0.92, 0] }, { position: [0, 1.35, 8.2], lookAt: [0, 0.92, 0] }]}
         />
-        <hemisphereLight args={['#CAD8E6', '#8B7D6A', 0.92]} />
-        <directionalLight position={[10, 12, 10]} intensity={2.6} color="#FFF0D4" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
+        <Outdoors look={SKY.morning} time={t} range={7} ahead={8} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[28, 16]} />
-          <meshStandardMaterial color="#B5AC9C" roughness={0.88} />
+          <planeGeometry args={[60, 60]} />
+          <AgedMaterial {...floor} color="#cfc4b0" roughness={1} stain={0.35} />
         </mesh>
         {ages.map((age, idx) => (
           <Protagonist3D
@@ -251,7 +230,7 @@ export const CharacterLineup3D: React.FC = () => {
             phase={idx * 0.5}
           />
         ))}
-      </ThreeCanvas>
+      </CinemaCanvas>
       <div style={{ position: 'absolute', bottom: 42, left: 64, fontFamily: 'system-ui, sans-serif', color: '#2B2824' }}>
         <div style={{ fontSize: 13, letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.72 }}>Character Continuity Bible</div>
         <div style={{ fontSize: 28, fontWeight: 700 }}>Arjun — 8-Stage Age Progression (0 Days → 76 Yrs)</div>
@@ -263,19 +242,13 @@ export const CharacterLineup3D: React.FC = () => {
 /** Rainy Wet-Road Surat Boulevard Proof (Cambered road, Fresnel puddles, gravity rain & birds) */
 export const SuratWetRain3D: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps, width, height, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
   const p = frame / Math.max(1, durationInFrames - 1);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#9BA3A8' }}>
-      <ThreeCanvas
-        width={width}
-        height={height}
-        shadows="percentage"
-        camera={{ fov: lensMmToFovDeg(35), near: 0.15, far: 220 }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.96 }}
-      >
+      <CinemaCanvas fov={lensMmToFovDeg(35)}>
         <CinemaSplineCamera
           progress={p}
           time={t}
@@ -284,13 +257,12 @@ export const SuratWetRain3D: React.FC = () => {
             { position: [0.4, 1.45, -1.8], lookAt: [-1.6, 1.45, -22.0] },
           ]}
         />
-        <SuratEnvironment time={t} />
-        <SuratRoad isWet time={t} />
-        <RainAndDroplets time={t} count={280} centerZ={-10} />
+        <SuratEnvironment time={t} wet />
+        <RainAndDroplets time={t} centerZ={-10} />
         <AmbientBird position={[2.8, 5.2, -11.0 + t * 1.4]} rotationY={-0.35} mode="flying" time={t} />
         <AmbientBird position={[1.6, 5.7, -12.5 + t * 1.5]} rotationY={-0.35} mode="flying" time={t} phase={1.2} />
-      </ThreeCanvas>
-      <SubtleStageCaption label="Monsoon Surat — Wet Road & Rain" sub="Cambered Asphalt · Fresnel Puddles · Gravity Rain" durationInFrames={durationInFrames} />
+      </CinemaCanvas>
+      <SubtleStageCaption label="Monsoon Surat — Wet Road & Rain" sub="Ghod Dod Road, Surat" durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );
 };

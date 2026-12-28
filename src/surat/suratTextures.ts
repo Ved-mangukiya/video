@@ -366,6 +366,13 @@ export function getSuratPBR(
 }
 
 /** Tasteful, restrained Indian shopfront signboard (no neon, authentic painted wood/enamel) */
+/** Largest size up to `max` at which the text fits, so long names never run off the board. */
+const fitFont = (ctx: CanvasRenderingContext2D, text: string, width: number, max: number, font: (px: number) => string) => {
+  ctx.font = font(max);
+  const wide = ctx.measureText(text).width;
+  if (wide > width) ctx.font = font(Math.floor((max * width) / wide));
+};
+
 export function createShopSignTexture(
   title: string,
   subtitle: string,
@@ -398,13 +405,13 @@ export function createShopSignTexture(
   ctx.strokeRect(16, 16, w - 32, h - 32);
 
   ctx.fillStyle = fgHex;
-  ctx.font = '700 68px "Liberation Serif", Georgia, serif';
+  fitFont(ctx, title, w - 90, 68, (px) => `700 ${px}px "Liberation Serif", Georgia, "Noto Serif Devanagari", "Noto Sans Devanagari", "Noto Sans Gujarati", "Kohinoor Devanagari", serif`);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(title, w / 2, h / 2 - 22);
 
   ctx.fillStyle = accentHex;
-  ctx.font = '600 28px "Liberation Sans", system-ui, sans-serif';
+  fitFont(ctx, subtitle, w - 90, 28, (px) => `600 ${px}px "Liberation Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif`);
   ctx.fillText(subtitle, w / 2, h / 2 + 52);
 
   const tex = new THREE.CanvasTexture(c);
@@ -553,85 +560,6 @@ export function getContactShadowTexture(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   contactShadowCache = tex;
-  return tex;
-}
-
-/**
- * Botanical Alpha-Cutout Indian Neem Leaf Cluster Texture
- * Draws delicate serrated olive-green leaflets radiating off slender twigs
- * so foliage canopies look lacy, natural, and cast real dappled shadows.
- */
-export function createNeemFoliageTexture(variant = 0): THREE.CanvasTexture {
-  const key = `neem-leaf:${variant}`;
-  const cached = graphicCache.get(key);
-  if (cached) return cached;
-
-  const size = 256;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const ctx = c.getContext('2d')!;
-  ctx.clearRect(0, 0, size, size);
-
-  const rand = mulberry32(411 + variant * 97);
-  const leafPalette = ['#475837', '#536741', '#3E4E31', '#60734A', '#4E603C'];
-
-  // Draw 7 radiating fine botanical sprigs
-  for (let b = 0; b < 7; b++) {
-    const angle = (b / 7) * Math.PI * 2 + (rand() - 0.5) * 0.45;
-    const len = 62 + rand() * 44;
-    const cx = size / 2;
-    const cy = size / 2;
-    const ex = cx + Math.cos(angle) * len;
-    const ey = cy + Math.sin(angle) * len;
-
-    // Fine twig stem
-    ctx.strokeStyle = '#3C362B';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(cx + (rand() - 0.5) * 14, cy + (rand() - 0.5) * 14);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
-
-    // Paired elongated neem leaflets along stem
-    const pairs = 5 + Math.floor(rand() * 3);
-    for (let p = 1; p <= pairs; p++) {
-      const f = p / (pairs + 0.5);
-      const px = cx + Math.cos(angle) * len * f;
-      const py = cy + Math.sin(angle) * len * f;
-      for (const side of [-1, 1]) {
-        const la = angle + side * (0.65 + rand() * 0.35);
-        const lLen = (24 + rand() * 14) * (1 - f * 0.25);
-        const lWid = 6.5 + rand() * 3.5;
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(la);
-        ctx.fillStyle = leafPalette[Math.floor(rand() * leafPalette.length)];
-        ctx.beginPath();
-        ctx.ellipse(lLen * 0.5, 0, lLen * 0.55, lWid * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-  }
-
-  // Dense inner filler leaflets to prevent sparse holes at silhouette center
-  for (let i = 0; i < 42; i++) {
-    const r = rand() * 58;
-    const a = rand() * Math.PI * 2;
-    ctx.save();
-    ctx.translate(size / 2 + Math.cos(a) * r, size / 2 + Math.sin(a) * r);
-    ctx.rotate(rand() * Math.PI * 2);
-    ctx.fillStyle = leafPalette[Math.floor(rand() * leafPalette.length)];
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 14 + rand() * 10, 5.5 + rand() * 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  graphicCache.set(key, tex);
   return tex;
 }
 

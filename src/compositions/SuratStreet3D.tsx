@@ -1,20 +1,19 @@
 import React from 'react';
-import * as THREE from 'three';
-import { ThreeCanvas } from '@remotion/three';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { CinemaCanvas } from '../world/CinemaCanvas';
 import { CameraRig } from '../components/SceneEnvironment3D';
 import { SuratEnvironment } from '../surat/SuratEnvironment';
 import { VideoCompositionProps } from '../types';
 
 /**
- * Photorealistic, Cinematic Real-World Surat 3D Film Set
+ * Cinematic Real-World Surat 3D Film Set
  * Oppenheimer-inspired restrained natural lighting, authentic Gujarati/Surati
- * architecture, realistic vehicles, articulated 3D stick-man NPCs, and
+ * architecture, realistic vehicles, MakeHuman-based clothed people, and
  * stately 36mm eye-level dolly cinematography.
  */
 export const SuratStreet3D: React.FC<VideoCompositionProps> = ({ orientation }) => {
   const frame = useCurrentFrame();
-  const { fps, width, height, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const isPortrait = orientation === 'portrait';
   const t = frame / fps;
 
@@ -36,36 +35,10 @@ export const SuratStreet3D: React.FC<VideoCompositionProps> = ({ orientation }) 
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#CFC2AE' }}>
-      <ThreeCanvas
-        width={width}
-        height={height}
-        shadows="percentage"
-        camera={{
-          position: [camX, camY, camZ],
-          fov: isPortrait ? 48 : 38,
-          near: 0.15,
-          far: 240,
-        }}
-        gl={{
-          antialias: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.0,
-        }}
-      >
+      <CinemaCanvas fov={isPortrait ? 48 : 38}>
         <CameraRig position={[camX, camY, camZ]} lookAt={[lookX, lookY, lookZ]} />
         <SuratEnvironment time={t} />
-      </ThreeCanvas>
-
-      {/* Ultra-subtle natural film vignette (no neon, no tint wash, no heavy grading) */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          background:
-            'radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(16,14,12,0.22) 100%)',
-        }}
-      />
+      </CinemaCanvas>
     </AbsoluteFill>
   );
 };
