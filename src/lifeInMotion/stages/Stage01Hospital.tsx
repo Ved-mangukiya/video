@@ -2,9 +2,9 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { Human } from '../../humans/Human';
 import { WARDROBE } from '../../humans/wardrobe';
-import { HospitalAmbulance } from '../../surat/SuratVehicles';
+import { Ambulance } from '../../surat/vehicles';
 import { SuratWindow } from '../../surat/SuratEnvironment';
-import { createShopSignTexture, getSuratPBR } from '../../surat/suratTextures';
+import { createShopSignTexture, createSkylineFacadeTexture, getSuratPBR } from '../../surat/suratTextures';
 import { AgedMaterial } from '../../world/AgedMaterial';
 import { Outdoors, RoomInside, SKY, type RoomLook } from '../../world/Atmosphere';
 import { Block, Grounding, Plant, plain, metal, Rod, RoomCreases, timber, Turned, wallPaint, WallClock, type V3 } from '../../world/Interior';
@@ -14,6 +14,8 @@ import { Tree } from '../../world/Tree';
 import { HOSPITAL_SIGNS, type SignLocale } from '../signage';
 
 const FLOOR = 0.16, HALF = 2, NEAR = -4.1, FAR = -28, TALL = 3.05;
+/** Bonnet lettering is reversed so a driver ahead reads it in the mirror. */
+const AMBULANCE_SIGN = { en: { locale: 'en', mirrorHoodText: true }, hi: { locale: 'hi', mirrorHoodText: true } } as const;
 const CORRIDOR: RoomLook = { wall: '#c3ccc6', ceiling: '#d9ddd8', floor: '#8c938f', window: '#e4ecf2', windowPower: 1.5, windowSide: [0, 0.05, 1], lamp: 2.6, ambient: 0.5 };
 
 const Board: React.FC<{ at: V3; size: [number, number]; text: [string, string]; ry?: number; bg?: string; fg?: string; accent?: string }> = ({ at, size, text, ry = 0, bg = '#e9ebe6', fg = '#1f3a3a', accent = '#7f3434' }) => {
@@ -168,8 +170,32 @@ const Corridor: React.FC<{ time: number; locale: SignLocale }> = ({ time, locale
   );
 };
 
+/** Boundary wall with coping and gate piers, and the neighbourhood beyond it (which casts no shadow, to keep the morning sun on the forecourt). */
+const Compound: React.FC = () => {
+  const blocks = useMemo(() => ([['#A8977C', 5, 4], ['#8F9390', 6, 4], ['#A9805C', 4, 4]] as const).map(([c, f, n]) => createSkylineFacadeTexture(c, f, n)), []);
+  const wall = <AgedMaterial {...surface('plaster', [8, 1], 0.9)} color="#bfb6a2" roughness={0.95} stain={0.7} ageScale={0.8} damp={0.7} />;
+  const cap = <AgedMaterial color="#a49c8c" roughness={0.93} stain={0.6} ageScale={1.4} />;
+  return (
+    <group name="Compound">
+      {([[17.2, 6, 0.24, 28], [-17.2, 6, 0.24, 28], [14.2, -8, 6, 0.24], [-14.2, -8, 6, 0.24]] as const).map(([x, z, w, d]) => (
+        <group key={`${x}${z}`} position={[x, 0, z]}>
+          <mesh position={[0, 0.95, 0]} castShadow receiveShadow><boxGeometry args={[w, 1.9, d]} />{wall}</mesh>
+          <mesh position={[0, 1.94, 0]} castShadow receiveShadow><boxGeometry args={[w + 0.12, 0.09, d + 0.12]} />{cap}</mesh>
+          {d > 1 && Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[0, 1.02, -d / 2 + 0.3 + i * ((d - 0.6) / 7)]} castShadow receiveShadow><boxGeometry args={[0.38, 2.04, 0.38]} />{cap}</mesh>)}
+        </group>
+      ))}
+      {([[27, -4, 13, 16, 12, 0], [29, 12, 14, 13, 13, 1], [27, 28, 12, 19, 12, 2], [-27, -2, 13, 13, 12, 2], [-29, 14, 14, 19, 13, 0], [-27, 30, 12, 13, 12, 1], [31, -24, 15, 22, 14, 1], [-30, -22, 14, 16, 14, 0]] as const).map(([x, z, w, h, d, t]) => (
+        <group key={`${x}${z}`} position={[x, 0, z]}>
+          <mesh position={[0, h / 2, 0]} receiveShadow><boxGeometry args={[w, h, d]} /><meshStandardMaterial map={blocks[t]} roughness={0.93} /></mesh>
+          <mesh position={[0, h + 0.4, 0]}><boxGeometry args={[w + 0.3, 0.8, d + 0.3]} />{cap}</mesh>
+          <mesh position={[w * 0.2, h + 1.6, 0]}><cylinderGeometry args={[0.7, 0.7, 1.3, 16]} /><meshStandardMaterial color="#2d3033" roughness={0.7} /></mesh>
+        </group>
+      ))}
+    </group>
+  );
+};
+
 const Facade: React.FC<{ locale: SignLocale }> = ({ locale }) => {
-  const concrete = useMemo(() => getSuratPBR('raw-concrete', 2, 1, 256), []);
   const wall = <AgedMaterial color="#d6d2c5" roughness={0.93} {...surface('plaster', [5, 6], 0.8)} stain={0.42} ageScale={0.55} damp={0.4} />;
   const slab = <AgedMaterial color="#b9b5aa" roughness={0.92} stain={0.55} ageScale={1.1} damp={0} />;
   return (
@@ -197,7 +223,7 @@ const Facade: React.FC<{ locale: SignLocale }> = ({ locale }) => {
       <mesh position={[0, 3.31, 0]} receiveShadow><boxGeometry args={[4.02, 0.2, 2.18]} />{wall}</mesh>
       {[6.6, 8.9].map((y) => <SuratWindow key={y} position={[0, y, 1.1]} width={2.2} height={1.3} variant={1} hoodColor="#b9b5aa" />)}
       {/* Drop-off canopy */}
-      <mesh position={[0, 3.65, 2.6]} castShadow receiveShadow><boxGeometry args={[9.6, 0.34, 4.6]} /><AgedMaterial map={concrete.map} normalMap={concrete.normalMap} color="#cfcabd" roughness={0.9} stain={0.5} damp={0} /></mesh>
+      <mesh position={[0, 3.65, 2.6]} castShadow receiveShadow><boxGeometry args={[9.6, 0.34, 4.6]} /><AgedMaterial {...surface('plaster', [4, 2], 0.9)} color="#cdc9bd" roughness={0.9} stain={0.45} ageScale={0.7} damp={0} /></mesh>
       {[-4.2, 4.2].map((x) => <group key={x}><mesh position={[x, 1.82, 4.4]} castShadow receiveShadow><cylinderGeometry args={[0.2, 0.2, 3.5, 32]} /><AgedMaterial color="#cbc6b8" roughness={0.88} stain={0.4} damp={0.5} /></mesh><mesh position={[x, 0.24, 4.4]} castShadow><cylinderGeometry args={[0.27, 0.29, 0.26, 32]} />{slab}</mesh></group>)}
       {[-2.6, 0, 2.6].map((x) => <mesh key={x} position={[x, 3.465, 2.8]}><cylinderGeometry args={[0.13, 0.13, 0.03, 28]} /><meshStandardMaterial color="#f4efe2" emissive="#fff0d2" emissiveIntensity={0.8} /></mesh>)}
       <Board at={[0, 4.62, 4.75]} size={[6.2, 1.55]} text={HOSPITAL_SIGNS[locale].name} />
@@ -244,7 +270,8 @@ export const Stage01Hospital: React.FC<{ time: number; locale?: SignLocale }> = 
         </group>
       ))}
       {[-3.9, 3.9].map((x, i) => <Plant key={x} at={[x * 0.72, 0.16, 0.4]} time={time} seed={i + 1} k={1.15} />)}
-      <HospitalAmbulance position={[6.3, 0, 6.2]} rotationY={-0.3} time={time} />
+      <Ambulance position={[6.3, 0, 6.2]} rotationY={-0.3} timeSeconds={time} sirenActive dustAmount={0.18} spillIntensity={0.4} interiorDomeOn={false} signage={AMBULANCE_SIGN[locale]} />
+      <Compound />
       <Facade locale={locale} />
       <Corridor time={time} locale={locale} />
     </group>
