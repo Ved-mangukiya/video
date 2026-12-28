@@ -12,7 +12,7 @@ Turnkey headless **Blender 4.5.18 LTS Cycles (OptiX, native `sm_120` Blackwell)*
 ## The ONLY Manual Steps (Lazy 3-Click Version)
 
 1. Click **Open In Colab** above.
-2. Click **Runtime → Change runtime type → NVIDIA RTX PRO 6000 Blackwell (96 GB)** → **Save**.
+2. Click **Runtime → Change runtime type → G4 GPU** *(that's the NVIDIA RTX PRO 6000 Blackwell 96 GB)* → **Save**.
 3. Click **Runtime → Run all** (and approve the single Google Drive mount popup).
    - That's it! Defaults run safe **`draft`** previews first, save PNGs to Drive, and display them inline.
    - When done reviewing, click **Runtime → Disconnect and delete runtime** so you don't burn idle credits.
