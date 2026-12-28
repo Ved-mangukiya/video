@@ -38,10 +38,10 @@
   - **NEVER commit** rendered **`.mp4` videos (~500–600 MB)**, large EXR/PNG frame sequences, secrets, API keys, `.env*`, client phone numbers, personal emails, or private client contracts.
   - Because the repo is **PUBLIC**, any collaborator (`ved-invica`) pushes directly to `main`, and anyone can view read-only — keep client-specific files under gitignored `config/client/` and `public/client/`.
 - **Google Drive (Master Storage for All Heavy Files & Videos):**
-  - **Folder Link:** `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`
-  - **Folder ID (`DRIVE_FOLDER_ID`):** `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`
-  - Stores **ALL rendered MP4 masters (~500–600 MB)**, heavy EXR/PNG render frames, large `.blend`/`.glb` hero assets, audio masters, and cached high-res **CC0 texture/HDRI packs** (`AmbientCG` 2K–4K/8K).
-  - Never hardcode OAuth tokens, service-account JSONs, or private client contracts into GitHub. Because this repo is **PUBLIC**, keep Google Drive sharing restricted to your own accounts (not "Anyone with the link can Edit").
+  - **Rendered Outputs Folder Link:** `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N` (`Mk advisor video rendered`, Folder ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`)
+  - **`MK_Advisor_3D` Working Root Link:** `https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd` (Folder ID: `1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd` — contains `assets/`, `audio_masters/`, `cc0_cache/`, `client_private/`, `qa/`, `reference/`, `renders/`)
+  - Stores **ALL rendered MP4 masters (~500–600 MB)**, heavy EXR/PNG render frames, large `.blend`/`.glb` hero assets, audio masters, reference videos, and cached high-res **CC0 texture/HDRI packs** (`AmbientCG` 2K–4K/8K).
+  - Never hardcode OAuth tokens, service-account JSONs, or private client contracts into GitHub. Because this repo is **PUBLIC**, keep Google Drive sharing restricted to your own named accounts (especially `client_private/` — do not leave sensitive folders as "Anyone with the link").
 - **CC0 Asset Download Policy:**
   - **No artificial download cap** on verified **CC0** assets (e.g., `AmbientCG` 2K–4K PBR sets, HDRIs, OFL fonts) fetched at runtime or cached to **Google Drive** via deterministic download scripts/manifests!
   - Record every asset's source URL, asset ID, resolution, and license in `DOCUMENTATION/ASSET_MANIFEST.md`.

@@ -48,16 +48,17 @@ The office workstation has `32 GB RAM + GT 710` (cannot run CUDA/OptiX Cycles). 
   - **`A100 GPU` (40 / 80 GB):** supported (CUDA).
   - **`G4 GPU` (96 GB, RTX PRO 6000 Blackwell):** fastest for 4K / hero Cycles (4th-gen RT cores).
   - *(Skip `v5e-1 TPU` / `v6e-1 TPU` — Cycles cannot use TPUs. Skip `H100` for Cycles — no RT cores.)*
-- **First-run Drive cache reuse (`MyDrive/MK_Advisor_3D/`):**
+- **First-run Drive cache reuse ([`MK_Advisor_3D`](https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd), ID `1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd`):**
   - `cc0_cache/tools/blender-4.5.18-linux-x64.tar.xz` (skips re-download next session)
   - `cc0_cache/ambientcg/` (2K/4K/8K CC0 PBR & HDRIs, skips cached packs)
   - `cc0_cache/optix_cache/` (cached OptiX compiled kernels for fast startup)
   - `qa/vehicles/`, `assets/vehicles/`, `qa/hospital/`, `assets/hospital/` (draft PNGs, verified `.glb`s, `.blend` files)
+  - `reference/` (5 cinematic reference videos + `REFERENCE_VIDEOS_GUIDE.md`, ID `1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT`)
   - `exports_dated/<YYYY-MM-DD>/` (auto-organized `photos/`, `videos/`, `assets_3d/` with IST date names via [`scripts/drive_naming.py`](../scripts/drive_naming.py) + `MANIFEST_<YYYY-MM-DD>.md`)
 - **Workflow rule for Claude Opus tomorrow:**
   1. Run `git pull` first.
-  2. Read [`REFERENCE_VIDEOS_GUIDE.md`](REFERENCE_VIDEOS_GUIDE.md) — all **5 cinematic reference videos** sit in Google Drive (`MyDrive/MK_Advisor_3D/reference/`, ID `1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT`) for inspiration and local screenshot extraction into gitignored `renders/ref_frames/` (never commit copyrighted stills/MP4s to GitHub!).
-  3. Check Google Drive (`MyDrive/MK_Advisor_3D/`) for the **already-rendered T4 drafts & GLBs** before re-rendering anything.
+  2. Read [`REFERENCE_VIDEOS_GUIDE.md`](REFERENCE_VIDEOS_GUIDE.md) — all **5 cinematic reference videos** sit in Google Drive ([`MK_Advisor_3D / reference`](https://drive.google.com/drive/folders/1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT), root [`MK_Advisor_3D`](https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd)) for inspiration and local screenshot extraction into gitignored `renders/ref_frames/` (never commit copyrighted stills/MP4s to GitHub!).
+  3. Check Google Drive ([`MK_Advisor_3D`](https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd)) for the **already-rendered T4 drafts & GLBs** before re-rendering anything.
   4. Only edit code/scripts locally on the office PC (push to GitHub); send **all** Cycles rendering to Colab (`colab/render_pipeline.ipynb`) and keep heavy `.blend`/`.glb`/`.png`/`.exr`/`.mp4` on **Google Drive only**!
   5. When using `colab_render_runner.py` for multi-frame animations, keep `--checkpoint-dir` on Drive — valid cached frames skip automatically on resume. Always disconnect the Colab runtime when done reviewing stills.
 - **Note on Google AI Pro Colab credits:** If Colab shows `"You are not subscribed / 0 compute units"` despite Google AI Pro, check the Gmail avatar matches the direct-paid AI Pro account (partner/promo/Jio bundles often exclude Colab compute units). Free `T4 GPU` still runs draft mode cleanly.

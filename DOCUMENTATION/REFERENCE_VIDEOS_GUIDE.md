@@ -8,9 +8,10 @@
 
 ## 1. Storage Location & Video Inventory (Google Drive ONLY)
 
-- **Drive Path:** `My Drive / MK_Advisor_3D / reference`
-- **Drive Folder ID:** `1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT`
-- **Drive URL:** https://drive.google.com/drive/folders/1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT
+- **`MK_Advisor_3D` Root Folder:** https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd (ID: `1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd` — contains `assets/`, `audio_masters/`, `cc0_cache/`, `client_private/`, `qa/`, `reference/`, `renders/`)
+- **Reference Subfolder Path:** `My Drive / MK_Advisor_3D / reference`
+- **Reference Folder ID:** `1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT`
+- **Reference Folder URL:** https://drive.google.com/drive/folders/1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT
 - **Windows Mount (Owner PC):** `G:\My Drive\MK_Advisor_3D\reference\`
 - **Colab Mount:** `/content/drive/MyDrive/MK_Advisor_3D/reference/`
 - **Privacy / Git Rule:** **NEVER commit `.mp4`, `.mkv`, or extracted copyrighted film stills into the public GitHub repo.** Extract screenshots locally into gitignored `renders/ref_frames/` (or `/tmp/ref_frames/`), inspect them, and delete or keep strictly on Drive.
