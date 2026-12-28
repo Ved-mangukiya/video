@@ -154,8 +154,9 @@ SECTION 2. STANDING RULES, 3-TIER COMPUTE, DETERMINISM & COMMIT HYGIENE
 Strict GitHub vs. Google Drive Rule:
 - GitHub (`https://github.com/Ved-mangukiya/video`, PUBLIC) stores ONLY code
   (`.ts`, `.tsx`, `.py`, `.ipynb`, `.json` schemas, `.md` docs, prompts).
-- Google Drive (`/content/drive/MyDrive/MK_Advisor_3D/` mounted at Colab
-  runtime via `DRIVE_FOLDER_ID` env — NEVER hardcoded token/URL!) stores ALL:
+- Google Drive (`/content/drive/MyDrive/MK_Advisor_3D/` — confirmed master folder:
+  `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`,
+  ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`, NEVER commit OAuth tokens!) stores ALL:
   * Exported hero `.blend` files & high-poly baked `.glb` vehicle archives
   * Cached CC0 `AmbientCG` 2K-4K PBR texture sets & HDRIs (uncapped!)
   * Heavy EXR frame sequences, 4-minute 500-600 MB MP4 masters, Cycles tests

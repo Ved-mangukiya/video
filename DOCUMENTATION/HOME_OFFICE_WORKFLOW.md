@@ -37,9 +37,11 @@
   - Stores **codebase, TypeScript/Three.js scenes, Python/Blender scripts, Colab notebooks, JSON schemas, small manifests, docs, and prompts**.
   - **NEVER commit** rendered **`.mp4` videos (~500–600 MB)**, large EXR/PNG frame sequences, secrets, API keys, `.env*`, client phone numbers, personal emails, or private client contracts.
   - Because the repo is **PUBLIC**, any collaborator (`ved-invica`) pushes directly to `main`, and anyone can view read-only — keep client-specific files under gitignored `config/client/` and `public/client/`.
-- **Google Drive (link provided by user later):**
-  - Stores **ALL rendered MP4 masters**, heavy EXR/PNG render frames, large `.blend`/`.glb` hero assets, and cached high-res **CC0 texture/HDRI packs** (`AmbientCG` 2K–4K/8K).
-  - Never hardcode Drive tokens or secret URLs into GitHub; read `DRIVE_FOLDER_ID` / mount `/content/drive/MyDrive/MK_Advisor_3D/` at Colab runtime.
+- **Google Drive (Master Storage for All Heavy Files & Videos):**
+  - **Folder Link:** `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`
+  - **Folder ID (`DRIVE_FOLDER_ID`):** `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`
+  - Stores **ALL rendered MP4 masters (~500–600 MB)**, heavy EXR/PNG render frames, large `.blend`/`.glb` hero assets, audio masters, and cached high-res **CC0 texture/HDRI packs** (`AmbientCG` 2K–4K/8K).
+  - Never hardcode OAuth tokens, service-account JSONs, or private client contracts into GitHub. Because this repo is **PUBLIC**, keep Google Drive sharing restricted to your own accounts (not "Anyone with the link can Edit").
 - **CC0 Asset Download Policy:**
   - **No artificial download cap** on verified **CC0** assets (e.g., `AmbientCG` 2K–4K PBR sets, HDRIs, OFL fonts) fetched at runtime or cached to **Google Drive** via deterministic download scripts/manifests!
   - Record every asset's source URL, asset ID, resolution, and license in `DOCUMENTATION/ASSET_MANIFEST.md`.

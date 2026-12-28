@@ -52,7 +52,8 @@ Strict Storage Rule:
     Colab notebooks (zero hardcoded tokens!), JSON schemas, small manifests, docs, prompts.
     NEVER commit `.mp4` videos (~500–600 MB), EXR/PNG frame sequences, large binary texture
     packs, secrets, API keys, `.env*`, client phone numbers, or personal emails.
-  - **Google Drive (`MYDRIVE/MK_Advisor_3D/` or runtime `DRIVE_FOLDER_ID`):** ALL rendered
+  - **Google Drive (`https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`,
+    ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N` / `/content/drive/MyDrive/MK_Advisor_3D/`):** ALL rendered
     master `.mp4` files, EXR/PNG sequences, heavy `.blend`/`.glb` hero assets, audio masters,
     and uncapped CC0 `AmbientCG` 2K–4K texture & HDRI caches.
 
@@ -580,11 +581,13 @@ Files to author and commit to GitHub (code ONLY — zero binaries, zero tokens!)
   5. `scripts/generate_signage_textures.py` — Generates locale-keyed (`en` English / `hi` Hindi+Gujarati) 2K PNG signboard textures from config JSON for Blender Cycles parity.
   6. `scripts/assemble_drive_master.py` — Assembles checkpointed PNG/EXR frames + muxed 7.1 surround SFX (and optional future VO) into 500–600 MB master `.mp4` directly onto Google Drive ONLY.
 
-5.2 EXACT GOOGLE DRIVE FOLDER HIERARCHY (NEVER HARDCODE TOKENS IN GITHUB!)
-At Colab runtime the user provides either a mounted Drive path
-(`/content/drive/MyDrive/MK_Advisor_3D/`) OR an environment/Colab-Secrets value
-`DRIVE_FOLDER_ID` (the real Drive link will be supplied later by the user — NEVER commit
-folder IDs, OAuth JSONs, service-account keys, or signed URLs to public GitHub!):
+5.2 EXACT GOOGLE DRIVE FOLDER HIERARCHY (NEVER COMMIT OAUTH TOKENS IN GITHUB!)
+Confirmed master Google Drive folder (all rendered MP4s, EXRs, `.blend`/`.glb`, and CC0 caches):
+- **Folder Link:** `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`
+- **Folder ID (`DRIVE_FOLDER_ID`):** `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`
+Mount via Colab (`drive.mount('/content/drive')`) at `/content/drive/MyDrive/MK_Advisor_3D/`
+or shortcut/target folder ID `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N` (NEVER commit OAuth JSONs,
+service-account keys, or signed URLs to public GitHub! Keep Drive sharing restricted!):
 
 ```text
 MyDrive/MK_Advisor_3D/

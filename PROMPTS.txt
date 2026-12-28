@@ -7,12 +7,14 @@
 #
 # HOW TO USE (minimal typing on office/workstation PC):
 # Paste this single line into Claude Code:
-#   "Read CLAUDE.md, DOCUMENTATION/HOME_OFFICE_WORKFLOW.md, and execute prompts/01_audit_and_baseline.txt completely (do only Prompt 1 now, then stop for review)."
+#   "First read ALL docs in the repo (CLAUDE.md, AGENTS.md, README.md, AGENT_INSTRUCTIONS.md, CREATIVE_*.md, AUDIO/METADATA/AUDIO_INDEX.md, and every file in DOCUMENTATION/*.md) so you understand the entire project, then execute prompts/01_audit_and_baseline.txt completely (do only Prompt 1 now, then stop for review)."
 # (Then proceed sequentially with 02, 03, 04, and 05.)
 #
 # CURRENT PHASE: SURROUNDINGS, VEHICLES, TENSE HOSPITAL, CHARACTERS & PIPELINE ONLY
 # - NO spoken voiceovers (VO) and NO final script/stage-count lock yet! (Proposal showed 5 stages; final count may change.)
-# - ALL final rendered MP4s (500–600 MB) go to GOOGLE DRIVE ONLY — GitHub holds codebase/scripts/notebooks only.
+# - ALL final rendered MP4s (500–600 MB) & heavy files go to GOOGLE DRIVE ONLY:
+#     https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N (ID: 1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N)
+#   GitHub holds codebase/scripts/notebooks/docs only.
 # - Uncapped CC0 texture/HDRI downloads allowed into Colab/runtime cache or Google Drive (record licenses in ASSET_MANIFEST.md).
 # - Cinematography target: Timeless, Oppenheimer & Fighter inspired (sunlight, AgX/ACES, water reflections, soft SSS skin).
 # - Signage localization: EN videos = English shop/hospital signs; HI videos = Hindi/Gujarati shop/hospital signs.

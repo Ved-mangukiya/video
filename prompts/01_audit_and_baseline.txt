@@ -7,7 +7,42 @@ Phase: WORLD / ASSETS / TENSE HOSPITAL / SFX / COLAB-DRIVE PIPELINE ONLY
        (NO FINAL SCRIPT, NO STAGE-COUNT LOCK, NO SPOKEN VOICEOVERS YET!)
 Change Policy: READ-ONLY ON SCENE CODE — ZERO EDITS TO src/, blender_pipeline/,
                scripts/, libraries/, config/, AUDIO/, package.json, OR WORKFLOWS.
+Google Drive Storage (ALL heavy MP4s, EXRs, .blend/.glb, CC0 caches):
+               https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N
+               (Folder ID / DRIVE_FOLDER_ID: 1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N)
 ================================================================================
+
+[MANDATORY FIRST ACTION — READ ALL DOCS BEFORE DOING ANYTHING ELSE!]
+Before running ANY command, audit, or render, READ ALL repository documentation
+end-to-end so you fully understand the project, architecture, constraints, and
+history — do NOT guess or skip files:
+  [ ] `CLAUDE.md`
+  [ ] `AGENTS.md`
+  [ ] `AGENT_INSTRUCTIONS.md`
+  [ ] `README.md`
+  [ ] `PROMPTS.txt`
+  [ ] `CREATIVE_WORKFLOW.md`
+  [ ] `CREATIVE_SKILLS_REGISTRY.md`
+  [ ] `CREATIVE_TOOL_REGISTRY.md`
+  [ ] `AUDIO/METADATA/AUDIO_INDEX.md`
+  [ ] EVERY file inside `DOCUMENTATION/`:
+      - `DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`
+      - `DOCUMENTATION/PROJECT_ARCHITECTURE.md`
+      - `DOCUMENTATION/PRODUCTION_STATUS.md`
+      - `DOCUMENTATION/NEXT_STEPS.md`
+      - `DOCUMENTATION/SCENE_INDEX.md`
+      - `DOCUMENTATION/ASSET_MANIFEST.md`
+      - `DOCUMENTATION/CHARACTER_BIBLE.md`
+      - `DOCUMENTATION/ENVIRONMENT_BIBLE.md`
+      - `DOCUMENTATION/CINEMATOGRAPHY_GUIDE.md`
+      - `DOCUMENTATION/LIGHTING_GUIDE.md`
+      - `DOCUMENTATION/AUDIO_GUIDE.md`
+      - `DOCUMENTATION/PHYSICS_GUIDE.md`
+      - `DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md`
+      - `DOCUMENTATION/GITHUB_WORKFLOW.md`
+Write a concise 5–8 bullet "Project Understanding Confirmed" summary at the
+start of your response (and inside `DOCUMENTATION/TODAY_QA_REPORT.md`) before
+proceeding to the baseline audit below!
 
 [SECTION 1: ROLE, CONTEXT & VERBATIM MISSION BRIEF]
 
@@ -68,8 +103,9 @@ and storage split:
   - **Storage Split (STRICT):**
     * **GitHub (`Ved-mangukiya/video`, PUBLIC):** Codebase, scripts, Colab
       notebooks, JSON schemas, small manifests, docs, and prompts ONLY.
-    * **Google Drive (`DRIVE_FOLDER_ID` / `/content/drive/MyDrive/MK_Advisor_3D/`,
-      link supplied later by user):** ALL rendered `.mp4` masters (~500–600 MB),
+    * **Google Drive (`https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`,
+      ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`, mounted at `/content/drive/MyDrive/MK_Advisor_3D/`):**
+      ALL rendered `.mp4` masters (~500–600 MB),
       heavy EXR/PNG frame sequences, large `.blend`/`.glb` hero assets, and
       uncapped CC0 texture/HDRI caches (`AmbientCG` 2K–4K/8K).
     * **CC0 Download Policy:** **NO artificial cap** on verified CC0 downloads
@@ -1792,7 +1828,7 @@ Replace EVERY `<...>` with VERIFIED data from this session. Zero fabrication!
 - **Delivery Order:** 1. Hindi 9:16 -> 2. English 9:16 -> 3. Hindi 16:9 -> 4. English 16:9
 - **Current Phase:** **WORLD / ASSETS / TENSE HOSPITAL / SFX / PIPELINE ONLY**
   *(NO final script, NO stage-count lock [5 was proposal example], NO spoken VO!)*
-- **Heavy Media Storage:** **Google Drive ONLY** (`DRIVE_FOLDER_ID` — link later)
+- **Heavy Media Storage:** **Google Drive ONLY** (`https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`, ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`)
 - **Code Changes Made in Prompt 1:** **NONE** (read-only baseline audit)
 
 ---

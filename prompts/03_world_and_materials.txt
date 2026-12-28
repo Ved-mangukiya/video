@@ -122,10 +122,11 @@ Observed Baseline Defects Verified Against Current Repository Source:
         multi-GB CC0 texture ZIPs, .env*, secrets, API keys, tokens, personal emails,
         phone numbers, or private client contracts.
       * Store optional client overrides under gitignored config/client/ and public/client/.
-  - Google Drive (mounted at /content/drive/MyDrive/MK_Advisor_3D/ in Colab):
+  - Google Drive (`https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`,
+    ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`, mounted at `/content/drive/MyDrive/MK_Advisor_3D/` in Colab):
       * Stores ALL heavy .mp4 masters, .exr/.png sequences, large .blend/.glb hero assets,
         CC0 AmbientCG 2K-4K/8K texture & HDRI caches, and licensed CC0 field-recording WAVs.
-      * Read DRIVE_FOLDER_ID or mount path at runtime — never hardcode private URLs/tokens.
+      * Read mount path / env at runtime — never commit OAuth tokens or service keys.
 
 1.3 Mandatory Current-Phase Boundaries (Do NOT Violate!)
   - ZERO SPOKEN VOICEOVERS (VO): Do NOT write, generate, record, or synthesize spoken

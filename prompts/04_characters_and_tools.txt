@@ -67,11 +67,12 @@ PUBLIC-REPO SECURITY & PRIVACY RULE:
   - **Storage Split (Strict):**
     - *GitHub (PUBLIC):* Code, Python/Blender scripts, Colab notebooks, JSON
       schemas, manifests (`DOCUMENTATION/ASSET_MANIFEST.md`), docs, prompts.
-    - *Google Drive (`/content/drive/MyDrive/MK_Advisor_3D/` via runtime
-      `DRIVE_FOLDER_ID`):* ALL `.mp4` masters (~500-600 MB), `.exr`/`.png` frame
+    - *Google Drive (`https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`,
+      ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N` / `/content/drive/MyDrive/MK_Advisor_3D/`):*
+      ALL `.mp4` masters (~500-600 MB), `.exr`/`.png` frame
       sequences, hero `.blend`/`.glb`/`.abc` caches, **uncapped CC0** `AmbientCG`
       2K-4K/8K PBR texture/HDRI packs, and local-only private references.
-    - Never hardcode Drive tokens or secret URLs into git.
+    - Never commit OAuth tokens or service-account keys into git.
 
 0.3 Timeless Look & Current Phase Guardrails
   - **Timeless Design Rule:** Zero year stamps ("2026"/"2027"), zero meme

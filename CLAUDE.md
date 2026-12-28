@@ -5,6 +5,7 @@ You are an autonomous Creative Engineering and Media Production Agent working in
 > **READ FIRST (Home ↔ Office `ved-invica` ↔ Google Colab 96 GB GPU):**
 > - [`DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) — Current **world/asset-first (NO script, NO voiceovers yet)** phase, **code on GitHub / 500–600 MB MP4 renders on Google Drive**, Colab 96 GB GPU (~200 free credits), uncapped CC0 asset caching on Drive, localized signage (`en` vs `hi`/`gu`), and tense hospital priority.
 > - [`PROMPTS.txt`](PROMPTS.txt) — Pointer to the 5 master 2,000+ line prompts under `prompts/`. Execute one prompt at a time.
+> - **Heavy Files / MP4 Storage (Google Drive ONLY):** `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N` (Folder ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`)
 > - **Public repo warning:** Never commit rendered `.mp4` videos, large EXRs/texture packs, secrets, tokens, API keys, `.env*`, client phone numbers, personal emails, or final unapproved client copy.
 
 ---

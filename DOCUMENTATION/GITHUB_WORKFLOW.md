@@ -2,10 +2,11 @@
 
 ## Repository
 - Remote: `origin` → `https://github.com/Ved-mangukiya/video.git`
-- Primary branch: `main`
+- Primary branch: `main` (direct push by owner + collaborator `ved-invica`)
+- Heavy video/asset storage (NOT GitHub!): **Google Drive** → `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N` (ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`)
 - Git LFS rules: `.gitattributes` (`.wav`, `.mp3`, `.m4a`, `.mp4`, `.mov`, `.blend`, `.glb`, `.gltf`, `.fbx`, `.hdr`, `.exr`, `.psd`).
 
-> Note: `git-lfs` CLI is not preinstalled on the remote Linux build VM. Source code, manifests, docs, and procedural scripts are normal text files committed directly to Git. Install `git lfs install` on your local/office machine before committing large recorded WAVs, Blender files, or GLB meshes.
+> Note: **All heavy rendered `.mp4` videos (~500–600 MB), EXR sequences, large `.blend`/`.glb` files, and CC0 texture caches belong on Google Drive — NOT in GitHub.** GitHub holds code, scripts, Colab notebooks, manifests, and docs only.
 
 ## Excluded Generated Directories (`.gitignore`)
 - `node_modules/`

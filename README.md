@@ -24,9 +24,10 @@ npx remotion render src/index.ts SuratStreet3D-WetRain-Landscape renders/surat_w
 npx remotion render src/index.ts ALifeInMotion-Landscape renders/a_life_in_motion.mp4 --gl=swangle
 ```
 
-## Production Documentation & AI Handoff (Home ↔ Office Workflow)
-- [`PROMPTS.txt`](PROMPTS.txt) — **Today's 5-prompt execution queue for Claude Opus (asset-first setup, vehicles, Surat world, characters, QA)**
-- [`DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) — **M & K Advisor 4-video plan (Hindi Portrait first), asset-first phase, dual-PC workflow & distilled 3D realism standards**
+## Production Documentation & AI Handoff (Home ↔ Office ↔ Colab 96 GB GPU)
+- **Heavy Rendered MP4s & Asset Cache (Google Drive ONLY):** https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N (ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`)
+- [`PROMPTS.txt`](PROMPTS.txt) — **Pointer to the 5 master 2,000+ line prompts under `prompts/`**
+- [`DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) — **M & K Advisor 4-video plan (Hindi Portrait first), Colab 96 GB GPU + Drive split, tense hospital + SFX, localized signage & timeless look**
 - [`AUDIO/METADATA/AUDIO_INDEX.md`](AUDIO/METADATA/AUDIO_INDEX.md) — **540-asset sound library index, QC report & rebuild**
 - [`DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md`](DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md) — **12-layer Cycles, MPFB2 humans, MediaPipe hands, rigged bird NLA & `blender-mcp` bridge**
 - [`DOCUMENTATION/PROJECT_ARCHITECTURE.md`](DOCUMENTATION/PROJECT_ARCHITECTURE.md)
