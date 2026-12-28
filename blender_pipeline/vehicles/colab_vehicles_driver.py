@@ -121,6 +121,7 @@ def main() -> int:
     ap.add_argument("--approved", action="store_true", help="required for --mode hero after the drafts were reviewed")
     ap.add_argument("--allow-cpu", action="store_true", help="render without a GPU (slow; for tests)")
     ap.add_argument("--max-minutes", type=float, default=90.0, help="runtime cap for the whole call")
+    ap.add_argument("--date-tag", default="", help="optional YYYY-MM-DD suffix appended to rendered QA PNGs")
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--blender", default="")
     ap.add_argument("--dry-run", action="store_true", help="print the commands only")
@@ -159,12 +160,13 @@ def main() -> int:
         common += ["--signage", os.path.abspath(a.signage)]
     views = a.views or mode["views"]
     samples = a.samples or mode["samples"]
+    render_tag = "_%s_%s_%s" % (a.mode, a.locale, a.date_tag) if a.date_tag else "_" + a.mode
     results, failed = [], 0
     for key in keys:
         row = {"vehicle": key, "render": "skipped", "glb": "skipped"}
         need = mode["sec"] * len(views.split(",")) * samples / mode["samples"] + 60
         if not a.skip_render and (a.dry_run or budget.allow(need, "%s renders" % key)):
-            args = ["--vehicle", key, "--views", views, "--size", a.size or mode["size"], "--samples", samples, "--tag", "_" + a.mode] + common
+            args = ["--vehicle", key, "--views", views, "--size", a.size or mode["size"], "--samples", samples, "--tag", render_tag] + common
             if use_gpu:
                 args.append("--gpu")
             rc = run_blender(binary, "qa_turntable_cycles.py", args, budget, a.threads, a.dry_run)

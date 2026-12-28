@@ -59,8 +59,19 @@ Default: `/content/drive/MyDrive/MK_Advisor_3D`
 | `renders/draft_previews/` | Draft previews & contact sheets |
 | `renders/frames_png/` / `frames_exr/` | Atomic per-frame checkpoints (safe resume on disconnect!) |
 | `renders/masters_mp4/` | Final H.264 `bt709` MP4 masters + `.qa.json` + `SHA256SUMS.txt` |
+| `exports_dated/<YYYY-MM-DD>/` | Auto-organized dated `photos/`, `videos/`, `assets_3d/`, + `MANIFEST_<YYYY-MM-DD>.md` |
 | `audio_masters/sfx_stereo/` & `sfx_71/` | Built SFX/ambience WAV masters (NO voiceover right now) |
 | `client_private/` | Private logo/banner/config JSON (never committed to GitHub) |
+
+## Automatic Dated File Naming (IST `YYYY-MM-DD`)
+
+Every delivered render on Google Drive is named cleanly with **asset/scene, view/orientation, locale, mode, and India date (`IST`)** via [`scripts/drive_naming.py`](../scripts/drive_naming.py) (while keeping contiguous `frame_%04d.(png|exr)` inside dated checkpoint folders so `ffmpeg` & resume stay intact):
+
+- **Vehicle photos:** `<vehicle>_<view>_<locale>_<mode>_<YYYY-MM-DD>.png` (e.g. `ambulance_front34_hi_draft_2026-12-28.png`)
+- **Hospital photos:** `hospital_<view>_<locale>_<mode>_<YYYY-MM-DD>.png` (e.g. `hospital_ext_portrait_hi_draft_2026-12-28.png`)
+- **Master videos:** `<scene>_<locale>_<orientation>_<mode>_<YYYY-MM-DD>.mp4` (e.g. `hospital_hi_portrait_hero_2026-12-28.mp4`)
+- **3D assets:** `<asset>_<YYYY-MM-DD>.(glb|blend)`
+- **Run manually anytime:** `python3 scripts/drive_naming.py --organize /content/drive/MyDrive/MK_Advisor_3D`
 
 ## Current Phase Notes
 

@@ -17,6 +17,7 @@ Example:
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -26,6 +27,8 @@ import subprocess
 import sys
 from typing import Optional
 
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 FRAME_RE = re.compile(r"^frame_(\d+)\.(png|exr)$", re.IGNORECASE)
 
 
@@ -85,8 +88,14 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--preset", default="slow", choices=("ultrafast", "veryfast", "fast", "medium", "slow", "slower"))
     ap.add_argument("--audio", default="", help="Optional SFX/ambience WAV or M4A (stereo or 7.1)")
     ap.add_argument("--audio-bitrate", default="320k")
+    ap.add_argument("--auto-date", action="store_true", help="Append IST YYYY-MM-DD to output filename if missing")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
+
+    if args.auto_date:
+        stem, ext = os.path.splitext(args.out)
+        if not DATE_RE.search(os.path.basename(stem)):
+            args.out = f"{stem}_{datetime.datetime.now(IST).strftime('%Y-%m-%d')}{ext or '.mp4'}"
 
     if _inside_repo(args.out):
         raise SystemExit(f"Refusing to write rendered MP4 inside the git repository: {args.out}")

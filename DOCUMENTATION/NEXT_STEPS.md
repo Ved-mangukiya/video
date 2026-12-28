@@ -53,6 +53,7 @@ The office workstation has `32 GB RAM + GT 710` (cannot run CUDA/OptiX Cycles). 
   - `cc0_cache/ambientcg/` (2K/4K/8K CC0 PBR & HDRIs, skips cached packs)
   - `cc0_cache/optix_cache/` (cached OptiX compiled kernels for fast startup)
   - `qa/vehicles/`, `assets/vehicles/`, `qa/hospital/`, `assets/hospital/` (draft PNGs, verified `.glb`s, `.blend` files)
+  - `exports_dated/<YYYY-MM-DD>/` (auto-organized `photos/`, `videos/`, `assets_3d/` with IST date names via [`scripts/drive_naming.py`](../scripts/drive_naming.py) + `MANIFEST_<YYYY-MM-DD>.md`)
 - **Workflow rule for Claude Opus tomorrow:**
   1. Run `git pull` first.
   2. Check Google Drive (`MyDrive/MK_Advisor_3D/`) for the **already-rendered T4 drafts & GLBs** before re-rendering anything.
