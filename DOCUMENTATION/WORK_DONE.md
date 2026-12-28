@@ -9,6 +9,7 @@ Paused on 28 December 2026, near the end of Prompt 3. What is left is in [NEXT_S
 | 3. World, hospital, sound | **Almost done**: a few checks and the Blender hospital are left |
 | 4. Characters and tools | Not started |
 | 5. Branding, camera, sign-off | Not started |
+| Colab GPU pipeline (`colab/`) | **Done & verified in Blender 4.5.18 LTS** (`T4`/`L4`/`A100`/`G4`/`H100` auto-detect, all 5 vehicle GLBs verified, hospital EN+HI checks pass, atomic resume + Drive MP4 encode verified) |
 
 ## Prompt 3: what exists now
 

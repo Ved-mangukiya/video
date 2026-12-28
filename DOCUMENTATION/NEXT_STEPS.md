@@ -28,9 +28,37 @@ What is already finished is in [WORK_DONE.md](WORK_DONE.md). Work through this l
 ## 4. Before the final film
 
 - [ ] **Cloud render.** `.github/workflows/render_parallel.yml` does not add the sound, and does not list the new check scenes. Changing it needs a GitHub login with the `workflow` permission. Until then, add the sound afterwards with the ffmpeg line in [AUDIO_GUIDE.md](AUDIO_GUIDE.md).
-- [ ] **Colab GPU.** Run the vehicle builders there and compare them with the Three.js versions.
+- [ ] **Colab GPU.** Run the vehicle builders & hospital drafts via [`colab/render_pipeline.ipynb`](../colab/render_pipeline.ipynb) (pushed & verified with Blender 4.5.18 LTS; see **Office PC Colab Trick** below). Compare vehicle renders with the Three.js versions.
 - [ ] **Better recordings.** Footsteps, engines, siren and horns are still made by code.
 - [ ] **Script and number of stages** have to be approved before voices and the final render.
+
+## Office PC (`ved-invica` / Claude Opus) — Use the Google Colab GPU Trick!
+
+The office workstation has `32 GB RAM + GT 710` (cannot run CUDA/OptiX Cycles). **Do NOT try to render heavy Cycles frames on the office CPU/GT 710.** Instead, use the turnkey Colab notebook that is already built, tested, and pushed to `main`:
+
+- **Notebook link:** https://colab.research.google.com/github/Ved-mangukiya/video/blob/main/colab/render_pipeline.ipynb
+- **Docs:** [`colab/README.md`](../colab/README.md) · **Runners:** [`blender_pipeline/colab_gpu_probe.py`](../blender_pipeline/colab_gpu_probe.py), [`blender_pipeline/colab_render_runner.py`](../blender_pipeline/colab_render_runner.py), [`scripts/assemble_drive_master.py`](../scripts/assemble_drive_master.py)
+- **Use Blender `4.5.18 LTS` ONLY** (NOT 4.2 or 5.x):
+  - 4.2 lacks native `sm_120` kernels for `G4 GPU` (RTX PRO 6000 Blackwell 96 GB).
+  - 5.x removed `scene.node_tree` and `action.fcurves`, breaking existing repo scripts.
+  - 4.5.18 LTS bundles `sm_75` (`T4`), `sm_86`/`sm_89` (`L4`), `sm_120` (`G4`), and OptiX, and keeps all 4.x APIs + MPFB2 2.0.12+ working.
+- **Auto-detected Colab picker names:**
+  - **`T4 GPU` (15 GB, free tier):** works right now — auto-locks to `draft` mode (great for vehicle turntables, hospital drafts, and verified `.glb` exports).
+  - **`L4 GPU` (22.5 GB):** best value per paid compute unit (OptiX RT cores).
+  - **`A100 GPU` (40 / 80 GB):** supported (CUDA).
+  - **`G4 GPU` (96 GB, RTX PRO 6000 Blackwell):** fastest for 4K / hero Cycles (4th-gen RT cores).
+  - *(Skip `v5e-1 TPU` / `v6e-1 TPU` — Cycles cannot use TPUs. Skip `H100` for Cycles — no RT cores.)*
+- **First-run Drive cache reuse (`MyDrive/MK_Advisor_3D/`):**
+  - `cc0_cache/tools/blender-4.5.18-linux-x64.tar.xz` (skips re-download next session)
+  - `cc0_cache/ambientcg/` (2K/4K/8K CC0 PBR & HDRIs, skips cached packs)
+  - `cc0_cache/optix_cache/` (cached OptiX compiled kernels for fast startup)
+  - `qa/vehicles/`, `assets/vehicles/`, `qa/hospital/`, `assets/hospital/` (draft PNGs, verified `.glb`s, `.blend` files)
+- **Workflow rule for Claude Opus tomorrow:**
+  1. Run `git pull` first.
+  2. Check Google Drive (`MyDrive/MK_Advisor_3D/`) for the **already-rendered T4 drafts & GLBs** before re-rendering anything.
+  3. Only edit code/scripts locally on the office PC (push to GitHub); send **all** Cycles rendering to Colab (`colab/render_pipeline.ipynb`) and keep heavy `.blend`/`.glb`/`.png`/`.exr`/`.mp4` on **Google Drive only**!
+  4. When using `colab_render_runner.py` for multi-frame animations, keep `--checkpoint-dir` on Drive — valid cached frames skip automatically on resume. Always disconnect the Colab runtime when done reviewing stills.
+- **Note on Google AI Pro Colab credits:** If Colab shows `"You are not subscribed / 0 compute units"` despite Google AI Pro, check the Gmail avatar matches the direct-paid AI Pro account (partner/promo/Jio bundles often exclude Colab compute units). Free `T4 GPU` still runs draft mode cleanly.
 
 ## Questions for the owner
 
