@@ -76,28 +76,28 @@ export const WARDROBE = {
   chaiElder: {
     top: { sleeve: 1.88, hem: 'knee', collar: 'band', flare: 0.05, look: { color: '#8b8f78', placket: true } },
     bottom: { length: 'full', fit: 1.08, look: { color: '#ddd5c4' } },
-    feet: 'sandals', hair: { style: 'receding', moustache: true }, hairColor: GREY, tone: '#846147', stubble: 0.3,
+    feet: 'sandals', hair: { density: 0.5, style: 'receding', moustache: true }, hairColor: GREY, tone: '#846147', stubble: 0.3,
   },
   chaiFriend: {
     top: { sleeve: 0.85, hem: 'hip', collar: 'shirt', ease: 0.015, look: { color: '#d9cfb8', accent: '#93765a', pattern: 'check', placket: true } },
     bottom: { length: 'full', fit: 1.08, look: { color: '#3b4554' } },
-    feet: 'sandals', hair: { style: 'crop', moustache: true }, hairColor: SOFT_BLACK, tone: '#7c5a42', stubble: 0.4,
+    feet: 'sandals', hair: { density: 0.5, style: 'crop', moustache: true }, hairColor: SOFT_BLACK, tone: '#7c5a42', stubble: 0.4,
   },
   walkerWest: {
     top: { sleeve: 1.4, hem: 'hip', collar: 'shirt', look: { color: '#49627a', placket: true, folds: 1.1 } },
     bottom: { length: 'full', look: { color: '#57504a' } }, satchel: '#5a3820',
-    feet: 'shoes', hair: { style: 'short', beard: true, moustache: true }, hairColor: BLACK, tone: '#906a4e',
+    feet: 'shoes', hair: { density: 0.5, style: 'short', beard: true, moustache: true }, hairColor: BLACK, tone: '#906a4e',
   },
   autoPassenger: {
     top: { sleeve: 0.62, hem: 'waist', collar: 'none', ease: 0.007, look: { color: '#3f5a46', folds: 0.5 } },
     wrap: { hem: 'ankle', flare: 0.05, look: { color: '#c9a35a', accent: '#3f5a46', pattern: 'border', pleats: true } },
     sashes: [{ style: 'pallu', width: 0.29, drop: 0.72, offset: 0.036, look: { color: '#c9a35a', accent: '#3f5a46' } }],
-    feet: 'sandals', hair: { style: 'bun' }, hairColor: SOFT_BLACK, tone: '#916d51', bindi: true,
+    feet: 'sandals', hair: { density: 0.5, style: 'bun' }, hairColor: SOFT_BLACK, tone: '#916d51', bindi: true,
   },
   walkerEast: {
     top: { sleeve: 1.5, hem: 'knee', collar: 'none', flare: 0.09, look: { color: '#a8475a', accent: '#ead9b8', pattern: 'print' } },
     bottom: { length: 'full', fit: 0.9, look: { color: '#ece3d0' } },
     sashes: [{ style: 'shoulder', side: -1, width: 0.15, drop: 0.7, offset: 0.024, look: { color: '#ecdcb9', accent: '#a8475a' } }],
-    feet: 'sandals', hair: { style: 'braid' }, hairColor: BLACK, tone: '#a68164',
+    feet: 'sandals', hair: { density: 0.5, style: 'braid' }, hairColor: BLACK, tone: '#a68164',
   },
 } satisfies Record<string, Outfit>;

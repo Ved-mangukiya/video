@@ -262,7 +262,7 @@ export const clothMaterial = (look: ClothLook): THREE.MeshPhysicalMaterial => {
 };
 
 export const hairMaterial = (color: string): THREE.MeshPhysicalMaterial =>
-  new THREE.MeshPhysicalMaterial({ color, vertexColors: true, roughness: 0.42, side: THREE.DoubleSide, specularIntensity: 0.65, sheen: 0.35, sheenRoughness: 0.35, sheenColor: new THREE.Color(color).lerp(new THREE.Color('#d8c8b4'), 0.3) });
+  new THREE.MeshPhysicalMaterial({ color, vertexColors: true, roughness: 0.38, side: THREE.DoubleSide, specularIntensity: 0.75, sheen: 0.45, sheenRoughness: 0.3, sheenColor: new THREE.Color(color).lerp(new THREE.Color('#d8c8b4'), 0.3) });
 
 /** Turns MakeHuman's lash strips into separate tapering hairs. */
 export const lashMaterial = (strength: number): THREE.MeshStandardMaterial => {
