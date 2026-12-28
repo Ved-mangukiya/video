@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cell, tiled } from './noise';
+import { wetness } from './haze';
 import { scanMaps, type ScanName } from './scans';
 
 const h2 = (x: number, y: number, s: number) => cell(Math.floor(x), Math.floor(y), s);
@@ -142,10 +143,11 @@ export const surface = (name: SurfaceName, repeat: [number, number], bump = 1, s
 };
 
 /** World-space stains, damp and dust so tiled textures and flat paint never look repeated or brand new. */
-export const weathered = <M extends THREE.MeshStandardMaterial>(m: M, o: { stain?: number; scale?: number; damp?: number; dust?: string } = {}): M => {
-  const { stain = 0.22, scale = 0.45, damp = 0, dust = '#8c7a62' } = o;
+export const weathered = <M extends THREE.MeshStandardMaterial>(m: M, o: { stain?: number; scale?: number; damp?: number; dust?: string; /** How much rain soaks in: 0 metal and glass .. 1 soil. */ porosity?: number; /** Never rained on. */ dry?: boolean } = {}): M => {
+  const { stain = 0.22, scale = 0.45, damp = 0, dust = '#8c7a62', dry = false } = o, porosity = o.porosity ?? (m.metalness > 0.3 ? 0.02 : 0.7);
   m.onBeforeCompile = (s) => {
     s.uniforms.uAge = { value: new THREE.Vector3(stain, scale, damp) };
+    s.uniforms.uWet = dry ? { value: 0 } : wetness; s.uniforms.uPorous = { value: porosity };
     s.uniforms.uDust = { value: new THREE.Color(dust) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vAge;').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 agePos = vec4( transformed, 1.0 );
@@ -154,7 +156,7 @@ export const weathered = <M extends THREE.MeshStandardMaterial>(m: M, o: { stain
       #endif
       vAge = ( modelMatrix * agePos ).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vAge; uniform vec3 uAge; uniform vec3 uDust;
+      varying vec3 vAge; uniform vec3 uAge; uniform vec3 uDust; uniform float uWet; uniform float uPorous; float gSoak = 0.0;
       float ah( vec3 p ) { return fract( sin( dot( p, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 ); }
       float an( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
         return mix( mix( mix( ah( i ), ah( i + vec3( 1, 0, 0 ) ), f.x ), mix( ah( i + vec3( 0, 1, 0 ) ), ah( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
@@ -165,7 +167,14 @@ export const weathered = <M extends THREE.MeshStandardMaterial>(m: M, o: { stain
       float streak = an( vec3( vAge.x * 5.0, vAge.y * 0.55, vAge.z * 5.0 ) );
       diffuseColor.rgb *= 1.0 + uAge.x * ( big - 0.5 ) * 1.3;
       diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * uDust * 1.6, uAge.x * smoothstep( 0.55, 0.85, streak ) * 0.6 );
-      diffuseColor.rgb *= 1.0 - uAge.z * smoothstep( 0.9, 0.0, vAge.y ) * ( 0.35 + 0.5 * big );`);
+      diffuseColor.rgb *= 1.0 - uAge.z * smoothstep( 0.9, 0.0, vAge.y ) * ( 0.35 + 0.5 * big );
+      if ( uWet > 0.0 ) { // Rain darkens what drinks it and polishes what does not; walls stay drier than ground.
+        vec3 face = normalize( cross( dFdx( vAge ), dFdy( vAge ) ) + 1e-9 );
+        gSoak = uWet * mix( 0.5 + 0.35 * smoothstep( 0.35, 0.7, streak ), 1.0, smoothstep( 0.3, 0.8, abs( face.y ) ) );
+        diffuseColor.rgb = mix( diffuseColor.rgb, pow( max( diffuseColor.rgb, vec3( 0.001 ) ), vec3( 1.32 ) ) * ( 1.0 - 0.42 * uPorous ), gSoak * smoothstep( 0.0, 0.05, uPorous ) );
+      }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor = mix( roughnessFactor, mix( 0.09, 0.24, 1.0 - uPorous ) + 0.16 * uPorous, gSoak * ( 0.55 + 0.45 * uPorous ) * 0.8 );`);
   };
   m.customProgramCacheKey = () => 'weathered';
   return m;

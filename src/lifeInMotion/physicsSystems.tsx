@@ -2,39 +2,6 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { cell } from '../world/noise';
 
-/** Falling rain as soft motion-blurred streaks that turn to face the camera. Position depends only on `time`. */
-export const RainAndDroplets: React.FC<{ time: number; count?: number; areaWidth?: number; areaDepth?: number; centerZ?: number }> = ({ time, count = 2600, areaWidth = 16, areaDepth = 34, centerZ = -10 }) => {
-  const geometry = useMemo(() => {
-    const g = new THREE.InstancedBufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-    const seed = new Float32Array(count * 4);
-    for (let i = 0; i < count; i++) seed.set([cell(i & 255, i >> 8, 1) - 0.5, cell(i & 255, i >> 8, 2), cell(i & 255, i >> 8, 3) - 0.5, cell(i & 255, i >> 8, 4)], i * 4);
-    g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 4));
-    g.instanceCount = count;
-    return g;
-  }, [count]);
-  const material = useMemo(() => new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uTime: { value: 0 }, uArea: { value: new THREE.Vector3() } },
-    vertexShader: `attribute vec4 aSeed; uniform float uTime; uniform vec3 uArea; varying vec2 vP; varying float vA;
-      void main() {
-        float speed = 7.2 + 1.9 * aSeed.w, H = 11.0;
-        vec3 wind = vec3( 0.075, -1.0, 0.03 );
-        float y = H - mod( uTime * speed + aSeed.y * H, H );
-        vec3 at = vec3( aSeed.x * uArea.x + wind.x * ( H - y ), y, uArea.z + aSeed.z * uArea.y );
-        vec3 dir = normalize( - wind ), right = normalize( cross( dir, cameraPosition - at ) );
-        vec3 p = at + right * position.x * ( 0.0045 + 0.0035 * aSeed.w + 0.00045 * distance( cameraPosition, at ) ) + dir * position.y * speed / 48.0;
-        vP = vec2( position.x * 2.0, position.y ); vA = smoothstep( 0.5, 1.6, distance( cameraPosition, at ) );
-        gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
-      }`,
-    fragmentShader: `varying vec2 vP; varying float vA;
-      void main() { gl_FragColor = vec4( vec3( 0.84, 0.87, 0.89 ), ( 1.0 - vP.x * vP.x ) * smoothstep( 0.0, 0.25, vP.y ) * smoothstep( 1.0, 0.7, vP.y ) * 0.42 * vA ); }`,
-  }), []);
-  material.uniforms.uTime.value = time;
-  material.uniforms.uArea.value.set(areaWidth, areaDepth, centerZ);
-  return <mesh geometry={geometry} material={material} frustumCulled={false} />;
-};
-
 const birdParts = (() => {
   const body = new THREE.LatheGeometry([[0, -0.17], [0.022, -0.16], [0.05, -0.1], [0.068, -0.02], [0.066, 0.05], [0.046, 0.1], [0.03, 0.125], [0.031, 0.15], [0.029, 0.172], [0.014, 0.188], [0, 0.192]].map(([x, y]) => new THREE.Vector2(x, y)), 22);
   body.rotateX(Math.PI / 2);

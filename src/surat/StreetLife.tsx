@@ -1,11 +1,16 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Human } from '../humans/Human';
 import { WARDROBE } from '../humans/wardrobe';
 import type { SignLocale } from '../lifeInMotion/signage';
 import { surface, weathered } from '../world/surfaces';
-import { crates, frontage, Heap, litter, servicePole, shopBay, SHOP_SIGNS, cable, vegetableCart, waterDrum, waterPots, type HeapMat, type HeapMeshes, type ShopSpec, type V3 } from './streetKit';
+import { box, cable, crates, Heap, litter, rnd, shopBay, vegetableCart, waterDrum, waterPots, type HeapMat, type HeapMeshes, type ShopSpec, type V3 } from './streetKit';
 import { createShopSignTexture } from './suratTextures';
+import { onRoad } from './world/groundMesh';
+import { SPEC } from './world/materials';
+import { makeSignQuad, signAtlas } from './world/signSheet';
+import { getFootpathElevation, getRoadElevation } from './world/worldLayout';
 
 const store = new Map<string, THREE.Material>();
 /** One material per kind of surface; colour comes from the vertices. */
@@ -14,11 +19,11 @@ const heapMaterial = (kind: HeapMat): THREE.Material => {
   if (m) return m;
   const base = { vertexColors: true, color: '#ffffff' };
   if (kind === 'metal') m = weathered(new THREE.MeshStandardMaterial({ ...base, metalness: 0.65, roughness: 0.5 }), { stain: 0.7, scale: 2.2 });
-  else if (kind === 'gloss') m = weathered(new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35 }), { stain: 0.55, scale: 2.6 });
-  else if (kind === 'cloth') m = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.95, side: THREE.DoubleSide }), { stain: 0.22, scale: 1.6 });
+  else if (kind === 'gloss') m = weathered(new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35 }), { stain: 0.55, scale: 2.6, porosity: SPEC['plastic-molded-hdpe'].porosity });
+  else if (kind === 'cloth') m = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.95, side: THREE.DoubleSide }), { stain: 0.22, scale: 1.6, porosity: SPEC['fabric-cotton'].porosity });
   else if (kind === 'leaf') m = new THREE.MeshStandardMaterial({ ...base, roughness: 0.62, side: THREE.DoubleSide });
   else if (kind === 'wood') {
-    const w = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.78 }), { stain: 0.45, scale: 1.8 }), before = w.onBeforeCompile;
+    const w = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: SPEC['wood-weathered-teak'].roughness }), { stain: 0.45, scale: 1.8, porosity: SPEC['wood-weathered-teak'].porosity }), before = w.onBeforeCompile;
     w.onBeforeCompile = (c, r) => { // Fine grain running along the boards, with darker growth bands and worn edges.
       before(c, r);
       c.fragmentShader = c.fragmentShader.replace('#include <roughnessmap_fragment>', `float grain = an( vec3( vAge.x * 4.0 + vAge.z * 4.0, vAge.y * 95.0, ( vAge.x - vAge.z ) * 6.0 ) ), band = an( vec3( vAge.x * 1.5, vAge.y * 17.0 + an( vAge * 3.0 ) * 2.0, vAge.z * 1.5 ) );
@@ -29,7 +34,7 @@ const heapMaterial = (kind: HeapMat): THREE.Material => {
   } else if (kind === 'lamp') m = new THREE.MeshStandardMaterial({ ...base, emissive: '#ffe9c4', emissiveIntensity: 2.2 });
   else if (kind === 'inside') {
     // A shop is lit by its own tube light, brighter up high; daylight fades from the opening to the back wall.
-    const s = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.85, envMapIntensity: 0.2 }), { stain: 0.55, scale: 1.4 }), before = s.onBeforeCompile;
+    const s = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.85, envMapIntensity: 0.2 }), { stain: 0.55, scale: 1.4, dry: true }), before = s.onBeforeCompile;
     s.onBeforeCompile = (c, r) => {
       before(c, r);
       c.vertexShader = c.vertexShader.replace('#include <common>', '#include <common>\n varying float vUp; varying float vIn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vUp = position.y; vIn = position.z;');
@@ -39,7 +44,7 @@ const heapMaterial = (kind: HeapMat): THREE.Material => {
     };
     s.customProgramCacheKey = () => 'shop-inside';
     m = s;
-  } else m = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.88 }), { stain: 0.4, scale: 1.3 });
+  } else m = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.88 }), { stain: 0.4, scale: 1.3, porosity: SPEC['concrete-raw-rcc'].porosity });
   store.set(kind, m);
   return m;
 };
@@ -47,37 +52,29 @@ export const HeapView: React.FC<{ meshes: HeapMeshes }> = ({ meshes }) => (
   <>{(Object.entries(meshes) as Array<[HeapMat, THREE.BufferGeometry]>).map(([k, g]) => <mesh key={k} geometry={g} material={heapMaterial(k)} castShadow={k !== 'lamp'} receiveShadow />)}</>
 );
 
-const Board: React.FC<{ spec: ShopSpec; x: number; y: number; w: number; locale: SignLocale }> = ({ spec, x, y, w, locale }) => {
-  const s = SHOP_SIGNS[spec.kind], [a, b] = s[locale], tex = createShopSignTexture(a, b, ...s.paint);
-  return (
-    <group position={[x, y, 0.2]} rotation={[0.06, 0, 0]}>
-      <mesh castShadow receiveShadow><boxGeometry args={[w, 0.72, 0.1]} /><meshStandardMaterial color="#4a4640" roughness={0.7} metalness={0.3} /></mesh>
-      <mesh position={[0, 0, 0.052]} receiveShadow><planeGeometry args={[w - 0.05, 0.67]} /><meshStandardMaterial map={tex} roughness={0.55} /></mesh>
-      {/* Goose-neck lamps over the board */}
-      {[-0.32, 0.32].map((k) => <mesh key={k} position={[k * w, 0.44, 0.24]} rotation={[0.5, 0, 0]} castShadow><coneGeometry args={[0.075, 0.12, 14, 1, true]} /><meshStandardMaterial color="#3d4244" metalness={0.4} roughness={0.5} side={THREE.DoubleSide} /></mesh>)}
-    </group>
-  );
-};
-
-/** Shops across a ground floor, facing local +Z, with everything that grows on the front above them. */
-export const ShopRow: React.FC<{ width: number; floors: number; floorH: number; depth: number; shops: ShopSpec[]; seed: number; locale: SignLocale; pier: string; rails?: boolean }> = ({ width, floors, floorH, depth, shops, seed, locale, pier, rails }) => {
-  const bay = (width - 0.3) / shops.length, key = JSON.stringify([width, floors, floorH, depth, shops, seed, pier, rails]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const meshes = useMemo(() => {
-    const h = new Heap();
-    shops.forEach((spec, i) => h.place([-width / 2 + 0.15 + bay * (i + 0.5), 0, 0], 0, () => shopBay(h, spec, bay, depth, seed * 5 + i)));
+/** Shops across a ground floor, facing local +Z. The storeys above belong to the building kit. */
+export const ShopRow: React.FC<{ width: number; floorH: number; depth: number; shops: ShopSpec[]; seed: number; locale: SignLocale; pier: string }> = ({ width, floorH, depth, shops, seed, locale, pier }) => {
+  const bay = (width - 0.3) / shops.length, key = JSON.stringify([width, floorH, depth, shops, seed, pier]);
+  const { meshes, signs } = useMemo(() => {
+    const h = new Heap(), boards: THREE.BufferGeometry[] = [];
+    shops.forEach((spec, i) => {
+      const x = -width / 2 + 0.15 + bay * (i + 0.5), w = bay - 0.36, tilt = (g: THREE.BufferGeometry) => g.rotateX(0.06).translate(x, 3.02, 0.2);
+      h.place([x, 0, 0], 0, () => shopBay(h, spec, bay, depth, seed * 5 + i));
+      // Board with its frame and two goose-neck lamps.
+      h.add('metal', '#4a4640', tilt(new THREE.BoxGeometry(w, 0.72, 0.1)), ...[-0.32, 0.32].flatMap((k) => [tilt(new THREE.ConeGeometry(0.075, 0.12, 14, 1, true).rotateX(0.5).translate(k * w, 0.44, 0.24)), tilt(cable([k * w, 0.34, 0], [k * w, 0.5, 0.24], -0.06, 0.008, 6))]));
+      boards.push(tilt(makeSignQuad(spec.kind, w - 0.05, 0.67).translate(0, 0, 0.052)));
+    });
     // Piers between the bays carry the building down to the footpath.
-    for (let i = 0; i <= shops.length; i++) h.add('matte', pier, new THREE.BoxGeometry(0.34, floorH, depth + 0.06).translate(-width / 2 + 0.15 + bay * i, floorH / 2, -depth / 2 + 0.03));
+    for (let i = 0; i <= shops.length; i++) h.add('matte', pier, new THREE.BoxGeometry(0.34, floorH + 0.3, depth + 0.06).translate(-width / 2 + 0.15 + bay * i, floorH / 2 - 0.15, -depth / 2 + 0.03));
     h.add('matte', pier, new THREE.BoxGeometry(width, 0.34, depth).translate(0, floorH - 0.17, -depth / 2));
-    frontage(h, width, floors, floorH, seed, { rails, shops: true });
-    return h.build();
+    // Bundled service cables over the boards and a meter board by the stairs.
+    for (let i = 0; i < 6; i++) h.add('matte', i % 3 ? '#26282a' : '#5b4a3a', cable([-width / 2 + 0.1, floorH + 0.12 + i * 0.022, 0.07], [width / 2 - 0.1, floorH + 0.08 + i * 0.026, 0.07], 0.05 + 0.05 * rnd(i, seed), 0.007, 18));
+    h.place([width / 2 - 0.17, 1.75, 0.09], 0, () => { h.add('matte', '#6b6f6c', box(0.3, 0.62, 0.1)); for (let i = 0; i < 2; i++) h.add('gloss', '#c9c7bd', box(0.17, 0.2, 0.05, [0, -0.14 + i * 0.27, 0.06])).add('matte', '#23262a', box(0.1, 0.05, 0.006, [0, -0.1 + i * 0.27, 0.087])); h.add('matte', '#2a2b2d', cable([0, 0.31, 0], [-0.06, 1.3, 0], -0.02, 0.014)); });
+    return { meshes: h.build(), signs: mergeGeometries(boards) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return <>{<HeapView meshes={meshes} />}{shops.map((spec, i) => <Board key={i} spec={spec} x={-width / 2 + 0.15 + bay * (i + 0.5)} y={3.02} w={bay - 0.36} locale={locale} />)}</>;
-};
-/** Railings, washing and plants for a front without shops. */
-export const FrontDetails: React.FC<{ width: number; floors: number; floorH: number; seed: number; rail?: number; rails?: boolean }> = ({ width, floors, floorH, seed, rail, rails }) => {
-  const meshes = useMemo(() => { const h = new Heap(); frontage(h, width, floors, floorH, seed, { rail, rails }); return h.build(); }, [width, floors, floorH, seed, rail, rails]);
-  return <HeapView meshes={meshes} />;
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ map: signAtlas(locale), roughness: 0.6 }), [locale]);
+  return <><HeapView meshes={meshes} /><mesh geometry={signs} material={material} receiveShadow /></>;
 };
 
 const BILLS: Record<SignLocale, Array<[string, string]>> = {
@@ -94,47 +91,53 @@ const Bills: React.FC<{ at: V3; ry: number; locale: SignLocale; seed: number }> 
   </group>
 );
 
-/** Grey-brown dirt that gathers along a kerb, fading out into the road. */
+/** Grey-brown dirt that gathers along a kerb, fading out into the road. `u` runs from the kerb into the lane. */
 const useGrime = () => useMemo(() => {
-  const m = weathered(new THREE.MeshStandardMaterial({ ...surface('asphalt', [1, 60], 1), color: '#4c3f31', roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { stain: 0.8, scale: 1.1 });
+  const m = weathered(new THREE.MeshStandardMaterial({ ...surface('asphalt', [1, 1], 1), color: '#4c3f31', roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { stain: 0.8, scale: 1.1 });
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     base(s, r);
-    s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.a *= smoothstep( 0.0, 1.0, 1.0 - abs( vMapUv.x ) ) * smoothstep( 0.2, 0.6, an( vAge * 1.7 ) * 0.6 + an( vAge * 6.0 ) * 0.4 ) * 0.95;\n#include <alphatest_fragment>');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n varying float vOut;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vOut = 4.56 - abs( position.x );');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying float vOut;').replace('#include <alphatest_fragment>', 'diffuseColor.a *= smoothstep( 1.0, 0.0, vOut ) * smoothstep( 0.2, 0.6, an( vAge * 1.7 ) * 0.6 + an( vAge * 6.0 ) * 0.4 ) * 0.95;\n#include <alphatest_fragment>');
   };
   m.customProgramCacheKey = () => 'kerb-grime';
-  return m;
+  const geometry = mergeGeometries([-1, 1].flatMap((s) => [[44, -23.4], [-40.7, -100]].map(([z0, z1]) => onRoad(s * 4.06, (z0 + z1) / 2, 1, z0 - z1, 0.0035, 0, 3.1))));
+  return { m, geometry };
 }, []);
 
-/** Everything on the footpaths: cart, crates, drums, poles, wires, leaves, dirt, posters and more people. */
+/** Things standing on the footpaths, also read by the collision audit. */
+export const LOOSE_PROPS: Array<{ id: string; x: number; z: number; yaw: number; build: (h: Heap) => void }> = [
+  { id: 'VegetableCart', x: 5.55, z: -9.3, yaw: -Math.PI / 2, build: (h) => vegetableCart(h, 1) },
+  { id: 'CratesCart', x: 6.15, z: -7.35, yaw: 0.25, build: (h) => crates(h, 2) },
+  { id: 'CratesWest', x: -7.75, z: -17.95, yaw: 1.4, build: (h) => crates(h, 5) },
+  { id: 'CratesEast', x: 7.75, z: -17.6, yaw: 0.1, build: (h) => crates(h, 9) },
+  { id: 'DrumWest', x: -8.2, z: -13.4, yaw: 0, build: (h) => waterDrum(h) },
+  { id: 'DrumEast', x: 8.1, z: -5.15, yaw: 0, build: (h) => waterDrum(h, '#9b3a2c') },
+  { id: 'WaterPots', x: -8.15, z: -4.2, yaw: Math.PI / 2, build: (h) => waterPots(h) },
+];
+
+/** Everything loose on the footpaths: cart, crates, drums, leaves, dirt, posters and more people. */
 export const StreetLife: React.FC<{ time: number; locale: SignLocale; wet?: boolean }> = ({ time, locale, wet = false }) => {
-  const grime = useGrime();
+  const grime = useGrime(), F = getFootpathElevation, on = (x: number, z: number): V3 => [x, F(x, z), z];
   const meshes = useMemo(() => {
-    const h = new Heap(), F = 0.16;
-    h.place([5.8, F, -9.3], -Math.PI / 2, () => vegetableCart(h, 1));
-    h.place([6.1, F, -7.6], 0.25, () => crates(h, 2)); h.place([-7.9, F, -14.6], 1.4, () => crates(h, 5)); h.place([7.6, F, -17.8], 0.1, () => crates(h, 9));
-    h.place([-8.2, F, -15.9], 0, () => waterDrum(h)); h.place([8.15, F, -5.6], 0, () => waterDrum(h, '#9b3a2c')); h.place([-7.7, F, -5.0], Math.PI / 2, () => waterPots(h));
-    const poles: Array<[number, number, boolean]> = [[4.95, 4.8, false], [4.95, -16.5, true], [4.95, -38, false], [-4.95, -29, true]];
-    poles.forEach(([x, z, drum], i) => h.place([x, F, z], x > 0 ? -Math.PI / 2 : Math.PI / 2, () => { servicePole(h, i, drum); }));
-    // Mains along the poles and sagging service drops across to the house fronts.
-    for (const o of [-0.66, -0.22, 0.22, 0.66]) { h.add('matte', '#1f2123', cable([4.95, 7.36, 4.8 + 0], [4.95, 7.36, -16.5], 0.42 + 0.06 * o, 0.009, 24).translate(o, 0, 0), cable([4.95, 7.36, -16.5], [4.95, 7.36, -38], 0.45 + 0.05 * o, 0.009, 24).translate(o, 0, 0), cable([4.95, 7.36, 26], [4.95, 7.36, 4.8], 0.42, 0.009, 20).translate(o, 0, 0)); }
-    ([[4.95, 4.8, 8.6, 1.0], [4.95, 4.8, 8.6, 6.4], [4.95, -16.5, 8.6, -11.0], [4.95, -16.5, 8.6, -21.5], [4.95, -16.5, -8.6, -19.5], [-4.95, -29, -8.6, -25], [-4.95, -29, -8.6, -33], [-4.95, -29, 8.6, -27]] as Array<[number, number, number, number]>).forEach(([x, z, X, Z], i) => { for (let k = 0; k < 3; k++) h.add('matte', '#232527', cable([x, 6.7 + 0.05 * k, z], [X, 5.6 + 0.12 * k + 0.4 * (i % 2), Z + 0.12 * k], 0.25 + 0.12 * k, 0.007, 18)); });
-    for (const [x, d] of [[-4.44, 1], [4.44, -1]] as Array<[number, 1 | -1]>) litter(h, x, d, 6, -34, 900, d + 4, 0);
-    for (const [x, d] of [[-8.5, 1], [8.5, -1], [-5.35, 1], [5.35, -1]] as Array<[number, 1 | -1]>) litter(h, x, d, 6, -30, 380, d + 11, F);
+    const h = new Heap(), at = (x: number, z: number): V3 => [x, getFootpathElevation(x, z), z];
+    LOOSE_PROPS.forEach((p) => h.place(at(p.x, p.z), p.yaw, () => p.build(h)));
+    for (const [x, d] of [[-4.5, 1], [4.5, -1]] as Array<[number, 1 | -1]>) { litter(h, x, d, 12, -23.4, 800, d + 4, getRoadElevation); litter(h, x, d, -40.8, -58, 160, d + 9, getRoadElevation); }
+    for (const [x, d] of [[-8.5, 1], [8.5, -1], [-5.35, 1], [5.35, -1]] as Array<[number, 1 | -1]>) litter(h, x, d, 10, -24, 380, d + 11, getFootpathElevation);
     return h.build();
   }, []);
   return (
     <group name="SuratStreetLife">
       <HeapView meshes={meshes} />
-      {!wet && [-1, 1].map((s) => <mesh key={s} rotation={[-Math.PI / 2, 0, s < 0 ? 0 : Math.PI]} position={[s * 3.95, 0.0035, -40]} material={grime} receiveShadow><planeGeometry args={[1, 120]} /></mesh>)}
-      <Bills at={[-8.55, 1.9, -3.95]} ry={Math.PI / 2} locale={locale} seed={1} />
-      <Bills at={[8.55, 1.95, -5.55]} ry={-Math.PI / 2} locale={locale} seed={4} />
+      {!wet && <mesh geometry={grime.geometry} material={grime.m} receiveShadow />}
+      <Bills at={[-10.6, 1.85, -17.17]} ry={0} locale={locale} seed={1} />
+      <Bills at={[10.8, 1.9, -18.62]} ry={Math.PI} locale={locale} seed={4} />
       {/* Vegetable seller, a customer, two friends by the shops, a shopkeeper and a schoolgirl walking home */}
-      <Human name="NPC_VegetableSeller" who="man_slim" outfit={{ ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, look: { color: '#7d8f86', placket: true } }, hair: { style: 'short', moustache: true, seed: 5 }, tone: '#6f4e38' }} action="wait" position={[6.95, 0.16, -9.0]} rotationY={-1.45} time={time} phase={1.1} />
-      <Human name="NPC_CartCustomer" who="woman_mid" outfit={{ ...WARDROBE.autoPassenger, top: { ...WARDROBE.autoPassenger.top, look: { color: '#6d2840', folds: 0.5 } }, wrap: { ...WARDROBE.autoPassenger.wrap, look: { color: '#5d7f8f', accent: '#6d2840', pattern: 'border', pleats: true } }, sashes: [{ style: 'pallu', width: 0.29, drop: 0.72, offset: 0.036, look: { color: '#5d7f8f', accent: '#6d2840' } }], hair: { style: 'bun', seed: 9 }, tone: '#7f5a42' }} action="conversation" position={[5.75, 0.16, -7.75]} rotationY={2.75} time={time} phase={2.7} />
-      <Human name="NPC_Shopkeeper" who="man_broad" outfit={{ ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, look: { color: '#b9b3a4', placket: true } }, hair: { style: 'receding', moustache: true, seed: 3, density: 0.4 }, tone: '#8b674c' }} action="stand" position={[8.1, 0.16, -14.6]} rotationY={-1.3} time={time} phase={3.3} />
-      <Human name="NPC_WalkerFar" who="woman_young" outfit={{ ...WARDROBE.walkerEast, top: { ...WARDROBE.walkerEast.top, look: { color: '#3f6f63', accent: '#e6d3a6', pattern: 'print' } }, hair: { style: 'ponytail', seed: 2, density: 0.4 }, tone: '#936a4c' }} action="walk" speed={0.85} position={[-6.3, 0.16, -26 + time * 0.85]} time={time} phase={0.4} breeze={[0.3, 0, 0.2]} />
-      <Human name="NPC_ManFar" who="man_elder" outfit={{ ...WARDROBE.walkerWest, top: { ...WARDROBE.walkerWest.top, look: { color: '#8a7a5c', placket: true, folds: 1.1 } }, satchel: undefined, hair: { style: 'receding', moustache: true, seed: 8, density: 0.4 }, hairColor: '#6a6560' }} action="walk" speed={0.8} position={[6.9, 0.16, -21 - time * 0.8]} rotationY={Math.PI} time={time} phase={1.9} />
+      <Human name="NPC_VegetableSeller" who="man_slim" outfit={{ ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, look: { color: '#7d8f86', placket: true } }, hair: { style: 'short', moustache: true, seed: 5 }, tone: '#6f4e38' }} action="wait" position={on(6.5, -9.0)} rotationY={-1.45} time={time} phase={1.1} />
+      <Human name="NPC_CartCustomer" who="woman_mid" outfit={{ ...WARDROBE.autoPassenger, top: { ...WARDROBE.autoPassenger.top, look: { color: '#6d2840', folds: 0.5 } }, wrap: { ...WARDROBE.autoPassenger.wrap, look: { color: '#5d7f8f', accent: '#6d2840', pattern: 'border', pleats: true } }, sashes: [{ style: 'pallu', width: 0.29, drop: 0.72, offset: 0.036, look: { color: '#5d7f8f', accent: '#6d2840' } }], hair: { style: 'bun', seed: 9 }, tone: '#7f5a42' }} action="conversation" position={on(5.35, -7.55)} rotationY={2.75} time={time} phase={2.7} />
+      <Human name="NPC_Shopkeeper" who="man_broad" outfit={{ ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, look: { color: '#b9b3a4', placket: true } }, hair: { style: 'receding', moustache: true, seed: 3, density: 0.4 }, tone: '#8b674c' }} action="stand" position={on(8.05, -14.6)} rotationY={-1.3} time={time} phase={3.3} />
+      <Human name="NPC_WalkerFar" who="woman_young" outfit={{ ...WARDROBE.walkerEast, top: { ...WARDROBE.walkerEast.top, look: { color: '#3f6f63', accent: '#e6d3a6', pattern: 'print' } }, hair: { style: 'ponytail', seed: 2, density: 0.4 }, tone: '#936a4c' }} action="walk" speed={0.85} position={on(-6.3, -25.6 + time * 0.85)} time={time} phase={0.4} breeze={[0.3, 0, 0.2]} />
+      <Human name="NPC_ManFar" who="man_elder" outfit={{ ...WARDROBE.walkerWest, top: { ...WARDROBE.walkerWest.top, look: { color: '#8a7a5c', placket: true, folds: 1.1 } }, satchel: undefined, hair: { style: 'receding', moustache: true, seed: 8, density: 0.4 }, hairColor: '#6a6560' }} action="walk" speed={0.8} position={on(6.9, -16.4 - time * 0.8)} rotationY={Math.PI} time={time} phase={1.9} />
     </group>
   );
 };

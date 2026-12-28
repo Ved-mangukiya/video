@@ -16,12 +16,12 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 /** Painting only: replaced by a stub that answers any import. */
 const PAINT = /(suratTextures|surfaces|scans|proceduralPBR|AgedMaterial|humans\/materials|humans\/hair|SceneAudio)(\.tsx?)?$/;
 /** Recorded with their world position, not descended into. */
-const LEAF = /^(Human|Newborn|Tree|Curtain|CeilingFan|WallClock|AmbientBird|RainAndDroplets|MirrorSurface|.*(Ambulance|Rickshaw|Scooter|Sedan|Bike|Motorcycle|Bus|Truck).*)$/;
+const LEAF = /^(Human|Newborn|Tree|Curtain|CeilingFan|WallClock|AmbientBird|MirrorSurface|.*(Ambulance|Rickshaw|Scooter|Sedan|Bike|Motorcycle|Bus|Truck).*)$/;
 /** Not worth recording: plain shapes and light rigs. */
-const NOISE = /^(Block|Board|Neighbours|HeapView|Rod|Turned|Grounding|Paper|AgedMaterial|RoomCreases|Outdoors|Indoors|RoomInside|SkyDome|Sun|Outlook|Backdrop|SubtleStageCaption|SceneAudio|CinemaCanvas|AbsoluteFill|ThreeCanvas|StageRunner|CinemaSplineCamera|CameraRig)$/;
+const NOISE = /^(Block|Board|Plate|Crease|Bills|Neighbours|HeapView|Rod|Turned|Grounding|Paper|AgedMaterial|RoomCreases|Outdoors|Indoors|RoomInside|SkyDome|Sun|Outlook|Backdrop|SubtleStageCaption|SceneAudio|CinemaCanvas|AbsoluteFill|ThreeCanvas|StageRunner|CinemaSplineCamera|CameraRig)$/;
 
-/** Placed by a plain group around it: recorded and descended into. */
-const MARK = /^ShopRow$/;
+/** Placed by a plain group around it, or by numbers of its own: recorded and descended into. */
+const MARK = /^(ShopRow|ChaiStall|Rainfall|RoofDrips)$/;
 
 /** Light and sky need a renderer: only their children are visited. */
 const PASS = /^(Outdoors|Indoors|RoomInside|SkyDome|Sun|Backdrop|MirrorSurface|RoomCreases|Grounding)$/;
@@ -84,7 +84,9 @@ export const load = async (entry) => {
   const out = await esbuild.build({
     stdin: {
       contents: entry ?? `export { RemotionRoot } from './src/Root'; export { getPerson } from './src/humans/humanMesh';
-        export { solvePose, stridePeriod, legLength, hash } from './src/humans/pose'; export { frontage } from './src/surat/streetKit'; export * as THREE from 'three';`,
+        export { solvePose, stridePeriod, legLength, hash } from './src/humans/pose'; export * as THREE from 'three';
+        export * as layout from './src/surat/world/worldLayout'; export * as traffic from './src/surat/world/traffic'; export { LOOSE_PROPS } from './src/surat/StreetLife';
+        export { heartPhase } from './src/lifeInMotion/stages/hospital/equipment';`,
       resolveDir: ROOT, loader: 'ts',
     },
     bundle: true, write: false, format: 'cjs', platform: 'node', keepNames: true, jsx: 'automatic', logLevel: 'silent', plugins: [stubs],
@@ -105,7 +107,7 @@ export const load = async (entry) => {
 
 const plainProps = (props) => Object.fromEntries(Object.entries(props).filter(([k, v]) => k !== 'children' && k !== 'time' && (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean' || (Array.isArray(v) && v.every((x) => typeof x === 'number')))));
 const shopsOf = (props) => (Array.isArray(props.shops) ? { shops: props.shops.map(({ kind, awning, shutter = 0 }) => ({ kind, awning: !!awning, shutter })) } : {});
-const feetOf = (props) => (props.outfit && typeof props.outfit === 'object' ? { feet: props.outfit.feet ?? 'bare', cane: !!props.outfit.cane, satchel: !!props.outfit.satchel } : {});
+const feetOf = (props) => (props.outfit && typeof props.outfit === 'object' ? { feet: props.outfit.feet ?? 'bare', cane: !!props.outfit.cane, satchel: !!props.outfit.satchel, look: `${props.outfit.top?.look?.color}/${props.outfit.hair?.style}/${props.hairColor ?? ''}` } : {});
 
 /** Walks one frame. Returns recorded objects plus the sequence they were found in. */
 const walk = (THREE, element, frame, config) => {
@@ -141,10 +143,15 @@ const walk = (THREE, element, frame, config) => {
       const name = type.name || 'Anonymous', placed = props.position || props.at;
       if (LEAF.test(name) || MARK.test(name) || (placed && !NOISE.test(name))) record(name, props.name ?? name, props, matrixOf(props, parent), seq);
       if (LEAF.test(name)) return;
+      // Air-conditioners are instances inside a whole block of houses, not components of their own.
+      if (name === 'FacadeView') for (const p of props.set.parts) if (p.part === 'ac') { const m = parent.clone().multiply(p.matrix); record('AirConditioner', 'AirConditioner', { block: props.name }, m, seq); }
       if (PASS.test(name)) { visit(props.children, parent, seq, `${trail}/${name}`); return; }
       const here = `${trail}/${name}`;
       G.path = here; G.hook = 0;
-      visit(type(props), parent, seq, here);
+      const drawn = type(props);
+      // Drips: where each drop lets go, the ground under it, and the two numbers that time it.
+      if (name === 'RoofDrips') { const g = drawn.props.geometry; Object.assign(found.at(-1).props, { from: [...g.getAttribute('aFrom').array], seed: [...g.getAttribute('aSeed').array] }); }
+      visit(drawn, parent, seq, here);
       return;
     }
     if (typeof type !== 'string') return;
@@ -199,17 +206,13 @@ export const probeComposition = async (id, stepFrames = 3) => {
 
 /** Walk-cycle facts for one recorded person, from src/humans/pose.ts. */
 export const poseKit = async () => {
-  const { getPerson, solvePose, stridePeriod, hash, THREE } = await load();
+  const { getPerson, solvePose, stridePeriod, hash, THREE, layout, traffic, heartPhase, LOOSE_PROPS } = await load();
   const BONES = getPerson && JSON.parse(fs.readFileSync(path.join(ROOT, 'src/humans/humanData.json'), 'utf8')).bones;
-  return { getPerson, solvePose, stridePeriod, hash, THREE, bone: (b) => BONES.indexOf(b) };
+  return { getPerson, solvePose, stridePeriod, hash, THREE, layout, traffic, heartPhase, LOOSE_PROPS, bone: (b) => BONES.indexOf(b) };
 };
 
-/** Air-conditioners that streetKit's `frontage` hangs on a house front, in the front's own frame. */
-export const wallUnits = async ({ width, floors, floorH, seed, rails }) => {
-  const { frontage } = await load(), at = [], heap = { add: () => heap, place: (p) => { at.push(p); } };
-  frontage(heap, width, floors, floorH, seed, { rails, shops: true });
-  return at.filter((p) => p[2] === 0); // pots and dishes stand off the wall
-};
+/** The four name lists above, so the checks can tell when one no longer matches anything. */
+export const LISTS = { PAINT, LEAF, NOISE, MARK, PASS };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [id = 'Stage01-Hospital-Landscape'] = process.argv.slice(2);

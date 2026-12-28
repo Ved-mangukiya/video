@@ -13,6 +13,8 @@ import { PropsShowcase3D } from './compositions/PropsShowcase3D';
 import { SuratStreet3D } from './compositions/SuratStreet3D';
 import { WrapperScene3D } from './compositions/WrapperScene3D';
 import { VehiclesQA, type VehiclesQAProps } from './surat/vehicles/VehiclesQA';
+import { HospitalWorldQA } from './lifeInMotion/stages/hospital/HospitalQA';
+import { StreetWorldQA } from './surat/world/WorldQA';
 import { StudioConfig, VideoCompositionProps } from './types';
 
 const typedConfig = studioConfig as StudioConfig;
@@ -73,6 +75,33 @@ export const RemotionRoot: React.FC = () => {
         height={1080}
       />
       <Composition
+        id="Stage01-Hospital-Portrait"
+        component={Stage01HospitalFilm}
+        defaultProps={{ portrait: true, locale: 'hi' as const }}
+        durationInFrames={12 * fps}
+        fps={fps}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="HospitalWorldQA-Portrait"
+        component={HospitalWorldQA}
+        defaultProps={{ portrait: true }}
+        durationInFrames={8}
+        fps={fps}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="HospitalWorldQA-Landscape"
+        component={HospitalWorldQA}
+        defaultProps={{ portrait: false }}
+        durationInFrames={2}
+        fps={fps}
+        width={1920}
+        height={1080}
+      />
+      <Composition
         id="Stage08-OldAge-Landscape"
         component={Stage08OldAgeFilm}
         durationInFrames={8 * fps}
@@ -114,6 +143,24 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={defaultPortrait}
+      />
+      <Composition
+        id="SuratWorldQA-Portrait"
+        component={StreetWorldQA}
+        defaultProps={{ portrait: true, locale: 'en' as const }}
+        durationInFrames={10}
+        fps={fps}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="SuratWorldQA-Landscape"
+        component={StreetWorldQA}
+        defaultProps={{ portrait: false, locale: 'en' as const }}
+        durationInFrames={9}
+        fps={fps}
+        width={1920}
+        height={1080}
       />
       <Composition
         id="PropsShowcase3D-Landscape"

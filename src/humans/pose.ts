@@ -30,6 +30,12 @@ export interface PoseInput {
   /** Overrides for the wrists in character space. */
   handL?: [number, number, number];
   handR?: [number, number, number];
+  /** How far the fingers close, 0 flat .. 1 fist, and a turn of the hand at the wrist [bend, twist, side]. */
+  gripL?: number; gripR?: number;
+  wristL?: [number, number, number]; wristR?: [number, number, number];
+  /** Where the ball of a seated foot rests (sideways, height of the floor, forward), for footboards and pedals. */
+  footL?: [number, number, number];
+  footR?: [number, number, number];
 }
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -165,6 +171,8 @@ export const solvePose = (person: Person, input: PoseInput): SolvedPose => {
     } else if (seated) {
       ball.z += rest[u1].distanceTo(rest[l1]) * 0.98 + (s === 'R' ? 0.05 * k : 0);
       ball.x = sgn * 0.12 * k;
+      const rest3 = s === 'L' ? input.footL : input.footR;
+      if (rest3) { ball.x = rest3[0]; lift = rest3[1]; ball.z = rest3[2]; }
     } else {
       ball.z += s === 'L' ? 0.035 * k : -0.02 * k;
     }
@@ -253,6 +261,9 @@ export const solvePose = (person: Person, input: PoseInput): SolvedPose => {
     joint[l1].copy(mid); rot[l1].copy(foreQ);
     const handQ = palm ? foreQ.clone().slerp(palm, 0.55) : foreQ.clone();
     if (action === 'study' || action === 'sit') handQ.slerp(axisQ(Y, sgn * -0.9).multiply(axisQ(Z, sgn * 0.55)), action === 'study' ? 0.45 : 0.3);
+    const bend = s === 'L' ? input.wristL : input.wristR;
+    if (bend) handQ.premultiply(chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...bend))).multiply(chestQ.clone().invert()));
+    grip = (s === 'L' ? input.gripL : input.gripR) ?? grip;
     place(l2); rot[l2].copy(foreQ).slerp(handQ, 0.4);
     joint[wr].copy(end); rot[wr].copy(handQ);
 

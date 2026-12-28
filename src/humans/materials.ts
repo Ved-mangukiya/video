@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cell, noise } from '../world/noise';
+import { BODY, BONE, SKIN_INDEX } from './humanMesh';
 import { browField, beardField, FACE_V, lipField, moustacheField, scalpField, type HairSpec } from './hair';
 
 const value2 = (x: number, y: number) => cell(Math.floor(x), Math.floor(y));
@@ -12,6 +13,27 @@ export interface SkinSpec { tone: string; years: number; female: boolean; hair: 
 
 const SIZE = 1536;
 const HEAD = { u0: 0.6, u1: 1.0, v0: 0.14, v1: 0.83 };
+
+/** The head's own part of the picture. An arm and a hand share the same corner of it and must not get hair painted on. */
+let headMask: Uint8Array | null = null;
+const headPixels = () => {
+  if (headMask) return headMask;
+  const c = document.createElement('canvas'); c.width = c.height = SIZE;
+  const x = c.getContext('2d', { willReadFrequently: true })!;
+  x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 4; x.lineJoin = 'round';
+  const onHead = (corner: number) => { const b = SKIN_INDEX[BODY.cornerVert[corner] * 4]; return b >= BONE.neck01 && b < BONE['clavicle.L']; };
+  for (let q = 0; q < BODY.quads.length; q += 4) {
+    const f = [0, 1, 2, 3].map((i) => BODY.quads[q + i]);
+    if (!f.some(onHead)) continue;
+    x.beginPath();
+    f.forEach((k, i) => x[i ? 'lineTo' : 'moveTo'](BODY.cornerUv[k * 2] * SIZE, (1 - BODY.cornerUv[k * 2 + 1]) * SIZE));
+    x.closePath(); x.fill(); x.stroke();
+  }
+  const d = x.getImageData(0, 0, SIZE, SIZE).data;
+  headMask = new Uint8Array(SIZE * SIZE);
+  for (let i = 0; i < headMask.length; i++) headMask[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+  return headMask;
+};
 
 /** Colour map in MakeHuman UV space: tone, blush, lips, eye sockets, beard shadow, hair roots, spots. */
 /** Everything about skin that does not depend on who is wearing it. */
@@ -52,7 +74,7 @@ export const skinTexture = (spec: SkinSpec): THREE.CanvasTexture => {
   const hair = new THREE.Color(spec.hairColor).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
   const image = ctx.createImageData(SIZE, SIZE);
   const px = image.data;
-  const layers = skinLayers();
+  const layers = skinLayers(), face = headPixels();
   const shadow = spec.stubble ?? 0;
   const deep = spec.female ? 0.9 : 0.72;
   const lashK = spec.years < 3 ? 0.12 : spec.years < 13 ? 0.25 : 0.38;
@@ -63,7 +85,7 @@ export const skinTexture = (spec: SkinSpec): THREE.CanvasTexture => {
       const q = j * SIZE + i;
       const mottle = layers.mottle[q], fine = cell(i, j, 7) - 0.5;
       let r = tone.r * (1 + mottle * 0.07 + fine * 0.025), g = tone.g * (1 + mottle * 0.11 + fine * 0.03), b = tone.b * (1 + mottle * 0.12 + fine * 0.03);
-      if (i > headI0 && j > headJ0 && j < headJ1) {
+      if (i > headI0 && j > headJ0 && j < headJ1 && face[q]) {
         const u = (i + 0.5) / SIZE;
         const blush = layers.blush[q], socket = layers.socket[q] * (0.5 + spec.years * 0.006), lip = layers.lip[q] * deep;
         r *= (1 + blush * 0.015) * (1 - socket * 0.2) * (1 - lip * 0.2);

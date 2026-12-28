@@ -459,52 +459,6 @@ export function createShopSignTexture(
   return tex;
 }
 
-/** Authentic Indian IRC green-and-white highway/city directional road sign */
-export function createRoadSignTexture(locale: 'en' | 'hi' = 'en'): THREE.CanvasTexture {
-  const key = `road-sign-surat-${locale}`;
-  const cached = graphicCache.get(key);
-  if (cached) return cached;
-
-  const w = 768, h = 448;
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const ctx = c.getContext('2d')!;
-
-  ctx.fillStyle = '#1B5E3C';
-  ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = '#E8E4DA';
-  ctx.lineWidth = 14;
-  ctx.strokeRect(20, 20, w - 40, h - 40);
-
-  ctx.fillStyle = '#F2EFE8';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-
-  ctx.font = '700 48px "Liberation Sans", system-ui, sans-serif';
-  const places = locale === 'hi'
-    ? [['↑', 'घोड़ दौड़ रोड', 'ઘોડ દોડ રોડ'], ['←', 'अठवा गेट', 'અઠવા ગેટ'], ['→', 'पार्ले पॉइंट', 'પાર્લે પોઇન્ટ']]
-    : [['↑', 'GHOD DOD RD', ''], ['←', 'ATHWA GATE', ''], ['→', 'PARLE POINT', '']];
-  const face = '"Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", "Liberation Sans", system-ui, sans-serif';
-  places.forEach(([arrow, name, second], i) => {
-    const y = 118 + i * 106;
-    ctx.font = `700 48px ${face}`; ctx.fillText(arrow, 56, y);
-    if (second) { ctx.font = `700 42px ${face}`; ctx.fillText(name, 122, y - 22); ctx.font = `700 32px ${face}`; ctx.fillText(second, 122, y + 27); }
-    else ctx.fillText(name, 122, y);
-  });
-
-  ctx.textAlign = 'right';
-  ctx.font = `700 34px ${face}`;
-  ctx.fillText('0.4 km', w - 58, 118);
-  ctx.fillText('1.2 km', w - 58, 224);
-  ctx.fillText('1.8 km', w - 58, 330);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  graphicCache.set(key, tex);
-  return tex;
-}
-
 /** Authentic Gujarat license plate (GJ-05 Surat RTO) */
 export function createLicensePlateTexture(
   line1: string,

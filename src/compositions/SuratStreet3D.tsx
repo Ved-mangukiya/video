@@ -25,7 +25,7 @@ export const SuratStreet3D: React.FC<VideoCompositionProps> = ({ orientation, lo
   });
   const ease = raw * raw * (3 - 2 * raw) * 0.2 + raw * 0.8;
 
-  const camX = interpolate(ease, [0, 1], [isPortrait ? 1.15 : 1.75, isPortrait ? 0.55 : 0.4]);
+  const camX = interpolate(ease, [0, 1], [isPortrait ? 0.7 : 0.9, isPortrait ? 0.1 : -0.05]);
   const camY = interpolate(ease, [0, 1], [1.68, 1.56]);
   const camZ = interpolate(ease, [0, 1], [10.6, -2.6]);
 

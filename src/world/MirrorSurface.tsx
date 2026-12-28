@@ -11,6 +11,10 @@ export interface MirrorLook {
   /** 0 disables puddles; 1 is a soaked monsoon street. */
   puddles?: number;
   rain?: number;
+  /** Rain collects where the ground is low (gutters, potholes) instead of anywhere. */
+  pools?: boolean;
+  /** Matt parts of the material (tile joints, scuffs) stop mirroring. */
+  joints?: boolean;
 }
 
 /**
@@ -38,11 +42,11 @@ export const MirrorSurface: React.FC<{
   const eye = useMemo(() => new THREE.PerspectiveCamera(), []);
   const uniforms = useMemo(() => ({
     uMirror: { value: target.texture }, uMirrorMat: { value: new THREE.Matrix4() }, uTimeM: { value: 0 },
-    uMirrorA: { value: new THREE.Vector4() }, uMirrorB: { value: new THREE.Vector2() },
+    uMirrorA: { value: new THREE.Vector4() }, uMirrorB: { value: new THREE.Vector4() },
   }), [target]);
   uniforms.uTimeM.value = time;
   uniforms.uMirrorA.value.set(look.f0, look.strength, look.blur, look.puddles ?? 0);
-  uniforms.uMirrorB.value.set(look.rain ?? 0, height);
+  uniforms.uMirrorB.value.set(look.rain ?? 0, height, look.pools ? 1 : 0, look.joints ? 1 : 0);
 
   const patched = useMemo(() => {
     const m = material.clone();
@@ -53,7 +57,7 @@ export const MirrorSurface: React.FC<{
         .replace('#include <project_vertex>', '#include <project_vertex>\n vWorldM = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vMirror = uMirrorMat * vec4( vWorldM, 1.0 );');
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
-          uniform sampler2D uMirror; uniform vec4 uMirrorA; uniform vec2 uMirrorB; uniform float uTimeM; varying vec4 vMirror; varying vec3 vWorldM;
+          uniform sampler2D uMirror; uniform vec4 uMirrorA; uniform vec4 uMirrorB; uniform float uTimeM; varying vec4 vMirror; varying vec3 vWorldM;
           float mh( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
           float mn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
             return mix( mix( mh( i ), mh( i + vec2( 1, 0 ) ), f.x ), mix( mh( i + vec2( 0, 1 ) ), mh( i + vec2( 1, 1 ) ), f.x ), f.y ); }
@@ -72,6 +76,10 @@ export const MirrorSurface: React.FC<{
             float gutter = smoothstep( 1.8, 4.5, abs( vWorldM.x ) ) * 0.16;
             float n = mn( vWorldM.xz * vec2( 0.55, 0.3 ) ) * 0.62 + mn( vWorldM.xz * vec2( 1.6, 0.9 ) + 7.0 ) * 0.28 + mn( vWorldM.xz * 6.0 ) * 0.1;
             gWater = smoothstep( 0.6, 0.665, n + gutter + 0.1 * ( uMirrorA.w - 0.5 ) );
+            if ( uMirrorB.z > 0.5 ) { // Depth of standing water over the real ground, feathered at its edge.
+              float level = 0.003 + 0.05 * smoothstep( 0.2, 0.85, mn( vWorldM.xz * vec2( 0.62, 0.3 ) + 3.0 ) ) + 0.007 * mn( vWorldM.xz * 3.1 );
+              gWater = smoothstep( 0.0, 0.0055, level * ( 0.55 + 0.6 * uMirrorA.w ) - vWorldM.y );
+            }
             gFilm = uMirrorA.w * ( 0.55 + 0.45 * smoothstep( 0.35, 0.62, n + gutter ) );
             diffuseColor.rgb *= mix( 1.0, 0.42, gFilm ); diffuseColor.rgb *= mix( 1.0, 0.55, gWater );
           }`)
@@ -82,13 +90,13 @@ export const MirrorSurface: React.FC<{
         .replace('#include <opaque_fragment>', `
           { vec3 V = normalize( cameraPosition - vWorldM );
             vec2 wob = vec2( 0.0 );
-            if ( uMirrorB.x > 0.0 ) wob += ( ripple( vWorldM.xz, 3.1, 1.0 ) + 0.7 * ripple( vWorldM.xz, 4.7, 9.0 ) ) * uMirrorB.x * mix( 0.12, 1.0, gWater );
+            if ( uMirrorB.x > 0.0 ) wob += smoothstep( 26.0, 7.0, distance( cameraPosition, vWorldM ) ) * ( ripple( vWorldM.xz, 3.1, 1.0 ) + 0.7 * ripple( vWorldM.xz, 4.7, 9.0 ) ) * uMirrorB.x * mix( 0.12, 1.0, gWater );
             vec3 worldN = inverseTransformDirection( normal, viewMatrix );
             vec2 bumpy = worldN.xz * ( 1.0 - gWater );
             float ndv = clamp( V.y, 0.0, 1.0 );
             float fres = uMirrorA.x + ( 1.0 - uMirrorA.x ) * pow( 1.0 - ndv, 5.0 );
-            float power = uMirrorA.w > 0.0 ? mix( 0.34 * gFilm, 1.0, gWater ) : 1.0;
-            float blur = mix( uMirrorA.z, 0.6, gWater );
+            float power = uMirrorA.w > 0.0 ? mix( 0.72 * gFilm, 1.0, gWater ) : 1.0 - uMirrorB.w * smoothstep( 0.26, 0.6, roughnessFactor );
+            float blur = mix( uMirrorA.z + uMirrorB.w * 5.0 * max( 0.0, roughnessFactor - 0.18 ), 0.6, gWater );
             vec2 uv = vMirror.xy / vMirror.w + wob * 0.011 + bumpy * 0.05;
             vec3 refl = textureLod( uMirror, uv, blur ).rgb * 0.4
               + ( textureLod( uMirror, uv + vec2( 0.0, 0.004 ) * blur, blur ).rgb + textureLod( uMirror, uv - vec2( 0.0, 0.004 ) * blur, blur ).rgb ) * 0.3;

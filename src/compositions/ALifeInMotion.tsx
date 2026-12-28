@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CinemaSplineCamera } from '../lifeInMotion/cameraRigs';
 import { Protagonist3D, ProtagonistAge } from '../lifeInMotion/characterSystem';
-import { Stage01Hospital } from '../lifeInMotion/stages/Stage01Hospital';
+import { HospitalCamera, Stage01Hospital } from '../lifeInMotion/stages/Stage01Hospital';
 import {
   Stage02InfancyHome,
   Stage03Childhood,
@@ -16,7 +16,7 @@ import type { SignLocale } from '../lifeInMotion/signage';
 import { SceneAudio } from '../audio/SceneAudio';
 import { lensMmToFovDeg, LIFE_STAGES } from '../lifeInMotion/worldConstants';
 import { SuratEnvironment } from '../surat/SuratEnvironment';
-import { AmbientBird, RainAndDroplets } from '../lifeInMotion/physicsSystems';
+import { AmbientBird } from '../lifeInMotion/physicsSystems';
 import { AgedMaterial } from '../world/AgedMaterial';
 import { Outdoors, SKY } from '../world/Atmosphere';
 import { CinemaCanvas } from '../world/CinemaCanvas';
@@ -57,26 +57,15 @@ const SubtleStageCaption: React.FC<{ label: string; sub: string; durationInFrame
 };
 
 /** Hero Standalone Stage 01 — Controlled FPV exterior -> corridor opening (ZERO childbirth imagery) */
-export const Stage01HospitalFilm: React.FC<{ locale?: SignLocale }> = ({ locale }) => {
+export const Stage01HospitalFilm: React.FC<{ locale?: SignLocale; portrait?: boolean }> = ({ locale, portrait = false }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
-  const p = frame / Math.max(1, durationInFrames - 1);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#CBD1CF' }}>
-      <CinemaCanvas fov={lensMmToFovDeg(35)}>
-        <CinemaSplineCamera
-          progress={p}
-          time={t}
-          bankStrength={0.18}
-          keyframes={[
-            { position: [2.8, 2.6, 15.8], lookAt: [0, 2.2, -3.0] },
-            { position: [0.4, 1.85, 6.2], lookAt: [0, 1.75, -8.5] },
-            { position: [0.1, 1.62, -4.5], lookAt: [0, 1.55, -22.0] },
-            { position: [-0.15, 1.55, -14.8], lookAt: [0, 1.4, -28.0] },
-          ]}
-        />
+    <AbsoluteFill style={{ backgroundColor: '#A3ABAB' }}>
+      <CinemaCanvas fov={lensMmToFovDeg(35, portrait)}>
+        <HospitalCamera time={t} portrait={portrait} />
         <Stage01Hospital time={t} locale={locale} />
       </CinemaCanvas>
       <SceneAudio mix="hospital" />
@@ -128,11 +117,7 @@ export const ALifeInMotionFilm: React.FC<{ locale?: SignLocale }> = ({ locale })
   ];
 
   const cameras: Array<Array<{ position: [number, number, number]; lookAt: [number, number, number] }>> = [
-    [
-      { position: [2.8, 2.6, 15.8], lookAt: [0, 2.2, -3.0] },
-      { position: [0.2, 1.65, -4.5], lookAt: [0, 1.5, -24.0] },
-      { position: [-0.15, 1.55, -14.8], lookAt: [0, 1.4, -28.0] },
-    ],
+    [], // The hospital has its own camera.
     [{ position: [2.4, 1.55, 2.2], lookAt: [-0.2, 0.95, -1.3] }, { position: [1.4, 1.45, 1.1], lookAt: [-0.35, 0.85, -1.25] }],
     [{ position: [2.6, 1.45, 3.2], lookAt: [0, 0.9, -1.8] }, { position: [1.4, 1.38, 2.0], lookAt: [0.2, 0.85, -1.4] }],
     [{ position: [2.6, 1.75, 2.8], lookAt: [0, 1.15, -2.5] }, { position: [1.2, 1.65, 1.8], lookAt: [0, 1.1, -1.2] }],
@@ -181,7 +166,7 @@ const StageRunner: React.FC<{
   return (
     <AbsoluteFill>
       <CinemaCanvas fov={lensMmToFovDeg(meta.lensMm)}>
-        <CinemaSplineCamera progress={p} time={t} keyframes={keyframes} />
+        {SceneComponent === Stage01Hospital ? <HospitalCamera time={12 * p} /> : <CinemaSplineCamera progress={p} time={t} keyframes={keyframes} />}
         <SceneComponent time={t} locale={locale} />
       </CinemaCanvas>
       <SubtleStageCaption
@@ -261,8 +246,7 @@ export const SuratWetRain3D: React.FC<{ locale?: 'en' | 'hi' }> = ({ locale = 'e
             { position: [0.4, 1.45, -1.8], lookAt: [-1.6, 1.45, -22.0] },
           ]}
         />
-        <SuratEnvironment time={t} wet locale={locale} />
-        <RainAndDroplets time={t} centerZ={-10} />
+        <SuratEnvironment time={t} isWet wetness={0.78} rainIntensity={0.65} mood="overcast-rain" locale={locale} />
         <AmbientBird position={[2.8, 5.2, -11.0 + t * 1.4]} rotationY={-0.35} mode="flying" time={t} />
         <AmbientBird position={[1.6, 5.7, -12.5 + t * 1.5]} rotationY={-0.35} mode="flying" time={t} phase={1.2} />
       </CinemaCanvas>

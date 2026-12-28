@@ -2,6 +2,8 @@ import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
+import { streetHaze, wetness } from './haze';
+
 /** One sky drives the backdrop, haze, sun, shadows and image-based reflections, so they always agree. */
 export interface SkyLook {
   zenith: string; mid: string; horizon: string; ground: string;
@@ -9,6 +11,8 @@ export interface SkyLook {
   /** 0 clear .. 1 fully overcast. */
   cloud: number; cloudLit: string; cloudShade: string;
   haze: string; hazeNear: number; hazeFar: number;
+  /** Per metre; when set, ground-hugging haze replaces the linear fog. */
+  density?: number;
   ambient: number; fill: number;
 }
 
@@ -84,12 +88,12 @@ const usePmrem = (build: () => THREE.Scene, key: unknown, intensity: number) => 
 };
 
 /** Backdrop and haze belong to the scene itself; attaching them inside a <group> does nothing. */
-export const Backdrop: React.FC<{ color: string; near?: number; far?: number }> = ({ color, near, far }) => {
+export const Backdrop: React.FC<{ color: string; near?: number; far?: number; density?: number; glow?: number }> = ({ color, near, far, density, glow = 0.28 }) => {
   const scene = useThree((s) => s.scene);
   useMemo(() => {
     scene.background = new THREE.Color(color);
-    scene.fog = near !== undefined && far !== undefined ? new THREE.Fog(color, near, far) : null;
-  }, [scene, color, near, far]);
+    scene.fog = density ? streetHaze(color, density, glow) : near !== undefined && far !== undefined ? new THREE.Fog(color, near, far) : null;
+  }, [scene, color, near, far, density, glow]);
   return null;
 };
 
@@ -137,7 +141,8 @@ export const SkyDome: React.FC<{ look: SkyLook; time: number }> = ({ look, time 
   return <mesh material={dome} renderOrder={-100} frustumCulled={false}><sphereGeometry args={[10, 48, 32]} /></mesh>;
 };
 
-export const Outdoors: React.FC<{ look: SkyLook; time: number; range?: number; ahead?: number }> = ({ look, time, range, ahead }) => {
+export const Outdoors: React.FC<{ look: SkyLook; time: number; range?: number; ahead?: number; /** 0 dry .. 1 soaked. */ wet?: number }> = ({ look, time, range, ahead, wet = 0 }) => {
+  wetness.value = wet;
   const dome = useMemo(() => skyMaterial(look, 1, true), [look]);
   dome.uniforms.uTime.value = time;
   usePmrem(() => {
@@ -147,7 +152,7 @@ export const Outdoors: React.FC<{ look: SkyLook; time: number; range?: number; a
   }, look, look.ambient);
   return (
     <group name="Outdoors">
-      <Backdrop color={look.haze} near={look.hazeNear} far={look.hazeFar} />
+      <Backdrop color={look.haze} near={look.hazeNear} far={look.hazeFar} density={look.density} glow={0.28 * (1 - look.cloud * look.cloud)} />
       <mesh material={dome} renderOrder={-100} frustumCulled={false}><sphereGeometry args={[10, 48, 32]} /></mesh>
       <Sun dir={look.sunDir} color={look.sun} intensity={look.sunIntensity} range={range} ahead={ahead} />
       <directionalLight position={[-look.sunDir[0], 8, -look.sunDir[2]]} intensity={look.fill} color={look.mid} />
@@ -186,6 +191,7 @@ export const RoomInside: React.FC<{ look: RoomLook; children: React.ReactNode }>
 
 /** Soft bounce light for interiors: coloured walls, a bright window and optional ceiling lamps. */
 export const Indoors: React.FC<{ look: RoomLook; backdrop?: string }> = ({ look, backdrop = '#cfd8de' }) => {
+  wetness.value = 0;
   usePmrem(() => roomScene(look), JSON.stringify(look), look.ambient);
   return <Backdrop color={backdrop} />;
 };

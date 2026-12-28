@@ -69,18 +69,6 @@ const PACKS = ['#c23b2c', '#d9a531', '#2f6b43', '#2b5588', '#e0d6bd', '#8e3b5e',
 export type ShopKind = 'cloth' | 'kirana' | 'medical' | 'sweets' | 'hardware' | 'books' | 'tailor' | 'footwear' | 'chai';
 export interface ShopSpec { kind: ShopKind; /** 0 wide open .. 1 shuttered. */ shutter?: number; awning?: [string, string]; stepColour?: string }
 
-/** Printed names for boards. English film: name and trade; Hindi film: Hindi over Gujarati, as real boards in Surat. */
-export const SHOP_SIGNS: Record<ShopKind, { en: [string, string]; hi: [string, string]; paint: [string, string, string] }> = {
-  cloth: { en: ['NAVRANG SAREE CENTRE', 'SILK · COTTON · DRESS MATERIAL'], hi: ['नवरंग साड़ी सेंटर', 'નવરંગ સાડી સેન્ટર'], paint: ['#6d1f2c', '#f3e4c4', '#d8a84e'] },
-  kirana: { en: ['SHREE KIRANA STORES', 'GRAINS · SPICES · DAILY NEEDS'], hi: ['श्री किराना भंडार', 'શ્રી કરિયાણા ભંડાર'], paint: ['#d9a62c', '#7a1f1b', '#3b2a1c'] },
-  medical: { en: ['AROGYA MEDICAL STORE', 'MEDICINES · SURGICALS'], hi: ['आरोग्य मेडिकल स्टोर', 'આરોગ્ય મેડિકલ સ્ટોર'], paint: ['#e8e9e2', '#1c5a3c', '#a9302a'] },
-  sweets: { en: ['SWAD FARSAN & SWEETS', 'FRESH EVERY MORNING'], hi: ['स्वाद फरसाण और मिठाई', 'સ્વાદ ફરસાણ અને મીઠાઈ'], paint: ['#2c4a37', '#f1e3bd', '#d99a3c'] },
-  hardware: { en: ['VISHWAS HARDWARE', 'PAINTS · PIPES · TOOLS'], hi: ['विश्वास हार्डवेयर', 'વિશ્વાસ હાર્ડવેર'], paint: ['#27476b', '#eee8d8', '#dba23b'] },
-  books: { en: ['VIDYA BOOK DEPOT', 'SCHOOL BOOKS · STATIONERY'], hi: ['विद्या पुस्तक भंडार', 'વિદ્યા પુસ્તક ભંડાર'], paint: ['#e6dcc2', '#22406b', '#a63a2c'] },
-  tailor: { en: ['MILAN TAILORS', 'SUITS · SHIRTS · ALTERATION'], hi: ['मिलन टेलर्स', 'મિલન ટેલર્સ'], paint: ['#33383f', '#eadfc8', '#c08f4b'] },
-  footwear: { en: ['PRAGATI FOOTWEAR', 'SANDALS · SCHOOL SHOES'], hi: ['प्रगति फुटवेयर', 'પ્રગતિ ફૂટવેર'], paint: ['#8b3a24', '#f0e6cf', '#e0b452'] },
-  chai: { en: ['TAPI CHAI HOUSE', 'MASALA TEA · SNACKS'], hi: ['तापी चाय घर', 'તાપી ચા ઘર'], paint: ['#3f2b21', '#efe7d6', '#c89b4b'] },
-};
 
 const shelves = (h: Heap, w: number, z: number, rows: number, y0: number, gap: number, wood: string, fill: (x0: number, y: number, row: number) => void) => {
   for (let r = 0; r <= rows; r++) h.add('inside', wood, box(w, 0.025, 0.34, [0, y0 + r * gap, z]));
@@ -194,7 +182,7 @@ const acUnit = (h: Heap, p: V3, s: number) => h.place(p, 0, () => {
   h.add('metal', '#5b5f60', ...[-0.3, 0.3].flatMap((x) => [box(0.035, 0.035, 0.42, [x, -0.3, 0.2]), rod([x, -0.55, 0.01], [x, -0.31, 0.36], 0.012)]));
   h.add('matte', '#cfc9b8', cable([0.4, -0.12, 0.2], [0.62, -0.75 - 0.3 * rnd(s, 1), 0.02], 0.12, 0.022)).add('matte', '#2c2d2f', cable([0.4, -0.05, 0.2], [0.56, 0.6, 0.02], -0.04, 0.009));
 });
-const pot = (h: Heap, p: V3, s: number, k = 1) => h.place(p, rnd(s, 3) * 6, () => {
+export const pot = (h: Heap, p: V3, s: number, k = 1) => h.place(p, rnd(s, 3) * 6, () => {
   h.add('matte', pick(['#a5512f', '#96482b', '#b8b2a4', '#7d8a90'], s, 1), turned([[0.02, 0], [0.095, 0], [0.13, 0.2], [0.145, 0.205], [0.145, 0.235], [0.125, 0.235], [0.118, 0.2]], 14)).add('matte', '#4a382a', new THREE.CircleGeometry(0.118, 12).rotateX(-Math.PI / 2).translate(0, 0.205, 0));
   const tall = 0.25 + 0.35 * rnd(s, 5), n = 34;
   for (let i = 0; i < n; i++) {
@@ -254,19 +242,10 @@ export const crates = (h: Heap, s: number) => {
 export const waterDrum = (h: Heap, colour = '#27548a') => h.add('gloss', colour, turned([[0.02, 0], [0.27, 0], [0.285, 0.04], [0.285, 0.28], [0.3, 0.3], [0.285, 0.32], [0.285, 0.58], [0.3, 0.6], [0.285, 0.62], [0.28, 0.86], [0.25, 0.9], [0.25, 0.92], [0.23, 0.92], [0.23, 0.86]], 22));
 /** Matka on a folding stand: drinking water for passers-by. */
 export const waterPots = (h: Heap) => { for (const x of [-0.24, 0.24]) h.add('matte', '#9c4f2d', turned([[0.02, 0.5], [0.13, 0.52], [0.21, 0.66], [0.2, 0.8], [0.1, 0.9], [0.085, 0.94], [0.12, 0.97], [0.11, 0.975], [0.07, 0.94]], 20, [x, 0, 0])).add('metal', '#b9bcb8', turned([[0, 0.985], [0.1, 0.98], [0.12, 0.975]], 14, [x, 0, 0])); h.add('metal', '#4c5052', box(1.0, 0.03, 0.4, [0, 0.49, 0]), ...[-0.46, 0.46].flatMap((x) => [-0.17, 0.17].map((z) => box(0.03, 0.49, 0.03, [x, 0.245, z])))); };
-/** Concrete service pole with cross-arms, insulators, a transformer drum and untidy drops. */
-export const servicePole = (h: Heap, s: number, drum = false) => {
-  h.add('matte', '#a29b8d', rod([0, 0, 0], [0, 7.6, 0], 0.13, 8, 0.085)).add('metal', '#565b5d', box(1.5, 0.08, 0.08, [0, 7.1, 0]), box(1.1, 0.07, 0.07, [0, 6.55, 0]));
-  for (const x of [-0.66, -0.22, 0.22, 0.66]) h.add('gloss', '#6b3a28', turned([[0.02, 0], [0.045, 0.02], [0.025, 0.05], [0.045, 0.07], [0.02, 0.11]], 10, [x, 7.14, 0]));
-  for (let i = 0; i < 5; i++) h.add('matte', '#1f2123', new THREE.TorusGeometry(0.17 + 0.03 * i, 0.009, 5, 22).rotateX(0.2 * i).translate(0.1, 5.7 + 0.03 * i, 0.12));
-  h.add('matte', '#4e5456', box(0.42, 0.6, 0.24, [0, 1.55, 0.2])).add('metal', '#7a7f80', box(0.44, 0.03, 0.27, [0, 1.87, 0.2])).add('matte', '#c5a32c', box(0.16, 0.14, 0.006, [0, 1.62, 0.324]));
-  if (drum) h.add('metal', '#6a7476', turned([[0, 0], [0.34, 0], [0.34, 0.82], [0.3, 0.88], [0, 0.9]], 20, [0, 5.1, 0.46]), ...Array.from({ length: 10 }, (_, i) => box(0.02, 0.6, 0.09, [0, 0, 0.38]).rotateY((i / 10) * 6.283).translate(0, 5.5, 0.46)));
-  return rnd(s);
-};
 /** Kerb-side litter: dry neem leaves and paper scraps, thicker against the kerb. */
-export const litter = (h: Heap, x: number, dir: 1 | -1, z0: number, z1: number, n: number, s: number, y: number) => {
+export const litter = (h: Heap, x: number, dir: 1 | -1, z0: number, z1: number, n: number, s: number, height: (x: number, z: number) => number) => {
   for (let i = 0; i < n; i++) {
-    const z = z0 + (z1 - z0) * rnd(i, s), d = Math.pow(rnd(i + 1, s + 1), 2.4) * 1.1, paper = rnd(i, s + 5) > 0.93, l = paper ? 0.07 + 0.06 * rnd(i, 2) : 0.035 + 0.035 * rnd(i, 2), a = rnd(i, s + 2) * 6.28, up = 0.2 + rnd(i, 9);
+    const z = z0 + (z1 - z0) * rnd(i, s), d = Math.pow(rnd(i + 1, s + 1), 2.4) * 1.1, paper = rnd(i, s + 5) > 0.93, l = paper ? 0.07 + 0.06 * rnd(i, 2) : 0.035 + 0.035 * rnd(i, 2), a = rnd(i, s + 2) * 6.28, up = 0.2 + rnd(i, 9), y = height(x + dir * d, z);
     h.add(paper ? 'matte' : 'leaf', paper ? pick(['#cfc8b6', '#b9b1a0', '#a34c3c'], i, s) : pick(['#8f7a33', '#7a5c2a', '#a08a45', '#66703a'], i, s), sheet(1, 2, (u, v) => { const px = (u - 0.5) * l * (paper ? 0.8 : 0.42), pz = (v - 0.5) * l; return [x + dir * d + px * Math.cos(a) - pz * Math.sin(a), y + 0.006 + 0.012 * up * Math.abs(v - 0.5) * 2, z + px * Math.sin(a) + pz * Math.cos(a)]; }));
   }
 };

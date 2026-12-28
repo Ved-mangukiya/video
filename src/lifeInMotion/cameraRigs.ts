@@ -14,6 +14,15 @@ export function smoothCameraEase(u: number): number {
 }
 
 /**
+ * Two points make a straight move. Three.js's spline reuses one scratch vector for both of its invented end
+ * points, so with only two real ones it backs up before it goes forward.
+ */
+export const pathThrough = (points: Array<[number, number, number]>): THREE.Curve<THREE.Vector3> => {
+  const at = points.map((p) => new THREE.Vector3(...p));
+  return at.length === 2 ? new THREE.LineCurve3(at[0], at[1]) : new THREE.CatmullRomCurve3(at, false, 'catmullrom', 0.5);
+};
+
+/**
  * Deterministic Spline & FPV Drone Camera Rig
  * Samples Catmull-Rom position & target paths with realistic inertia and
  * velocity-coupled subtle banking roll (zero wall clipping, zero jitter).
@@ -34,18 +43,8 @@ export const CinemaSplineCamera: React.FC<{
   const camera = useThree((s) => s.camera);
 
   const u = smoothCameraEase(progress);
-  const posCurve = new THREE.CatmullRomCurve3(
-    keyframes.map((k) => new THREE.Vector3(...k.position)),
-    false,
-    'catmullrom',
-    0.5
-  );
-  const lookCurve = new THREE.CatmullRomCurve3(
-    keyframes.map((k) => new THREE.Vector3(...k.lookAt)),
-    false,
-    'catmullrom',
-    0.5
-  );
+  const posCurve = pathThrough(keyframes.map((k) => k.position));
+  const lookCurve = pathThrough(keyframes.map((k) => k.lookAt));
 
   const pos = posCurve.getPoint(u);
   const target = lookCurve.getPoint(u);
