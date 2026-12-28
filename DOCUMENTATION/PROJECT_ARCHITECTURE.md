@@ -23,7 +23,6 @@ src/
 │   ├── suratTextures.ts                # Real-world Surat PBR maps, signs, foliage, skyline
 │   ├── SuratRoad.tsx                   # Cambered road, patches, manholes, speed breaker, puddles
 │   ├── SuratVehicles.tsx               # GJ-05 auto-rickshaw, scooter, parked sedan
-│   ├── SuratCharacters.tsx             # Articulated street stick-man NPCs
 │   └── SuratEnvironment.tsx            # Complete Ghod Dod / Kshetrapal Sheri film set
 ├── lifeInMotion/
 │   ├── worldConstants.ts               # Shared 1m=1u scale, lighting moods, lens math, 8 stages

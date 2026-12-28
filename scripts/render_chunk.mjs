@@ -83,6 +83,8 @@ async function main() {
       gl: glBackend,
     },
     concurrency: 2,
+    // The first frame builds people, textures and cloth; free runners need longer than the 30 s default.
+    timeoutInMilliseconds: 180000,
     onProgress: ({ progress }) => {
       const pct = Math.round(progress * 100);
       if (pct % 25 === 0) {

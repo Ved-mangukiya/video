@@ -2,7 +2,7 @@
 
 ## Design Identity
 - **Style**: High-craft warm matte-ivory 3D stick-man sculptural silhouette (`#EAE4DA`, roughness `0.72`) with proper human anatomical joints (neck, shoulders, elbows, hips, knees, ankles), hands, shoes, and fitted earth-toned everyday Surati clothing.
-- **Source**: `src/lifeInMotion/characterSystem.tsx` (`Protagonist3D`) and `src/surat/SuratCharacters.tsx` (`StickmanNPC`).
+- **Source**: `src/lifeInMotion/characterSystem.tsx` (`Protagonist3D`, Arjun at 8 ages) and `src/humans/Human.tsx` (everyone else; outfits in `src/humans/wardrobe.ts`).
 - **Rule**: Keep the protagonist recognizable as the exact same person from Stage 01 through Stage 08. Never show flat 2D stick lines or identical cloned NPCs.
 
 ## Eight Age-Progression Specifications (`PROTAGONIST_AGE_SPECS`)

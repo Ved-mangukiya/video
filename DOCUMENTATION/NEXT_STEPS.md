@@ -12,7 +12,7 @@ Prioritized roadmap for continuing **PROJECT: A LIFE IN MOTION** seamlessly with
    - Install/bundle `NotoSansGujarati-Regular.ttf` and add authentic bilingual Gujarati + English signage.
    - Add hero micro-details on Surat streets: transformer box, electrical meter boards, roadside tea kettle steam curl, curb weathering decals, painted shop pillars, slight asphalt potholes with puddles.
 4. **Character Refinement**
-   - Replace cylindrical limbs in `characterSystem.tsx` and `SuratCharacters.tsx` with smooth lathe-turned anatomical limbs + dedicated `Nurse`, `Doctor`, `Mother`, `Spouse`, and `Child` profiles.
+   - Done: people are MakeHuman CC0 bodies (`src/humans/`) with their own mother, father, nurse, doctor, wife and daughter; outfits live in `src/humans/wardrobe.ts`.
 5. **Hero Offline Simulations (Optional Blender / glTF)**
    - For close-up hero shots, optionally bake cloth blankets/curtains or water-pour meshes in Blender as glTF/GLB (`ASSETS/SIMULATIONS/`, Git LFS) and import via `@react-three/drei`'s `useGLTF`.
 6. **Final Master Render & 7.1 Mux**
