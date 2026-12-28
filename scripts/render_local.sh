@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Renders part of a composition to MP4 with its sound, on machines where Remotion's own encoder does not start
+# (it needs macOS 15). Frames come from Remotion, the file from the installed ffmpeg.
+#   bash scripts/render_local.sh <composition> <first-last frame> [scale] [en|hi] [sound mix, e.g. street]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+comp=$1 range=$2 scale=${3:-0.5} locale=${4:-en} mix=${5:-}
+first=${range%-*}; name="${comp}_${locale}_${range}"; frames="renders/frames/$name"; out="renders/$name.mp4"
+[[ "$comp" =~ ^[A-Za-z0-9-]+$ && "$range" =~ ^[0-9]+-[0-9]+$ && "$locale" =~ ^(en|hi)$ ]] || { echo "Check the arguments: composition, 0-59, 0.5, en or hi"; exit 2; }
+mkdir -p "$frames"; rm -f "$frames"/element-*.jpeg
+npx remotion render "${ENTRY:-src/index.ts}" "$comp" "$frames" --sequence --image-format=jpeg --jpeg-quality=95 --frames="$range" --scale="$scale" \
+  --concurrency="${JOBS:-2}" --gl=swangle --timeout=400000 --props="{\"locale\":\"$locale\"}" --muted
+sound=(); map=()
+if [ -n "$mix" ]; then
+  [ -f "public/audio/$mix.m4a" ] || { echo "No public/audio/$mix.m4a. Run: bash scripts/audio/build_all.sh"; exit 2; }
+  sound=(-ss "$(awk "BEGIN{print $first/30}")" -i "public/audio/$mix.m4a"); map=(-map 0:v -map 1:a -c:a aac -b:a 256k -shortest)
+fi
+cat $(ls "$frames"/element-*.jpeg | sort -t- -k3 -V) | ffmpeg -v error -y -f image2pipe -framerate 30 -c:v mjpeg -i - ${sound[@]+"${sound[@]}"} ${map[@]+"${map[@]}"} \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" -c:v libx264 -crf 18 -movflags +faststart "$out"
+ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of compact "$out"; echo "$out"

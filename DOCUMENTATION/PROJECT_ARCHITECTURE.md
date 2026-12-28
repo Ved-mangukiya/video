@@ -1,8 +1,8 @@
 # PROJECT: A LIFE IN MOTION — Project Architecture
 
 ## Engine & Stack
-- **Framework**: Remotion `4.0.242` (deterministic frame-accurate video pipeline)
-- **3D Engine**: Three.js `0.169.0` + `@react-three/fiber` `8.17.10` + `@react-three/drei` `9.114.3` + `@remotion/three` `4.0.242`
+- **Framework**: Remotion `4.0.551` (deterministic frame-accurate video pipeline)
+- **3D Engine**: Three.js `0.169.0` + `@react-three/fiber` `8.18` + `@react-three/drei` `9.122` + `@remotion/three` `4.0.551`
 - **Post-Processing**: `@react-three/postprocessing` (disabled on *A Life in Motion* realistic film compositions for clean natural ACES Filmic grading)
 - **Audio Pipeline**: Pure Python 3.12 native 8-channel 48kHz 7.1 surround renderer (`scripts/spatial_audio_71.py`) + existing 510-preset SFX catalog (`libraries/audio/sfxCatalog.json`)
 - **Cloud Rendering**: 20-worker parallel GitHub Actions shard pipeline (`.github/workflows/render_parallel.yml`)
@@ -22,8 +22,13 @@ src/
 ├── surat/
 │   ├── suratTextures.ts                # Real-world Surat PBR maps, signs, foliage, skyline
 │   ├── SuratRoad.tsx                   # Cambered road, patches, manholes, speed breaker, puddles
-│   ├── SuratVehicles.tsx               # GJ-05 auto-rickshaw, scooter, parked sedan
+│   ├── vehicles/                       # Five vehicles, shared parts, QA studio, size audit
+│   ├── SuratVehicles.tsx               # Re-exports the vehicles under their old names
+│   ├── streetKit.ts, StreetLife.tsx    # Shops, cart, washing, poles, litter, people
 │   └── SuratEnvironment.tsx            # Complete Ghod Dod / Kshetrapal Sheri film set
+├── humans/                             # MakeHuman CC0 people, clothing, hair, poses
+├── world/                              # Sky, sun, surfaces, scans, interiors, trees, curtains, neighbours
+├── audio/SceneAudio.tsx                # Plays the mix of a composition when it exists
 ├── lifeInMotion/
 │   ├── worldConstants.ts               # Shared 1m=1u scale, lighting moods, lens math, 8 stages
 │   ├── cameraRigs.ts                   # Catmull-Rom spline & FPV drone banking camera rig
@@ -45,6 +50,9 @@ scripts/
 ├── spatial_audio_71.py                 # Native 8ch 48kHz 7.1 WAV + stereo downmix renderer
 ├── sfx_synth.py                        # Legacy 510-preset SFX generator
 ├── audio_master.py                     # FFmpeg mastering helper
+├── check_vehicles.mjs                  # Vehicle sizes, geometry and tyre clearance, in seconds
+├── render_local.sh                     # MP4 with sound where Remotion's encoder does not start
+├── audio/, textures/                   # Sound mixes; CC0 surface downloads
 ├── render_chunk.mjs                    # 20-worker parallel render shard CLI
 └── qa_verify.mjs                       # ffprobe + keyframe extractor
 DOCUMENTATION/                          # Complete Claude Opus handoff bible
