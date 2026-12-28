@@ -24,7 +24,9 @@ npx remotion render src/index.ts SuratStreet3D-WetRain-Landscape renders/surat_w
 npx remotion render src/index.ts ALifeInMotion-Landscape renders/a_life_in_motion.mp4 --gl=swangle
 ```
 
-## Production Documentation (Claude Opus 5.6 Handoff)
+## Production Documentation & AI Handoff (Home ↔ Office Workflow)
+- [`PROMPTS.txt`](PROMPTS.txt) — **Today's 5-prompt execution queue for Claude Opus (asset-first setup, vehicles, Surat world, characters, QA)**
+- [`DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) — **M & K Advisor 4-video plan (Hindi Portrait first), asset-first phase, dual-PC workflow & distilled 3D realism standards**
 - [`AUDIO/METADATA/AUDIO_INDEX.md`](AUDIO/METADATA/AUDIO_INDEX.md) — **540-asset sound library index, QC report & rebuild**
 - [`DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md`](DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md) — **12-layer Cycles, MPFB2 humans, MediaPipe hands, rigged bird NLA & `blender-mcp` bridge**
 - [`DOCUMENTATION/PROJECT_ARCHITECTURE.md`](DOCUMENTATION/PROJECT_ARCHITECTURE.md)

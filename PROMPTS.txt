@@ -1,0 +1,195 @@
+# PROMPTS.txt — Today's 5-Step Execution Queue (Claude Opus)
+#
+# HOW TO USE (minimal typing on office/workstation PC):
+# Paste this single line into Claude Code:
+#   "Read CLAUDE.md, DOCUMENTATION/HOME_OFFICE_WORKFLOW.md, and PROMPTS.txt. Execute the next unchecked [ ] prompt completely (including typecheck, QA renders, visual inspection, honest defect notes, and commit), then mark it [x]."
+#
+# CURRENT PHASE: ASSET-FIRST SETUP (NO FINAL REEL SCRIPT YET)
+# - Client: M & K Advisor (4-video bundle: Hindi Portrait FIRST, then English Portrait, Hindi Landscape, English Landscape once script is confirmed).
+# - DO NOT hardcode final client scripts, phone numbers, emails, or logos. This repo is PUBLIC.
+# - DO NOT commit renders/, node_modules/, secrets, or large generated WAVs.
+# - Always follow: IMPLEMENT -> TYPECHECK -> RENDER STILLS -> VISUALLY INSPECT -> FIX TOP DEFECTS -> RE-RENDER -> COMMIT.
+
+================================================================================
+[ ] PROMPT 1 — Full Repo Audit, Prerequisite Setup & Baseline Visual QA
+================================================================================
+Goal: Understand the entire codebase, verify/install required local tools, run baseline checks, and visually inspect what currently looks weak (especially vehicles, surroundings, shaders, and characters).
+
+Tasks:
+1. Read:
+   - `CLAUDE.md`
+   - `AGENTS.md`
+   - `DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`
+   - `DOCUMENTATION/PRODUCTION_STATUS.md`
+   - `DOCUMENTATION/PROJECT_ARCHITECTURE.md`
+   - `DOCUMENTATION/SCENE_INDEX.md`
+   - Relevant skills in `.claude/skills/` (`remotion-best-practices`, `threejs-webgl`, `react-three-fiber`, `lightweight-3d-effects`, `blender-web-pipeline`, `impeccable`).
+2. Audit local machine prerequisites (report exact installed versions; install missing ones only where safe/permitted):
+   - `git`, `git-lfs` (`git lfs install`)
+   - Node.js 22 + `npm ci`
+   - Python 3.12 (run `python3 blender_pipeline/setup_and_run_surat.py --audit-only`)
+   - `ffmpeg` / `ffprobe`
+   - Optional GPU check: `blender` version, CUDA/Metal/Vulkan availability
+3. Run `npm run typecheck` and fix zero-risk blockers if any exist.
+4. Render baseline QA stills (`--gl=swangle` or GPU `--gl=angle`) into `renders/qa_baseline/`:
+   - `SuratStreet3D-Landscape` (frame 10 & 180)
+   - `SuratStreet3D-Portrait` (frame 10)
+   - `SuratStreet3D-WetRain-Landscape` (frame 90)
+   - `Stage01-Hospital-Landscape` (frame 90)
+   - `Stage08-OldAge-Landscape` (frame 90)
+   - `CharacterLineup-Landscape` (frame 10)
+5. Visually inspect every baseline PNG. Write an honest, prioritized defect report in `DOCUMENTATION/TODAY_QA_REPORT.md` covering:
+   - Vehicles (what looks blocky/fake/floating)
+   - Surroundings & scale (empty horizons, flat walls, repetitive patterns)
+   - Shaders & lighting (plastic surfaces, flat roughness, missing contact AO/reflections)
+   - Characters (proportions, grounding, silhouette, stiffness)
+   - Portrait 9:16 framing issues
+   Include concrete suggestions for Prompts 2–5.
+6. Commit `DOCUMENTATION/TODAY_QA_REPORT.md` with message `docs: add baseline visual QA report and workstation audit`.
+
+================================================================================
+[ ] PROMPT 2 — 1:1 Authentic Surat Vehicles Overhaul (Highest Visual Priority)
+================================================================================
+Goal: Completely replace the blocky primitive vehicles in `src/surat/SuratVehicles.tsx` with accurate, realistic, 1:1 proportional replicas of real Surat/Indian street vehicles that hold up in close-up 1080p shots.
+
+Read first:
+- `.claude/skills/threejs-webgl/SKILL.md`
+- `.claude/skills/react-three-fiber/SKILL.md`
+- `src/surat/SuratVehicles.tsx`
+- `src/surat/suratTextures.ts`
+
+Upgrade ALL vehicles (zero box-with-wheels look!):
+1. `AutoRickshawGJ05` (real Bajaj RE CNG 3-wheeler, ~2.62m x 1.30m x 1.71m):
+   - Sculpted curved front nose cowl & flared fender (Extrude/Lathe/Shape — NOT a plain RoundedBox)
+   - Proper curved hollow windshield frame, wiper arm + pivot, tinted reflective glass, side wing mirrors on bent metal stalks
+   - Front telescopic fork / leading-link suspension + brake drum + bolted/vented steel rim + ribbed rubber tire tread flush at `y = 0`
+   - Real cockpit: handlebar, rubber grips, brake/clutch levers, speedometer pod, turn switch, metal dash, floor mat, contoured driver seat + rear passenger bench with piping
+   - Arched ribbed matte-canvas soft-top canopy with curved metal bows, stitched side creases, rear clear plastic window flap & CNG badge detail
+   - Forest green + mustard yellow authentic Surat livery, subtle lower-panel road dust/wear, GJ-05 yellow commercial plate, recessed round headlamp with reflector cone + glass lens, amber indicators, rear tail-lights, metal bumper guard & rear engine louvers.
+2. `CommuterScooter` (real Honda Activa-class scooter):
+   - Tapered sculpted front apron/leg shield, integrated headlamp cowl with curved lens & reflector + side indicators, contoured front mudguard
+   - Stepped dual seat, textured ribbed floorboard, curved side cowls with subtle crease lines, exhaust pipe + heat shield, rear chrome grab rail, twin mirrors on stalks, kickstand leaning cleanly on ground, bolted rims + rubber tires flush at `y = 0`.
+3. NEW: `CommuterBike` (real Indian motorcycle — Splendor / Classic commuter class):
+   - Sculpted teardrop fuel tank with knee pads & fuel cap, tubular cradle frame, finned engine block & crank casing, chain guard, chrome exhaust muffler, front telescopic forks + disc brake caliper, spoked/alloy wheels + rubber tires, round headlamp housing + speedo cluster + handlebar levers/mirrors, stepped seat, rear coil-over shocks, pillion footrests, saree guard, GJ-05 rear plate.
+4. `ParkedSedan` (real compact Indian sedan — Dzire / Swift-class):
+   - Smooth sculpted profile via `ExtrudeGeometry` / lofted curves (hood slope, wheel-arch cutouts, cabin greenhouse, trunk lip, bumpers — NO plain lower box hull!)
+   - Recessed multi-element headlamps (housing, projector/reflector, clear glass cover) & sculpted tail-lights, front slat grille with chrome accent, fog-light housings, license plates flush in recesses
+   - Separate A/B/C pillars, side window frames, reflective tinted glass revealing subtle interior seats/headrests/steering wheel/dashboard
+   - Door panel seam lines, door handles, fuel flap, sculpted wing mirrors, multi-spoke alloy rims with brake discs & calipers, rubber tires seated strictly at `y = 0`
+   - Realistic clearcoat automotive paint (validate roughness/metalness/IOR against `physicallybased.info` values) + subtle lower splash dirt.
+5. Also add a realistic `SuratAmbulanceGJ05` variant check/upgrade if used in `Stage01Hospital.tsx` so it matches the new vehicle bar.
+
+Note: Keep existing exported names & props (`AutoRickshawGJ05`, `CommuterScooter`, `ParkedSedan`) backward-compatible so `SuratEnvironment.tsx` and `Stage01Hospital.tsx` don't break. Keep everything deterministic (`useCurrentFrame()` / static `useMemo` geometry — never `Math.random()`).
+
+QA Verification:
+1. Temporarily render (or add a dedicated QA showcase composition `VehiclesQA-Landscape` in `src/Root.tsx` that stays useful!) multi-angle close-ups:
+   - Front 3/4 hero shot of all 4 vehicles side-by-side
+   - Close-up on auto-rickshaw cockpit, wheel/suspension, and canopy
+   - Rear 3/4 view + eye-level ground-contact wheel zoom (prove ZERO floating or sinking!)
+2. Visually inspect every PNG. List remaining flaws in `DOCUMENTATION/TODAY_QA_REPORT.md`, fix the top 3 visual defects, and re-render.
+3. Run `npm run typecheck`, clean temp junk, and commit (`feat: overhaul Surat vehicles to 1:1 authentic replicas`).
+
+================================================================================
+[ ] PROMPT 3 — Bigger, More Natural Surat Surroundings, Details & PBR Shaders
+================================================================================
+Goal: Expand the Surat environment so it feels much larger, richer, lived-in, and naturally lit — zero cramped street ends, zero blank horizon, zero plastic shaders.
+
+Read first:
+- `src/surat/SuratEnvironment.tsx`
+- `src/surat/SuratRoad.tsx`
+- `src/surat/suratTextures.ts`
+- `src/lifeInMotion/physicsSystems.tsx`
+- `src/lifeInMotion/worldConstants.ts`
+
+Upgrades:
+1. **Bigger Continuous World:**
+   - Extend road length, intersecting side lanes/cross-streets, and multi-tier mid/far-ground Surat skyline (4–12 floor apartments, commercial complexes, rooftop water tanks, dish antennas, stairwell penthouses) so camera dollies, orbits, and wide shots NEVER see an abrupt street edge or flat skirt.
+   - Add more natural variation across building facades (plaster tones, weather stains, AC outdoor units, balcony railings, grilled windows, drying laundry, rolling shutters, awnings) using instancing (`InstancedMesh`) where repeated for fast rendering.
+2. **Authentic Surat Micro-Details:**
+   - Roadside tea stall (tapri) with steel counter, kettle + subtle deterministic steam curl, benches, plastic stools, thermos, signboard slot (swappable text/logo!)
+   - Electricity poles with sagged catenary overhead wires, junction/meter boxes, street transformer cage, concrete bollards, painted yellow-black curbs with grime/chipping, storm-drain grates, subtle asphalt potholes, fallen neem leaves near curbs.
+   - Richer natural neem/gulmohar trees (layered multi-branch trunks + varied foliage cards with gentle deterministic wind sway — never sphere/cone trees).
+   - Place the upgraded Prompt 2 vehicles naturally (parked along curb + optional deterministic moving pass-by lane with spinning wheels).
+3. **Real PBR Shaders & Lighting:**
+   - Upgrade `suratTextures.ts` procedural PBR maps (higher crispness where visible close-up, real roughness/bump/AO separation so asphalt, concrete, brick, wet puddles, painted metal, rubber, and glass react distinctly to light).
+   - Cross-check material roughness/metalness/IOR against real-world `physicallybased.info` values (asphalt ~0.85–0.95 matte dry vs ~0.08–0.18 wet puddles; brick/plaster ~0.82–0.96; car clearcoat ~1.0 / IOR 1.5; painted metal ~0.25–0.42).
+   - Improve wet-road Fresnel puddle shader (`WetRoadPuddleLayer`) with natural puddle masks near curbs/low crown, subtle rain-ring ripples driven by `time`, and crisp sky/building specular contrast.
+   - Add restrained late-afternoon golden-hour atmospheric haze + sun/sky bounce fill so shadows stay rich and readable (never crushed black or neon/sci-fi).
+   - Keep zero hardcoded client logos/phone numbers on banners — use clean swappable signboard slots so M & K Advisor branding can drop in later.
+
+QA Verification:
+1. Render 1080p stills into `renders/qa_surat/`:
+   - `SuratStreet3D-Landscape` (wide establishing, mid dolly, low hero angle)
+   - `SuratStreet3D-Portrait` (9:16 mobile framing check — critical since Hindi Portrait is delivered FIRST!)
+   - `SuratStreet3D-WetRain-Landscape` (wet reflections + puddle close-up)
+2. Visually inspect every PNG for: horizon leaks, repeating texture tiling, floating poles/trees/curbs, shadow acne, exposure, and Portrait 9:16 readability. Fix top defects and re-render.
+3. Run `npm run typecheck`, update `DOCUMENTATION/TODAY_QA_REPORT.md`, and commit (`feat: expand Surat world scale, micro-details, and PBR shaders`).
+
+================================================================================
+[ ] PROMPT 4 — Character Realism Upgrade & Open-Source 3D Tool Compatibility Matrix
+================================================================================
+Goal: Improve the in-engine Three.js characters for believable silhouettes & movement AND complete the factual research compatibility matrix for Blender/digital-human tools (without blind installs).
+
+Read first:
+- `src/lifeInMotion/characterSystem.tsx`
+- `src/surat/SuratCharacters.tsx`
+- `DOCUMENTATION/CHARACTER_BIBLE.md`
+- `DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md`
+- `DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`
+
+Part A — Three.js Character & NPC Refinement:
+1. Upgrade `Protagonist3D` (all 8 ages) and `StickmanNPC` to eliminate harsh cylinder/box joints:
+   - Use tapered `LatheGeometry` / smooth anatomical limb profiles, realistic head-to-body ratio per age, sculpted shoulder/neck transition, articulated wrists/hands, grounded footwear soles (`y = 0`), natural garment silhouettes (kurta, shirt collar, trousers, saree/dupatta drape silhouette, school bag, spectacles, cane).
+   - Add distinct profiles for street/story extras (Mother, Father, Nurse, Doctor, Youth, Senior Citizen) while preserving existing exports & props.
+   - Refine deterministic walk/idle/chai-sip/conversation/cane-walk cycles for natural weight shift, head/eye turn, breathing, and zero foot sliding.
+2. Render `CharacterLineup-Landscape` + a close-up Portrait crop + street NPC interaction still. Inspect anatomy, grounding, and clothing overlaps. Fix top defects and re-render.
+
+Part B — Open-Source Digital-Human & Rendering Tool Matrix:
+Research official docs/status (only report what you actually verify; mark unverified items clearly as `Unverified`!):
+- `MPFB2` (`github.com/makehumancommunity/mpfb2`) — verify Blender 4.2+ requirement, Rigify, skin/eye/hair pipeline, export formats
+- `Humanoit` (`github.com/azakhary/humanoit`) — browser editor, strand hair, pattern clothing/sewing, export limitations
+- `MakeHuman` (`github.com/makehumancommunity/makehuman`) — whether needed alongside MPFB2
+- `Bob` (`github.com/bndrwe/bob`) — CLI/MCP/procedural rendering vs Blender Cycles
+- `physically-based-api` / `physicallybased.info` — material IOR/roughness reference usage
+- `AmbientCG` — CC0 PBR texture/HDRI workflow & resolution guidance
+- `blender-mcp` (`github.com/ahujasid/blender-mcp`) — live bridge status
+
+Write concise table + recommendation to `DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md` (columns: Project, Repo, Primary Role, Blender/OS Req, License, Automation, Priority, Known Limitations, Verified Status). Include a clear recommendation on **which single hero-character path to use first** on a GPU PC (don't recommend installing 20 repos!).
+
+Run `npm run typecheck`, update `DOCUMENTATION/TODAY_QA_REPORT.md`, and commit (`feat: upgrade character silhouettes and add 3D tool compatibility matrix`).
+
+================================================================================
+[ ] PROMPT 5 — 4th-Wall Cinematic Camera Prep, Flexible Branding Slots & Full QA Sign-Off
+================================================================================
+Goal: Make the project 100% plug-and-play ready for when the final M & K Advisor script + logo/banner arrive — flexible branding in both Portrait (9:16) & Landscape (16:9), crisp 4th-wall camera choreography, verified video slice, and clean handoff notes for home (Antigravity).
+
+Read first:
+- `src/lifeInMotion/cameraRigs.ts`
+- `src/components/ModularHeader.tsx`
+- `src/components/FourthWallHook.tsx`
+- `src/components/SignatureEndCard.tsx`
+- `src/components/SubtitleOverlay.tsx`
+- `src/Root.tsx`
+- `config/studio.config.json`
+
+Tasks:
+1. **Flexible Branding Slots (Zero Hardcoded Client Copy!):**
+   - Verify/enhance `ModularHeader`, `FourthWallHook`, and `SignatureEndCard` so logo image (`logoImagePath`), optional banner image slot (`bannerImagePath` if helpful), title, subtitle, badge, accent colors, CTA, and end-card contact fields all render cleanly from JSON config in both **Portrait (9:16)** and **Landscape (16:9)** without clipping or blocking the 3D subject.
+   - Ensure safe margins for Instagram Reels / YouTube Shorts UI overlays in Portrait 9:16 (avoid covering top/bottom/right icon rails).
+   - Verify `SubtitleOverlay.tsx` strips ElevenLabs `[emotion]` tags cleanly for both English & Hindi (`Noto Sans Devanagari`).
+2. **4th-Wall Breaking Cinematic Camera Rigs:**
+   - Upgrade/verify deterministic spline presets in `cameraRigs.ts` for scroll-stopping 4th-wall openers (e.g., low asphalt skim -> whip tilt/push-in straight toward viewer/camera -> smooth pullback revealing the Surat street & hero prop), with intentional focal lengths (`35mm`, `40mm`, `50mm`) and smooth ease curves (no linear robotic pans).
+   - Ensure zero camera clipping through vehicles, buildings, or trees in BOTH `16:9` and `9:16`.
+3. **Final Today Workprint & Automated QA:**
+   - Run `npm run typecheck`.
+   - Render a short 6–10s Portrait 9:16 workprint slice of the upgraded Surat scene (`SuratStreet3D-Portrait` or `ALifeInMotion`) + Landscape slice.
+   - Run `node scripts/qa_verify.mjs <output.mp4>` (or note honestly if `ffmpeg` is missing) and visually inspect extracted PNG keyframes in `renders/qa_frames/`.
+   - Confirm `ALifeInMotion-Landscape`, `Stage01-Hospital-Landscape`, `Stage08-OldAge-Landscape`, `WrapperScene3D-Portrait`, `PropsShowcase3D-Landscape`, and `DiagnosticTimeline2D-Portrait` still render/typecheck without regressions.
+4. **Handoff Summary for Home (Antigravity):**
+   - Finalize `DOCUMENTATION/TODAY_QA_REPORT.md` with:
+     - Before/after improvements completed across Prompts 1–5
+     - Honest remaining limitations (what needs Blender GPU / real licensed foley WAVs / Gujarati font / final script)
+     - Top 5 concrete suggestions for tomorrow's session
+     - Exact checklist of what to drop in the moment M & K Advisor confirms the script (logo, banner, Hindi script + VO, helpline, form names)
+   - Update `DOCUMENTATION/PRODUCTION_STATUS.md` so status table matches reality honestly.
+   - Commit everything cleanly (`polish: prep flexible branding slots, 4th-wall camera rigs, and today QA sign-off`) and report what to push/pull on the home PC.

@@ -11,6 +11,15 @@ on:
         options:
           - WrapperScene3D-Portrait
           - WrapperScene3D-Landscape
+          - SuratStreet3D-Portrait
+          - SuratStreet3D-Landscape
+          - SuratStreet3D-WetRain-Landscape
+          - ALifeInMotion-Landscape
+          - Stage01-Hospital-Landscape
+          - Stage08-OldAge-Landscape
+          - CharacterLineup-Landscape
+          - PropsShowcase3D-Portrait
+          - PropsShowcase3D-Landscape
           - DiagnosticTimeline2D-Portrait
           - DiagnosticTimeline2D-Landscape
       locale:
