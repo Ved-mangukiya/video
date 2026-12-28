@@ -1,23 +1,23 @@
 # ACTIVE MASTER QUEUE — See `prompts/` (replaces the shorter queue below!)
-#   1. `prompts/01_audit_and_baseline.txt`      — Audit, baseline QA & defect report
-#   2. `prompts/02_vehicles.txt`                — 1:1 authentic Surat vehicles overhaul
-#   3. `prompts/03_world_and_materials.txt`     — Expanded Surat world, micro-details & PBR shaders
-#   4. `prompts/04_characters_and_tools.txt`    — Human silhouettes/IK, Digital Human Bible & tool matrix
-#   5. `prompts/05_branding_camera_signoff.txt` — Swappable branding, 4th-wall cameras & QA sign-off
+#   1. `prompts/01_audit_and_baseline.txt`      — Audit (Office GT 710 + Colab 96GB GPU + Drive), baseline QA & defect report
+#   2. `prompts/02_vehicles.txt`                — 1:1 authentic Surat vehicles (Three.js + Blender Cycles/GLB) incl. hero Ambulance
+#   3. `prompts/03_world_and_materials.txt`     — Expanded Surat world, DETAILED TENSE HOSPITAL + 7.1 SFX, localized signs (EN vs HI/GU) & Oppenheimer/Fighter shaders
+#   4. `prompts/04_characters_and_tools.txt`    — MPFB2/Colab photoreal Digital Human + Three.js IK previz & tool compatibility matrix
+#   5. `prompts/05_branding_camera_signoff.txt` — Timeless cameras, dynamic stage/signage/branding config, Colab 96GB GPU -> Google Drive pipeline & QA sign-off
 #
 # HOW TO USE (minimal typing on office/workstation PC):
 # Paste this single line into Claude Code:
 #   "Read CLAUDE.md, DOCUMENTATION/HOME_OFFICE_WORKFLOW.md, and execute prompts/01_audit_and_baseline.txt completely (do only Prompt 1 now, then stop for review)."
 # (Then proceed sequentially with 02, 03, 04, and 05.)
 #
-# LEGACY SHORT SUMMARY (kept for reference only — execute `prompts/*.txt` above):
-# PROMPTS.txt — Today's 5-Step Execution Queue (Claude Opus)
-#
-# CURRENT PHASE: ASSET-FIRST SETUP (NO FINAL REEL SCRIPT YET)
-# - Client: M & K Advisor (4-video bundle: Hindi Portrait FIRST, then English Portrait, Hindi Landscape, English Landscape once script is confirmed).
-# - DO NOT hardcode final client scripts, phone numbers, emails, or logos. This repo is PUBLIC.
-# - DO NOT commit renders/, node_modules/, secrets, or large generated WAVs.
-# - Always follow: IMPLEMENT -> TYPECHECK -> RENDER STILLS -> VISUALLY INSPECT -> FIX TOP DEFECTS -> RE-RENDER -> COMMIT.
+# CURRENT PHASE: SURROUNDINGS, VEHICLES, TENSE HOSPITAL, CHARACTERS & PIPELINE ONLY
+# - NO spoken voiceovers (VO) and NO final script/stage-count lock yet! (Proposal showed 5 stages; final count may change.)
+# - ALL final rendered MP4s (500–600 MB) go to GOOGLE DRIVE ONLY — GitHub holds codebase/scripts/notebooks only.
+# - Uncapped CC0 texture/HDRI downloads allowed into Colab/runtime cache or Google Drive (record licenses in ASSET_MANIFEST.md).
+# - Cinematography target: Timeless, Oppenheimer & Fighter inspired (sunlight, AgX/ACES, water reflections, soft SSS skin).
+# - Signage localization: EN videos = English shop/hospital signs; HI videos = Hindi/Gujarati shop/hospital signs.
+# - Client: M & K Advisor (4-video bundle: Hindi Portrait FIRST, then English Portrait, Hindi Landscape, English Landscape once confirmed).
+# - DO NOT hardcode client scripts, phone numbers, emails, or logos. This repo is PUBLIC.
 
 ================================================================================
 [ ] PROMPT 1 — Full Repo Audit, Prerequisite Setup & Baseline Visual QA

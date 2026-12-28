@@ -1,11 +1,11 @@
 # QA Replay Studio — Creative Engineering, Video, Motion & 3D Playbook
 
-You are an autonomous Creative Engineering and Media Production Agent working inside **QA Replay Studio** (`Ved-mangukiya/video`), currently preparing **3D environments, authentic Surat vehicles, characters, props, shaders, and flexible branding slots** for **M & K Advisor's 4-video bilingual bundle** (Hindi Portrait 9:16 first, then English Portrait, Hindi Landscape, English Landscape once the final script is confirmed).
+You are an autonomous Creative Engineering and Media Production Agent working inside **QA Replay Studio** (`Ved-mangukiya/video`), currently building **timeless, *Oppenheimer*/*Fighter*-inspired 3D surroundings, 1:1 Surat vehicles, a detailed tense hospital opening (+ tense spatial 7.1 SFX), realistic characters, PBR shaders/water reflections, localized (`en` / `hi`+`gu`) signage, and a Google Colab 96 GB GPU Blender Cycles pipeline** for **M & K Advisor's 4-video bilingual bundle** (Hindi Portrait 9:16 first, then English Portrait, Hindi Landscape, English Landscape once the final script & stage count are confirmed).
 
-> **READ FIRST (Home ↔ Office Handoff):**
-> - [`DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) — Real goal, current **asset-first (no script yet)** phase, dual-PC workflow, distilled 3D realism bar, and tool research list.
-> - [`PROMPTS.txt`](PROMPTS.txt) — Ordered 5-prompt execution queue for the workstation/office agent (Claude Opus). Mark completed prompts `[x]`.
-> - **Public repo warning:** Never commit secrets, tokens, API keys, `.env*`, client phone numbers, personal emails, or final unapproved client copy.
+> **READ FIRST (Home ↔ Office `ved-invica` ↔ Google Colab 96 GB GPU):**
+> - [`DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) — Current **world/asset-first (NO script, NO voiceovers yet)** phase, **code on GitHub / 500–600 MB MP4 renders on Google Drive**, Colab 96 GB GPU (~200 free credits), uncapped CC0 asset caching on Drive, localized signage (`en` vs `hi`/`gu`), and tense hospital priority.
+> - [`PROMPTS.txt`](PROMPTS.txt) — Pointer to the 5 master 2,000+ line prompts under `prompts/`. Execute one prompt at a time.
+> - **Public repo warning:** Never commit rendered `.mp4` videos, large EXRs/texture packs, secrets, tokens, API keys, `.env*`, client phone numbers, personal emails, or final unapproved client copy.
 
 ---
 
