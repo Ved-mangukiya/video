@@ -460,8 +460,8 @@ export function createShopSignTexture(
 }
 
 /** Authentic Indian IRC green-and-white highway/city directional road sign */
-export function createRoadSignTexture(): THREE.CanvasTexture {
-  const key = 'road-sign-surat';
+export function createRoadSignTexture(locale: 'en' | 'hi' = 'en'): THREE.CanvasTexture {
+  const key = `road-sign-surat-${locale}`;
   const cached = graphicCache.get(key);
   if (cached) return cached;
 
@@ -481,12 +481,19 @@ export function createRoadSignTexture(): THREE.CanvasTexture {
   ctx.textBaseline = 'middle';
 
   ctx.font = '700 48px "Liberation Sans", system-ui, sans-serif';
-  ctx.fillText('↑  GHOD DOD RD', 56, 118);
-  ctx.fillText('←  ATHWA GATE', 56, 224);
-  ctx.fillText('→  PARLE POINT', 56, 330);
+  const places = locale === 'hi'
+    ? [['↑', 'घोड़ दौड़ रोड', 'ઘોડ દોડ રોડ'], ['←', 'अठवा गेट', 'અઠવા ગેટ'], ['→', 'पार्ले पॉइंट', 'પાર્લે પોઇન્ટ']]
+    : [['↑', 'GHOD DOD RD', ''], ['←', 'ATHWA GATE', ''], ['→', 'PARLE POINT', '']];
+  const face = '"Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", "Liberation Sans", system-ui, sans-serif';
+  places.forEach(([arrow, name, second], i) => {
+    const y = 118 + i * 106;
+    ctx.font = `700 48px ${face}`; ctx.fillText(arrow, 56, y);
+    if (second) { ctx.font = `700 42px ${face}`; ctx.fillText(name, 122, y - 22); ctx.font = `700 32px ${face}`; ctx.fillText(second, 122, y + 27); }
+    else ctx.fillText(name, 122, y);
+  });
 
   ctx.textAlign = 'right';
-  ctx.font = '600 38px "Liberation Sans", system-ui, sans-serif';
+  ctx.font = `700 34px ${face}`;
   ctx.fillText('0.4 km', w - 58, 118);
   ctx.fillText('1.2 km', w - 58, 224);
   ctx.fillText('1.8 km', w - 58, 330);
@@ -610,115 +617,39 @@ export function createSkylineFacadeTexture(baseColor: string, floors = 8, cols =
   const cached = graphicCache.get(key);
   if (cached) return cached;
 
-  const w = 256, h = 512;
+  const w = 768, h = 1536;
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d')!;
-
-  ctx.fillStyle = baseColor;
-  ctx.fillRect(0, 0, w, h);
-
   const rand = mulberry32(baseColor.charCodeAt(1) * 31 + floors * 17 + cols);
-  const fh = h / floors;
-  const cw = w / cols;
+  const fill = (style: string, x: number, y: number, a: number, b: number) => { ctx.fillStyle = style; ctx.fillRect(x, y, a, b); };
+  fill(baseColor, 0, 0, w, h);
+  // Broad patches of repainting and years of rain streaks.
+  for (let i = 0; i < 26; i++) fill(rand() > 0.5 ? 'rgba(255,246,228,0.07)' : 'rgba(70,58,44,0.08)', rand() * w, rand() * h, 60 + rand() * 220, 40 + rand() * 180);
+  for (let i = 0; i < 150; i++) { const x = rand() * w, y = Math.floor(rand() * floors) * (h / floors); const g = ctx.createLinearGradient(0, y, 0, y + 150); g.addColorStop(0, `rgba(48,40,32,${0.1 + rand() * 0.22})`); g.addColorStop(1, 'rgba(48,40,32,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, 3 + rand() * 12, 60 + rand() * 90); }
 
-  for (let r = 0; r < floors; r++) {
-    const fy = r * fh;
-    // Concrete floor slab ledge shadow line
-    ctx.fillStyle = 'rgba(42, 38, 34, 0.22)';
-    ctx.fillRect(0, fy, w, 4);
-    ctx.fillStyle = 'rgba(255, 248, 232, 0.14)';
-    ctx.fillRect(0, fy + 4, w, 2);
-
-    for (let col = 0; col < cols; col++) {
-      const wx = col * cw + cw * 0.18;
-      const wy = fy + fh * 0.22;
-      const ww = cw * 0.64;
-      const wh = fh * 0.56;
-      // Recessed muted window / balcony opening
-      ctx.fillStyle = rand() > 0.35 ? 'rgba(48, 52, 56, 0.56)' : 'rgba(62, 60, 54, 0.42)';
-      ctx.fillRect(wx, wy, ww, wh);
-      // Horizontal balcony parapet rail
-      ctx.fillStyle = 'rgba(210, 200, 185, 0.45)';
-      ctx.fillRect(wx - 3, wy + wh * 0.65, ww + 6, 3);
-      ctx.fillStyle = 'rgba(55, 55, 55, 0.45)';
-      ctx.fillRect(wx - 3, wy + wh * 0.68, ww + 6, wh * 0.32);
+  const fh = h / floors, cw = w / cols;
+  for (let r = 0; r < floors; r++) for (let col = 0; col < cols; col++) {
+    const x = col * cw + cw * 0.12, y = r * fh + fh * 0.16, ww = cw * 0.76, wh = fh * 0.66, balcony = (col + (r % 7 === 3 ? 1 : 0)) % 2 === 0;
+    if (balcony) {
+      // Deep, shaded balcony with a door, a curtain, washing and a railing.
+      const g = ctx.createLinearGradient(0, y, 0, y + wh); g.addColorStop(0, '#1f1d1b'); g.addColorStop(1, '#4a443b'); ctx.fillStyle = g; ctx.fillRect(x, y, ww, wh);
+      fill('#5b4b3a', x + ww * 0.1, y + wh * 0.18, ww * 0.3, wh * 0.8); fill(['#7a6a52', '#6b4038', '#3f5663'][Math.floor(rand() * 3)], x + ww * 0.13, y + wh * 0.22, ww * 0.13, wh * 0.76);
+      if (rand() > 0.35) for (let k = 0; k < 4; k++) fill(['#b9443a', '#c9b98f', '#3f6d92', '#d8d2c2', '#6a8f5c'][Math.floor(rand() * 5)], x + ww * (0.46 + k * 0.125), y + wh * 0.2, ww * 0.1, wh * (0.25 + rand() * 0.25));
+      fill('rgba(40,42,44,0.55)', x, y + wh * 0.62, ww, wh * 0.38); ctx.fillStyle = '#8d8778'; for (let k = 0; k < 16; k++) ctx.fillRect(x + (k * ww) / 16, y + wh * 0.62, 2, wh * 0.38);
+      fill('#a59c89', x - 4, y + wh * 0.6, ww + 8, 6);
+    } else {
+      fill('rgba(30,24,18,0.35)', x + ww * 0.14 + 5, y + wh * 0.12 + 7, ww * 0.72, wh * 0.66);
+      fill('#4a3b2c', x + ww * 0.14, y + wh * 0.12, ww * 0.72, wh * 0.66);
+      for (const k of [0, 1]) { const g = ctx.createLinearGradient(0, y, 0, y + wh); g.addColorStop(0, rand() > 0.5 ? '#6f8797' : '#3a444a'); g.addColorStop(1, '#23292c'); ctx.fillStyle = g; ctx.fillRect(x + ww * (0.18 + k * 0.34), y + wh * 0.17, ww * 0.3, wh * 0.56); if (rand() > 0.5) fill('rgba(201,186,150,0.55)', x + ww * (0.18 + k * 0.34), y + wh * 0.17, ww * 0.12, wh * 0.56); }
+      fill('#c7baa2', x + ww * 0.08, y + wh * 0.02, ww * 0.84, 9); fill('rgba(40,30,22,0.4)', x + ww * 0.08, y + wh * 0.02 + 9, ww * 0.84, 8);
+      if (rand() > 0.55) { fill('#cfcbc0', x + ww * 0.52, y + wh * 0.82, ww * 0.3, wh * 0.2); ctx.fillStyle = '#3a3d40'; ctx.beginPath(); ctx.arc(x + ww * 0.63, y + wh * 0.92, wh * 0.08, 0, 7); ctx.fill(); }
     }
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  graphicCache.set(key, tex);
-  return tex;
-}
-
-/**
- * Inhabited Interior Texture for Tapi Chai House recessed bay
- * Wooden counter, steel tea urns, chalkboard menu, shelves & warm subtle interior depth.
- */
-export function createChaiInteriorTexture(): THREE.CanvasTexture {
-  const key = 'chai-interior';
-  const cached = graphicCache.get(key);
-  if (cached) return cached;
-
-  const w = 512, h = 256;
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const ctx = c.getContext('2d')!;
-
-  // Warm shaded plaster back wall
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#2B221A');
-  g.addColorStop(0.55, '#4A3828');
-  g.addColorStop(1, '#261D16');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle warm hanging bulb glow pool
-  const bulb = ctx.createRadialGradient(w * 0.45, 54, 8, w * 0.45, 86, 175);
-  bulb.addColorStop(0, 'rgba(245, 204, 134, 0.48)');
-  bulb.addColorStop(0.5, 'rgba(218, 168, 96, 0.14)');
-  bulb.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = bulb;
-  ctx.fillRect(0, 0, w, h);
-
-  // Back shelves + glass jars & tins
-  ctx.fillStyle = '#332419';
-  ctx.fillRect(42, 74, 240, 10);
-  ctx.fillRect(42, 118, 240, 10);
-  for (let i = 0; i < 6; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#B79C78' : '#7D6852';
-    ctx.fillRect(58 + i * 36, 46, 20, 28);
-    ctx.fillRect(54 + i * 38, 90, 24, 28);
-  }
-
-  // Chalkboard menu panel
-  ctx.fillStyle = '#1E2421';
-  ctx.fillRect(320, 36, 150, 96);
-  ctx.strokeStyle = '#6E5035';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(320, 36, 150, 96);
-  ctx.fillStyle = '#DFD6C5';
-  ctx.font = '600 16px "Liberation Sans", sans-serif';
-  ctx.fillText('CUTTING CHAI', 336, 66);
-  ctx.fillText('BUN MASKA', 336, 90);
-  ctx.fillText('GINGER TEA', 336, 114);
-
-  // Wooden service counter
-  ctx.fillStyle = '#5C4028';
-  ctx.fillRect(0, 156, w, 14);
-  ctx.fillStyle = '#3A281A';
-  ctx.fillRect(0, 170, w, 86);
-
-  // Steel tea samovar / urn on counter
-  ctx.fillStyle = '#9EA4A8';
-  ctx.fillRect(140, 114, 42, 42);
-  ctx.fillStyle = '#B8BEC2';
-  ctx.fillRect(198, 128, 28, 28);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 12;
   graphicCache.set(key, tex);
   return tex;
 }

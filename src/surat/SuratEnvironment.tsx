@@ -8,9 +8,11 @@ import { AgedMaterial } from '../world/AgedMaterial';
 import { surface, weathered } from '../world/surfaces';
 import { Tree } from '../world/Tree';
 import { SuratRoad } from './SuratRoad';
-import { AutoRickshawGJ05, CommuterScooter, ParkedSedan } from './SuratVehicles';
+import type { SignLocale } from '../lifeInMotion/signage';
+import { AutoRickshawGJ05, CommuterBike, CommuterScooter, ParkedSedan } from './SuratVehicles';
+import { FrontDetails, ShopRow, StreetLife } from './StreetLife';
+import type { ShopSpec } from './streetKit';
 import {
-  createChaiInteriorTexture,
   createRoadSignTexture,
   createShopSignTexture,
   createSkylineFacadeTexture,
@@ -111,14 +113,14 @@ export const SuratWindow: React.FC<{
  * cream lime-plaster, carved teak balcony balustrades, sunray sill accents,
  * louvered shutters, Mangalore-tiled sloping eave awning, rooftop pots & parapet.
  */
-const KshetrapalHeritageHouse: React.FC = () => {
+const KshetrapalHeritageHouse: React.FC<{ locale: SignLocale }> = ({ locale }) => {
   const cream = useMemo(() => getSuratPBR('plaster-cream', 2, 2, 256), []);
   const brick = useMemo(() => getSuratPBR('brick-weathered', 3, 1, 256), []);
   const teak = useMemo(() => getSuratPBR('teak-wood', 2, 1, 256), []);
   const tiles = useMemo(() => getSuratPBR('mangalore-tiles', 4, 1, 256), []);
   const signTex = useMemo(
-    () => createShopSignTexture('SHETH HOUSE', 'EST. 1938 · KSHETRAPAL', '#2A332E', '#EAE2D2', '#C2A36B'),
-    []
+    () => createShopSignTexture(locale === 'hi' ? 'शेठ हाउस' : 'SHETH HOUSE', locale === 'hi' ? 'શેઠ હાઉસ · ક્ષેત્રપાલ શેરી' : 'KSHETRAPAL STREET', '#2A332E', '#EAE2D2', '#C2A36B'),
+    [locale]
   );
 
   // Facade faces +X toward street from x = -8.6
@@ -232,29 +234,22 @@ const KshetrapalHeritageHouse: React.FC = () => {
  * Warm ochre stucco, striped muted canvas café awning casting real shadows,
  * half-open corrugated rolling shutter, outdoor teak café seating & kettle.
  */
-const TapiChaiArcade: React.FC = () => {
+const SHOP_DEPTH = 2.3;
+const ARCADE: ShopSpec[] = [{ kind: 'chai', awning: ['#a4483a', '#e4d6b8'] }, { kind: 'cloth', shutter: 0.42 }];
+const TapiChaiArcade: React.FC<{ locale: SignLocale }> = ({ locale }) => {
   const ochre = useMemo(() => getSuratPBR('plaster-ochre', 2, 2, 256), []);
   const concrete = useMemo(() => getSuratPBR('raw-concrete', 2, 1, 256), []);
-  const shutter = useMemo(() => getSuratPBR('rolling-shutter', 1, 1, 256), []);
-  const awning = useMemo(() => getSuratPBR('striped-awning', 3, 1, 256), []);
   const teak = useMemo(() => getSuratPBR('teak-wood', 1, 1, 128), []);
-  const chaiSign = useMemo(
-    () => createShopSignTexture('TAPI CHAI HOUSE', 'MASALA TEA & SNACKS · EST. 1988', '#3F2B21', '#EFE7D6', '#C89B4B'),
-    []
-  );
-  const chaiInterior = useMemo(() => createChaiInteriorTexture(), []);
-  const loomsSign = useMemo(
-    () => createShopSignTexture('SURAT LOOMS', 'FINE COTTON & SILK TEXTILES', '#263638', '#EFEAE0', '#BFA373'),
-    []
-  );
 
   return (
     <group name="Building_TapiChaiArcade" position={[-12.6, 0.16, -9.8]}>
-      {/* Main G+2 ochre-plaster commercial-residential structure */}
-      <mesh position={[0, 5.1, 0]} castShadow receiveShadow>
-        <boxGeometry args={[8.0, 10.2, 10.6]} />
+      {/* Upper floors; the ground floor is set back behind real shop bays */}
+      <mesh position={[0, 6.72, 0]} castShadow receiveShadow>
+        <boxGeometry args={[8.0, 6.96, 10.6]} />
         <AgedMaterial map={ochre.map} normalMap={ochre.normalMap} roughnessMap={ochre.roughnessMap} roughness={0.9} />
       </mesh>
+      <mesh position={[-SHOP_DEPTH / 2, 1.62, 0]} receiveShadow><boxGeometry args={[8.0 - SHOP_DEPTH, 3.24, 10.6]} /><meshStandardMaterial color="#8d7a5c" roughness={0.95} /></mesh>
+      <group position={[4.0, 0, 0]} rotation={[0, Math.PI / 2, 0]}><ShopRow width={10.6} floors={3} floorH={3.35} depth={SHOP_DEPTH} shops={ARCADE} seed={3} locale={locale} pier="#b98f55" rails={false} /></group>
       {/* Concrete structural fascia beams */}
       {[3.4, 6.8, 10.05].map((by) => (
         <mesh key={by} position={[4.08, by, 0]} castShadow receiveShadow>
@@ -262,43 +257,6 @@ const TapiChaiArcade: React.FC = () => {
           <AgedMaterial map={concrete.map} normalMap={concrete.normalMap} roughness={0.88} />
         </mesh>
       ))}
-      {/* Ground Floor Left Bay: Tapi Chai House inhabited warm recess */}
-      <mesh position={[4.01, 1.35, 2.3]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[4.4, 2.6]} />
-        <meshStandardMaterial map={chaiInterior} roughness={0.85} />
-      </mesh>
-      {/* Painted Chai House Signboard */}
-      <mesh position={[4.1, 3.02, 2.3]} rotation={[0, Math.PI / 2, 0]}>
-        <boxGeometry args={[4.3, 0.85, 0.1]} />
-        <meshStandardMaterial map={chaiSign} roughness={0.62} />
-      </mesh>
-      {/* Striped Canvas Café Awning casting crisp afternoon shadow */}
-      <mesh position={[4.95, 2.52, 2.3]} rotation={[0, 0, -0.32]} castShadow receiveShadow>
-        <boxGeometry args={[1.95, 0.06, 4.5]} />
-        <meshStandardMaterial map={awning.map} normalMap={awning.normalMap} roughness={0.92} />
-      </mesh>
-      {/* Awning thin iron support struts */}
-      {[0.25, 4.35].map((sz) => (
-        <mesh key={sz} position={[5.68, 1.22, sz]} castShadow>
-          <cylinderGeometry args={[0.022, 0.022, 2.44, 8]} />
-          <meshStandardMaterial color="#2C2D2E" metalness={0.75} roughness={0.48} />
-        </mesh>
-      ))}
-
-      {/* Ground Floor Right Bay: Surat Looms with half-open corrugated rolling shutter */}
-      <mesh position={[4.02, 1.5, -2.5]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[4.0, 2.4]} />
-        <meshStandardMaterial color="#222726" roughness={0.9} />
-      </mesh>
-      <mesh position={[4.05, 1.95, -2.5]} castShadow receiveShadow>
-        <boxGeometry args={[0.06, 1.55, 4.05]} />
-        <meshStandardMaterial map={shutter.map} normalMap={shutter.normalMap} roughnessMap={shutter.roughnessMap} metalness={0.62} roughness={0.55} />
-      </mesh>
-      <mesh position={[4.1, 3.02, -2.5]} rotation={[0, Math.PI / 2, 0]}>
-        <boxGeometry args={[4.1, 0.85, 0.1]} />
-        <meshStandardMaterial map={loomsSign} roughness={0.62} />
-      </mesh>
-
       {/* Upper Floor Balconies with MS horizontal grille railings */}
       {[3.5, 6.9].map((fy) => (
         <group key={fy} position={[4.45, fy, 0]}>
@@ -322,21 +280,6 @@ const TapiChaiArcade: React.FC = () => {
           <SuratWindow position={[4.0, 8.45, wz]} rotationY={Math.PI / 2} width={1.32} height={1.55} variant={i} />
         </React.Fragment>
       ))}
-
-      {/* Wall-mounted AC Outdoor Unit & Vertical Drain Pipe */}
-      <group position={[4.28, 4.35, -4.6]}>
-        <RoundedBox args={[0.38, 0.56, 0.82]} radius={0.02} castShadow>
-          <meshStandardMaterial color="#CFCBC2" roughness={0.65} />
-        </RoundedBox>
-        <mesh position={[0.195, 0, -0.14]} rotation={[0, Math.PI / 2, 0]}>
-          <circleGeometry args={[0.2, 16]} />
-          <meshStandardMaterial color="#2E3032" roughness={0.7} />
-        </mesh>
-      </group>
-      <mesh position={[4.08, 5.0, -5.1]}>
-        <cylinderGeometry args={[0.045, 0.045, 10.0, 8]} />
-        <meshStandardMaterial color="#6C7074" roughness={0.75} />
-      </mesh>
 
       {/* Outdoor Teak Café Table, Stools, Stainless Kettle & Cutting Chai Glasses */}
       <group position={[5.35, 0, 2.3]}>
@@ -384,6 +327,7 @@ const TapiChaiArcade: React.FC = () => {
  * Reusable Asymmetric Surati Residential / Commercial Mid-Rise Block
  * Used for midground variety & opposite street frontage (never identical clones).
  */
+const PIER = { 'plaster-sage': '#98a08d', 'plaster-sandstone': '#b98f78', 'plaster-cream': '#c9bb9d', 'plaster-ochre': '#bd9355', 'raw-concrete': '#a39b8d' } as const;
 const SuratiBuildingBlock: React.FC<{
   name: string;
   position: [number, number, number];
@@ -394,6 +338,10 @@ const SuratiBuildingBlock: React.FC<{
   preset: 'plaster-sage' | 'plaster-sandstone' | 'plaster-cream' | 'plaster-ochre' | 'raw-concrete';
   hasBrickAccent?: boolean;
   seedOffset?: number;
+  /** Shops along the ground floor; without them the ground floor has windows. */
+  shops?: ShopSpec[];
+  locale: SignLocale;
+  tint?: string;
 }> = ({
   name,
   position,
@@ -404,6 +352,9 @@ const SuratiBuildingBlock: React.FC<{
   preset,
   hasBrickAccent = false,
   seedOffset = 0,
+  shops,
+  locale,
+  tint = '#ffffff',
 }) => {
   const matTex = useMemo(() => getSuratPBR(preset, 2, Math.max(1, Math.round(floors / 2)), 256), [preset, floors]);
   const brickTex = useMemo(() => getSuratPBR('brick-weathered', 2, 2, 256), []);
@@ -416,20 +367,19 @@ const SuratiBuildingBlock: React.FC<{
 
   return (
     <group name={name} position={position}>
-      {/* Main solid building volume */}
-      <mesh position={[0, totalH / 2, 0]} castShadow receiveShadow>
-        <boxGeometry args={[depthX, totalH, widthZ]} />
-        <meshStandardMaterial
-          map={matTex.map}
-          normalMap={matTex.normalMap}
-          roughnessMap={matTex.roughnessMap}
-          roughness={0.9}
-        />
+      {/* Main volume; above shops the ground floor is set back behind them */}
+      <mesh position={[0, shops ? (totalH + floorH) / 2 : totalH / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[depthX, shops ? totalH - floorH : totalH, widthZ]} />
+        <AgedMaterial color={tint} map={matTex.map} normalMap={matTex.normalMap} roughnessMap={matTex.roughnessMap} roughness={0.9} stain={0.5} ageScale={0.35} />
       </mesh>
+      {shops && <mesh position={[(-signDir * SHOP_DEPTH) / 2, floorH / 2, 0]} receiveShadow><boxGeometry args={[depthX - SHOP_DEPTH, floorH, widthZ]} /><meshStandardMaterial color="#8a7f6e" roughness={0.95} /></mesh>}
+      <group position={[faceX, 0, 0]} rotation={[0, rotY, 0]}>
+        {shops ? <ShopRow width={widthZ} floors={floors} floorH={floorH} depth={SHOP_DEPTH} shops={shops} seed={seedOffset + 11} locale={locale} pier={PIER[preset]} /> : <FrontDetails width={widthZ} floors={floors} floorH={floorH} seed={seedOffset + 11} />}
+      </group>
       {/* Optional weathered brick feature bay */}
       {hasBrickAccent && (
-        <mesh position={[faceX + signDir * 0.04, totalH * 0.52, widthZ * 0.24]} castShadow receiveShadow>
-          <boxGeometry args={[0.14, totalH * 0.72, widthZ * 0.34]} />
+        <mesh position={[faceX + signDir * 0.04, totalH * 0.62, widthZ * 0.24]} castShadow receiveShadow>
+          <boxGeometry args={[0.14, totalH * 0.66, widthZ * 0.34]} />
           <AgedMaterial map={brickTex.map} normalMap={brickTex.normalMap} roughnessMap={brickTex.roughnessMap} roughness={0.92} />
         </mesh>
       )}
@@ -471,7 +421,7 @@ const SuratiBuildingBlock: React.FC<{
                 </mesh>
               </group>
             )}
-            {Array.from({ length: cols }, (_, ci) => {
+            {!(shops && fl === 0) && Array.from({ length: cols }, (_, ci) => {
               const wz = ((ci + 0.5) / cols - 0.5) * (widthZ - 1.4);
               return (
                 <SuratWindow
@@ -544,8 +494,8 @@ const OverheadWire: React.FC<{ from: [number, number, number]; to: [number, numb
 };
 
 /** Authentic Green IRC Directional Road Sign */
-const SuratRoadSign: React.FC<{ position: [number, number, number] }> = ({ position }) => {
-  const signTex = useMemo(() => createRoadSignTexture(), []);
+const SuratRoadSign: React.FC<{ position: [number, number, number]; locale: SignLocale }> = ({ position, locale }) => {
+  const signTex = useMemo(() => createRoadSignTexture(locale), [locale]);
   return (
     <group name="RoadSign_GhodDod" position={position}>
       {[-0.65, 0.65].map((px) => (
@@ -568,9 +518,9 @@ const SuratRoadSign: React.FC<{ position: [number, number, number] }> = ({ posit
 
 /** Distant Surat Skyline Towers with authentic window grids softening into atmospheric haze */
 const DistantSuratSkyline: React.FC = () => {
-  const texWarm = useMemo(() => createSkylineFacadeTexture('#B5AA99', 8, 4), []);
-  const texCool = useMemo(() => createSkylineFacadeTexture('#A6A39B', 10, 5), []);
-  const texOchre = useMemo(() => createSkylineFacadeTexture('#B9A68F', 7, 4), []);
+  const texWarm = useMemo(() => createSkylineFacadeTexture('#A8977C', 8, 4), []);
+  const texCool = useMemo(() => createSkylineFacadeTexture('#8F9390', 10, 4), []);
+  const texOchre = useMemo(() => createSkylineFacadeTexture('#A9805C', 7, 4), []);
 
   // Positioned naturally on both flanks leaving a warm open sky corridor straight down -Z
   const towers: Array<[number, number, number, number, number, THREE.CanvasTexture]> = [
@@ -607,14 +557,25 @@ const DistantSuratSkyline: React.FC = () => {
   );
 };
 
+/** What is sold where. Neighbouring shops never repeat. */
+const SHOPS: Record<string, ShopSpec[]> = {
+  WestModern: [{ kind: 'kirana', awning: ['#3d6b52', '#e2d9bf'] }, { kind: 'books' }, { kind: 'tailor', awning: ['#8a5a34', '#d9c9a4'] }],
+  WestMid: [{ kind: 'footwear', awning: ['#a4483a', '#e4d6b8'] }, { kind: 'sweets' }, { kind: 'hardware', shutter: 1 }],
+  WestFar: [{ kind: 'books', shutter: 1 }, { kind: 'kirana' }, { kind: 'medical' }],
+  EastBoutique: [{ kind: 'sweets', awning: ['#b0752e', '#ecdfc0'] }, { kind: 'medical' }, { kind: 'hardware' }],
+  EastResidence: [{ kind: 'cloth', awning: ['#34597d', '#dfd8c4'] }, { kind: 'footwear' }, { kind: 'tailor', shutter: 1 }],
+  EastMid: [{ kind: 'kirana' }, { kind: 'cloth', awning: ['#7d3440', '#e4d6b8'] }, { kind: 'books' }],
+};
+
 /**
  * Complete Authentic Real-World Surat Street Film Environment
  * Cinematic natural late-afternoon lighting, zero neon/sci-fi, real-world scale.
  */
-export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ time, wet = false }) => {
+export const SuratEnvironment: React.FC<{ time: number; wet?: boolean; locale?: SignLocale }> = ({ time, wet = false, locale = 'en' }) => {
   const pavers = useMemo(() => getSuratPBR('paver-blocks', 3, 100, 512), []);
   const ground = useMemo(() => weathered(new THREE.MeshStandardMaterial({ color: '#8F877B', roughness: 0.96, ...surface('plaster', [60, 60]) }), { stain: 0.5, scale: 0.12 }), []);
   const paving = useMemo(() => weathered(new THREE.MeshStandardMaterial({ map: pavers.map, normalMap: pavers.normalMap, roughnessMap: pavers.roughnessMap, roughness: wet ? 0.5 : 0.9, color: wet ? '#9a958f' : '#ffffff' }), { stain: 0.45, scale: 0.35 }), [pavers, wet]);
+  const wetness = wet ? 1 : 0;
   const curb = useMemo(() => weathered(new THREE.MeshStandardMaterial({ color: '#A0998E', roughness: 0.92, ...surface('plaster', [1, 60], 1.5) }), { stain: 0.6, scale: 0.8 }), []);
 
   return (
@@ -658,10 +619,12 @@ export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ ti
       </group>
 
       {/* Authentic Asymmetric Surat Architecture — West (Sunlit) Side */}
-      <KshetrapalHeritageHouse />
-      <TapiChaiArcade />
+      <KshetrapalHeritageHouse locale={locale} />
+      <TapiChaiArcade locale={locale} />
       <SuratiBuildingBlock
         name="Building_WestModern_G4"
+        locale={locale}
+        shops={SHOPS.WestModern}
         position={[-12.8, 0.16, -22.5]}
         facing="east"
         widthZ={12.8}
@@ -671,6 +634,8 @@ export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ ti
       />
       <SuratiBuildingBlock
         name="Building_WestMid_G4"
+        locale={locale}
+        shops={SHOPS.WestMid}
         position={[-12.8, 0.16, -37.2]}
         facing="east"
         widthZ={14.0}
@@ -681,6 +646,8 @@ export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ ti
       />
       <SuratiBuildingBlock
         name="Building_WestFar_G5"
+        locale={locale}
+        shops={SHOPS.WestFar}
         position={[-13.0, 0.16, -51.5]}
         facing="east"
         widthZ={13.0}
@@ -692,16 +659,21 @@ export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ ti
       {/* Authentic Asymmetric Surat Architecture — East (Soft Shade) Side */}
       <SuratiBuildingBlock
         name="Building_EastBoutique_G3"
+        locale={locale}
+        shops={SHOPS.EastBoutique}
         position={[12.8, 0.16, 1.5]}
         facing="west"
         widthZ={13.2}
         floors={4}
         preset="raw-concrete"
+        tint="#e6d6bf"
         hasBrickAccent
         seedOffset={4}
       />
       <SuratiBuildingBlock
         name="Building_EastResidence_G3"
+        locale={locale}
+        shops={SHOPS.EastResidence}
         position={[12.8, 0.16, -12.8]}
         facing="west"
         widthZ={12.4}
@@ -711,6 +683,8 @@ export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ ti
       />
       <SuratiBuildingBlock
         name="Building_EastMid_G4"
+        locale={locale}
+        shops={SHOPS.EastMid}
         position={[12.8, 0.16, -28.0]}
         facing="west"
         widthZ={15.0}
@@ -720,6 +694,7 @@ export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ ti
       />
       <SuratiBuildingBlock
         name="Building_EastFar_G4"
+        locale={locale}
         position={[13.0, 0.16, -45.5]}
         facing="west"
         widthZ={16.0}
@@ -746,14 +721,21 @@ export const SuratEnvironment: React.FC<{ time: number; wet?: boolean }> = ({ ti
       <OverheadWire from={[4.95, 6.35, -11.5]} to={[4.95, 6.35, -31.5]} sag={0.65} />
 
       {/* Authentic Green/White IRC Surat Directional Road Sign (clear of tree canopy) */}
-      <SuratRoadSign position={[5.1, 0.16, -7.2]} />
+      <SuratRoadSign position={[5.1, 0.16, -13.6]} locale={locale} />
 
-      {/* Realistic Grounded Vehicles (Road Level y = 0) */}
-      <AutoRickshawGJ05 position={[-2.75, 0, -4.2]} rotationY={0.14} plateNumber="AX 4821" />
-      <CommuterScooter position={[-3.38, 0, -9.0]} rotationY={0.28} bodyColor="#5F666C" />
-      <CommuterScooter position={[3.35, 0, -10.8]} rotationY={-2.88} bodyColor="#75413B" />
-      <ParkedSedan position={[2.85, 0, -18.5]} rotationY={Math.PI} bodyColor="#9DA1A4" />
-      <AutoRickshawGJ05 position={[2.65, 0, -32.0]} rotationY={Math.PI - 0.08} plateNumber="BT 2093" />
+      {/* Parked vehicles on the road (y = 0). Those further off use the light version. */}
+      <AutoRickshawGJ05 position={[-2.75, 0, -4.2]} rotationY={0.14} plateNumber="AX 4821" wetness={wetness} />
+      <CommuterScooter position={[-3.55, 0, -8.6]} rotationY={0.5} bodyColor="#5F666C" wetness={wetness} />
+      <CommuterBike position={[-3.6, 0, -9.75]} rotationY={0.46} wetness={wetness} />
+      <CommuterBike position={[-3.55, 0, -10.8]} rotationY={0.52} bodyColor="#23262b" plateNumber="BK 7316" wetness={wetness} detail="far" />
+      <CommuterScooter position={[3.45, 0, -10.8]} rotationY={-2.7} bodyColor="#75413B" plateNumber="SC 5528" wetness={wetness} />
+      <CommuterBike position={[3.5, 0, -12.0]} rotationY={-2.62} bodyColor="#2b4a70" plateNumber="BK 1140" wetness={wetness} />
+      <ParkedSedan position={[2.85, 0, -18.5]} rotationY={Math.PI} bodyColor="#9DA1A4" wetness={wetness} />
+      <ParkedSedan position={[-2.95, 0, -21.5]} bodyColor="#5e1c1a" plateNumber="CD 3390" wetness={wetness} detail="far" />
+      <AutoRickshawGJ05 position={[2.65, 0, -32.0]} rotationY={Math.PI - 0.08} plateNumber="BT 2093" wetness={wetness} detail="far" />
+      <AutoRickshawGJ05 position={[-2.75, 0, -31.0]} rotationY={0.06} plateNumber="AT 6057" wetness={wetness} detail="far" />
+      <CommuterScooter position={[-3.5, 0, -26.4]} rotationY={0.45} bodyColor="#c9c4b4" plateNumber="SC 8204" wetness={wetness} detail="far" />
+      <StreetLife time={time} locale={locale} wet={wet} />
 
       {/* People on the footpaths (y = 0.16). Walkers move at exactly the speed their feet expect. */}
       <Human name="NPC_ChaiElder" who="man_elder" outfit={WARDROBE.chaiElder} action="chai-sip" position={[-6.45, 0.16, -7.25]} rotationY={2.5} time={time} phase={0.3} stoop={0.05} breeze={[0.3, 0, 0.4]} />

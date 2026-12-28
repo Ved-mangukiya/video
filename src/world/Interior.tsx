@@ -1,12 +1,14 @@
 import React, { useMemo } from 'react';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CeilingFan } from '../lifeInMotion/physicsSystems';
 import { getContactShadowTexture } from '../surat/suratTextures';
 import { Indoors, SKY, SkyDome, Sun, type RoomLook, type SkyLook } from './Atmosphere';
 import { Curtain } from './Curtain';
 import { MirrorSurface } from './MirrorSurface';
 import { cell } from './noise';
+import { Neighbours } from './Neighbours';
 import { surface, weathered, type SurfaceName } from './surfaces';
 import { Tree } from './Tree';
 
@@ -15,12 +17,10 @@ export type V3 = [number, number, number];
 const materials = new Map<string, THREE.Material>();
 const once = <M extends THREE.Material>(key: string, make: () => M): M => { let m = materials.get(key); if (!m) { m = make(); materials.set(key, m); } return m as M; };
 
-/** Polished timber; `across` turns the grain to run along the other axis of each face. */
+/** Polished timber. Blocks and rods lay it at true size with the grain along their length; `across` turns it on other shapes. */
 export const timber = (name: 'teak' | 'darkwood' | 'planks' = 'teak', across = false, tint = '#ffffff') => once(`t${name}${across}${tint}`, () => {
   const maps = surface(name, [1, 1], 0.5, 512);
-  const turn = (t: THREE.Texture) => { const c = t.clone(); c.center.set(0.5, 0.5); c.rotation = Math.PI / 2; c.needsUpdate = true; return c; };
-  const m = across ? { map: turn(maps.map), normalMap: turn(maps.normalMap), roughnessMap: turn(maps.roughnessMap) } : maps;
-  return new THREE.MeshPhysicalMaterial({ ...m, color: tint, roughness: 0.85, clearcoat: 0.16, clearcoatRoughness: 0.4, normalScale: new THREE.Vector2(0.35, 0.35) });
+  return new THREE.MeshPhysicalMaterial({ ...maps, color: tint, roughness: 0.85, clearcoat: 0.16, clearcoatRoughness: 0.4, normalScale: new THREE.Vector2(0.35, 0.35), userData: { grain: name === 'teak' ? 0.8 : 1.1, across } });
 });
 export const wallPaint = (color: string, stain = 0.1) => once(`w${color}${stain}`, () => weathered(new THREE.MeshStandardMaterial({ ...surface('plaster', [1, 1], 0.6, 512), color, roughness: 1, normalScale: new THREE.Vector2(0.3, 0.3), userData: { metres: 1.9 } }), { stain, scale: 0.7, damp: 0.1 }));
 export const fabric = (color: string, repeat = 1) => once(`f${color}${repeat}`, () => {
@@ -42,16 +42,39 @@ const metricBox = (w: number, h: number, d: number, metres: number) => {
   for (let i = 0; i < 24; i++) { const f = Math.floor(i / 4), [a, b] = f < 2 ? [d, h] : f < 4 ? [w, d] : [w, h]; uv.setXY(i, (uv.getX(i) * a) / metres, (uv.getY(i) * b) / metres); }
   return g;
 };
+/** Lays timber along the longest side of a part (texture V follows the grain), each part cut from another piece of the board. */
+const grained = (g: THREE.BufferGeometry, size: V3, metres: number, seed: number) => {
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), uv = new Float32Array(p.count * 2), long = size.indexOf(Math.max(...size));
+  const du = cell(Math.floor(seed * 97) & 255, 3, 5), dv = cell(Math.floor(seed * 41) & 255, 9, 5);
+  for (let i = 0; i < p.count; i++) {
+    const q = [p.getX(i), p.getY(i), p.getZ(i)], a = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))], face = a.indexOf(Math.max(...a));
+    const rest = [0, 1, 2].filter((k) => k !== face), v = rest.includes(long) ? long : rest[0], u = rest.find((k) => k !== v)!;
+    uv[i * 2] = q[u] / metres + du; uv[i * 2 + 1] = q[v] / metres + dv;
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+};
+const seedOf = (a: V3, b: V3) => Math.abs(a[0] * 3.7 + a[1] * 5.3 + a[2] * 7.9 + b[0] * 1.3 + b[1] * 2.1 + b[2] * 0.7) % 50;
+const Board: React.FC<{ at: V3; size: V3; m: THREE.Material; rot?: V3; round?: number }> = ({ at, size: [w, h, d], m, rot, round }) => {
+  const seed = seedOf(at, [w, h, d]);
+  const g = useMemo(() => grained(round ? new RoundedBoxGeometry(w, h, d, 3, round) : new THREE.BoxGeometry(w, h, d), [w, h, d], m.userData.grain, seed), [w, h, d, m, round, seed]);
+  return <mesh geometry={g} position={at} rotation={rot} material={m} castShadow receiveShadow />;
+};
 const Wall: React.FC<{ at: V3; size: V3; m: THREE.Material; rot?: V3 }> = ({ at, size: [w, h, d], m, rot }) => {
   const g = useMemo(() => metricBox(w, h, d, m.userData.metres), [w, h, d, m]);
   return <mesh geometry={g} position={at} rotation={rot} material={m} castShadow receiveShadow />;
 };
-export const Block: React.FC<{ at: V3; size: V3; m: THREE.Material; rot?: V3; round?: number }> = ({ at, size, m, rot, round }) => m.userData.metres ? <Wall at={at} size={size} m={m} rot={rot} /> : round
+export const Block: React.FC<{ at: V3; size: V3; m: THREE.Material; rot?: V3; round?: number }> = ({ at, size, m, rot, round }) => m.userData.metres ? <Wall at={at} size={size} m={m} rot={rot} /> : m.userData.grain ? <Board at={at} size={size} m={m} rot={rot} round={round} /> : round
   ? <RoundedBox args={size} radius={round} smoothness={4} position={at} rotation={rot} castShadow receiveShadow><primitive object={m} attach="material" /></RoundedBox>
   : <mesh position={at} rotation={rot} material={m} castShadow receiveShadow><boxGeometry args={size} /></mesh>;
 export const Rod: React.FC<{ a: V3; b: V3; r: number; m: THREE.Material }> = ({ a, b, r, m }) => {
-  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
-  return <mesh castShadow receiveShadow material={m} position={A.clone().add(B).multiplyScalar(0.5)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize())}><cylinderGeometry args={[r, r, A.distanceTo(B), 14]} /></mesh>;
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B), grain = m.userData.grain as number | undefined, seed = seedOf(a, b);
+  const g = useMemo(() => {
+    const c = new THREE.CylinderGeometry(r, r, L, 14), uv = c.getAttribute('uv') as THREE.BufferAttribute;
+    if (grain) for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * 2 * Math.PI * r) / grain + cell(Math.floor(seed * 97) & 255, 3, 5), (uv.getY(i) * L) / grain + cell(Math.floor(seed * 41) & 255, 9, 5));
+    return c;
+  }, [r, L, grain, seed]);
+  return <mesh castShadow receiveShadow geometry={g} material={m} position={A.clone().add(B).multiplyScalar(0.5)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize())} />;
 };
 
 /** Darkening where furniture meets the floor. */
@@ -120,13 +143,9 @@ export const RoomCreases: React.FC<{ x: number; zBack: number; zFront: number; h
 
 /** Hazy neighbourhood seen through a window. */
 const Outlook: React.FC<{ time: number; tint: string }> = ({ time, tint }) => {
-  const haze = plain('#9aa3a6', 0.4);
-  const wall = useMemo(() => weathered(new THREE.MeshStandardMaterial({ color: tint, roughness: 0.95, emissive: tint, emissiveIntensity: 0.55 }), { stain: 0.35, scale: 0.4 }), [tint]);
   return (
     <group>
-      <Block at={[-5.5, -1, -17]} size={[8, 7, 5]} m={wall} /><Block at={[4.8, -2, -22]} size={[7.5, 9.5, 5]} m={wall} />
-      {[-7.6, -5.5, -3.4].map((x) => <Block key={x} at={[x, 0.7, -14.45]} size={[1.1, 1.3, 0.1]} m={haze} />)}
-      {[2.7, 4.8, 6.9].map((x) => <Block key={x} at={[x, 0.9, -19.45]} size={[1.1, 1.4, 0.1]} m={haze} />)}
+      <Neighbours haze={tint} />
       <Tree position={[0.9, -4.6, -9.5]} time={time} seed={2} leafy={0.5} />
     </group>
   );

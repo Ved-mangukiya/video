@@ -87,13 +87,13 @@ const canvasTex = (data: Uint8ClampedArray, n: number, srgb: boolean) => {
 };
 
 /** Photographed stand-in for each recipe: scan, tiles per recipe tile, how much of its own hue and contrast to keep. */
-const SCANS: Record<SurfaceName, { scan: ScanName; tiles: number; hue: number; contrast: number }> = {
+const SCANS: Record<SurfaceName, { scan: ScanName; tiles: number; hue: number; contrast: number; /** Scan grain runs sideways; ours runs along V. */ turn?: boolean }> = {
   terrazzo: { scan: 'terrazzo', tiles: 1, hue: 0.8, contrast: 0.8 },
   ceramic: { scan: 'ceramic', tiles: 1, hue: 0.4, contrast: 1 },
   plaster: { scan: 'smooth', tiles: 1, hue: 0.3, contrast: 1 },
   asphalt: { scan: 'asphalt', tiles: 1.6, hue: 0.5, contrast: 1 },
-  teak: { scan: 'teak', tiles: 1, hue: 1, contrast: 1 },
-  darkwood: { scan: 'darkwood', tiles: 1, hue: 1, contrast: 1 },
+  teak: { scan: 'teak', tiles: 1, hue: 1, contrast: 1, turn: true },
+  darkwood: { scan: 'darkwood', tiles: 1, hue: 1, contrast: 1, turn: true },
   planks: { scan: 'planks', tiles: 1, hue: 1, contrast: 1 },
   grass: { scan: 'grass', tiles: 1, hue: 0.8, contrast: 1 },
 };
