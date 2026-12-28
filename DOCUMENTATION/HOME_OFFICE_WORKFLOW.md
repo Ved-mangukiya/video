@@ -27,9 +27,14 @@ We do **NOT** have final client confirmation on the exact forms/services list or
 
 | Environment | Tool | Responsibility |
 | --- | --- | --- |
-| **Home PC** | Antigravity | Planning, architecture, prompt queues (`PROMPTS.txt`), docs, config overrides, reviewing diffs, and writing the final Hindi/English script once the client confirms |
-| **Office / GPU Workstation** | Claude Opus (via GitHub collaborator access) | Executing `PROMPTS.txt` sequentially: deep 3D modeling upgrades (vehicles, Surat world, shaders, characters), visual QA screenshots, defect critique, Blender/GLB work (when GPU/Blender installed), and committing verified improvements back to `main` |
-| **Sync Hub** | `https://github.com/Ved-mangukiya/video` | **PUBLIC** for easy read-only viewing from any account; push/edit restricted to invited collaborators only |
+| **Home PC** | Antigravity | Planning, architecture, prompt queues (`PROMPTS.txt`, `prompts/`), docs, config overrides, reviewing diffs, and writing the final Hindi/English script once the client confirms |
+| **Office Workstation** | Claude Opus (collaborator: `ved-invica`) | **Confirmed hardware: `32 GB RAM` + `NVIDIA GeForce GT 710`** (legacy display GPU — **no CUDA Cycles/OptiX**). Execute `prompts/01..05` sequentially using CPU/Three.js (`--gl=swangle` for local QA stills); do NOT waste time trying to run Blender 4.2+ GPU Cycles/EEVEE Next on GT 710 |
+| **Primary Render Engine** | **GitHub Actions** (`.github/workflows/render_parallel.yml`) | 20-worker parallel `ubuntu-latest` CPU rendering (free unlimited minutes on public repos). **Privacy note:** public Actions artifacts are downloadable by any GitHub user — avoid uploading real private client contact sheets/videos to public artifacts |
+| **Sync Hub** | `https://github.com/Ved-mangukiya/video` | **PUBLIC** for easy read-only viewing from any account; push/edit restricted to owner + invited collaborator (`ved-invica`) |
+
+### Confirmed Free-Only Stack & Asset Policy
+- **100% Free / Open-Source:** Keep all tooling, fonts (OFL), audio, and textures strictly free (Remotion is free for individuals/teams ≤3 people; verify team size before commercial release).
+- **CC0 Asset Downloads Permitted:** Downloading verified **CC0** assets (e.g., `AmbientCG` 1K–2K PBR maps, OFL fonts) directly into the repo IS allowed. Use Git LFS for large binaries listed in `.gitattributes`, record source URL + license in `DOCUMENTATION/ASSET_MANIFEST.md`, and stay well within **GitHub Free's 1 GB LFS storage / 1 GB monthly bandwidth** quota.
 
 ### Repo Safety Rules (Public Repo!)
 - **NEVER commit** passwords, API keys, tokens, `.env` files, client phone numbers, personal emails, or private contracts.
