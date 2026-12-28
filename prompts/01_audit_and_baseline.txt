@@ -725,7 +725,7 @@ readiness for Colab execution and record every item as `READY` / `MISSING` /
 
 6.8 GOOGLE DRIVE STORAGE SPLIT AUDIT (`DRIVE_FOLDER_ID` / `/content/drive/MyDrive/MK_Advisor_3D/`)
 Audit repository configs, scripts, and git rules for Drive-only compliance:
-  - Target Drive directory hierarchy (document in report; link supplied later):
+  - Target Drive directory hierarchy (confirmed folder ID `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`):
     * `/content/drive/MyDrive/MK_Advisor_3D/01_cc0_cache/` (AmbientCG 2K–4K/8K, HDRIs)
     * `/content/drive/MyDrive/MK_Advisor_3D/02_blend_assets/` (hero `.blend`, `.glb`)
     * `/content/drive/MyDrive/MK_Advisor_3D/03_exr_sequences/` (16-bit ACEScg/AgX EXRs)
