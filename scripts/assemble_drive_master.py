@@ -173,9 +173,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         "-i", pattern,
     ]
     if args.audio:
-        cmd += ["-i", args.audio, "-shortest"]
+        cmd += ["-i", args.audio, "-map", "0:v:0", "-map", "1:a:0", "-af", "apad", "-shortest"]     # a mix that is too short is filled with silence, it never cuts the film
     cmd += [
-        "-vf", "scale=out_color_matrix=bt709:out_range=tv",     # tags alone do not change the RGB conversion
+        "-vf", "scale=out_color_matrix=bt709:out_range=tv,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709",     # tags alone do not change the RGB conversion
         "-c:v", "libx264",
         "-profile:v", "high",
         "-level:v", "4.1",
