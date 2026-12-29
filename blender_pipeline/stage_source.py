@@ -7,6 +7,7 @@
   SIGN_FLICKER                src/lifeInMotion/stages/hospitalFlicker.ts
   hospital_main_fascia        src/surat/world/localizedSignage.ts
   SIGN_BOX, STREET_LAMPS      src/lifeInMotion/stages/hospital/layout.ts
+  CAMERA_KEYS (both shapes)   src/lifeInMotion/stages/hospital/layout.ts
 
 The two short curves (dying sign letter, light bar) are ported below. `--parity` bundles the TypeScript with the
 project's esbuild, runs it in Node, and compares every frame, so a change on one side cannot go unnoticed.
@@ -56,6 +57,18 @@ def literal(source: str, name: str):
 SIGN_FLICKER: Dict = literal(read(FLICKER_TS), "SIGN_FLICKER")
 SIGN_BOX: Dict = literal(read(LAYOUT_TS), "SIGN_BOX")
 STREET_LAMPS: List[Dict] = literal(read(LAYOUT_TS), "STREET_LAMPS")
+
+
+def camera_keys(portrait: bool) -> List[Dict]:
+    """The walk of the hospital opening. The upright film has its own first keys and shares the rest."""
+    source = read(LAYOUT_TS)
+    wide = literal(source, "CAMERA_KEYS")
+    if not portrait:
+        return wide
+    m = re.search(r"export const CAMERA_KEYS_PORTRAIT\b[^=]*= (\[.*?), \.\.\.CAMERA_KEYS\.slice\((\d+)\)\]", source)
+    if not m:
+        raise RuntimeError("CAMERA_KEYS_PORTRAIT has another form in layout.ts now")
+    return json.loads(re.sub(r"([{,]\s*)([A-Za-z_]\w*)\s*:", r'\1"\2":', m.group(1)) + "]") + wide[int(m.group(2)):]
 
 
 def fascia_words() -> Dict[str, Tuple[str, ...]]:

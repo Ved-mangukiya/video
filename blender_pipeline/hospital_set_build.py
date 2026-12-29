@@ -1688,15 +1688,13 @@ def dusk(st):
     lamp(st, "SUN_Nishita_Exterior", "SUN", d * 30, 0.55, kelvin(5200), (0, 0, 0), angle=math.radians(9))
 
 
-CAMERA_KEYS = (                                 # seconds, eye, target, lens: CAMERA_KEYS in layout.ts
-    (0.0, (0.9, 1.15, 14.2), (2.1, 1.95, -1.0), 35), (3.5, (0.25, 1.32, 4.9), (0.3, 1.75, -9.0), 35),
-    (6.5, (-0.05, 1.34, -4.1), (-0.25, 1.5, -20.0), 40), (12.0, (-0.12, 1.28, -12.9), (0.0, 1.42, -28.0), 50),
-)
+# The upright and the wide film walk in on different lines, so each camera has the keys of its own shape.
+MOVING = {"CAM_Hosp_Portrait_9x16": stage_source.camera_keys(True), "CAM_Hosp_Landscape_16x9": stage_source.camera_keys(False)}
 
 
-def cam_path(t):
+def cam_path(t, name):
     """Same curve as hospitalCamera() in layout.ts: a Hermite pass through every key, at rest at both ends."""
-    ks = [(k[0], (*k[1], *k[2], k[3])) for k in CAMERA_KEYS]
+    ks = [(k["t"], (*k["eye"], *k["at"], k["lens"])) for k in MOVING[name]]
     last = len(ks) - 1
     tt = min(ks[last][0], max(0.0, t))
     i = 0
@@ -1733,10 +1731,12 @@ def cameras(st, args):
         ob = st.link(CAM, bpy.data.objects.new("CAM_QA_" + name, bpy.data.cameras.new("CAM_QA_" + name)))
         aim(ob, p, t, lens)
     st.moving = []
-    for name in ("CAM_Hosp_Portrait_9x16", "CAM_Hosp_Landscape_16x9"):
+    for name in MOVING:
         ob = st.link(CAM, bpy.data.objects.new(name, bpy.data.cameras.new(name)))
-        aim(ob, *cam_path(args.time))
+        aim(ob, *cam_path(args.time, name))
         st.moving.append(ob)
+    # lensMmToFovDeg() of the preview: 36 mm along an upright frame, but 24 mm (not 20.25) over the height of a wide one
+    ob.data.sensor_fit, ob.data.sensor_height = "VERTICAL", 24.0
     for ob in st.cols[CAM].objects:
         if ob.type == "CAMERA":
             ob.data.clip_start, ob.data.clip_end = 0.03, 300
@@ -1785,7 +1785,7 @@ def animate(st, args):
             if not args.no_people:
                 pose_figures(st, t, f)
             for ob in st.moving:
-                aim(ob, *cam_path(t))
+                aim(ob, *cam_path(t, ob.name))
                 for path in ("location", "rotation_euler"):
                     ob.keyframe_insert(path, frame=f)
                 ob.data.keyframe_insert("lens", frame=f)

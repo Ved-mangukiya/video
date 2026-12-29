@@ -1,112 +1,103 @@
-# Google Colab GPU — Blender 4.5.18 LTS Cycles Setup
+# Google Colab: Blender Cycles renders
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ved-mangukiya/video/blob/main/colab/render_pipeline.ipynb)
 
-Turnkey headless **Blender 4.5.18 LTS Cycles (OptiX / CUDA)** pipeline that auto-detects **whichever Colab NVIDIA GPU you pick** — **`T4 GPU`**, **`L4 GPU`**, **`A100 GPU`**, **`G4 GPU`** *(RTX PRO 6000 Blackwell 96 GB)*, or **`H100 GPU`** — with **all heavy assets, caches, frames, and MP4s stored on Google Drive** (never committed to this public GitHub repo).
+Two notebooks render the Blender version of the film (Track B) on a Colab NVIDIA GPU. Everything heavy goes to Google Drive, never into this public repository.
 
-## Supported Colab GPUs (Colab Picker Names)
+| Notebook | What it makes |
+| --- | --- |
+| [`colab/render_pipeline.ipynb`](render_pipeline.ipynb) | Vehicles, the night hospital, the records office, their moving shots, the final MP4 |
+| [`notebooks/colab_cycles_hero_human.ipynb`](../notebooks/colab_cycles_hero_human.ipynb) | The people (MPFB2 bodies) and the acted hospital scene |
 
-| Colab Picker Name | Hardware | VRAM | Auto Profile | Best For |
-| --- | --- | --- | --- | --- |
-| **`T4 GPU`** | Tesla T4 (`sm_75`) | 15 GB | `colab-t4-draft` | Free tier — drafts & GLB export |
-| **`L4 GPU`** | NVIDIA L4 (`sm_89`) | 22.5 GB | `colab-l4-24gb` | Best value per credit (OptiX RT cores) |
-| **`A100 GPU`** | NVIDIA A100 (`sm_80`) | 40 / 80 GB | `colab-a100-40gb` / `80gb` | Large scenes (CUDA) |
-| **`G4 GPU`** | RTX PRO 6000 Blackwell (`sm_120`) | 96 GB | `colab-g4-blackwell-96gb` | Fastest for 4K / hero Cycles (4th-gen RT cores) |
-| **`H100 GPU`** | NVIDIA H100 (`sm_90`) | 80 GB | `colab-h100-80gb` | Supported (no RT cores — `G4`/`L4` are better value for Cycles) |
+**State today: no notebook has been run on Colab or on a GPU yet.** On a Mac (CPU only) these things were checked: the hospital set and its assertions in Blender 4.5.18, both hospital film cameras against the Three.js preview, the render gates with a tiny test scene, and every command that the notebook cells call against the options of the real scripts. Drive, the GPU, the downloads and the speed wait for the first run.
 
-> **Skip `v5e-1 TPU` / `v6e-1 TPU`** — Blender Cycles cannot use TPUs.
+## Before the first run
 
-> **Why Blender 4.5.18 LTS (not 4.2 or 5.x)?**
-> - **Blender 4.2.x** lacks native precompiled `sm_120` kernels for **`G4 GPU`** (Blackwell).
-> - **Blender 5.x** removed `scene.node_tree` and legacy `action.fcurves`, which breaks `cycles_12_layer_pipeline.py`, `hospital_set_build.py`, `bird_flock_nla.py`, and `hand_mediapipe_retarget.py`.
-> - **Blender 4.5.18 LTS** bundles native kernels for **all** Colab GPUs (`sm_75`, `sm_86`/`sm_89`, `sm_120`) + OptiX, keeps all 4.x Python APIs working, and supports **MPFB2 2.0.12+**.
+1. **Push first.** The notebooks copy the code from the `main` branch on GitHub (`REPO_URL` and `GIT_REF` in cell 1). Commits that are only on the local computer are not in Colab. Compare with `git status` and `git log origin/main..HEAD`.
+2. In Colab: *Runtime > Change runtime type*, and pick an NVIDIA GPU. A TPU or CPU runtime stops in cell 2 with a clear message.
+3. *Runtime > Run all*, and allow the Drive question. The defaults only make drafts.
+4. When you are done: *Runtime > Disconnect and delete runtime*. An idle GPU still uses credits.
 
-## Quick Start (3 Clicks)
+Cell 2 reads the GPU name and picks a profile:
 
-1. Click **Open In Colab** above.
-2. Click **Runtime → Change runtime type → pick `T4 GPU`, `L4 GPU`, `A100 GPU`, or `G4 GPU`** → **Save**.
-3. Click **Runtime → Run all** (and click **Allow** on the single Google Drive mount popup).
-   - Defaults run safe **`draft`** previews first, save PNGs to Drive, and display them inline.
-   - When done reviewing, click **Runtime → Disconnect and delete runtime**.
-   - Full-quality renders come later, through the three gates below.
+| Colab name | Profile |
+| --- | --- |
+| `T4 GPU` | `colab-t4-draft`: drafts only, `hero_approved` falls back to `draft` |
+| `L4 GPU` | `colab-l4-24gb` |
+| `A100 GPU` | `colab-a100-40gb` or `colab-a100-80gb` |
+| `H100 GPU` | `colab-h100-80gb` |
+| `G4 GPU` (RTX PRO 6000 Blackwell, 96 GB) | `colab-g4-blackwell-96gb` |
 
-## The Four Videos: Hindi and Gujarati
+If the paid GPUs are grey, look at Colab's Resources panel: the account has no compute units, or it is not the account with the paid plan.
 
-| | Upright (9:16) | Wide (16:9) |
+## The cells of `render_pipeline.ipynb`
+
+| Cell | What it does |
+| --- | --- |
+| 1 | All settings; mounts Drive; makes the folders; stops when less than 15 GB is free |
+| 2 | Finds the GPU and writes `renders/qa_sheets/colab_hardware_report.json` |
+| 3 | Clones or updates the repository, installs numpy, scipy and pillow, compiles the scripts |
+| 4 | Installs Blender 4.5.18 LTS (SHA-256 pinned, kept on Drive) and renders a 64 x 64 GPU test |
+| 5 | CC0 textures and the night sky, only what is missing on Drive |
+| 6a | Sign boards as PNG; off by default (`BUILD_SIGNAGE`), the Blender sets do not need them |
+| 6 | The five vehicles, with an optional GLB |
+| 7 | Hospital: checks, pictures, `.blend`, moving shot |
+| 8 | Records office: checks, pictures, `.blend`, moving shot |
+| 9 | Sound without voice, and the final MP4 (`BUILD_SFX_AUDIO`, `ASSEMBLE_MP4`; both off by default) |
+| 10 | Copies the day's results to `exports_dated/<date>/` and lists them |
+
+Blender 4.5 LTS is used because the scripts need `scene.node_tree` and `action.fcurves`, which Blender 5 removed.
+
+## The four films
+
+| | Upright 9:16 | Wide 16:9 |
 | --- | --- | --- |
-| **Hindi** | `hi_portrait` | `hi_landscape` |
-| **Gujarati** | `gu_portrait` | `gu_landscape` |
+| Hindi | `hi_portrait` | `hi_landscape` |
+| Gujarati | `gu_portrait` | `gu_landscape` |
 
-`LOCALE = "hi"` (the default) is the sign set with Hindi and Gujarati together, so both languages use the same rendered frames. `VIDEO_LANGUAGE` (`hi` or `gu`) in Cell 1 sets the name of the finished MP4. Render each orientation once, then assemble it once per language. The `en` sign set stays in the code but is not used.
+`LOCALE = "hi"` is the sign set with Hindi and Gujarati, so both languages use the same frames. `VIDEO_LANGUAGE` (`hi` or `gu`) only names the finished MP4. Render each shape once, then assemble it once per language. The `en` signs stay in the code, unused.
 
-## Three Gates (Save Credits)
+## Three gates
 
-Set `RUN_MODE` in Cell 1, and turn on `RENDER_HOSPITAL_ANIMATION` or `RENDER_OFFICE_ANIMATION` for the moving shots.
+Set `RUN_MODE` in cell 1. Turn on `RENDER_HOSPITAL_ANIMATION` or `RENDER_OFFICE_ANIMATION` for a moving shot. Both shots are 12 s: frames 0 to 359 at 30 fps.
 
-| Gate | `RUN_MODE` | What you get |
-| --- | --- | --- |
-| 1 | `draft` | Half size, at most 32 samples: a draft MP4 in `renders/draft_previews/` and a time estimate for the full render |
-| 2 | `qa_strip` | First, hero and last frame at full quality, side by side, in `renders/qa_sheets/`. **Disconnect the runtime, then look at it.** |
-| 3 | `hero_approved` + `USER_APPROVED_HERO` | All frames. Refused if the `.blend`, size, samples or camera changed since the strip |
+| `RUN_MODE` | Result |
+| --- | --- |
+| `draft` | Half size, at most 32 samples, every third frame: a draft MP4 in `renders/draft_previews/` and an estimate for the full render |
+| `qa_strip` | First, last and one frame between them (the middle; in the office the stamp) at full quality, side by side, in `renders/qa_sheets/`. Disconnect, then look at it |
+| `hero_approved` with `USER_APPROVED_HERO` | All frames. Refused when the `.blend`, size, samples, format or camera is not the one of the strip |
 
-- **Disconnected?** Run the same cells again. Finished frames stay on Drive and are skipped; a half-written frame is never kept.
-- **Credits:** type the rate from Colab's **Resources** panel into `CREDITS_PER_HOUR`. `MAX_CREDITS` and `MAX_MINUTES` then stop the session between two frames. The notebook never guesses a rate.
-- Cell 1 stops if Drive has less than 15 GB free.
+- **Session lost?** Run the same cells again. Finished frames stay on Drive and are skipped.
+- **Scene changed?** Run `draft` again (it builds a new `.blend`), then `qa_strip`. The full render refuses a frame folder that belongs to an older scene: move that folder in `renders/frames_png/` away first.
+- **Credits:** type the rate from the Resources panel into `CREDITS_PER_HOUR`. `MAX_CREDITS` and `MAX_MINUTES` stop a render between two frames. The notebook never guesses a rate.
 
-## Why Paid GPUs (`L4`/`A100`/`G4`/`H100`) Might Show Greyed Out
+## The people notebook
 
-If Colab's **Resources** panel says `"You are not subscribed / zero compute units available"` even though you have **Google AI Pro**:
-- Make sure Colab is signed into the **same Gmail** as your paid Google AI Pro plan (top-right avatar).
-- **Partner-bundled / promotional / trial AI Pro plans** (for example, Jio-bundled offers in India) often exclude the 200 monthly Colab compute units.
-- Even on the free **`T4 GPU`**, this notebook runs end-to-end in `draft` mode so you can test and preview everything for free right away.
+Eight cells. It installs Blender 4.5.18 and MPFB2 2.0.18 (both checked by SHA-256), builds the characters and the acted corridor, and makes drafts of at most 64 samples. **Look at every draft.** Cell 7 renders nothing until `APPROVED` is ticked and drafts of the same build exist; it works in batches of 24 frames and skips finished ones. No voice, no lip movement, no birth scene and no blood. The people are invented; never build a likeness of a real person.
 
-## Optional Colab Secret
+## Folders on Drive
 
-In Colab's left sidebar (**🔑 Secrets**), you may optionally add:
-- `DRIVE_FOLDER_ID` — your private target Drive folder ID (read at runtime by Cell 1; never committed to GitHub).
-
-## Google Drive Layout (`MK_DRIVE_ROOT`)
-
-Default: `/content/drive/MyDrive/MK_Advisor_3D`
+`MK_DRIVE_ROOT` is `/content/drive/MyDrive/MK_Advisor_3D`.
 
 | Folder | Contents |
 | --- | --- |
-| `cc0_cache/ambientcg/` | Cached CC0 AmbientCG textures & 8K sky HDRIs (fetched once, reused forever) |
-| `cc0_cache/fonts/` | Verified OFL Noto Sans fonts (Latin, Devanagari, Gujarati) |
-| `cc0_cache/tools/` | Cached `blender-4.5.18-linux-x64.tar.xz` (skips re-download next session) |
-| `cc0_cache/optix_cache/` | Cached OptiX compiled kernels (faster startup next session!) |
-| `assets/vehicles/` | Saved `*_hero.blend` & exported `.glb` vehicles |
-| `assets/hospital/` | Saved `hospital_set_<locale>.blend` |
-| `assets/office/` | Saved `office_set_<locale>.blend` |
-| `assets/signage_en/` & `signage_hi/` | 2K sign board PNGs and their letter masks |
-| `qa/vehicles/<key>/` | Turntable QA PNGs & GLB round-trip JSONs |
-| `qa/hospital/` & `qa/office/` | Hospital and records office QA PNGs |
-| `renders/qa_sheets/` | Three-frame strips, contact sheets, hardware report |
-| `renders/draft_previews/` | Draft frames and `*_draft_preview.mp4` |
-| `renders/frames_png/` / `frames_exr/` | Atomic per-frame checkpoints (safe resume on disconnect!) |
-| `renders/masters_mp4/` | Final H.264 `bt709` MP4 masters + `.qa.json` + `SHA256SUMS.txt` |
-| `exports_dated/<YYYY-MM-DD>/` | Auto-organized dated `photos/`, `videos/`, `assets_3d/`, + `MANIFEST_<YYYY-MM-DD>.md` |
-| `audio_masters/sfx_stereo/` & `sfx_71/` | Built SFX/ambience WAV masters (NO voiceover right now) |
-| `client_private/` | Private logo/banner/config JSON (never committed to GitHub) |
+| `cc0_cache/` | CC0 textures and skies, fonts, the Blender package, the OptiX cache |
+| `assets/vehicles/`, `assets/hospital/`, `assets/office/` | `.blend` and `.glb` files |
+| `assets/signage_hi/`, `assets/signage_en/` | Sign boards as PNG |
+| `qa/vehicles/<key>/`, `qa/hospital/`, `qa/office/` | Draft pictures and GLB reports |
+| `renders/draft_previews/`, `renders/qa_sheets/` | Drafts, strips, contact sheets, hardware report |
+| `renders/frames_png/`, `renders/frames_exr/` | Frames of the full render |
+| `renders/masters_mp4/` | Finished MP4 files with their checksums |
+| `renders_draft/`, `renders_exr/`, `characters/`, `caches_abc/` | Results of the people notebook |
+| `audio_masters/sfx_stereo/`, `audio_masters/sfx_71/` | Stereo and 7.1 mixes, sounds only |
+| `exports_dated/<YYYY-MM-DD>/` | Copies with dated names (India time), made by [`scripts/drive_naming.py`](../scripts/drive_naming.py) |
+| `client_private/` | Logo and client settings; never in GitHub |
 
-## Automatic Dated File Naming (IST `YYYY-MM-DD`)
+## Rules
 
-Every delivered render on Google Drive is named cleanly with **asset/scene, view/orientation, locale, mode, and India date (`IST`)** via [`scripts/drive_naming.py`](../scripts/drive_naming.py) (while keeping contiguous `frame_%04d.(png|exr)` inside dated checkpoint folders so `ffmpeg` & resume stay intact):
+- This repository is public. No MP4, large textures, tokens, phone numbers, emails or client text in it. Save no cell output in a notebook.
+- `DRIVE_FOLDER_ID` may be stored as a Colab secret; never write it into a cell.
+- Sounds only, no voice-over, until the client confirms the script and the number of stages.
+- Forms in the records office are invented (`config/paper_forms.example.json`). No real seals or identity papers.
 
-- **Vehicle photos:** `<vehicle>_<view>_<locale>_<mode>_<YYYY-MM-DD>.png` (e.g. `ambulance_front34_hi_draft_2026-12-28.png`)
-- **Hospital photos:** `hospital_<view>_<locale>_<mode>_<YYYY-MM-DD>.png` (e.g. `hospital_ext_portrait_hi_draft_2026-12-28.png`)
-- **Office photos:** `office_<view>_<locale>_<mode>_<YYYY-MM-DD>.png`
-- **Master videos:** `<scene>_<hi|gu>_<orientation>_<mode>_<YYYY-MM-DD>.mp4` (e.g. `hospital_gu_portrait_hero_approved_2026-12-28.mp4`)
-- **3D assets:** `<asset>_<YYYY-MM-DD>.(glb|blend)`
-- **Run manually anytime:** `python3 scripts/drive_naming.py --organize /content/drive/MyDrive/MK_Advisor_3D`
-
-## Current Phase Notes
-
-- **SFX only, zero voiceovers (VO)** until the client confirms the final script & stage count.
-- **Prompt 2 vehicles** (`blender_pipeline/vehicles/`): ready to draft-render and GLB-export on GPU right now.
-- **Hospital** (`blender_pipeline/hospital_set_build.py`): night by default (`--time-of-day day` for the old evening look). The sign words and the timing of the one failing letter are read from the TypeScript files, and `--check` compares both versions when Node is installed.
-- **Records office** (`blender_pipeline/govt_office_set_build.py`): a 12 second shot with rubber stamp, signing pen, docket ribbon and page turn. Forms come from `config/paper_forms.example.json`; everything on them is invented.
-- **Skies of the later chapters** (`blender_pipeline/chapter_skies.py`): `monsoon`, `afternoon` and `dusk`. Try them with `--still` or `--check`, or put one over the hospital with `hospital_set_build.py --sky dusk`.
-- **Night sky:** `python3 scripts/fetch_ambientcg_cc0.py --tier 4K --slot hdri_night` (pinned CC0 file). Without it the hospital makes its own clouds and moon.
-- **Sign boards:** `python3 scripts/generate_signage_textures.py --locale hi` needs no GPU, so run it on any PC with `MK_DRIVE_ROOT` set to your synced Drive folder.
-- Not run on a Colab GPU yet: everything above was tested on a CPU with small pictures only.
+What each Blender script does: [BLENDER_CYCLES_PIPELINE.md](../DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md).

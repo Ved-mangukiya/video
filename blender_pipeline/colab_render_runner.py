@@ -24,7 +24,7 @@ Example:
       --blend /content/drive/MyDrive/MK_Advisor_3D/assets/hospital/hospital_set_hi.blend \
       --checkpoint-dir /content/drive/MyDrive/MK_Advisor_3D/renders/frames_exr/hosp_hi_portrait \
       --camera CAM_Hosp_Portrait_9x16 \
-      --start 1 --end 360 --width 1080 --height 1920 \
+      --start 0 --end 359 --width 1080 --height 1920 \
       --samples 128 --format OPEN_EXR --gpu --max-minutes 85
 """
 from __future__ import annotations
@@ -257,8 +257,13 @@ def _need_strip(args, root: str, blend_sha: str) -> None:
         raise SystemExit(f"The approved strip was made with other settings ({', '.join(changed)}). Run --gate qa-strip again.")
 
 
-def _same_settings(args) -> None:
-    """Frames of two looks must not end up in one sequence."""
+def _strip_key(args, blend_sha: str) -> str:
+    """Names the folder of the strip frames, so pictures of an older scene never pass as this one's strip."""
+    return hashlib.sha256("|".join([blend_sha, *(str(getattr(args, k)) for k in FINGERPRINT)]).encode()).hexdigest()[:8]
+
+
+def _same_settings(args, blend_sha: str) -> None:
+    """Frames of two looks, or of two versions of the scene, must not end up in one sequence."""
     path = os.path.join(args.checkpoint_dir, "checkpoint_state.json")
     if not os.path.isfile(path):
         return
@@ -268,8 +273,10 @@ def _same_settings(args) -> None:
     except ValueError:
         return
     changed = [k for k in FINGERPRINT if k in old and old[k] != getattr(args, k)]
+    if blend_sha and old.get("blend_sha256") not in (None, blend_sha):
+        changed.append("blend")
     if changed and not args.mix_settings:
-        raise SystemExit(f"{args.checkpoint_dir} holds frames with another {', '.join(changed)}. Use a new folder, or --mix-settings.")
+        raise SystemExit(f"{args.checkpoint_dir} holds frames with another {', '.join(changed)}. Move that folder away, use a new one, or --mix-settings.")
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -322,9 +329,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         for sub in ("draft_previews", "qa_sheets"):
             os.makedirs(os.path.join(root, "renders", sub), exist_ok=True)
         folder = {"draft-preview": "draft_previews", "qa-strip": "qa_sheets"}.get(args.gate, "frames_png" if args.format == "PNG" else "frames_exr")
-        tail = {"draft-preview": "_draft", "qa-strip": "_strip"}.get(args.gate, "")
-        args.checkpoint_dir = args.checkpoint_dir or os.path.join(root, "renders", folder, args.run_id + tail)
         blend_sha = sha256_file(args.blend) if os.path.isfile(args.blend) else ""
+        tail = {"draft-preview": "_draft", "qa-strip": "_strip_" + _strip_key(args, blend_sha)}.get(args.gate, "")
+        args.checkpoint_dir = args.checkpoint_dir or os.path.join(root, "renders", folder, args.run_id + tail)
         if args.gate == "draft-preview":
             args.width, args.height = args.width // 4 * 2, args.height // 4 * 2
             args.samples, args.adaptive_threshold, args.max_bounces, args.format = min(args.samples, 32), 0.05, 4, "PNG"
@@ -336,7 +343,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if _inside_repo(args.checkpoint_dir):
         raise SystemExit(f"Refusing to write rendered frames inside the git repository: {args.checkpoint_dir}")
     if args.gate == "full-cycles" or not args.gate:
-        _same_settings(args)
+        _same_settings(args, blend_sha)
 
     os.makedirs(args.checkpoint_dir, exist_ok=True)
     ext = EXTENSIONS[args.format]
@@ -384,6 +391,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             "format": args.format, "denoiser": args.denoiser, "camera": args.camera, "exposure": args.exposure, "deadline": time.time() + cap_sec,
             "frames": [[f, os.path.join(staging, f"tmp_frame_{f:04d}.{ext}")] for f in session],
         }
+        _write_state(args.checkpoint_dir, state(False))      # first, so a lost session still says which scene its frames show
         cmd = [blender_bin, "-b", args.blend, "--python-exit-code", "1", "--python-expr", CHILD]
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env={**os.environ, "MK_RENDER_JOB": json.dumps(job)})
         tail: list[str] = []

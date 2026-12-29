@@ -79,7 +79,10 @@ def layout():
     floor_ = float(grab(r"\bFLOOR = " + n)[0])
     spot = lambda name: V((float(a) if a != "FLOOR" else floor_ for a in grab(r"\b" + name + r"(?:: V3)? = \[" + n + r", (FLOOR), " + n + r"\]")))
     speed = float(grab(r"NURSE_SPEED = " + n)[0])
-    x, z = (float(v) for v in grab(r"nurseAt = \(time: number\): V3 => \[" + n + r", FLOOR, " + n + r" - NURSE_SPEED \* time\]"))
+    x, z = (float(v) for v in grab(r"nurseAt = \(time: number\): V3 => \[" + n + r", FLOOR, " + n + r" - NURSE_SPEED \* nurseWalk\(time\)\]"))
+    stop, brake = (float(v) for v in grab(r"NURSE_STOP = " + n + r", NURSE_BRAKE = " + n))
+    if WINDOW["nurse"][1] > stop - brake / 2:   # act_nurse() knows the steady walk only
+        raise AssertionError("In layout.ts the nurse slows down at %.2f s, inside her window here" % (stop - brake / 2))
     return dict(floor=floor_, bench_a=spot("BENCH_A"), bench_b=spot("BENCH_B"), father=spot("FATHER"), nurse=(x, z), nurse_speed=speed,
                 seat=float(grab(r"seat: " + n)[0]), wing=float(grab(r"WING = \{[^}]*z: " + n)[0]))
 
