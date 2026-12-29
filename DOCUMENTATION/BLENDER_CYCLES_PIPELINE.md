@@ -6,12 +6,13 @@ This directory (`blender_pipeline/`) upgrades **PROJECT: A LIFE IN MOTION** from
 
 ## Why This Pipeline Exists
 Pure primitive code (`bpy.ops.mesh.primitive_*`) always produces stiff mannequins and plastic geometry. This pipeline orchestrates:
-- **`ahujasid/blender-mcp`** (`uvx blender-mcp`) — Live MCP bridge with **Poly Haven** (PBR textures/HDRIs), **Sketchfab** (rigged birds/props), and **Hyper3D Rodin**.
-- **`makehumancommunity/mpfb2`** — Anatomically accurate humans, eyes, eyelashes, hair, clothing, and Rigify armatures.
-- **`vchoutas/smplx`** — Parametric body (SMPL) + articulated hands (MANO) + facial blendshapes (FLAME).
-- **`google-ai-edge/mediapipe`** (or `geopavlakos/hamer`) — 21-point 3D hand landmark extraction mapped to Rigify finger bones.
-- **`Rokoko/rokoko-studio-live-blender`** — `.fbx` / `.bvh` mocap retargeting onto MPFB2/Rigify skeletons.
-- **`VAST-AI-Research/TripoSR`** — Fallback AI 3D mesh generator when rigged Sketchfab assets aren't available.
+- **`makehumancommunity/mpfb2`** (pinned to 2.0.18) — anatomically accurate humans, eyes, eyelashes, hair, clothing and armatures. This is the confirmed route for hero people.
+- **`google-ai-edge/mediapipe`** (0.10.21) — 21-point hand landmarks from our own reference video, mapped to finger bones.
+- **ambientCG, Poly Haven and `physicallybased.info`** — CC0 surfaces, skies and measured material values.
+- **`ahujasid/mcp-for-blender`** (formerly `blender-mcp`) — optional live link between an editor and a Blender window on your own computer. Never run it in Colab: it executes any Python it is sent and has no password.
+- Kept for later, not used now: Rokoko Studio Live (needs a paid capture setup) and TripoSR (rough shapes only). Not used: `smplx` and HaMeR, whose licences exclude commercial work.
+
+The full comparison with sources is in [TOOL_COMPATIBILITY_MATRIX.md](TOOL_COMPATIBILITY_MATRIX.md).
 
 ## Files Included
 | File | Purpose |
