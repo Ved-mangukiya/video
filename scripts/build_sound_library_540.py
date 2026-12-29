@@ -44,6 +44,7 @@ import math
 import os
 import random
 import struct
+import sys
 import wave
 from dataclasses import dataclass, asdict
 from typing import Dict, List, Tuple
@@ -763,6 +764,60 @@ def synthesize_asset(spec: AssetSpec, out_path: str) -> Tuple[float, float, floa
     return round(peak_db, 2), round(rms_db, 2), round(rms, 5), sha
 
 
+def write_licences(metadata):
+    """One row for every made sound: the library, the designed stems of hero_stems.py and the recipes of the 7.1 engine. Recordings are in AUDIO/cc0_recordings.json."""
+    sys.path.insert(0, os.path.join(ROOT_DIR, "scripts", "audio"))
+    from hero_stems import HERO
+    made = ("original_synthesis", "project_original_cc0_equivalent", "Procedural DSP — A Life in Motion Studio", "yes")
+    with open(os.path.join(META_DIR, "licenses.csv"), "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["id", "source", "license", "attribution", "commercial_ok", "verification_note"])
+        for row in metadata:
+            w.writerow([row["id"], row["source"], row["license"], row["attribution"], "yes", "Original procedural synthesis generated locally"])
+        for stem in sorted(HERO):
+            w.writerow([stem, *made, "Made by scripts/audio/hero_stems.py; a recording of the same name in AUDIO/cc0_recordings.json replaces it"])
+        w.writerow(["synth:*", *made, "Recipes in scripts/spatial_audio_71.py, made while mixing"])
+
+
+def write_index(metadata, unique, failures):
+    """AUDIO/METADATA/AUDIO_INDEX.md. Change its words here: the file is written over on every run."""
+    counts: Dict[str, int] = {}
+    for row in metadata:
+        counts[row["category"]] = counts.get(row["category"], 0) + 1
+    table = "\n".join(f"| `{cat}` | {n} |" for cat, n in sorted(counts.items()))
+    text = f"""# Index of the made-sound library
+
+Written by `scripts/build_sound_library_540.py`. Do not edit it by hand.
+
+- Sounds: {len(metadata)}, all different ({unique} different SHA-256 hashes).
+- Automatic check (peak below -0.1 dBFS, not near silent, no duplicates): {failures} failures. Nobody has listened to them yet.
+- Format: 48,000 Hz, 16-bit PCM WAV, one channel, no room sound.
+- Every one is made by code (`original_synthesis`). None is a field recording, and none may be described as one.
+
+| Category | Sounds |
+| --- | --- |
+{table}
+
+## Files in this folder
+| File | What it holds |
+| --- | --- |
+| `sound_library.json`, `sound_library.csv` | Every library sound: id, path, length, level, hash, intended scene |
+| `licenses.csv` | One licence row for every made sound: the library, the designed stems of `scripts/audio/hero_stems.py`, and one row for the recipes in the 7.1 engine |
+| `acquisition_plan.csv` | Sounds worth replacing with real recordings first |
+
+Real recordings have their page, author, licence and hash in [`../cc0_recordings.json`](../cc0_recordings.json).
+
+## Make the WAV files
+They are not in Git. This writes them to `AUDIO/01_HUMAN/` ... `AUDIO/07_LOCATIONS/`, the same bytes every time:
+```bash
+python3 scripts/build_sound_library_540.py
+```
+`bash scripts/audio/build_all.sh` does it for you when files are missing. Never commit WAV, MP3, M4A or FLAC files: this repository is public. How the sounds reach the film: [`DOCUMENTATION/AUDIO_GUIDE.md`](../../DOCUMENTATION/AUDIO_GUIDE.md).
+"""
+    with open(os.path.join(META_DIR, "AUDIO_INDEX.md"), "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
 def write_acquisition_plan():
     rows = [
         ("HUM_VO_001", "Newborn first cry (real human)", "Freesound (CC0 filter) / Sonniss GDC", "CC0 / Royalty-Free", "High — replace synthesis placeholder"),
@@ -859,41 +914,10 @@ def main() -> None:
         for row in metadata:
             w.writerow({k: row[k] for k in fieldnames})
 
-    with open(os.path.join(META_DIR, "licenses.csv"), "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
-        w.writerow(["id", "source", "license", "attribution", "commercial_ok", "verification_note"])
-        for row in metadata:
-            w.writerow([row["id"], row["source"], row["license"], row["attribution"], "yes", "Original procedural synthesis generated locally"])
-
+    write_licences(metadata)
     write_acquisition_plan()
 
-    # Write AUDIO_INDEX.md
-    lines = [
-        "# Cinematic Sound Library Index — 540 Verified Assets",
-        "",
-        f"- **Total Unique Assets Generated**: `{len(metadata)}`",
-        f"- **Unique SHA-256 Audio Hashes**: `{len(seen_hashes)}`",
-        f"- **Automated QC Failures**: `{len(qc_failures)}`",
-        f"- **Format**: `48000 Hz`, `16-bit PCM`, mono dry spatial stems (ready for 7.1 panning!)",
-        "- **Source Honesty**: All `540` generated WAVs are `original_synthesis` deterministic stems — NOT disguised as field recordings. See `acquisition_plan.csv` for upgrading priority hero sounds with licensed recordings.",
-        "",
-        "## Category Breakdown",
-        "| Category | Count |",
-        "| --- | --- |",
-    ]
-    for cat, cnt in sorted(category_counts.items()):
-        lines.append(f"| `{cat}` | **{cnt}** |")
-    lines += [
-        "",
-        "## Rebuild All 540 WAVs Locally (Bit-Identical)",
-        "```bash",
-        "python3 scripts/build_sound_library_540.py",
-        "```",
-        "",
-        "> Generated `.wav` files under `AUDIO/01_HUMAN/..AUDIO/07_LOCATIONS/` are gitignored by default when `git-lfs` is unavailable on headless CI/devbox hosts. Install `git lfs install` locally if you wish to commit binary `.wav` stems directly.",
-    ]
-    with open(os.path.join(META_DIR, "AUDIO_INDEX.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+    write_index(metadata, len(seen_hashes), len(qc_failures))
 
     print(f"BUILT {len(metadata)} UNIQUE 48kHz WAV ASSETS | UNIQUE HASHES: {len(seen_hashes)} | QC FAILURES: {len(qc_failures)}")
     if qc_failures:

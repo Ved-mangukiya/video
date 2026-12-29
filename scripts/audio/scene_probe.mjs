@@ -151,7 +151,10 @@ const walk = (THREE, element, frame, config) => {
       G.path = here; G.hook = 0;
       const drawn = type(props);
       // Drips: where each drop lets go, the ground under it, and the two numbers that time it.
-      if (name === 'Drips' && trail.includes('RoofDrips')) { const g = [drawn.props.children].flat()[0].props.geometry; Object.assign(found.at(-1).props, { from: [...g.getAttribute('aFrom').array], seed: [...g.getAttribute('aSeed').array] }); }
+      if (name === 'Drips') {
+        if (!trail.includes('RoofDrips')) record(name, name, props, parent, seq); // the hospital porch hangs its own drips; the street's belong to RoofDrips
+        const g = [drawn.props.children].flat()[0].props.geometry; Object.assign(found.at(-1).props, { from: [...g.getAttribute('aFrom').array], seed: [...g.getAttribute('aSeed').array] });
+      }
       visit(drawn, parent, seq, here);
       return;
     }

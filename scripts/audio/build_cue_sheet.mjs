@@ -196,7 +196,10 @@ const hospital = (s) => {
   s.bed('city', 'City beyond the gate', 'CITY_FAR', -20, { occlusion: outer, envelopeDb: s.over((c) => -18 * inside(c)) });
   s.trees(-17, { occlusion: outer }, 40);
   // Night: no birds. Water still falls from the porch edge into the puddles.
-  s.spots('porchdrips', 'Porch dripping after rain', ['DROP_PAVER_A', 'DROP_PAVER_B', 'DROP_PAVER_C', 'DROP_PAVER_D'], -15, [0.3, 0.8, 1.15, 1.9, 2.3, 2.85, 3.2, 3.9, 4.4].map((t, i) => [t, [-3.1, 2.2, -0.8, 4.1, -4.4, 0.9, 3.0, -1.9, 1.6][i], 0.05, 4.85]), { occlusion: outer });
+  // Only the porch edge: the drops off the name board fall 10 cm onto the porch roof, too little to hear. They stop being drawn once the camera is indoors.
+  const porch = s.one(/^Drips$/), { from, seed } = porch.props, falls = [], shown = porch.still ?? s.dur;
+  for (let i = 0; i < from.length; i += 4) { const [x, y, z, ground] = from.slice(i, i + 4), period = 0.9 + 2.2 * seed[i], fall = Math.sqrt((y - ground) / 4.9); if (y - ground > 1 && fall < period) for (let n = 0; n < s.dur; n++) { const t = (n - seed[i + 1]) * period + fall; if (t >= 0 && t < shown) falls.push({ t, at: [x, ground + 0.02, z] }); } }
+  s.add({ id: 'porchdrips', prop: 'Porch dripping after rain', kind: 'hits', sync: 'drip', levelDb: -18, refDistM: 4, rolloff: 0.7, occlusion: outer, hits: s.vary('porchdrips', falls.sort((a, b) => a.t - b.t), 'ABCD'.split('').map((v) => `DROP_PAVER_${v}`), { rate: 0.12, db: 3 }) });
   const amb = s.one(/Ambulance/), part = (x, y, z) => local(amb.p, amb.ry, [x, y, z]);
   const closed = 'The ambulance doors and ramp stay shut in this shot. Enable when they move and set t to the moment rearDoorsOpenPhase / rampDeployPhase changes.';
   s.off('ambulance.latch', 'Ambulance: rear door latch', closed, { kind: 'hits', levelDb: -4, refDistM: 2.5, rolloff: 0.8, hits: [{ t: 1, stem: 'DOOR_LATCH', at: part(0, 1.05, -2.4) }] });
@@ -371,14 +374,15 @@ const street = (s) => {
   s.spots('scale', 'Pan of the vegetable seller\u2019s scale', V3('STEEL_TOUCH'), -8, [[2.9, 0.02], [6.1, 0.48]].map(([t, x]) => [t, ...local([cart.x, layout.getFootpathElevation(cart.x, cart.z), cart.z], cart.yaw, [x, 1.27, 0.36])]), { refDistM: 2, rolloff: 0.8 });
   const shades = bays.filter((b) => b.awning).slice(0, 3), awning = shades[0].at(0, 2.3, 1.2);
   s.spots('awning', 'Shop awnings in the breeze', V3('AWNING_FLAP'), -2, [1.4, 3.6, 4.3, 7.2, 9.1].map((t, i) => [t, ...shades[i % shades.length].at(0, 2.3, 1.2)]), { refDistM: 3, rolloff: 0.8 });
-  const house = s.probe.objects.Building_KshetrapalHeritage.track[0].slice(1), eave = (z) => [house[0] + 0.75, house[1] + 3.1, house[2] + z];
   const crown = (n) => { const t = layout.TREES[n]; return [t.x, 4.4, t.z]; }, rail = (id, dz) => { const p = layout.HERO_PLOTS.find((q) => q.id === id); return [p.x - Math.sign(p.x) * 0.9, layout.PLINTH_Y + p.floorH + 1.1, p.z + dz]; };
   const wire = layout.WIRE_SPANS.find((w) => w.from.id === 'psc_0:hv2'), hang = (u) => layout.sampleCatenary(wire.from.worldPos, wire.to.worldPos, wire.sag, 20)[Math.round(u * 20)].toArray();
   if (!rain) {
     s.spots('sparrows', 'Sparrows in the neem trees', V3('SPARROW'), -4, [[0.4, ...crown(0)], [2.6, ...crown(1)], [5.1, ...crown(2)], [7.0, ...crown(1)], [9.7, ...crown(3)]]);
     s.spots('bulbul', 'Bulbul on a balcony', V3('BULBUL'), -1, [[3.7, ...rail('TapiChaiArcade', 1)], [8.6, ...rail('EastResidence', 0)]]);
     s.spots('crows', 'Crow on the cable', V3('CROW'), -10, [[1.5, ...hang(0.7)], [6.2, ...hang(0.65)]]);
-    s.spots('pigeons', 'Pigeons under the heritage eave', V3('PIGEON_COO'), -9, [[4.4, ...eave(0)], [9.0, ...eave(1)]], { refDistM: 3 });
+    // The pigeons that are drawn: places and turns from src/surat/world/pigeons.tsx. Bird i turns round every 3.1 + 1.3 i seconds, and coos as it starts to.
+    const perch = [...fs.readFileSync(path.join(ROOT, 'src/surat/world/pigeons.tsx'), 'utf8').matchAll(/\['(\w+)', (-?[\d.]+)\]/g)].map(([, id, along]) => { const p = layout.HERO_PLOTS.find((q) => q.id === id); return [p.x, layout.PLINTH_Y + p.floors * p.floorH + 0.97 + 0.15, p.z + +along]; });
+    s.spots('pigeons', 'Pigeon on a parapet: coos as it turns round', V3('PIGEON_COO'), -9, [[1, 1], [2, 1], [0, 3]].map(([i, n]) => [n * (3.1 + 1.3 * i), ...perch[i]]), { refDistM: 3 });
   } else {
     s.bed('rain.road', 'Rain on the road and pavers', 'RAIN_ROAD', -11 + pour);
     shades.forEach((b, i) => s.loop(`rain.awning${i + 1}`, 'Rain on a shop awning', 'RAIN_ROOF', -7, b.at(0, 2.35, 0.8), { refDistM: 3, rolloff: 0.7, rate: 1 - 0.04 * i, offsetSec: 3.1 * i }));

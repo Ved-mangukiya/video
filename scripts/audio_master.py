@@ -43,10 +43,13 @@ def apply_rise_curve(
     slow_end_sec..rise_end_sec: progressive volume & clarity rise opening into full stereo.
     """
     rise_dur = max(0.5, rise_end_sec - slow_end_sec)
+    # lowpass takes no expression, so its corner is moved by a command every 0.1 s.
+    steps = round(rise_dur / 0.1)
+    opening = ";".join(f"{slow_end_sec + rise_dur * k / steps:.3f} lowpass@rise f {650 + 17350 * k // steps}" for k in range(1, steps + 1))
     af = (
         f"atempo={slow_tempo},"
         f"aecho=0.8:0.72:55|125:0.35|0.20,"
-        f"lowpass=f='if(lt(t,{slow_end_sec}),650,if(lt(t,{rise_end_sec}),650+16000*((t-{slow_end_sec})/{rise_dur}),18000))':eval=frame,"
+        f"asendcmd=c='{opening}',lowpass@rise=f=650,"
         f"volume='if(lt(t,{slow_end_sec}),0.28,if(lt(t,{rise_end_sec}),0.28+0.72*((t-{slow_end_sec})/{rise_dur}),1.0))':eval=frame,"
         f"alimiter=limit=0.95"
     )

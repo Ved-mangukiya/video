@@ -198,19 +198,19 @@ report('each axle knocks when its wheel meets the speed breaker', 'breaker', 0.0
   const src = text('src/surat/world/rain.tsx'), out = []; let n = 0, worst = 0;
   const [, base, spread] = src.match(/period = ([\d.]+) \+ ([\d.]+) \* aSeed\.x, t = mod\( uTime \+ aSeed\.y \* period, period \)/), pull = +src.match(/aFrom\.y - ([\d.]+) \* t \* t/)[1];
   for (const { c, s, scene } of sync('drip')) {
-    const { from, seed } = Object.values(probeOf(scene).objects).find((o) => o.component === 'RoofDrips').props;
+    const { from, seed } = Object.values(probeOf(scene).objects).find((o) => o.props.from && o.props.seed).props;
     for (const h of c.hits) {
       let near = Infinity;
       for (let i = 0; i < from.length; i += 4) if (Math.hypot(from[i] - h.at[0], from[i + 2] - h.at[2]) < 0.002) { const period = +base + spread * seed[i], y = (t) => from[i + 1] - pull * ((t + seed[i + 1] * period) % period) ** 2; for (let t = Math.max(0, h.t - 0.05); t < h.t + 0.05; t += 0.001) if (y(t) > from[i + 3] && y(t + 0.001) <= from[i + 3]) near = Math.min(near, Math.abs(t - h.t)); }
       n++; if (near > 0.01) out.push(`${c.id}: no drop lands at ${h.t} s`); else worst = Math.max(worst, near);
     }
   }
-  if (!STAGE1) check('roof drips are heard when the drop reaches the ground', n ? out : ['nothing was compared'], `${n} drops, worst ${(worst * 1000).toFixed(0)} ms, limit 10 ms`);
+  check('roof drips are heard when the drop reaches the ground', n ? out : ['nothing was compared'], `${n} drops, worst ${(worst * 1000).toFixed(0)} ms, limit 10 ms`);
 }
 {
   // Nothing in the picture may be silent by accident. A new kind of prop has to be added to one of these two lists.
   const QUIET = /^(group|MirrorSurface|Protagonist3D|Almirah|Picture|Table|Plant|Rug|SuratWindow|Books|DeskLamp|Chair|Bookcase|Meal|Tumbler|SuratRoadSign|EmergencyGurney|CommuterBike|CommuterScooter|ParkedSedan)$/; // vehicles that move are checked below
-  const VOICE = { AirConditioner: /ac\d/, Tree: /tree\d/, Ambulance: /ambulance_diesel/, DripStand: /drip\d/, PatientMonitor: /ecg_monitor/, WingDoors: /wing_door/, WallClock: /clock/, Curtain: /curtain|washing/, CeilingFan: /fan\./, Newborn: /breath/, AmbientBird: /wings|pigeon|coo/, Laptop: /laptop/, ShopRow: /awning/, ChaiStall: /kettle/, Steam: /kettle/, AutoRickshawGJ05: /auto\.idle/, Rainfall: /rain\.road/, RoofDrips: /drips\./ };
+  const VOICE = { AirConditioner: /ac\d/, Tree: /tree\d/, Ambulance: /ambulance_diesel/, DripStand: /drip\d/, PatientMonitor: /ecg_monitor/, WingDoors: /wing_door/, WallClock: /clock/, Curtain: /curtain|washing/, CeilingFan: /fan\./, Newborn: /breath/, AmbientBird: /wings|pigeon|coo/, Laptop: /laptop/, ShopRow: /awning/, ChaiStall: /kettle/, Steam: /kettle/, AutoRickshawGJ05: /auto\.idle/, Rainfall: /rain\.road/, RoofDrips: /drips\./, Drips: /porchdrips/ };
   const out = [], kinds = new Set(); let moving = 0;
   for (const [id, s] of Object.entries(sheet.scenes)) {
     const p = probeOf(id), on = s.cues.filter((c) => c.enabled !== false), names = on.map((c) => c.id.split('/')[1]), cars = traffic.MOVERS.filter((m) => p.objects[m.id]);

@@ -13,7 +13,7 @@ sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import hero_stems  # noqa: E402
 from hero_stems import ROOT, SR  # noqa: E402
 from render_mixes import CUES, ROOMS, load_stem, read, stereo  # noqa: E402
-from spatial_audio_71 import limiter, load_wav_mono, render_cue_scene  # noqa: E402
+from spatial_audio_71 import CH_ORDER, limiter, load_wav_mono, render_cue_scene  # noqa: E402
 
 SHEET, ROOM = read(CUES), read(ROOMS)["reverbProfiles"]
 DRY = {"profile": "open_street", "rt60Sec": 0.2, "wet": 0.0, "tail": 0.0}
@@ -69,6 +69,17 @@ def main():
     turned = simple({"kind": "loop", "stem": "t", "position": [[0, 5, 1.5, 0]]}, listener=[[0, 0, 1.5, 0, math.pi / 2]], stem=pick)
     tl, tr = (rms(x) for x in stereo(turned))
     say(r > 4 * l and abs(tl / tr - 1) < 0.05, "a source on the right is louder on the right, and centred once the camera turns to it", f"right/left {r / l:.1f}, after turning {tr / tl:.2f}")
+
+    # One source in front of each speaker in turn, so two swapped channels cannot go unnoticed.
+    order = [(0, -2.5, -4.33), (1, 2.5, -4.33), (2, 0, -5), (4, -2.5, 4.33), (5, 2.5, 4.33), (6, -5, 0), (7, 5, 0)]
+    wrong = []
+    for ch, px, pz in order:
+        out = simple({"kind": "loop", "stem": "t", "position": [[0, px, 1.5, pz]]}, seconds=0.5, stem=pick)
+        level = [rms(x) for x in out]
+        l, r = (rms(x) for x in stereo(out))
+        if level.index(max(level)) != ch or (px and (r > l) != (px > 0)):
+            wrong.append(CH_ORDER[ch])
+    say(not wrong, "every speaker carries what is on its own side, in 7.1 and folded to stereo", ", ".join(wrong) or f"{len(order)} directions, order {' '.join(CH_ORDER)}")
 
     near, far = (rms(stereo(simple({"kind": "loop", "stem": "t", "position": [[0, 0, 1.5, -d]]}, stem=pick))[0]) for d in (2, 16))
     say(near > 3 * far, "level falls with distance", f"2 m is {20 * math.log10(near / far):.1f} dB louder than 16 m")

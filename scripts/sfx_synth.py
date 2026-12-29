@@ -14,6 +14,7 @@ import struct
 import subprocess
 import tempfile
 import wave
+import zlib
 
 SAMPLE_RATE = 48000
 CATALOG_PATH = os.path.join(
@@ -32,7 +33,7 @@ def synth_raw_wav(preset: dict, raw_wav_path: str):
     stype = preset["synthType"]
     pan_s = float(preset["panStart"])
     pan_e = float(preset["panEnd"])
-    rng = random.Random(hash(preset["id"]) & 0xFFFFFFFF)
+    rng = random.Random(zlib.crc32(preset["id"].encode()))  # hash() of a string differs in every Python run
 
     frames = bytearray()
     phase = 0.0

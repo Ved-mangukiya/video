@@ -1,100 +1,92 @@
-# Audio Guide — Prop Sounds, 7.1 Surround and Playback
+# Audio guide: how the film gets its sound
 
-## Quick start
+Every sound follows the 3D scene: a script reads where people, vehicles and props are, writes a list of cues, and a 7.1 engine mixes them. There is **no voice-over and no spoken word** anywhere. Nobody has listened to the result yet; it has only been measured.
+
+Which sound belongs to which object is listed in [SOUND_OBJECT_MAP.md](SOUND_OBJECT_MAP.md).
+
+## Get the sound on a fresh clone
+Sound files are not in Git. You need node, python3 and ffmpeg, and the internet for the recordings.
 ```bash
-bash scripts/audio/build_all.sh          # stems, recordings, cue sheet, every mix, beds
-node scripts/audio/check_audio.mjs       # tests (add --full to render everything twice)
-node scripts/audio/check_audio.mjs --stage1   # hospital opening only, no finished mixes needed
+npm ci
+bash scripts/audio/build_all.sh          # several minutes; add --offline to use only recordings already fetched
+node scripts/audio/check_audio.mjs       # tests; ends with an error code when one fails
 ```
-Needs node with `node_modules` installed, python3 and ffmpeg; no other packages. After that the Remotion compositions play their mix. Without it they stay silent and still render.
+`build_all.sh` stops at the first step that fails. A recording that cannot be fetched is not a failure: the made sound of the same name is used. Without the sound files the films still render, but silent.
 
-## How sound gets from a prop to the film
+| Other commands | Use |
+|---|---|
+| `node scripts/audio/check_audio.mjs --stage1` | Only the hospital opening; needs no finished mixes |
+| `node scripts/audio/check_audio.mjs --full` | Also renders every mix again and compares the files |
+| `python3 -I scripts/audio/render_mixes.py street` | One mix again; `--report` prints the level of each cue |
+| `python3 -I scripts/audio/render_beds.py street` | One bed again; `sfx` for the short paper sounds |
+
+After a change to `build_cue_sheet.mjs` or to a scene: run `node scripts/audio/build_cue_sheet.mjs`, then the mixes, then the beds. Scenes that did not change come from a cache in `renders/audio/cache/`.
+
+## The steps
 | Step | File | What it does |
 |---|---|---|
-| 1. Look at the scene | `scripts/audio/scene_probe.mjs` | Runs the real compositions in Node and records where the camera, people, birds, fans, clocks, curtains and vehicles are over time. |
-| 2. Write the cues | `scripts/audio/build_cue_sheet.mjs` → `AUDIO/scene_cues.json` | Solves heel strikes, cane taps, pen strokes, blade passes, gusts and ticks from the formulas that move them. Birdsong, far traffic and next-room sounds are placed by hand in this script. |
-| 3. Find a stem | `10_PROCESSED` (recordings) → `09_ORIGINAL_SYNTHESIS` (`hero_stems.py`) → `01`–`07` (540-sound library) | First match wins, so a recording replaces synthesis by having the same name. |
-| 4. Render | `scripts/audio/render_mixes.py`, using `render_cue_scene()` in `scripts/spatial_audio_71.py` | Hears each source from the moving camera: panning with camera yaw, distance, air and wall damping, Doppler, room. Joins the film with 1 s cross-fades and sets loudness. |
-| 5. Play | `src/audio/SceneAudio.tsx` | Plays `public/audio/<mix>.m4a` from the first frame, or nothing when it is missing. |
-| 6. Master films | `scripts/audio/render_beds.py` → `public/audio/beds/`, `public/audio/sfx/` | Beds hold the place alone (no steps, doors or vehicles). `MasterComposition.tsx` cross-fades copies of them when a stage lasts longer than its mix. `sfx/` holds the library sounds of the paper moves. |
+| 1. Made sounds | `scripts/build_sound_library_540.py`, `scripts/audio/hero_stems.py` | 540 library sounds in `AUDIO/01_…07_`, 143 designed stems in `AUDIO/09_ORIGINAL_SYNTHESIS`. Fixed seeds: the same files every time |
+| 2. Recordings | `scripts/audio/fetch_cc0_audio.py` | 14 recordings, checked by SHA-256, cut into 25 stems in `AUDIO/10_PROCESSED` |
+| 3. Look at the scene | `scripts/audio/scene_probe.mjs` | Runs the real compositions in Node and records where everything is over time |
+| 4. Write the cues | `scripts/audio/build_cue_sheet.mjs` → `AUDIO/scene_cues.json` | Steps, cane taps, pen strokes, fan blades, gusts and ticks from the formulas that move them; birdsong and far sounds are placed by hand |
+| 5. Mix | `scripts/audio/render_mixes.py` with `scripts/spatial_audio_71.py` | Hears each source from the moving camera: direction, distance, walls, Doppler, room. Sets the loudness |
+| 6. Beds and paper sounds | `scripts/audio/render_beds.py` → `public/audio/beds/`, `public/audio/sfx/` | 24 s of each place alone, for a stage that lasts longer than its mix, and the library sounds of the paper moves |
+| 7. Play | `src/audio/SceneAudio.tsx`, `src/compositions/MasterComposition.tsx` | Play `public/audio/<mix>.m4a` from the first frame, or nothing when it is missing |
 
-**Do not edit `AUDIO/scene_cues.json` by hand.** Change `build_cue_sheet.mjs`, or the scene, and rebuild. When a prop moves in the 3D code its sound follows on the next build.
+For one name the recording wins, then the designed stem, then the library. **Do not edit `AUDIO/scene_cues.json` by hand**: the next build writes over it.
 
 ### Cue fields
-`kind` is `hits` (timed one-shots), `loop` (a source with a place), `bed` (surrounding ambience) or `bus` (sent straight to named speakers: `bus` holds eight gains over time). A stem called `synth:<name>` is a recipe in the engine, made at its own time in the scene. `levelDb` is relative to a common reference loudness at `refDistM`, so levels can be compared between cues. `occlusion` is 0 (open) to 1 (behind a closed door). `sync` names the movement a hit is tied to; `ambient` means there is no visible action. `enabled: false` cues carry a `note` saying what has to appear in the scene first: the ambulance latch, hinges and ramp, the trolley and the umbrella.
+`kind` is `hits` (timed single sounds), `loop` (a source with a place), `bed` (sound all around) or `bus` (straight to named speakers, eight gains over time). A stem called `synth:<name>` is a recipe inside the engine. `levelDb` is relative to a common loudness at `refDistM` metres. `occlusion` runs from 0 (open) to 1 (behind a closed door). `sync` names the movement a hit is tied to; `ambient` means no visible action. A cue with `enabled: false` has a `note` that says what must happen in the scene first.
 
-## Mixes
-| Mix | Composition | Stereo target |
-|---|---|---|
-| `a-life-in-motion` | `ALifeInMotion-Landscape` | −15 LUFS |
-| `hospital` | `Stage01-Hospital-Landscape` | −19 LUFS |
-| `old-age` | `Stage08-OldAge-Landscape` | −21 LUFS |
-| `street`, `street-portrait` | `SuratStreet3D-Landscape`, `-Portrait` | −18 LUFS |
-| `street-rain` | `SuratStreet3D-WetRain-Landscape` | −18 LUFS |
+## Mixes and targets
+| Mix | Composition | Length | Stereo target |
+|---|---|---|---|
+| `a-life-in-motion` | `ALifeInMotion-Landscape` | 70 s | −15 LUFS |
+| `hospital` | `Stage01-Hospital-Landscape`, `-Portrait` | 12 s | −19 LUFS |
+| `old-age` | `Stage08-OldAge-Landscape` | 8 s | −21 LUFS |
+| `street`, `street-portrait` | `SuratStreet3D-Landscape`, `-Portrait` | 12 s | −18 LUFS |
+| `street-rain` | `SuratStreet3D-WetRain-Landscape` | 10 s | −18 LUFS |
 
-Stereo peaks stay under −1 dBTP. 7.1 mixes are set to −24 LUFS and written to `renders/audio/<mix>_71.flac` (48 kHz, 24-bit, FL FR FC LFE BL BR SL SR). The stereo file is a downmix of the 7.1 mix, not native surround. Measured levels are saved in `renders/audio/levels.json`.
+- Allowed: 0.6 LU from the target, true peak at most −1 dBTP. Measured values are in `renders/audio/levels.json`.
+- `renders/audio/<mix>_71.flac` is the 7.1 version: −24 LUFS, 48 kHz, 24-bit, order FL FR FC LFE BL BR SL SR. The stereo file is a fold-down of it.
+- The film joins its stages with cross-fades of 1 s.
+- `check_engine.py` puts a tone in front of each of the seven speakers around the listener and fails when two are swapped. In one channel the finished mixes lose about 2 dB at most in any octave band. The hospital bed loses more, about 5 dB near 63 Hz, because its low drone differs between left and right.
 
-**Cloud renders:** mixes are not in Git, so a GitHub runner has none unless the workflow runs `build_all.sh`. For the 20-part render, mux the finished mix once at the end instead of joining 20 pieces of AAC:
+**Cloud renders.** The GitHub workflow builds the sound once, in its `media` job, and gives it to all 20 workers. Each part carries its own piece of sound, and the join puts them together. Tried here with made-up parts: the joined sound is 21 ms late from start to end and does not drift. The workflow itself has not run on GitHub yet.
+
+To put another mix under a finished film by hand:
 ```bash
 ffmpeg -i film.mp4 -i public/audio/a-life-in-motion.m4a -map 0:v -map 1:a -c copy -movflags +faststart film_with_sound.mp4
 ```
 
-## Recordings and licences
-`AUDIO/cc0_recordings.json` lists 14 Wikimedia Commons recordings with page, URL, author, licence, SHA-256 and the parts used. Each file page carries CC0 or an author's public-domain dedication; nothing that needs attribution, is non-commercial or is unclear was used. `scripts/audio/fetch_cc0_audio.py` downloads them to `AUDIO/00_CC0_CACHE/`, checks the hash and cuts the stems. If a file cannot be fetched, the synthetic stem of the same name is used.
+## Licences
+- **Made sounds:** one row each in `AUDIO/METADATA/licenses.csv`, written by `build_sound_library_540.py`. See the [library index](../AUDIO/METADATA/AUDIO_INDEX.md).
+- **Recordings:** page, author, licence and hash in `AUDIO/cc0_recordings.json`. All are from Wikimedia Commons and carry CC0 or the author's own public-domain dedication. Nothing that needs attribution, is non-commercial or is unclear may be used.
+- **To add a recording:** read the licence on its own page, add it with its hash, and name the clip after the stem it replaces. Worth replacing first: footsteps, engines, siren, crow and pigeon.
+- **This repository is public. Never commit WAV, MP3, M4A or FLAC files.**
 
-To add one: read its licence on its own page, add it to the JSON with its hash, and name the clip after the stem it replaces. Still synthetic and worth replacing first: footsteps, engines, siren, crow and pigeon.
+## Tense hospital opening
+Its 17 sources are written once, under `stage01_hospital_opening` in `AUDIO/spatial_manifest.json`. `build_cue_sheet.mjs` puts each one on its prop for the film.
 
-Never commit WAV, MP3, M4A or FLAC files. All audio folders are covered by `.gitignore`.
+- **Footsteps** are the feet in the picture, until the silence. The 0.78 s steps in the manifest belong only to the test render below.
+- **Gurney:** parked, so its rolling cue is off (`storyFlags.gurneyMoves`).
+- **Monitor:** beeps come from `heartPhase` in `hospital/equipment.tsx`, which also draws the trace. It goes silent at 10.2 s on purpose.
+- **Tube light:** `compute_tube_flicker` must give the same numbers as `hospitalFlicker.ts`; a test compares them. Change both together. The hum is 100 Hz, twice the Indian mains frequency.
+- **Heartbeat** 64 → 74 BPM over 0–10.2 s, monitor 68 → 78 BPM over 3.2–10.2 s. Beat *n* falls where `t·b0/60 + t²·(b1−b0)/(120·D) = n`.
+- **Held silence**, 10.20–11.60 s: everything drops to 0.015 with ramps of 140 and 220 ms, and the room tone rests at −42 dBFS. One faint thump at 10.85 s.
+- **Newborn:** not heard for now (`storyFlags.postSilenceCue` is `false` until the story is approved). When it returns it stays behind the closed doors. No childbirth on screen.
+- **Licensed recordings:** `cc0Override` uses a 48 kHz 16-bit WAV from the folder in `DRIVE_AUDIO_CACHE_DIR`, otherwise its own stem.
 
-## Tense hospital opening (manifest schema 2.1)
-The 17 cues are designed once, under `stage01_hospital_opening` in `AUDIO/spatial_manifest.json`. The standalone renderer plays them as written. `build_cue_sheet.mjs` takes the same list for the film and the `hospital` mix, moves each cue onto its prop (monitor, gurney, wing doors, ambulance, ceiling fitting 2) and lets glass muffling follow the camera. A prop the scene does not have keeps its manifest position, and the builder prints a line saying so.
-
-- **Footsteps:** the feet in the picture win, until the silence starts at 10.2 s; the nurse walks on unheard. The 0.78 s steps in the manifest are only used by the standalone render.
-- **Gurney:** it is parked, so its rolling and brake cue is off (`storyFlags.gurneyMoves`).
-- **Monitor:** beeps are timed from `heartPhase` in `hospital/equipment.tsx`, the function that draws the trace.
-- **Flicker:** `compute_tube_flicker` gives the same numbers as `hospitalFlicker.ts`; a test compares them. The crackle plays only when brightness drops by more than 0.15. Change both files together.
-- **Ballast hum** is 100 Hz, twice the Indian mains frequency.
-- **Beats that speed up** (heartbeat 64 → 74 BPM over 0–10.2 s, monitor 68 → 78 BPM over 3.2–10.2 s): beat *n* falls where `t·b0/60 + t²·(b1−b0)/(120·D) = n`, with `t` from the start of the cue and `D` its length. Use this to flash the monitor in time.
-- **Held silence**, 10.20–11.60 s: `tensionAutomation.silenceGate` lowers everything, reverb included, to 0.015 with cosine ramps of 140 and 220 ms inside that window. The ventilation (`silenceFloorDbfs`) is set after mastering so the finished file rests at −42 dBFS. One faint thump plays at 10.85 s.
-- **Story flag:** `storyFlags.postSilenceCue` is `false`, so `subtle_post_silence_cue_hook` stays off until the story is approved.
-- **Licensed recordings:** a source with `cc0Override` uses that file from the folder in `DRIVE_AUDIO_CACHE_DIR` when it is a 48 kHz 16-bit WAV, otherwise its own stem or recipe.
-
-New manifest source fields: `layers`, `bus` / `busKeys`, `events` (`at`, `everySec`, or `bpmStart` + `bpmEnd`), `gainKeysDb`, `clipSec` (play only the start of a file), `seamless` (loop without the library's fade), `spread`, `wavPool`, `postGate`, `storyFlag`, `cc0Override`. Sequences written for 2.0 render exactly as before.
-
-## Street
-- **Traffic:** `traffic.ts` gives every moving vehicle its place at any time. Engine and tyres travel with it (Doppler included), and each axle knocks as it meets the speed breaker. Tyres change from dry to wet in the rain. Add a vehicle to `MOVERS` and it is heard.
-- **Rain:** the rain cues appear when the scene draws `Rainfall`, and get louder with its intensity: road, awnings, tarpaulin, cart, auto hood, car roof, trees, gutter grates. Every drop heard off the tarpaulin and the nearest balconies is one that `rain.tsx` lets fall, at the moment it lands.
-- **Air-conditioners** are instances inside a block of houses; the probe reads their places from `FacadeView`. The three nearest are heard.
-- **Tea stall, cart, trees, wires:** positions come from `worldLayout.ts`, not from this folder.
-
-A check fails when a prop, person or vehicle in the picture has neither a sound nor a place on the list of quiet things in `check_audio.mjs`.
-
-## Story rules
-- The newborn is not heard in the hospital opening for now (story flag above). When it returns it stays behind the closed maternity doors. No childbirth on screen.
-- `voiceoverStatus` is `DISABLED_AWAITING_CLIENT_SCRIPT`, and `LOC_HS_028` (a muted voice) is not used.
-- No voiceover and no words. Crowd and classroom sounds are wordless synthesis, so people who move their mouths have no voice.
-- The hospital's low drone and pulse are score, not props; they are labelled `(score)` in the cue sheet.
-
-## Straight-line test sequences
-The manifest also renders on its own, without the 3D scenes. The hospital comes out at −24 LUFS in 7.1 and −16 LUFS in stereo:
+The manifest also renders alone, without the 3D scene (−24 LUFS in 7.1, −16 LUFS in stereo):
 ```bash
 python3 scripts/spatial_audio_71.py --sequence stage01_hospital_opening \
   --out-71 renders/audio/stage01_71.wav --downmix-stereo renders/audio/stage01_stereo.wav
 ```
-It reads `AUDIO/spatial_manifest.json`, whose `reverbProfiles` are shared with the cue renderer.
 
-## 540-Asset Cinematic Sound Library (`scripts/build_sound_library_540.py`)
-- Exact category targets built & QC-verified (`0` duplicates, `0` clipping, `0` near-silent files):
-  `human: 80`, `thriller: 60`, `vehicles: 65`, `environment: 45`, `nature: 45`, `weather: 45`, `foley: 100`, `hospital: 35`, `home: 35`, `school_office: 30` (**Total: 540**).
-- Searchable metadata committed to Git:
-  - `AUDIO/METADATA/sound_library.json`
-  - `AUDIO/METADATA/sound_library.csv`
-  - `AUDIO/METADATA/licenses.csv`
-  - `AUDIO/METADATA/acquisition_plan.csv`
-  - `AUDIO/METADATA/AUDIO_INDEX.md`
-- Reusable TypeScript integration helpers: `src/lifeInMotion/spatialAudioComponents.ts` (`VehicleAudioSource`, `HumanFootstepAudio`, `BirdAudioSource`, `RainAudioSystem`, `WindAudioSystem`, `DoorFoleySystem`, `CinematicImpactSystem`, `FPVDroneAudio`, `pickNonRepeatingVariation`).
-- Rebuild all 540 bit-identical 48kHz WAV stems anytime:
-  ```bash
-  python3 scripts/build_sound_library_540.py
-  ```
+## Rules
+- `voiceoverStatus` stays `DISABLED_AWAITING_CLIENT_SCRIPT`, and `LOC_HS_028` (a muted voice) is not used.
+- Crowds and classrooms are wordless made sounds.
+- The hospital drone and pulse are score, marked `(score)` in the cue sheet, not props.
 
+## Older tools, not part of the film
+`scripts/sfx_synth.py` makes one effect from the 510 presets in `libraries/audio/sfxCatalog.json` (written by `scripts/generate_sfx_catalog.py`). `scripts/audio_master.py` adds an ending reverb, a slow muffled rise, or mixes a voice track with music for later. Nothing in `build_all.sh` uses them.
