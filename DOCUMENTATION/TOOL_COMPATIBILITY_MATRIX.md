@@ -132,12 +132,31 @@ This is a commercial client video. A tool is only usable if its licence allows c
 - **Displacement is PNG or JPG, not EXR.** In the PNG package we opened (`Terrazzo005_1K-PNG`), displacement and normals are 16-bit; colour and roughness are 8-bit. Use PNG packages for real displacement.
 - **What was run:** `scripts/fetch_cc0_assets.py` downloaded all 28 listed packages (188.2 MB, 1K) into the local cache, and a later `--check` found every file intact. The 2K to 8K Drive download on Colab has not been run.
 
+#### Our materials against the database
+
+Asked on 2026-12-29 (data set version 2.3, last updated 2026-12-21 17:20). "Prompt" is the value the character prompt gives; where the database has no entry the prompt's value is used unchecked.
+
+| Material Surface | IOR | Metalness | Specular IOR Lvl | Roughness Range | Transmission / Notes |
+|---|---|---|---|---|---|
+| Human cornea | 1.376 (database: 1.376) | 0 | 0.52 | 0.008–0.015 | 1.0, with light passing through for shadows |
+| Tear film / water | 1.333 (database: 1.3325) | 0 | 0.50 | 0.003–0.008 | Lower-lid gleam |
+| Tooth enamel | 1.54 (not in database) | 0 | 0.55 | 0.10–0.16 | Subsurface 0.35 |
+| Hair keratin | 1.55 (not in database) | 0 | hair shader | 0.24–0.36 | Principled Hair |
+| Skin | 1.40 (database: 1.4, roughness 0.5) | 0 | 0.45–0.60 | 0.24–0.56 | Oilier forehead and nose; random-walk subsurface |
+| Fingernail | 1.51 (not in database) | 0 | 0.52 | 0.14–0.22 | Coat 0.75 |
+| Spectacle lens | 1.50 (database: acrylic 1.4905, soda-lime glass 1.52) | 0 | 0.50 | 0.005–0.020 | 0.95–1.0 |
+| Stethoscope tube | 1.52 (not in database) | 0 | 0.48 | 0.48–0.62 | Matte |
+| Stethoscope steel | by colour (database: stainless steel) | 1 | 0.50 | 0.20–0.34 | Brushed |
+| Polished terrazzo | 1.52 (database: marble and concrete 1.5) | 0 | 0.52 | 0.18–0.32 | Duller along the walked line |
+| Cotton / khadi | 1.50 (not in database) | 0 | 0.25–0.35 | 0.86–0.96 | Sheen 0.18–0.25 |
+| Silk / zari | 1.53 (not in database) | 0, zari 0.8 | 0.50 | 0.32–0.50 | Metal only in the zari threads |
+
 ### blender-mcp
 
 - **Blender versions:** 3.0 or newer. World generation needs 5.3 or newer, so it would not work on our 4.5.18.
 - **Tools:** `execute_blender_code`, `look`, `get_scene_info`, `generate_3d` (Tripo, Hunyuan3D, Hyper3D Rodin, Meshy), `rig_model`, `generate_gaussian_world`, `generate_image`, `generate_video`, `render_cloud`, `search_assets` and `import_asset` (Poly Haven, Sketchfab, Poly Pizza), `get_addon_status`, `disable_telemetry`, `record_trajectory_feedback` ([README](https://github.com/ahujasid/mcp-for-blender#capabilities)).
 - **Verdict:** do not use. Anything it would do is done by our own scripts with `blender --background --python`.
-- `blender_pipeline/mcp_config.example.json` still uses the old, unpinned `blender-mcp` name. Do not copy it as it is.
+- `blender_pipeline/mcp_config.example.json` names the renamed package with a fixed version. It is an example for a computer of your own; never use it in Colab.
 
 ### avatar-studio
 

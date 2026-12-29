@@ -1,4 +1,9 @@
-# CONTINUE HERE: Prompts 1 and 2 are done, Prompt 3 is almost done. Start with DOCUMENTATION/NEXT_STEPS.md (what is left) and DOCUMENTATION/WORK_DONE.md (what is finished).
+# CONTINUE HERE: the code of Prompts 1 to 6 is written (29 December 2026). Start with DOCUMENTATION/NEXT_STEPS.md (what is left) and DOCUMENTATION/WORK_DONE.md (what is finished).
+#
+# PLAN CHANGE, 29 December 2026: THE FILM IS IN HINDI AND GUJARATI. NO ENGLISH VERSION.
+#   Four videos: Hindi upright (first), Gujarati upright, Hindi wide, Gujarati wide.
+#   Signs show Hindi with Gujarati (`locale: "hi"`). The English option stays in the code and is not used.
+#   Where a prompt below asks for English videos or signs, this change comes first.
 #
 # ACTIVE MASTER QUEUE — See `prompts/` (replaces the shorter queue below!)
 #   1. `prompts/01_audit_and_baseline.txt`      — Audit (Office GT 710 + Colab 96GB GPU + Drive), baseline QA & defect report
@@ -6,6 +11,7 @@
 #   3. `prompts/03_world_and_materials.txt`     — Expanded Surat world, DETAILED TENSE HOSPITAL + 7.1 SFX, localized signs (EN vs HI/GU) & Oppenheimer/Fighter shaders
 #   4. `prompts/04_characters_and_tools.txt`    — MakeHuman CC0 LOD (<15k tris) + MPFB2/Colab photoreal humans, ZERO cloth/hand/body clipping, natural walk/sit, night hospital acting, tool matrix & full repo arsenal (v3.0 §21)
 #   5. `prompts/05_branding_camera_signoff.txt` — Multi-font OFL Gujarati pack (5 families), NIGHT hospital + 3D backlit board + stylized plus emblem + flickering single letter w/ electricity & heartbeat SFX, dynamic skies & water reflections, vintage Indian govt/scholarship 3D paper & rubber stamp transitions, Colab 4.5.18 LTS -> Drive pipeline & QA sign-off (v3.0 §6)
+#   6. `prompts/prompt6.txt`                    — Applies to all the others: import free ready-made cars, people, houses and streets (also the MakeHuman GitHub repo) instead of modelling from scratch
 #
 # HOW TO USE (minimal typing on office/workstation PC):
 # Paste this single line into Claude Code:
@@ -20,8 +26,8 @@
 #   GitHub holds codebase/scripts/notebooks/OFL fonts/docs only.
 # - Use ALL 45 vendored `.claude/skills/`, ALL free sound packs (540 WAVs + 14 CC0 + 510 DSP SFX), ALL CC0 texture/HDRI packs (ambientCG), and MakeHuman CC0 / MPFB2!
 # - Cinematography target: Timeless, Oppenheimer & Fighter inspired (dynamic skies, Fresnel water reflections, AgX/ACES, NIGHT hospital w/ flickering letter + heartbeat/electricity SFX).
-# - Signage localization: EN videos = English shop/hospital signs; HI videos = Hindi/Gujarati shop/hospital signs (5 SIL-OFL Gujarati fonts).
-# - Client: M & K Advisor (4-video bundle: Hindi Portrait FIRST, then English Portrait, Hindi Landscape, English Landscape once confirmed).
+# - Signage localization: all videos show Hindi/Gujarati shop and hospital signs (5 SIL-OFL Gujarati fonts).
+# - Client: M & K Advisor (4-video bundle: Hindi Portrait FIRST, then Gujarati Portrait, Hindi Landscape, Gujarati Landscape once confirmed).
 # - DO NOT hardcode client scripts, phone numbers, emails, logos, official protected Red Cross trademark, or official State Emblem of India. This repo is PUBLIC.
 
 ================================================================================

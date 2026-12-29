@@ -13,7 +13,8 @@
 | `overcast-rain` | `#9BA3A8` | `#D8E0E6` `[12, 24, 10]` | Soft diffused monsoon light (`SuratStreet3D-WetRain`) |
 | `indoor-daylight` | `#C9C0B0` | `#FFF1D6` `[14, 10, 12]` | Natural window daylight entering interiors (Stage 04) |
 | `hospital-corridor` | `#CBD1CF` | `#EDF2F0` `[16, 14, 18]` | Quiet neutral daylight + recessed corridor panel bounce (Stage 01) |
+| Hospital night (`src/lifeInMotion/stages/hospital/nightLights.tsx`) | `#101a30` sky | no sun; moon-blue sky light | Rainy night outside the Stage 01 entrance: warm porch lamps, cold tubes inside, red and amber from the ambulance, a name board with one dying letter |
 
 ## Shadow Standards
-- Primary `directionalLight` shadow map: `2048×2048` (`shadows="percentage"`), `shadow-bias={-0.0004}`, `shadow-normalBias={0.035}`.
+- Primary `directionalLight` shadow map: `3072×3072` (`shadows="percentage"`), `shadow-bias={-0.00012}`, `shadow-normalBias={0.018}` (`src/world/Atmosphere.tsx`).
 - All foreground objects, vehicles, trees, and NPCs carry soft radial contact-shadow AO pads (`getContactShadowTexture`).

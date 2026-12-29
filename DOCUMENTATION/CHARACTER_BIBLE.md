@@ -62,7 +62,7 @@ Before Prompt 4 one person took 100,000 to 280,000.
 - **Walking:** a planted foot stays where it is on the ground. Heel, flat, toe; the step length follows the speed.
 - **Sitting:** the hips rest on the seat height that is passed in, feet flat.
 - **Hands:** fingers close until they touch what they hold and stop there. Hanging hands turn their palm to the thigh.
-- **Tense father:** faster, shallower breathing, more blinking, glances to the closed doors.
+- **Tense father:** faster, shallower breathing, more blinking, looks up when the tube flickers, the trolley brake clicks or the ward door creaks. Damp forehead, drawn brows.
 - **No speech:** mouths stay closed until the voices are approved.
 
 Everything is worked out from the frame number, so all render workers draw the same picture.
@@ -75,7 +75,7 @@ node scripts/audit_characters.mjs 2/2
 npx remotion render src/index.ts CharacterQA-Landscape renders/qa_people --sequence --gl=swangle --concurrency=1
 ```
 
-The audit covers 24 cases, 14 moments each. A planted foot may slide 5 mm at most; the exact limits are at the end of the script.
+The audit covers 26 cases, 14 moments each, and the height and head-to-body proportion of the main people. A planted foot may slide 5 mm at most; the exact limits are at the end of the script.
 `CharacterQA` shows the whole cast from five sides, faces, hands, clothes, feet, poses and a walking strip. Pass `--props='{"only":"feet_shoes,hand_pen"}'` for single views.
 
 ## Not done, and why

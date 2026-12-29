@@ -9,9 +9,10 @@
 - **Client Project:** **M & K Advisor** (Surat, Gujarat) — **Timeless 3D Wrapper Cinematic Bundle** (4 master videos, ~4 minutes each).
 - **Delivery Order (Total = 4 Videos):**
   1. **Hindi · Portrait (9:16)** — Build & deliver **FIRST** for client approval.
-  2. **English · Portrait (9:16)** — Convert from approved Hindi script.
+  2. **Gujarati · Portrait (9:16)** — Convert from approved Hindi script.
   3. **Hindi · Landscape (16:9)** — Adapt camera, framing, and UI from approved Hindi reel.
-  4. **English · Landscape (16:9)** — Adapt from approved script & landscape rig.
+  4. **Gujarati · Landscape (16:9)** — Adapt from approved script & landscape rig.
+- **Languages (changed on 29 December 2026):** Hindi and Gujarati only, no English version. The English option stays in the code, unused.
 - **Stage Count (NOT Locked Yet):** The proposal showed 5 example milestone pillars (Childhood → Youth → Marriage → Protection → Golden Years), **but the final stage count and exact form/service list are NOT confirmed yet**. Keep scene sequencing 100% data-driven and modular!
 - **Timeless Design Rule (Mandatory):** Zero year stamps (no "2026"/"2027"), zero short-lived meme templates, zero trendy flat Canva styling. Whether a viewer watches today or years from now, the film must look like a brand-new, cinema-grade production.
 
@@ -59,8 +60,8 @@
 
 ### B. Bilingual Localized Shop, Road & Hospital Signage (MANDATORY)
 Every signboard, hospital nameboard, road directional sign, and shop banner MUST switch dynamically by `locale`:
-- **`locale: 'en'` (English videos):** **English** titles/text on shops, roads, banners, and hospital boards.
-- **`locale: 'hi'` (Hindi videos):** **Hindi (Devanagari) and/or Gujarati** titles/text on shops, roads, banners, and hospital boards.
+- **`locale: 'en'`:** English boards. Kept in the code, not used by any of the four videos.
+- **`locale: 'hi'` (all four videos):** **Hindi (Devanagari) and/or Gujarati** titles/text on shops, roads, banners, and hospital boards.
 - Use bundled **OFL fonts** (Latin, Devanagari, Gujarati) with full matra/conjunct QA. Zero hardcoded client branding or phone numbers.
 
 ### C. Major Priority Upgrade: Detailed, Real & **TENSE** Hospital Stage (`Stage01Hospital`)

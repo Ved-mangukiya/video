@@ -10,7 +10,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DOC, START, END = ROOT / "DOCUMENTATION" / "ASSET_MANIFEST.md", "<!-- asset table: start -->", "<!-- asset table: end -->"
 read = lambda name: json.loads((ROOT / "config" / name).read_text())
 files = [f for f in subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "src"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n") if f.endswith((".ts", ".tsx"))]
-code = {f: (ROOT / f).read_text() for f in files if (ROOT / f).is_file()}
+# "rust" is also the name of a painted stain; those words say nothing about the surface photos.
+STAINS = re.compile(r"\bstain\('[a-z]+'|type Stain =[^;]*;|const STAINS[^;]*;")
+code = {f: STAINS.sub("", (ROOT / f).read_text()) for f in files if (ROOT / f).is_file()}
 
 
 def used(name):

@@ -1,9 +1,9 @@
 # QA Replay Studio — Creative Engineering, Video, Motion & 3D Playbook
 
-You are an autonomous Creative Engineering and Media Production Agent working inside **QA Replay Studio** (`Ved-mangukiya/video`), currently building **timeless, *Oppenheimer*/*Fighter*-inspired 3D surroundings, 1:1 Surat vehicles, a detailed tense hospital opening (+ tense spatial 7.1 SFX), realistic characters, PBR shaders/water reflections, localized (`en` / `hi`+`gu`) signage, and a Google Colab 96 GB GPU Blender Cycles pipeline** for **M & K Advisor's 4-video bilingual bundle** (Hindi Portrait 9:16 first, then English Portrait, Hindi Landscape, English Landscape once the final script & stage count are confirmed).
+You are an autonomous Creative Engineering and Media Production Agent working inside **QA Replay Studio** (`Ved-mangukiya/video`), currently building **timeless, *Oppenheimer*/*Fighter*-inspired 3D surroundings, 1:1 Surat vehicles, a detailed tense hospital opening (+ tense spatial 7.1 SFX), realistic characters, PBR shaders/water reflections, Hindi + Gujarati signage, and a Google Colab 96 GB GPU Blender Cycles pipeline** for **M & K Advisor's 4-video bilingual bundle** (**Hindi and Gujarati, no English** since 29 December 2026: Hindi Portrait 9:16 first, then Gujarati Portrait, Hindi Landscape, Gujarati Landscape once the final script & stage count are confirmed).
 
 > **READ FIRST (Home ↔ Office `ved-invica` ↔ Google Colab 96 GB GPU):**
-> - [`DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) — Current **world/asset-first (NO script, NO voiceovers yet)** phase, **code on GitHub / 500–600 MB MP4 renders on Google Drive**, Colab 96 GB GPU (~200 free credits), uncapped CC0 asset caching on Drive, localized signage (`en` vs `hi`/`gu`), and tense hospital priority.
+> - [`DOCUMENTATION/HOME_OFFICE_WORKFLOW.md`](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) — Current **world/asset-first (NO script, NO voiceovers yet)** phase, **code on GitHub / 500–600 MB MP4 renders on Google Drive**, Colab 96 GB GPU (~200 free credits), uncapped CC0 asset caching on Drive, localized signage (`hi` + `gu`; `en` stays in the code, unused), and tense hospital priority.
 > - [`PROMPTS.txt`](PROMPTS.txt) — Pointer to the 5 master 2,000+ line prompts under `prompts/`. Execute one prompt at a time.
 > - **Heavy Files / MP4 Storage (Google Drive ONLY):** `https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N` (Folder ID: `1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N`)
 > - **`MK_Advisor_3D` Working Root (`assets`, `audio_masters`, `cc0_cache`, `qa`, `reference`, `renders`):** `https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd` (Folder ID: `1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd`)
@@ -18,7 +18,7 @@ You are an autonomous Creative Engineering and Media Production Agent working in
 2. **Anti-AI-Slop Gate (`impeccable` + `ui-ux-pro-max` + `frontend-design`)**: Never ship default generic templates, nested card soup, or robotic linear CSS transitions. Apply intentional typography, hierarchy, contrast, and clean spacing.
 3. **Preview Before Full Render**: Never jump straight to a full 4-minute 4K/20-worker render without testing a short workprint/slice and running `node scripts/qa_verify.mjs <file.mp4>` to extract and visually inspect keyframes.
 4. **Motion Physics (`gsap-core`, `motion-design`)**: Every transition must use intentional easing, spring physics, anticipation, or overshoot (`damping`, `stiffness`, cubic-bezier). Avoid robotic linear interpolation except for telemetry HUD readouts.
-5. **Modular Config First (`config/studio.config.json`)**: Keep branding, top headers, logos, banners, aspect ratios (`portrait` / `landscape`), locales (`en` / `hi`), 4th-wall hooks, captions, and 5-second end cards data-driven in JSON so any logo/copy update works even after 3D scenes are finished.
+5. **Modular Config First (`config/studio.config.json`)**: Keep branding, top headers, logos, banners, aspect ratios (`portrait` / `landscape`), locales (`hi` / `gu`, unused `en`), 4th-wall hooks, captions, and 5-second end cards data-driven in JSON so any logo/copy update works even after 3D scenes are finished.
 6. **Deterministic Timelines**: Derive every 3D camera movement, particle position, shader `uTime`, and spring from `useCurrentFrame()` and `fps` — never `Date.now()`, `Math.random()`, or `useFrame(delta)` — so 20 parallel GitHub Actions workers render frame-accurate, seamless chunks.
 
 ---
@@ -51,8 +51,8 @@ When authoring or extending 3D compositions (`src/compositions/WrapperScene3D.ts
 
 Use `libraries/audio/voiceTags.ts` (`parseVoiceLine`) for voiceover scripts:
 - Inline square-bracket performance cues from ElevenLabs v3/v4 (`[curious]`, `[excited]`, `[whispers]`, `[confident]`, `[calm]`, `[sighs]`, `[slowly]`, `[rushed]`, `[laughs]`, `[startled]`, `[trusting]`, `[warm]`) stay in narration scripts to direct TTS emotion and drive visual pacing energy.
-- `SubtitleOverlay.tsx` automatically strips `[tags]` before rendering burned-in word-highlighted captions in both English and Hindi (`Noto Sans` + `Noto Sans Devanagari`).
-- Keep a **±20 second duration buffer** (`timing.localeBufferSec`) between `en` and `hi` configs to absorb natural sentence-length differences.
+- `SubtitleOverlay.tsx` automatically strips `[tags]` before rendering burned-in word-highlighted captions in Hindi and Gujarati (`Noto Sans Devanagari` + `Noto Sans Gujarati`).
+- Keep a **±20 second duration buffer** (`timing.localeBufferSec`) between `hi` and `gu` configs to absorb natural sentence-length differences.
 
 ---
 

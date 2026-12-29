@@ -17,8 +17,11 @@ The full comparison with sources is in [TOOL_COMPATIBILITY_MATRIX.md](TOOL_COMPA
 ## Files Included
 | File | Purpose |
 | --- | --- |
-| `cycles_12_layer_pipeline.py` | Full 12-layer Cycles setup (Object-coord procedural textures, bump, roughness variation, 3500K Nishita golden-hour sun, 2.5° soft shadows, crevice AO, SSS, puddle/clearcoat reflections, bounded volumetric fog domain, Fog Glow bloom, 180° motion blur @ 24fps, AgX/ACES, DOF + handheld noise, 3-frame QA strip, FFmpeg CRF 16 assembly). |
+| `cycles_12_layer_pipeline.py` | Full 12-layer Cycles setup (Object-coord procedural textures, bump, roughness variation, 3500K Nishita golden-hour sun, 2.5° soft shadows, crevice AO, SSS, puddle/clearcoat reflections, bounded volumetric fog domain, Fog Glow bloom, 180° motion blur at 30 fps, AgX/ACES, DOF + handheld noise, 3-frame QA strip, FFmpeg CRF 16 assembly). |
 | `character_mpfb2_rig.py` | MPFB2/GLB loader (strict anti-primitive gate!), Random Walk SSS skin shader (`0.45`, radius `(1.0, 0.35, 0.2)`, T-zone `0.28` vs cheeks `0.55`, pore bump `0.12`), cornea glass eye shader (`IOR 1.376`, `Roughness 0.01`), natural blink/breathing, and pinky-to-index hand curl cascade with Bezier easing + F-Curve Noise. |
+| `colab_mpfb2_hero.py` | MPFB2 hero people for the Colab GPU: body, skin, eyes, hair, clothes, saved to the Drive cache. |
+| `hospital_cast_acting.py` | The four hospital performances (father, nurse, doctor, mother). `--check` tests them without rendering. |
+| `hospital_set_build.py` | Tapi Memorial Hospital: corridor and night front. |
 | `hand_mediapipe_retarget.py` | Extracts 21-point 3D hand motion from real reference video and applies curl rotations onto Rigify finger bones with zero linear keyframes. |
 | `bird_flock_nla.py` | Imports rigged feathered bird `.glb`/`.fbx`, configures backlit SSS/Sheen feather shader, builds 14-frame asymmetric NLA wingbeat cycle, and spawns flocks along curved Bezier splines with staggered frame offsets. |
 | `setup_and_run_surat.py` | Master 6-step orchestrator (tool audit → anti-primitive import → animation → 12-layer Cycles → 3-frame test strip → optional full render). |
@@ -43,7 +46,7 @@ blender --background --python blender_pipeline/setup_and_run_surat.py -- \
 
 # 4. Assemble PNG/EXR sequence + mux with native 7.1 surround WAV from scripts/spatial_audio_71.py
 python3 scripts/spatial_audio_71.py --sequence stage01_hospital_opening --out-71 renders/audio/stage01_71.wav
-ffmpeg -y -framerate 24 -i renders/blender_exr/frame_%04d.exr -i renders/audio/stage01_71.wav \
+ffmpeg -y -framerate 30 -i renders/blender_exr/frame_%04d.exr -i renders/audio/stage01_71.wav \
   -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a eac3 -movflags +faststart renders/stage01_master_71.mp4
 ```
 
