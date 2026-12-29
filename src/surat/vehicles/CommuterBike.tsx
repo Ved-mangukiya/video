@@ -145,12 +145,12 @@ const mirrors = (): VehicleKit => {
 /** Upright single-cylinder commuter motorcycle with an open frame, spoked wheels and a clothing guard. */
 export const CommuterBike: React.FC<CommuterBikeProps> = (props) => {
   const { position = [0, 0, 0], rotationY = 0, steer = 0, bodyColor = '#7a1e22', accentColor = '#c8b27a', platePrefix = 'GJ 05', plateNumber = 'BK 6204', wheelStyle = 'spoke', showSareeGuard = true, kickstandDeployed = true, showContactShadow = true, lights, timeSeconds = 0, name = 'CommuterBike' } = props;
-  const { hero, dust, wet } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), wheel = wheelStyle === 'spoke' ? SPOKED : ALLOY;
+  const { hero, dust, wet, lit } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), wheel = wheelStyle === 'spoke' ? SPOKED : ALLOY;
   const lean = props.lean ?? (kickstandDeployed ? 0.125 : 0), drop = getWheelContactDropY(lean, CROWN);
   const pal = usePalette('bike', { body: bodyColor, accent: accentColor, flake: 0.35, coatRough: 0.06, dust, wet, zones: ZONES, dial: 'bike', levels: lampLevels(lights, timeSeconds) });
   const shells = useShell('bike', () => ({ tank: tank(), tail: tail() }), hero);
-  const main = useKit(`bike:${showSareeGuard}:${kickstandDeployed}:${lean.toFixed(4)}`, (h) => drive({ saree: showSareeGuard, stand: kickstandDeployed, lean, drop })(h).add('paint', shells.tail.clone()), hero);
-  const front = useKit('bike-front', steering, hero), glass = useKit('bike-mirrors', mirrors, hero);
+  const main = useKit(`bike:${showSareeGuard}:${kickstandDeployed}:${lean.toFixed(4)}`, (h) => drive({ saree: showSareeGuard, stand: kickstandDeployed, lean, drop })(h).add('paint', shells.tail.clone()), hero, undefined, lit);
+  const front = useKit('bike-front', steering, hero, undefined, lit), glass = useKit('bike-mirrors', mirrors, hero);
   return (
     <group name={name} position={position} rotation={[0, rotationY, 0]}>
       <group position={[0, drop, 0]} rotation={[0, 0, -lean]}>

@@ -105,7 +105,7 @@ export const Stage08OldAgeFilm: React.FC = () => {
             { position: [1.4, 1.48, 1.4], lookAt: [0.2, 1.18, -2.0] },
           ]}
         />
-        <Stage08OldAge time={t} />
+        <Stage08OldAge time={t} walkOn />
       </CinemaCanvas>
       <SceneAudio mix="old-age" />
       <SubtleStageCaption label={TITLES['08-old-age'][0]} sub={TITLES['08-old-age'][1]} durationInFrames={durationInFrames} />
@@ -118,7 +118,7 @@ export const ALifeInMotionFilm: React.FC<{ locale?: SignLocale }> = ({ locale })
   const { fps } = useVideoConfig();
   let cursor = 0;
 
-  const stageViews: React.FC<{ time: number; locale?: SignLocale }>[] = [
+  const stageViews: React.FC<{ time: number; locale?: SignLocale; walkOn?: boolean }>[] = [
     Stage01Hospital,
     Stage02InfancyHome,
     Stage03Childhood,
@@ -169,7 +169,7 @@ const StageRunner: React.FC<{
   meta: (typeof LIFE_STAGES)[number];
   durationInFrames: number;
   keyframes: Array<{ position: [number, number, number]; lookAt: [number, number, number] }>;
-  SceneComponent: React.FC<{ time: number; locale?: SignLocale }>;
+  SceneComponent: React.FC<{ time: number; locale?: SignLocale; walkOn?: boolean }>;
   locale?: SignLocale;
 }> = ({ meta, durationInFrames, keyframes, SceneComponent, locale }) => {
   const frame = useCurrentFrame();
@@ -180,7 +180,7 @@ const StageRunner: React.FC<{
     <AbsoluteFill>
       <CinemaCanvas fov={lensMmToFovDeg(meta.lensMm)} models={SceneComponent === Stage01Hospital ? HOSPITAL_MODELS : undefined}>
         {SceneComponent === Stage01Hospital ? <HospitalCamera time={12 * p} /> : <CinemaSplineCamera progress={p} time={t} keyframes={keyframes} />}
-        <SceneComponent time={t} locale={locale} />
+        <SceneComponent time={t} locale={locale} walkOn />
       </CinemaCanvas>
       <SubtleStageCaption
         label={(TITLES[meta.id] ?? [meta.title])[0]}

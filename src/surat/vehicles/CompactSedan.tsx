@@ -75,7 +75,7 @@ const fixtures = (s: Loft, antenna: 'short-whip' | 'shark-fin', phase: number) =
     k.add('reflector', at(lathe([[0.052, 0], [0.046, -0.02], [0.03, -0.036], [0.002, -0.042]], 22).rotateX(Math.PI / 2), [x * 0.65, 0.668, 1.872], [0, x * 0.3, 0]), at(lathe([[0.04, 0], [0.034, -0.018], [0.002, -0.03]], 20).rotateX(Math.PI / 2), [x * 0.745, 0.678, 1.79], [0, x * 0.7, 0]));
     k.add('screen', at(new THREE.SphereGeometry(0.031, hero ? 16 : 6, hero ? 10 : 4), [x * 0.65, 0.668, 1.862]));
     k.add('chrome', at(new THREE.TorusGeometry(0.05, 0.0045, 5, hero ? 24 : 8), [x * 0.65, 0.668, 1.876], [0, x * 0.3, 0]));
-    if (hero) k.add('bulb', at(new THREE.SphereGeometry(0.009, 8, 6), [x * 0.745, 0.678, 1.784]));
+    k.add('bulb', at(new THREE.SphereGeometry(hero ? 0.009 : 0.02, 8, 6), [x * 0.745, 0.678, 1.784]));
     k.add('white', tube([[x * 0.53, 0.713, 1.905], [x * 0.64, 0.724, 1.872], [x * 0.745, 0.735, 1.79], [x * 0.79, 0.742, 1.7]], 0.006, { seg: 18, ring: 6 }));
     k.add(x > 0 ? 'amberL' : 'amberR', at(pad(0.03, 0.05, 0.09, 0.01, 1), [x * 0.785, 0.69, 1.69], [0, x * 0.2, 0]));
     // Tail light guides.
@@ -153,13 +153,13 @@ const cabin = (hero: boolean): VehicleKit => {
 /** Four-door compact saloon, right-hand drive. Ground centre at the origin, nose to +Z. */
 export const CompactSedan: React.FC<CompactSedanProps> = (props) => {
   const { position = [0, 0, 0], rotationY = 0, steer = 0, lean = 0, bodyColor = '#9da1a4', accentColor = '#9da1a4', platePrefix = 'GJ 05', plateNumber = 'CR 7104', antennaStyle = 'shark-fin', suspensionBounce = 0, wiperPhase = 0, showContactShadow = true, lights, timeSeconds = 0, name = 'CompactSedan' } = props;
-  const { hero, dust, wet } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), ack = computeAckermannAngles(steer, ZF - ZR, TF * 2);
+  const { hero, dust, wet, lit } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), ack = computeAckermannAngles(steer, ZF - ZR, TF * 2);
   const pal = usePalette('sedan', { body: bodyColor, accent: accentColor, flake: 0.5, coatRough: 0.05, dust, wet, zones: ZONES, belt: 0.93, dial: 'sedan', spray: [[ZF, R, 0.346], [ZR, R, 0.346]], levels: lampLevels(lights, timeSeconds) });
   const shells = useShell('sedan', () => {
     const s = shellOf(), g = s.geometry, inCabin = (p: THREE.Vector3) => p.y > 0.915 && p.z < 1.0 && p.z > -1.56;
     return { loft: s, shell: g, glass: part(g, inCabin, -0.004), inner: part(g, (p) => p.z < 0.95 && p.z > -1.52, -0.028, true), lens: part(g, (p) => p.z > 1.35 && p.y > 0.55, 0.001), tail: part(g, (p) => p.z < -1.35 && p.y > 0.7, 0.001) };
   }, hero);
-  const main = useKit(`sedan:${antennaStyle}:${wiperPhase.toFixed(3)}`, fixtures(shells.loft, antennaStyle, wiperPhase), hero);
+  const main = useKit(`sedan:${antennaStyle}:${wiperPhase.toFixed(3)}`, fixtures(shells.loft, antennaStyle, wiperPhase), hero, undefined, lit);
   const inside = useKit('sedan-cabin', cabin, hero);
   return (
     <group name={name} position={position} rotation={[0, rotationY, 0]}>

@@ -3,7 +3,7 @@ import { ARJUN } from '../characters/archetypes';
 import { HumanFigure } from '../characters/HumanFigure';
 import type { Lod } from '../characters/bodyBuilder';
 import { Newborn } from '../humans/Newborn';
-import type { HumanAction } from '../humans/pose';
+import type { HumanAction, PoseInput } from '../humans/pose';
 
 export { ARJUN };
 export type ProtagonistAge =
@@ -30,6 +30,8 @@ export const Protagonist3D: React.FC<{
   seat?: number;
   desk?: number;
   look?: [number, number, number];
+  /** The action this one takes over from, so a walk ends in a stance instead of jumping into it. */
+  settle?: PoseInput['settle'];
   breeze?: [number, number, number];
   detail?: Lod;
   clay?: boolean;

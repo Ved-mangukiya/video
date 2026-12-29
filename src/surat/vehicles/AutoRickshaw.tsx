@@ -201,7 +201,7 @@ export const AutoRickshaw: React.FC<AutoRickshawProps> = (props) => {
     position = [0, 0, 0], rotationY = 0, steer = 0, lean = 0, bodyColor = '#184b30', accentColor = '#d4a21a', platePrefix = 'GJ 05', plateNumber = 'AX 4821',
     curtainState = 'rolled-up', showFareMeter = true, showContactShadow = true, wiperPhase = 0, lights, timeSeconds = 0, name = 'AutoRickshaw',
   } = props;
-  const { hero, dust, wet } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), turn = THREE.MathUtils.clamp(steer, -0.58, 0.58);
+  const { hero, dust, wet, lit } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), turn = THREE.MathUtils.clamp(steer, -0.58, 0.58);
   const pal = usePalette('rickshaw', { body: bodyColor, accent: accentColor, dust, wet, zones: ZONES, dial: 'rickshaw', coatRough: 0.13, spray: [[REAR_Z, R, 0.258]], levels: lampLevels(lights, timeSeconds) });
   const shells = useShell('rickshaw', () => {
     const nose = loft(NOSE, { ring: 5, along: 4, crease: [5], sill: 2, shoulder: 4, arches: [{ z: 1, y: R, r: 0.262 }] });
@@ -212,7 +212,7 @@ export const AutoRickshaw: React.FC<AutoRickshawProps> = (props) => {
     const k = newKit(); body(k, h, curtainState, showFareMeter, wiperPhase);
     k.pair('paint', shells.lipL.clone()).add('paint', shells.inner.clone()).add('canvas', shells.canvas.clone());
     return k;
-  }, hero);
+  }, hero, undefined, lit);
   const front = useKit('rickshaw-front', steering, hero);
   return (
     <group name={name} position={position} rotation={[0, rotationY, 0]}>

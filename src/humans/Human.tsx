@@ -60,7 +60,10 @@ let shared: { cloth: THREE.Material; hard: THREE.Material; clear: THREE.Material
 const common = () => (shared ??= { cloth: clothMaterial(), hard: hardMaterial(), clear: clearMaterial(), clay: new THREE.MeshStandardMaterial({ color: '#B8B3AA', roughness: 0.85, metalness: 0, side: THREE.DoubleSide }) });
 
 /** A complete clothed person: MakeHuman body, hair, layered and simulated cloth, and what they carry. Six draw calls at most. */
-export const Human: React.FC<HumanProps> = ({ who, outfit, position = [0, 0, 0], rotationY = 0, breeze = [0, 0, 0], name, detail, scale = 1, clay = false, castShadow = true, ...given }) => {
+export const Human: React.FC<HumanProps> = ({ who, outfit: worn, position = [0, 0, 0], rotationY = 0, breeze = [0, 0, 0], name, detail, scale = 1, clay = false, castShadow = true, ...given }) => {
+  // An outfit written inside a scene is a new object in every frame. Building a person takes about a second, so only a change in what is worn counts.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const outfit = useMemo(() => worn, [JSON.stringify(worn)]);
   const camera = useThree((s) => s.camera), person = getPerson(who), wide = outfit.wrap || (outfit.top.hem !== 'waist' && outfit.top.hem !== 'hip'), skirted = outfit.wrap ? 0.012 : wide ? 0.006 : 0;
   const per = (x?: number) => (x === undefined ? x : x / scale), wrist = (p?: [number, number, number]) => p?.map((x) => x / scale) as [number, number, number] | undefined;
   // The figure is posed at its own size, so distances given in metres are divided by the scale. Heights of seats and desks

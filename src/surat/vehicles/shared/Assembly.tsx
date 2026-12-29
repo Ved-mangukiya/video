@@ -63,11 +63,13 @@ const lighten = (g: THREE.BufferGeometry, limit: number, loose = false): THREE.B
 };
 /** From across the road these need no texture of their own. */
 const FAR: Partial<Record<MatKey, MatKey>> = { tyre: 'rubber', red: 'signal', amberL: 'yellow', amberR: 'yellow', reverse: 'white', bulb: 'white', lens: 'silver', vinyl: 'abs', vinylLight: 'sage', dial: 'dark', rotor: 'steel', pvc: 'sage', canvas: 'rubber', worn: 'chassis', privacy: 'screen', beaconR: 'signal', beaconB: 'cobalt', beaconA: 'yellow', headliner: 'sage', hazard: 'yellow' };
-/** `limit`: how far the shape may move when it is made lighter, in metres. */
-export const useKit = (id: string, build: (hero: boolean) => VehicleKit, hero = true, limit = hero ? 0.002 : 0.008): Built =>
-  useCachedResource(`geo:${id}:${hero}`, () => {
+/** Lamp covers that glow. Switched on, they stay lamps from afar too, or the lights would go out beyond the close-up range. */
+const GLOWS = new Set<MatKey>(['red', 'amberL', 'amberR', 'reverse', 'bulb', 'lens', 'beaconR', 'beaconB', 'beaconA']);
+/** `limit`: how far the shape may move when it is made lighter, in metres. `lit`: the vehicle has a lamp switched on. */
+export const useKit = (id: string, build: (hero: boolean) => VehicleKit, hero = true, limit = hero ? 0.002 : 0.008, lit = false): Built =>
+  useCachedResource(`geo:${id}:${hero}${lit && !hero ? ':lit' : ''}`, () => {
     const built = withQuality(hero ? 0.5 : 0.2, () => build(hero).build());
-    return pack(hero ? built : built.map(([m, g]) => [FAR[m] ?? m, g])).map(([m, g]) => [m, lighten(g, limit, !hero)]);
+    return pack(hero ? built : built.map(([m, g]) => [lit && GLOWS.has(m) ? m : FAR[m] ?? m, g])).map(([m, g]) => [m, lighten(g, limit, !hero)]);
   }, (b) => b.forEach(([, g]) => g.dispose()));
 export const useShell = <T extends Record<string, unknown>>(id: string, build: () => T, hero = true): T =>
   useCachedResource(`shell:${id}:${hero}`, () => {
@@ -143,6 +145,7 @@ export const Contact: React.FC<{ size: [number, number]; tyres: Array<[number, n
 };
 
 export const settings = (p: BaseVehicleProps) => ({
+  lit: Object.values(p.lights ?? {}).some(Boolean),
   detail: p.detail ?? ('hero' as const), hero: (p.detail ?? 'hero') === 'hero',
   // Rounded so many vehicles share a handful of materials.
   dust: Math.round((p.dustAmount ?? 0.32) * 8) / 8, wet: Math.round((p.wetness ?? 0) * 8) / 8,

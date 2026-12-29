@@ -1,8 +1,33 @@
-# Vehicle dimension audit
+# Vehicles: sizes, weight and checks
 
-Checked on 29 December 2026. Published figures are used for class proportions only; the models carry no maker's name, badge or trim name. "Page" says how the figure was seen: *maker* is the manufacturer's own page or brochure, *press* is a specification site. Figures were read from search excerpts of these pages, not from a downloaded data sheet.
+What this covers: the five vehicles built by hand in this folder (auto-rickshaw, scooter, motorcycle, compact sedan, ambulance). They carry no maker's name, badge or trim name, and number plates are fictional. The ready-made cars, the coach and the other street vehicles are listed in [`config/imported_models.json`](../../../config/imported_models.json).
 
-| Vehicle | Published L × W × H, wheelbase (mm) | Source | Page |
+Check everything on this page in a few seconds, without a browser:
+
+```bash
+node scripts/check_vehicles.mjs            # --parts names the box of each part that goes through a tyre
+```
+
+Look at the models in Remotion Studio: compositions `VehiclesQA-Landscape` and `VehiclesQA-Portrait`, 40 frames, eight views of each vehicle.
+
+## Where they are used
+
+| Vehicle | Used in |
+|---|---|
+| Auto-rickshaw, scooter | Street: parked and moving, with driver and rider |
+| Motorcycle | Street: parked |
+| Compact sedan | Street, only when the downloaded models are missing |
+| Ambulance | Hospital forecourt, `src/lifeInMotion/stages/Stage01Hospital.tsx` |
+
+Street vehicles are placed in `src/surat/world/worldLayout.ts` (`PARKED`, `LANE_PARKED`, `VEHICLE_SIZE`) and `src/surat/world/traffic.ts` (`MOVERS`), and drawn by `src/surat/world/Vehicles.tsx`. The street imports the models through `src/surat/SuratVehicles.tsx`.
+
+Every vehicle stands on y = 0, with its middle at the origin, its nose towards +Z and its left side towards +X. Within 9 m of the camera the street draws the close-up version (`detail="hero"`), further away the far version (`detail="far"`).
+
+## Published sizes
+
+Used for class proportions only. Figures were read from search excerpts of these pages, not from a downloaded data sheet. "Maker" is the manufacturer's own page or brochure, "press" is a specification site.
+
+| Vehicle | Length × width × height, wheelbase (mm) | Source | Page |
 |---|---|---|---|
 | Auto-rickshaw | 2635 × 1300 × 1700, 2000 | [91trucks, compact three-wheeler](https://www.91trucks.com/auto-rickshaws/bajaj/compact-re?amp=1) (another listing gives length 2658) | press |
 | Commuter scooter | 1833 × 697 × 1156, 1260 | [Autocar India, 110 cc scooter](https://autocarindia.com/compare-bikes-amp/honda-bikes-activa-6g-deluxe) | press |
@@ -10,78 +35,67 @@ Checked on 29 December 2026. Published figures are used for class proportions on
 | Compact sedan | 3995 × 1735 × 1515, 2450 | [Maker's variant page](https://marutisuzuki.com/dzire/dzire-vxi) | maker |
 | Ambulance | 4935 × 1975 × 2550, 3050 | [Commercial Vehicle magazine, January 2019](https://www.pressreader.com/india/commercial-vehicle/20190119/282286731523771) | press |
 
-The build prompt gave 4950 × 1975 × 2480 for the ambulance. The studio check prints the difference from the prompt's figures; the table below uses the published ones.
+The build prompt (`prompts/02_vehicles.txt`) gave 4950 × 1975 × 2480 for the ambulance. The studio check prints the difference from the prompt's figures; the script and the table below use the published ones.
 
-## Measured models
+## Measured sizes
 
-Hero version, measured from the finished geometry with `node scripts/check_vehicles.mjs` (a few seconds, no browser). Percentages are against the published figures above; limit ±3 %. Sedan and ambulance widths leave out the mirrors, as published widths do.
+Close-up version, in metres, measured on 29 December 2026. The limit is ±3 %. The script prints the values of today.
 
-| Vehicle | Length (m) | Width (m) | Height (m) | Wheelbase (m) | Lowest point |
+| Vehicle | Length | Width | Height | Wheelbase | Lowest point |
 |---|---|---|---|---|---|
-| Auto-rickshaw | 2.654 (+0.7 %) | 1.305 (+0.4 %) | 1.698 (−0.1 %) | 2.000 (0 %) | 0.4 mm |
-| Commuter scooter | 1.811 (−1.2 %) | 0.688 (−1.3 %) | 1.174 (+1.5 %) | 1.260 (0 %) | 0.4 mm |
-| Commuter motorcycle | 1.972 (−1.4 %) | 0.704 (−2.3 %) | 1.038 (−1.4 %) | 1.236 (0 %) | 0.4 mm |
-| Compact sedan | 4.033 (+1.0 %) | 1.734 (−0.1 %) | 1.515 (0.0 %) | 2.450 (0 %) | 0.0 mm |
-| Ambulance | 5.014 (+1.6 %) | 1.979 (+0.2 %) | 2.519 (−1.2 %) | 3.050 (0 %) | 0.0 mm |
+| Auto-rickshaw | 2.654 (+0.7 %) | 1.305 (+0.4 %) | 1.698 (−0.1 %) | 2.000 | 0.4 mm |
+| Commuter scooter | 1.809 (−1.3 %) | 0.697 (0.0 %) | 1.155 (−0.1 %) | 1.260 | 0.4 mm |
+| Commuter motorcycle | 1.974 (−1.3 %) | 0.718 (−0.3 %) | 1.023 (−2.7 %) | 1.236 | 0.4 mm |
+| Compact sedan | 4.033 (+1.0 %) | 1.734 (−0.1 %) | 1.515 (0.0 %) | 2.450 | 0.0 mm |
+| Ambulance | 5.014 (+1.6 %) | 1.979 (+0.2 %) | 2.519 (−1.2 %) | 3.050 | 0.0 mm |
 
-Two-wheelers are measured upright; on the side stand the lean changes width and height slightly. Motorcycle height is to the handlebar and instruments, without mirrors. Ambulance length is without the bolt-on front guard, open doors or ramp.
+Two-wheelers are measured upright; on the side stand the lean changes width and height a little. Not counted in the size: mirrors of the motorcycle, sedan and ambulance, and the ambulance's front guard, ramp and open doors.
 
-## Weight of the geometry
+## Weight
 
-| Vehicle | Hero triangles | Budget | Hero draw calls | Budget | Far triangles | Far draw calls |
-|---|---|---|---|---|---|---|
-| Auto-rickshaw | 37,601 | 38,000 | 22 | 28 | 11,025 | 8 |
-| Commuter scooter | 25,022 | 27,000 | 18 | 22 | 6,104 | 8 |
-| Commuter motorcycle | 31,833 | 35,000 | 18 | 26 | 8,225 | 8 |
-| Compact sedan | 45,574 | 55,000 | 29 | 32 | 13,348 | 10 |
-| Ambulance | 50,797 | 52,000 | 28 (35 with the rear doors open) | 34 | 12,525 | 12 |
+| Vehicle | Close-up triangles | Budget | Close-up draw calls | Budget | Far triangles | Goal | Far draw calls |
+|---|---|---|---|---|---|---|---|
+| Auto-rickshaw | 37,601 | 38,000 | 22 | 28 | 11,025 | 6,500 | 8 |
+| Commuter scooter | 24,942 | 27,000 | 18 | 22 | 6,076 | 4,800 | 8 |
+| Commuter motorcycle | 31,757 | 35,000 | 18 | 26 | 8,197 | 5,600 | 8 |
+| Compact sedan | 45,574 | 55,000 | 29 | 32 | about 13,400 | 8,200 | 10 |
+| Ambulance | 50,797 | 52,000 | 28 | 34 | 12,525 | 7,800 | 12 |
 
-**All five hero models are inside their triangle budgets** since 29 December 2026. After a model is built, `lighten()` in `shared/Assembly.tsx` takes triangles away where a surface is flat or gently curved, and small boxes have one strip along each edge instead of two. Against the model before that step, 99 % of the points moved by less than 1.2 mm (ambulance 2.2 mm); the largest move is 1.7 mm (ambulance 4.3 mm, cabin linings behind glass 3 mm).
+- All close-up models are inside their budgets. With its rear doors open the ambulance needs 35 draw calls, one more than allowed.
+- **Not done:** the far versions are heavier than their goals. Each still has at least 70 % fewer triangles than its close-up version, which is the limit the script checks.
+- A far vehicle with a lamp switched on needs one to three draw calls more, because its lamps then stay real lamps.
+- `lighten()` in `shared/Assembly.tsx` removes triangles where a surface is flat or gently curved.
 
-Draw calls are inside budget, except the ambulance with its rear doors open (35 against 34). **The far versions are still heavier than their targets** of 4,800 to 8,200 triangles, but each has at least 70 % fewer than its hero model.
+## What the script checks
 
-No model has a non-finite vertex or a sliver triangle in the final count.
+It ends with exit code 1 when one of these is wrong:
 
-## Faults found by measuring, now fixed
+- Length, width and height, within 3 % of the published figures.
+- Broken vertices and sliver triangles.
+- Number of wheels; every single wheel on the road within 1.5 mm; the tread moves back exactly as far as the vehicle drives forward, so direction and radius are right.
+- Wheel radius and axle places in the street's `VEHICLE_SIZE` table against the models.
+- No fixed part inside a tyre at five steering angles.
+- Triangle and draw-call budgets of the close-up versions, and the 70 % drop of the far versions.
+- Headlights switched on: a head lamp and a tail lamp glow, near and far.
+- Side stands, centre stand and stretcher ramp touch the ground.
+- Clearing the shared caches leaves nothing behind.
 
-The check poses every vehicle at five steering angles and looks for fixed parts inside a tyre. It found these, most of them invisible with the wheels straight:
+It does not check colours, signs or how a vehicle looks. For that, look at the compositions above.
 
-| Vehicle | Part | Depth | Fix |
-|---|---|---|---|
-| Ambulance | Cab floor, dashboard base, side bench, front wheel well | up to 84 mm | Floor narrowed at the wells, base and bench raised over them, front well deepened |
-| Compact sedan | Front floor, under-tray, subframe, front wheel well | up to 50 mm | Shortened, narrowed, well deepened |
-| Commuter scooter | Centre spine, mudguard skirts, fork legs | up to 33 mm | Thinner spine, shallower skirts, wider fork |
-| Commuter motorcycle | Exhaust bend, air box | up to 28 mm | Bend moved back, box shortened |
-| Auto-rickshaw | Front mudguard skirt | 5 mm | Shallower skirt |
+## Settings
 
-After the fixes no part touches a tyre in either detail level, and clearing the shared caches leaves none of the 86 entries behind.
+Shared settings are in `types.ts` (`BaseVehicleProps`): paint, plate, dust, wetness, lamps, wheel angle or distance, steering, lean and wipers. These work but no scene uses them yet: blinkers and hazard lights, brake and reverse lights, wipers, `suspensionBounce`, `curtainState`, `showFareMeter`, `wheelStyle`, `showSareeGuard`, `antennaStyle`, and the ambulance's rear doors, ramp, `showBullBar` and `showSideSteps`.
 
-### Fix rounds
+The ambulance's lettering comes in Hindi and Gujarati: `signage={{ locale: 'hi', indicScript: 'devanagari' | 'gujarati' }}`, Devanagari when `indicScript` is left out. `shared/localizedSignage.ts` refuses phone numbers, e-mail addresses, years and real emergency numbers. The cross on the ambulance is blue on purpose: a red one is a protected emblem.
 
-| ID | Sev | View(s) | Defect | Root cause | Exact fix | Verified |
-|---|---|---|---|---|---|---|
-| V1 | P1 | Rear 3/4 | Tip of the ambulance ramp 5.27 mm into the ground | The thickness of the ramp edge was not counted | Edge height 5.3 mm added to the hinge sum: now 0.01 mm | Measured |
-| V2 | P1 | Far, side | Tyres of the far versions floated 3.2 to 5.3 mm | Tyre with too few sides rests on a flat, not a corner | 80 sides: at most 0.3 mm | Measured |
-| V3 | P2 | Far | Sedan's far version only 68.5 % lighter | Small parts drawn in both versions | Small parts only close up: 70.9 % | Measured |
-| V4 | P2 | Front 3/4 | Motorcycle and ambulance steered further than the wheel wells allow | No limit on the steering angle | Limits 0.56 and 0.48 rad; the check now tries the limits | Measured |
-| V5 | P2 | Rear | Only one rear door carried the second word; no amber light on the ground | Missing | Both doors; amber patch beside the lamps | Built |
-| V6 | P2 | All | Hero models 10 to 58 % over their triangle budgets | Flat places cut as finely as round ones | `lighten()` and simpler small boxes: 25,000 to 51,000 triangles | Measured |
+## Known gaps
 
-### Speed and size
+- The ready-made moving vehicles (saloon and coach) have no lamps, so they drive without lights in the rain.
+- Not measured: time per frame for one vehicle alone, and the size of a GLB file on Drive. The Blender versions have not been rendered on the Colab GPU.
 
-| Vehicle | Hero triangles | Far triangles | Drop | Calls hero/far | Largest size difference |
-|---|---|---|---|---|---|
-| Auto-rickshaw | 37,601 | 11,025 | 70.7 % | 22/8 | 0.7 % |
-| Commuter scooter | 25,022 | 6,104 | 75.6 % | 18/8 | 1.6 % |
-| Commuter motorcycle | 31,833 | 8,225 | 74.2 % | 18/8 | 2.6 % |
-| Compact sedan | 45,574 | 13,348 | 70.7 % | 29/10 | 1.0 % |
-| Ambulance | 50,797 | 12,525 | 75.3 % | 28/12 | 1.6 % |
+## Different from the build prompt on purpose
 
-Not measured: time per frame for one vehicle alone, Cycles time on Colab, and the size of a GLB file on Drive. The Blender versions have not been rendered on the Colab GPU.
-
-## Where the models differ from the build prompt on purpose
-
-- **Tyre contact when leaning.** The prompt's formula for the drop at the contact point has the opposite sign and would push the tyre into the road. The sign is reversed so that the tyre rests on y = 0.
-- **Direction of lean.** The prompt says a positive z rotation leans towards +X; in three.js it leans towards −X. `lean` keeps the prompt's meaning (positive = towards +X) and the rotation is negated.
+- **Tyre contact when leaning.** The prompt's formula for the drop at the contact point has the opposite sign and would push the tyre into the road. Here the tyre rests on y = 0.
+- **Direction of lean.** In three.js a positive z rotation leans towards −X, not +X as the prompt says. `lean` keeps the prompt's meaning (positive = towards +X) and the rotation is negated.
 - **Accessories.** Motorcycle mirrors, the ambulance guard, the ramp and open doors are tagged `isAccessory` and left out of the measurements.
-- **Weathering and lamps.** They live in `shared/materials.ts` and `shared/Assembly.tsx` rather than in separate `weathering.ts` and `lightingOptics.ts` files, because dirt, water and lamps share one shader.
+- **Dirt, water and lamps** are in `shared/materials.ts` and `shared/Assembly.tsx`, not in separate files, because they share one shader.

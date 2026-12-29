@@ -83,7 +83,6 @@ export interface AmbulanceProps extends BaseVehicleProps {
   showBullBar?: boolean;
   showSideSteps?: boolean;
   interiorDomeOn?: boolean;
-  stripeColor?: string;
   spillIntensity?: number;
 }
 

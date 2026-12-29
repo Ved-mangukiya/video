@@ -17,6 +17,19 @@ import { AmbientBird, CeilingFan } from '../physicsSystems';
 /** Point on a straight walk that starts at `from`, faces `ry` and moves at exactly `speed` m/s. */
 const walkTo = (from: V3, ry: number, speed: number, time: number): V3 => [from[0] + Math.sin(ry) * speed * time, from[1], from[2] + Math.cos(ry) * speed * time];
 
+/**
+ * A stage can last any time, a room is a few metres wide. Both walkers therefore stop where they still stand well in the
+ * picture; their steps and their place follow these clocks, so no foot slides. `walkOn` is for the films that end before
+ * the walk does: their sound has steps up to the last frame.
+ */
+interface Walk { time: number; walkOn?: boolean }
+/** The boy brakes as one foot passes the other and then stands, the way the nurse does in hospital/layout.ts. */
+const BOY_STOP = 5.75, BOY_BRAKE = 0.7, BOY_STANDS = BOY_STOP + 0.1, BOY_SETTLE = 0.55;
+const boyClock = (time: number) => { const x = Math.min(BOY_BRAKE, time - BOY_STOP + BOY_BRAKE / 2); return x <= 0 ? time : BOY_STOP - BOY_BRAKE / 2 + x - (x * x) / (2 * BOY_BRAKE); };
+/** The old man has no standing pose with his stick. He rests between two steps, both feet and the stick on the ground (7.17 to 7.29 s of his walk), and sways 8 mm. */
+const OLD_STOP = 7.1;
+const oldClock = (time: number) => { const x = time - OLD_STOP; return x <= 0 ? time : OLD_STOP + 0.12 * (1 - Math.exp(-x / 0.12)) + 0.05 * (1 - Math.exp(-x / 2)) * Math.sin(1.2 * x); };
+
 const canvasMap = (w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) => {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d')!);
@@ -34,7 +47,7 @@ const DeskLamp: React.FC<{ at: V3; ry?: number }> = ({ at, ry = 0 }) => {
     <group position={at} rotation={[0, ry, 0]}>
       <mesh position={[0, 0.012, 0]} material={m} castShadow><cylinderGeometry args={[0.075, 0.08, 0.024, 36]} /></mesh>
       <Rod a={[0, 0.02, 0]} b={[0, 0.22, -0.07]} r={0.006} m={metal()} /><Rod a={[0, 0.22, -0.07]} b={[0, 0.4, 0.08]} r={0.006} m={metal()} />
-      <group position={[0, 0.39, 0.1]} rotation={[0.55, 0, 0]}><Turned at={[0, -0.05, 0]} profile={SHADE} m={m} /><mesh position={[0, -0.025, 0]}><sphereGeometry args={[0.022, 18, 14]} /><meshStandardMaterial color="#fff4dd" emissive="#ffdfae" emissiveIntensity={1.4} /></mesh></group>
+      <group position={[0, 0.39, 0.1]} rotation={[0.55, 0, 0]}><Turned at={[0, -0.05, 0]} profile={SHADE} m={m} /><mesh position={[0, -0.025, 0]}><sphereGeometry args={[0.022, 18, 14]} /><meshStandardMaterial color="#fff4dd" emissive="#ffdfae" emissiveIntensity={1.4} /></mesh><pointLight position={[0, -0.06, 0]} color="#ffdfae" intensity={0.3} distance={1.5} decay={2} /></group>
     </group>
   );
 };
@@ -88,12 +101,12 @@ export const Stage02InfancyHome: React.FC<{ time: number }> = ({ time }) => {
 const BOTTLE: Array<[number, number]> = [[0, 0], [0.027, 0], [0.029, 0.006], [0.028, 0.1], [0.024, 0.115], [0.027, 0.118], [0.027, 0.138], [0.012, 0.142], [0.007, 0.165], [0, 0.17]];
 
 /** STAGE 03, EARLY CHILDHOOD: courtyard with washing on the line. */
-export const Stage03Childhood: React.FC<{ time: number }> = ({ time }) => {
+export const Stage03Childhood: React.FC<Walk> = ({ time, walkOn = false }) => {
   const pavers = useMemo(() => getSuratPBR('paver-blocks', 16, 16, 512), []);
   const ground = useMemo(() => weathered(new THREE.MeshStandardMaterial({ map: pavers.map, normalMap: pavers.normalMap, roughness: 0.92 }), { stain: 0.5, scale: 0.5 }), [pavers]);
   const brick = useMemo(() => getSuratPBR('brick-weathered', 6, 1, 512), []);
   const toy = (c: string) => plain(c, 0.55);
-  const ry = 1.15, speed = 0.52;
+  const ry = 1.15, speed = 0.52, walked = walkOn ? time : boyClock(time), stands = !walkOn && time >= BOY_STANDS;
   return (
     <group name="Stage03_EarlyChildhood">
       <Outdoors look={SKY.morning} time={time} range={9} ahead={6} />
@@ -120,7 +133,7 @@ export const Stage03Childhood: React.FC<{ time: number }> = ({ time }) => {
       <Block at={[-0.85, 0.07, -1.9]} size={[0.14, 0.14, 0.14]} m={toy('#97492f')} rot={[0, 0.3, 0]} round={0.012} /><Block at={[-0.66, 0.06, -1.72]} size={[0.12, 0.12, 0.12]} m={toy('#4d6b52')} rot={[0, -0.4, 0]} round={0.012} /><Block at={[-0.83, 0.2, -1.88]} size={[0.12, 0.12, 0.12]} m={toy('#c29a42')} rot={[0, 0.75, 0]} round={0.012} />
       <group position={[1.35, 0.12, -2.4]} rotation={[0.4, 0.6, 0.3]}><mesh castShadow receiveShadow><sphereGeometry args={[0.12, 40, 28]} /><meshPhysicalMaterial color="#a8452f" roughness={0.45} clearcoat={0.3} /></mesh><mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.1195, 0.004, 8, 60]} /><meshStandardMaterial color="#e5d8bd" roughness={0.6} /></mesh></group>
       <AmbientBird position={[2.2, 1.78, -6.5]} rotationY={-0.6} time={time} /><AmbientBird position={[1.85, 1.78, -6.48]} rotationY={0.7} time={time} phase={1.5} />
-      <Protagonist3D age="early-childhood" position={walkTo([-2.0, 0, -1.75], ry, speed, time)} rotationY={ry} pose="walk" speed={speed} time={time} breeze={[0.2, 0, 0.3]} />
+      <Protagonist3D age="early-childhood" position={walkTo([-2.0, 0, -1.75], ry, speed, walked)} rotationY={ry} pose={stands ? 'stand' : 'walk'} speed={speed} time={stands ? time : walked} settle={stands ? { from: 'walk', time: walked, mix: Math.min(1, (time - BOY_STANDS) / BOY_SETTLE) } : undefined} breeze={[0.2, 0, 0.3]} />
       <Human name="Mother" who="mother" outfit={WARDROBE.mother} action="stand" position={[-3.3, 0, -3.3]} rotationY={0.95} time={time} phase={0.7} look={[0.16, 0, 0]} breeze={[0.3, 0, 0.5]} />
     </group>
   );
@@ -280,8 +293,8 @@ export const Stage07FamilyLife: React.FC<{ time: number }> = ({ time }) => (
 );
 
 /** STAGE 08, OLD AGE: a slow walk past the evening window. No death imagery. */
-export const Stage08OldAge: React.FC<{ time: number }> = ({ time }) => {
-  const ry = 1.3, speed = 0.16, wood = timber('darkwood'), a = timber('darkwood', true), seat = fabric('#6f4a34');
+export const Stage08OldAge: React.FC<Walk> = ({ time, walkOn = false }) => {
+  const ry = 1.3, speed = 0.16, walked = walkOn ? time : oldClock(time), wood = timber('darkwood'), a = timber('darkwood', true), seat = fabric('#6f4a34');
   return (
     <group name="Stage08_OldAge">
       <HomeRoom time={time} wall="#c6ac82" curtain="#dcc9a3" look={SKY.goldenHour} sunColor="#ffc27c" sunPower={8} sunDir={[0.5, 0.36, -0.78]} wind={0.7} floorTint="#e6d9c3" ambient={0.85} />
@@ -305,7 +318,7 @@ export const Stage08OldAge: React.FC<{ time: number }> = ({ time }) => {
       <Plant at={[1.85, 0, -3.2]} time={time} seed={9} k={1} />
       <Rug at={[0, -1.5]} size={[3, 1.9]} color="#6a3428" accent="#cdb48a" />
       <AmbientBird position={[0.42, 1.0, -3.72]} rotationY={-0.6} time={time} />
-      <Protagonist3D age="old-age" position={walkTo([-0.55, 0.011, -2.35], ry, speed, time)} rotationY={ry} pose="cane-walk" speed={speed} time={time} look={[0.02, 0.12, 0]} />
+      <Protagonist3D age="old-age" position={walkTo([-0.55, 0.011, -2.35], ry, speed, walked)} rotationY={ry} pose="cane-walk" speed={speed} time={walked} look={[0.02, 0.12, 0]} />
     </group>
   );
 };

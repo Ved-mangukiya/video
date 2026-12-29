@@ -251,7 +251,10 @@ export const WIRE_ANCHORS: WireAnchor[] = [
   }),
   // Brackets on house walls (service drops) and on the transformer's own frame.
   ...([[-8.6, 5.35, -1.6], [-8.6, 5.55, -8.2], [8.6, 5.7, -1.4], [8.6, 5.5, -9.2], [-8.6, 5.6, -19.2], [8.6, 5.2, -17.6], [-8.6, 5.4, 11.4], [8.6, 5.6, 14.2]] as const)
-    .map(([x, y, z], i): WireAnchor => ({ id: `wall${i}`, poleId: 'wall', kind: 'building-bracket', worldPos: new THREE.Vector3(x - Math.sign(x) * 0.16, y + PLINTH_Y, z) })),
+    .map(([side, y, z], i): WireAnchor => { // Fronts stand up to 0.9 m behind the building line, so the wall itself says where the bracket goes.
+      const x = [...HERO_PLOTS, ...PLOTS].find((p) => p.face === (side < 0 ? 'E' : 'W') && Math.abs(p.x) < 12 && Math.abs(p.z - z) < p.width / 2)!.x;
+      return { id: `wall${i}`, poleId: 'wall', kind: 'building-bracket', worldPos: new THREE.Vector3(x - Math.sign(x) * 0.16, y + PLINTH_Y, z) };
+    }),
   ...HV_OFFSETS.map((o, i): WireAnchor => ({ id: `yard:hv${i}`, poleId: 'yard', kind: 'hv-pin', worldPos: new THREE.Vector3(9.5, 6.75 + 0.05 + INSULATOR_H + PLINTH_Y, TRANSFORMER_YARD.z + o) })),
 ];
 const anchor = (id: string) => { const a = WIRE_ANCHORS.find((w) => w.id === id); if (!a) throw new Error(`No wire anchor ${id}`); return a; };

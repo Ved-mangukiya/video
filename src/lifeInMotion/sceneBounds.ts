@@ -123,8 +123,8 @@ export const SCENE_SPOTS: Record<string, SceneSpots> = {
   // Down the aisle when the camera starts low, so no desk stands in front of it.
   'life-stage-04': { ...room('stage-04', 0, -1.5, 4), other: { 'whip-tilt-to-reveal': room('stage-04', 0.95, -1.5, 4).main } },
   'life-stage-05': room('stage-05', 0, -2.1, 4.4), 'life-stage-06': room('stage-06', 0, -1.75, 4.4), 'life-stage-07': room('stage-07', 0, -1.88, 4.4), 
-  // The old man crosses the room with his stick at 0.16 m/s; the camera goes with him, a little ahead of his face.
-  'life-stage-08': { scene: 'stage-08', main: { ...room('stage-08', -0.45, -2.35, 4.4).main, follow: { perSec: [0.154, 0], untilSec: 9 } } },
+  // The old man crosses the room with his stick at 0.16 m/s and rests from 7.2 s; the camera goes with him, a little ahead of his face.
+  'life-stage-08': { scene: 'stage-08', main: { ...room('stage-08', -0.45, -2.35, 4.4).main, follow: { perSec: [0.154, 0], untilSec: 7.7 } } },
 };
 export interface PresetPlace extends Spot { preset: CameraPresetId; scene: string }
 /** Where to put a preset in a scene of the master timeline; null when that scene has no 3D place for one. */

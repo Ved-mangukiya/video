@@ -262,7 +262,7 @@ export const Ambulance: React.FC<AmbulanceProps> = (props) => {
     position = [0, 0, 0], rotationY = 0, steer = 0, bodyColor = '#ecebe6', accentColor = '#8f3434', platePrefix = 'GJ 05', plateNumber = 'AM 2048', sirenActive = false, rampDeployPhase = 0, rearDoorsOpenPhase = 0,
     signage = { locale: 'hi' }, showBullBar = true, showSideSteps = true, interiorDomeOn = true, spillIntensity = 0.65, wiperPhase = 0, showContactShadow = true, lights, timeSeconds = 0, name = 'Ambulance',
   } = props;
-  const { hero, dust, wet } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), ack = computeAckermannAngles(steer, ZF - ZR, T * 2, 0.48);
+  const { hero, dust, wet, lit } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), ack = computeAckermannAngles(steer, ZF - ZR, T * 2, 0.48);
   const pulse = sirenActive ? computeLightbarPulse(timeSeconds) : { red: 0, blue: 0, amber: 0 };
   const pal = usePalette('ambulance', { body: bodyColor, accent: accentColor, coat: 0.9, coatRough: 0.12, dust, wet, zones: ZONES, belt: 0.95, dial: 'ambulance', spray: [[ZF, R, 0.4], [ZR, R, 0.4]], levels: { ...lampLevels(lights, timeSeconds), red: pulse.red * 1.7, blue: pulse.blue * 2.4, amber: pulse.amber * 1.6 } });
   const shells = useShell('ambulance', () => {
@@ -278,7 +278,7 @@ export const Ambulance: React.FC<AmbulanceProps> = (props) => {
     // Shut doors never move, so they join the body.
     if (shut) for (const s of [1, -1] as const) k.absorb(leaf(s)(h), new THREE.Matrix4().makeTranslation(s * 0.876, 0, -2.375));
     return k;
-  }, hero, limit);
+  }, hero, limit, lit || sirenActive);
   const bar0 = useKit('ambulance-guard', guard, hero, limit), left = useKit('ambulance-leaf-l', leaf(1), hero, limit), right = useKit('ambulance-leaf-r', leaf(-1), hero, limit), deck = useKit('ambulance-ramp', ramp, hero, limit);
   const signs = useSigns({ mirrorHoodText: true, ...signage });
   const letters = useCachedResource(`amb-letters:${hero}`, () => {

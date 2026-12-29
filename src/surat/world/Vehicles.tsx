@@ -82,7 +82,7 @@ export const MovingTraffic: React.FC<{ time: number; wetness: number }> = ({ tim
         <group key={m.id} name={m.id} position={[p.x, p.y, p.z]} rotation={[p.pitch, p.yaw, p.roll, 'YXZ']}>
           <Model kind={m.kind} body={m.body} plate={m.plate} wetness={wetness} range={Math.hypot(cx - p.x, cz - p.z)} detail={Math.hypot(cx - p.x, cz - p.z) < 9 ? 'hero' : 'far'} wheelAngle={p.wheelAngle} distanceMeters={p.s} steer={p.steer} lean={p.lean} lights={{ headlights: wetness > 0.3 }} timeSeconds={time} kickstandDeployed={false} />
           {wetness > 0.3 && <TyreMist kind={m.kind} time={time + m.start} wetness={wetness} speed={m.speed} />}
-          {m.kind === 'auto' && <Human name="Rider_AutoDriver" detail={1} who="man_broad" outfit={DRIVER} action="sit" seat={0.54} stoop={0.12} position={[0, 0, 0.16]} time={time} phase={0.9} look={[0.02, 0, 0]} handL={[0.235, 1.04, 0.36]} handR={[-0.235, 1.04, 0.36]} footL={[0.15, 0.24, 0.46]} footR={[-0.15, 0.24, 0.46]} breeze={[0, 0, -1.2]} />}
+          {m.kind === 'auto' && <Human name="Rider_AutoDriver" detail={1} who="man_broad" outfit={DRIVER} action="sit" seat={0.595} stoop={0.12} position={[0, 0, 0.16]} time={time} phase={0.9} look={[0.02, 0, 0]} handL={[0.235, 1.04, 0.36]} handR={[-0.235, 1.04, 0.36]} footL={[0.15, 0.24, 0.46]} footR={[-0.15, 0.24, 0.46]} breeze={[0, 0, -1.2]} />}
           {m.kind === 'scooter' && <group rotation={[0, 0, -p.lean]}><Human name="Rider_Scooter" detail={1} who="man_slim" outfit={RIDER} action="sit" seat={0.765} stoop={0.16} position={[0, 0, -0.16]} time={time} phase={2.4} look={[0.02, 0, 0]} handL={[0.27, 1.0, 0.42]} handR={[-0.27, 1.0, 0.42]} footL={[0.13, 0.3, 0.38]} footR={[-0.13, 0.3, 0.36]} breeze={[0, 0, -2.2]} /></group>}
         </group>
       );

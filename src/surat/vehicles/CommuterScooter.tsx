@@ -130,15 +130,15 @@ const steering = (hero: boolean): VehicleKit => {
 /** Step-through commuter scooter. Ground centre at the origin, nose to +Z; the rider's left is +X. */
 export const CommuterScooter: React.FC<CommuterScooterProps> = (props) => {
   const { position = [0, 0, 0], rotationY = 0, steer = 0, bodyColor = '#6b7278', accentColor = '#c9ccce', platePrefix = 'GJ 05', plateNumber = 'SC 3912', kickstandDeployed = true, centerStandDeployed = false, showContactShadow = true, lights, timeSeconds = 0, name = 'CommuterScooter' } = props;
-  const { hero, dust, wet } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R);
+  const { hero, dust, wet, lit } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R);
   const lean = centerStandDeployed ? 0 : props.lean ?? (kickstandDeployed ? 0.125 : 0), drop = getWheelContactDropY(lean, CROWN);
   const pal = usePalette('scooter', { body: bodyColor, accent: accentColor, flake: 0.42, dust, wet, zones: ZONES, dial: 'scooter', spray: [], levels: lampLevels(lights, timeSeconds) });
   const shells = useShell('scooter', () => {
     const nose = apron(), cowl = loft(COWL, { ring: 5, along: 3, crease: [2] }).geometry, head = loft(HEAD, { ring: 4, along: 5 }).geometry;
     return { body: joinShells([nose, cowl]), inner: part(nose, () => true, -0.008, true), head, lens: part(head, (p) => p.z > 0.48, 0.0015) };
   }, hero);
-  const main = useKit(`scooter:${kickstandDeployed}:${centerStandDeployed}:${lean.toFixed(4)}`, (h) => chassis(kickstandDeployed, centerStandDeployed, lean, drop)(h).add(isFar() ? 'dark' : 'liner', shells.inner.clone()), hero);
-  const front = useKit('scooter-front', steering, hero);
+  const main = useKit(`scooter:${kickstandDeployed}:${centerStandDeployed}:${lean.toFixed(4)}`, (h) => chassis(kickstandDeployed, centerStandDeployed, lean, drop)(h).add(isFar() ? 'dark' : 'liner', shells.inner.clone()), hero, undefined, lit);
+  const front = useKit('scooter-front', steering, hero, undefined, lit);
   // On the centre stand the rear tyre hangs clear of the road.
   const lift = centerStandDeployed ? 0.012 / 1.26 : 0;
   return (
