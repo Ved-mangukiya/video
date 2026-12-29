@@ -358,8 +358,25 @@ def make_person(name, who, col, mats, sleeve=0.75, tunic=False, bun=False):
     used = sorted({i for f in body for i in f})
     nor = _normals(p.rest, body)
     pos = {v: p.rest[v] + (nor[v] * 0.007 if region[v] == "foot" else V((0, 0, 0))) for v in used}
-    shoe = [1 if all(region[v] == "foot" for v in f) else 0 for f in body]
-    _skinned(name + "_Skin", p, pos, body, [mats["skin"], mats["shoe"]], shoe, arm, col)
+    neck, ankle = p.head("neck01").y, p.head("foot.L").y
+
+    def arm_t(c):
+        """0 to 1 along the upper arm, 1 to 2 along the forearm."""
+        s = "L" if c.x > 0 else "R"
+        a, b, e = p.head("upperarm01." + s), p.head("lowerarm01." + s), p.head("wrist." + s)
+        lo = (c - b).dot(e - b) / (e - b).length_squared
+        return 1 + lo if lo > 0 else (c - a).dot(b - a) / (b - a).length_squared
+
+    def covered(v):
+        """Skin well inside a garment is left out, so it can never show through."""
+        q, r = p.rest[v], region[v]
+        if r == "arm":
+            return arm_t(q) < sleeve - 0.25
+        return (r == "torso" and q.y < neck - 0.10 * p.height / 1.75) or (r == "leg" and q.y > ankle + 0.12 * p.height / 1.75)
+    skin = [f for f in body if not all(covered(v) for v in f)]
+    shoe = [1 if all(region[v] == "foot" for v in f) else 0 for f in skin]
+    seen = {v for f in skin for v in f}
+    _skinned(name + "_Skin", p, {v: q for v, q in pos.items() if v in seen}, skin, [mats["skin"], mats["shoe"]], shoe, arm, col)
     eyes = _quads(d["eyes"])
     iris = []
     for f in eyes:                               # dark iris around the forward axis of each eyeball
@@ -425,15 +442,8 @@ def make_person(name, who, col, mats, sleeve=0.75, tunic=False, bun=False):
     # clothes: cut from the body-hugging "tights" hull, pushed out and relaxed so anatomy disappears
     hull = _quads(d["tights"])
     hn = _normals(p.rest, hull)
-    hip, neck = p.head("upperleg01.L").y, p.head("neck01").y
+    hip = p.head("upperleg01.L").y
     waist = hip + (neck - hip) * 0.17
-    ankle = p.head("foot.L").y
-
-    def arm_t(c):
-        s = "L" if c.x > 0 else "R"
-        a, b, e = p.head("upperarm01." + s), p.head("lowerarm01." + s), p.head("wrist." + s)
-        lo = (c - b).dot(e - b) / (e - b).length_squared
-        return 1 + lo if lo > 0 else (c - a).dot(b - a) / (b - a).length_squared
     top, legs = [], []
     hem = hip - (0.16 if tunic else 0.045) * k
     for f in hull:
@@ -452,7 +462,13 @@ def make_person(name, who, col, mats, sleeve=0.75, tunic=False, bun=False):
         ps = {v: p.rest[v] + hn[v] * gap(p.rest[v], region[v]) for f in faces for v in f}
         out = _relax(ps, faces, 7, 0.1)
         more = _relax(ps, faces, 18, 0.1)        # loose over the torso, while sleeves and legs keep their width
-        return {v: more[v] if region[v] == "torso" else q for v, q in out.items()}
+        out = {v: more[v] if region[v] == "torso" else q for v, q in out.items()}
+        # Smoothing narrows a tube, so a sleeve can sink into the arm: push it back out to most of its gap.
+        for v, q in out.items():
+            short = 0.7 * gap(p.rest[v], region[v]) - (q - p.rest[v]).dot(hn[v])
+            if short > 0:
+                out[v] = q + hn[v] * short
+        return out
     low = lambda y: _smooth((waist - y) / max(1e-6, waist - hem))
     tp = cloth(top, lambda v, r: (0.020 if r == "arm" else 0.017 + 0.020 * low(v.y)) * k)
     _skinned(name + "_Top", p, tp, top, [mats["top"]], None, arm, col, 1, 0.003)

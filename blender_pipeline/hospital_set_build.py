@@ -46,12 +46,15 @@ F = 0.16                                        # finished floor, flush with the
 HALF, LOBBY = 2.20, 3.80                        # half widths of corridor and lobby
 Z_GLASS, Z_LOBBY, Z_END = -3.10, -9.20, -27.80
 Y_LOBBY, Y_HALL, Y_LOW = 3.50, 3.20, 2.95       # ceilings
-Z_DROP = -20.72                                 # just behind fixture 3, so the step does not cut through it
+Z_DROP = -21.0                                  # just behind fixture 3, so the step does not cut through it
 FIXTURES = (-5.5, -10.5, -15.5, -20.5, -25.0)
 POOL = (1.70, 1.60, 1.50, 1.45, 1.35)           # relative strength of the light pools, front to back
 PILASTERS = (-11.0, -15.2, -19.4, -23.6)
-WARDS = (-12.6, -17.8, -22.88)                  # the third pair sits 12 cm forward to clear a pilaster
-DOOR_W, DOOR_H = 1.00, 2.12
+# Everything that stands in the corridor uses the same numbers as src/lifeInMotion/stages/hospital/layout.ts.
+WARDS = {-1: ((-13.3, "201"), (-22.5, "205")), 1: ((-12.6, "202"), (-17.8, "204"), (-22.5, "206"))}
+DOOR_W, DOOR_H = 1.05, 2.12
+BENCH_B, FATHER_AT = (-1.52, -10.8), (-1.45, -10.8)
+BIN_AT, DRIPS, GURNEY_AT = (-3.45, -7.5), ((1.55, -11.6), (-1.45, -19.45)), (-1.62, -17.9, 0.04)
 WING_W, WING_H, WING_Z = 1.92, 2.26, -27.90
 AMBULANCE = (5.8, 5.8, -0.22)                   # x, z, yaw
 BEACON_HZ, SECONDS = 1.35, 12.0
@@ -945,7 +948,7 @@ def tree(st, base, height, seed, rng):
         e = q + (d + bend).normalized() * length * 0.5
         g.add(tube([p, q, e], rad, 12 if level < 2 else 7, "bark", smooth_n=6, taper=lambda t: 1 - 0.38 * t, cap=False))
         if level >= 3:
-            for j in range(64):
+            for j in range(130):
                 a, h = r(k * 31 + j) * math.tau, r(k * 37 + j)
                 c = e.lerp(p, h * 0.9) + V((math.cos(a), (r(k * 41 + j) - 0.45) * 1.3, math.sin(a))) * (0.16 + 0.34 * r(k * 43 + j))
                 stem = V((math.cos(a), -0.55, math.sin(a))).normalized()
@@ -953,8 +956,8 @@ def tree(st, base, height, seed, rng):
                 for m in range(7):               # leaflets in pairs along the stalk
                     o = c + stem * (0.035 * m)
                     for s in (-1, 1):
-                        t = o + side * (s * 0.070) + stem * 0.036
-                        w = stem * 0.015
+                        t = o + side * (s * 0.082) + stem * 0.040
+                        w = stem * 0.018
                         n = len(leaves.v)
                         leaves.v.extend((o, o.lerp(t, 0.5) - w, t, o.lerp(t, 0.5) + w))
                         leaves.face((n, n + 1, n + 2, n + 3), "leaf-neem")
@@ -1020,10 +1023,10 @@ def lobby(st, signs):
     st.add(LOB, "Lobby_Shell", box(-LOBBY, LOBBY, Y_LOBBY, 3.60, Z_GLASS - 0.06, -3.0, "plaster-in"))
     counter(st, signs)
     st.copies(LOB, "GangBench_West_A", bench(), [at(-3.05, F, -6.2, pi / 2)])
-    st.copies(MED, "GangBench_West_B", bench(), [at(-1.60, F, -10.8, pi / 2)])
+    st.copies(MED, "GangBench_West_B", bench(), [at(BENCH_B[0], F, BENCH_B[1], pi / 2)])
     bin_ = merge(lathe([(0.0, 0.0), (0.125, 0.0), (0.130, 0.008), (0.130, 0.56), (0.135, 0.565), (0.135, 0.59), (0.118, 0.63), (0.075, 0.645)], 32, "steel-medical", "y"),
                  lathe([(0.075, 0.645), (0.070, 0.60), (0.0, 0.58)], 24, "gap", "y"))
-    st.add(LOB, "Waste_Bin", bin_.move(-3.45, F, -7.42))
+    st.add(LOB, "Waste_Bin", bin_.move(BIN_AT[0], F, BIN_AT[1]))
     st.add(LOB, "Snake_Plant", plant().move(-3.40, F, -4.35))
     # hanging direction blade, arrow pointing to the corridor's right side
     w = Geo()
@@ -1217,10 +1220,10 @@ def corridor(st, signs):
     top = F + DOOR_H
     for s in (-1, 1):
         x = s * HALF
-        holes = [rect(z - DOOR_W / 2, F - 0.01, z + DOOR_W / 2, top) for z in WARDS]
+        holes = [rect(z - DOOR_W / 2, F - 0.01, z + DOOR_W / 2, top) for z, _room in WARDS[s]]
         lo, hi = Z_END, Z_LOBBY - 0.0
         outer = [(lo, F)]
-        for z in WARDS[::-1]:                    # door openings reach the floor, so they notch the outline
+        for z, _room in WARDS[s][::-1]:                 # door openings reach the floor, so they notch the outline
             outer += [(z - DOOR_W / 2, F), (z - DOOR_W / 2, top), (z + DOOR_W / 2, top), (z + DOOR_W / 2, F)]
         outer += [(hi, F), (hi, Y_HALL + 0.05), (lo, Y_HALL + 0.05)]
         zc, hw, hh = CABINET
@@ -1228,7 +1231,7 @@ def corridor(st, signs):
         st.add(COR, "Corridor_Walls", plane(outer, niche, "plaster-in", lambda z, y: (x, y, z), flip=s < 0))
         if niche:
             st.add(COR, "Corridor_Walls", reveal(niche[0], lambda z, y: (x, y, z), lambda z, y: (x + 0.17, y, z), "oxide-red", flip=True), box(x + 0.17, x + 0.18, 1.15 - hh, 1.15 + hh, zc - hw, zc + hw, "oxide-red"))
-        doors = [(z, DOOR_W / 2 + 0.062) for z in WARDS]
+        doors = [(z, DOOR_W / 2 + 0.062) for z, _room in WARDS[s]]
         posts = [(z, 0.14) for z in PILASTERS]
         sunk = [(zc, hw + 0.03)] if s > 0 else []
         for a, b in cut(lo, hi, doors + posts):
@@ -1250,11 +1253,11 @@ def corridor(st, signs):
             for dz in (-0.146, 0.146):           # steel corner guards
                 st.add(COR, "Pilasters_4p2m", rbox(0.030, 1.10, 0.004, 0.001, 1, "steel-medical").move(x - s * 0.152, 0.83, z + dz * 1.006))
     ward = ward_door()
-    st.copies(COR, "Ward_Door_West", ward, [at(-HALF, F, z, pi / 2) for z in WARDS])
-    st.copies(COR, "Ward_Door_East", ward, [at(HALF, F, z, -pi / 2) for z in WARDS])
-    for i, z in enumerate(WARDS):                # plain room numbers, chosen to avoid any helpline number
-        for s in (-1, 1):
-            plate = board((str(11 + 2 * i + (s > 0)),), 0.15, 0.10, "sign-ivory", "sign-ink", "steel-brushed", 0.006, (0.62,), (0.0,))
+    st.copies(COR, "Ward_Door_West", ward, [at(-HALF, F, z, pi / 2) for z, _room in WARDS[-1]])
+    st.copies(COR, "Ward_Door_East", ward, [at(HALF, F, z, -pi / 2) for z, _room in WARDS[1]])
+    for s in (-1, 1):                            # plain room numbers, chosen to avoid any helpline number
+        for z, room in WARDS[s]:
+            plate = board((room,), 0.15, 0.10, "sign-ivory", "sign-ink", "steel-brushed", 0.006, (0.62,), (0.0,))
             st.add(COR, "Ward_Number_Plates", plate.xf(at(s * (HALF - 0.001), F + 1.62, z + 0.68, -s * pi / 2)))
     wing(st, signs)
 
@@ -1494,13 +1497,13 @@ def electrical(ceiling_y):
 
 
 def props(st, signs):
-    st.copies(MED, "IV_Stand", iv_stand(), [at(1.55, F, -11.8, 0.5), at(-1.45, F, -19.42, 2.3)])
-    st.copies(MED, "Gurney_Stretcher_West", gurney(), [at(-1.52, F, -18.0, 0.04)])
-    st.copies(MED, "O2_Cylinder", oxygen(), [at(-1.52, F, -18.0, 0.04) @ Matrix.Translation((0.12, 0.325, -0.36))])
+    st.copies(MED, "IV_Stand", iv_stand(), [at(DRIPS[0][0], F, DRIPS[0][1], 0.5), at(DRIPS[1][0], F, DRIPS[1][1], 2.3)])
+    st.copies(MED, "Gurney_Stretcher_West", gurney(), [at(GURNEY_AT[0], F, *GURNEY_AT[1:])])
+    st.copies(MED, "O2_Cylinder", oxygen(), [at(GURNEY_AT[0], F, *GURNEY_AT[1:]) @ Matrix.Translation((0.12, 0.325, -0.36))])
     st.copies(MED, "Monitor_Cart_ECG_Glow", monitor(), [at(1.96, 1.52, -14.2, -pi / 2 + math.radians(18))])
     st.add(MED, "Monitor_Wall_Bracket", rbox(0.020, 0.16, 0.10, 0.004, 1, "steel-brushed").move(HALF - 0.012, 1.52, -14.26))
     st.copies(MED, "NoticeBoards", notice_board(), [at(-HALF + 0.001, 1.78, -14.05, pi / 2), at(HALF - 0.001, 1.78, -10.2, -pi / 2)])
-    st.copies(MED, "Sanitizer_Stations", sanitizer(), [at(s * (HALF - 0.010), 1.36, z + 0.74, -s * pi / 2) for z in WARDS for s in (-1, 1)])
+    st.copies(MED, "Sanitizer_Stations", sanitizer(), [at(s * (HALF - 0.010), 1.36, z + 0.74, -s * pi / 2) for s in (-1, 1) for z, _room in WARDS[s]])
     st.copies(MED, "Fire_Extinguisher", extinguisher(), [at(HALF - 0.010, 1.15, CABINET[0], -pi / 2)])
     st.copies(MED, "Electrical_Panel_Conduits", electrical(Y_LOW - 1.75), [at(-HALF + 0.001, 1.75, -21.62, pi / 2)])
     x = Geo()                                    # exit blade hangs from the ceiling step
@@ -1535,15 +1538,15 @@ def figures(st, args):
     st.objects.update({st.father.name: st.father, st.nurse.name: st.nurse})
 
 
-NURSE_SPEED = (22.8 - 13.2) / SECONDS
+NURSE_SPEED = 1.32  # same walk as layout.ts
 
 
 def pose_figures(st, t, frame=None):
     glance = smooth(6.2, 7.0, t) * smooth(8.8, 8.0, t)          # one look toward the shut doors
     people.apply_pose(st.father, st.father_p, people.solve_pose(st.father_p, "wait", t, seat=0.445, stoop=0.42, look=(lerp(0.62, 0.12, glance), 0.75 * glance)), frame)
-    st.father.matrix_world = C4 @ at(-1.62, F, -10.8, pi / 2) @ C4.inverted()
+    st.father.matrix_world = C4 @ at(FATHER_AT[0], F, FATHER_AT[1], pi / 2) @ C4.inverted()
     people.apply_pose(st.nurse, st.nurse_p, people.solve_pose(st.nurse_p, "walk", t, speed=NURSE_SPEED, phase=0.08), frame)
-    st.nurse.matrix_world = C4 @ at(0.42, F, -13.2 - NURSE_SPEED * t, pi) @ C4.inverted()
+    st.nurse.matrix_world = C4 @ at(0.42, F, -4.5 - NURSE_SPEED * t, pi) @ C4.inverted()
     if frame is not None:
         st.nurse.keyframe_insert("location", frame=frame)
 
@@ -1677,15 +1680,38 @@ def lights(st, args):
         st.beacons.append(lamp(st, name, "POINT", p, BEACON_WATTS * k, srgb(col)[:3], shadow_soft_size=0.10))
 
 
+CAMERA_KEYS = (                                 # seconds, eye, target, lens: CAMERA_KEYS in layout.ts
+    (0.0, (0.9, 1.15, 14.2), (2.1, 1.95, -1.0), 35), (3.5, (0.25, 1.32, 4.9), (0.3, 1.75, -9.0), 35),
+    (6.5, (-0.05, 1.34, -4.1), (-0.25, 1.5, -20.0), 40), (12.0, (-0.12, 1.28, -12.9), (0.0, 1.42, -28.0), 50),
+)
+
+
 def cam_path(t):
-    """Opening move: past the wet forecourt, through the parted doors, slowly toward the shut ones."""
-    ks = ((0.0, (-1.1, 1.55, 12.0), (0.8, 2.7, -2.0), 35), (3.5, (-0.25, 1.50, 2.6), (0.1, 1.62, -12.0), 35), (6.5, (0.0, 1.36, -5.6), (0.0, 1.45, -20.0), 40), (12.0, (-0.12, 1.28, -15.4), (0.0, 1.42, -28.0), 50))
-    ts = [k[0] for k in ks]
-    val = lambda j, i: curve(ts, [k[j][i] for k in ks])(min(t, ts[-1]))
-    p, g = V([val(1, i) for i in range(3)]), V([val(2, i) for i in range(3)])
-    k = smooth(6.0, 7.5, t)                      # breathing, below 0.008 rad
-    sway = V((0.0035 * math.sin(1.31 * t) + 0.002 * math.sin(2.9 * t + 1.0), 0.003 * math.sin(1.73 * t + 0.4), 0)) * (0.4 + 0.6 * k)
-    return p, g + sway * (g - p).length, curve(ts, [k[3] for k in ks])(min(t, ts[-1]))
+    """Same curve as hospitalCamera() in layout.ts: a Hermite pass through every key, at rest at both ends."""
+    ks = [(k[0], (*k[1], *k[2], k[3])) for k in CAMERA_KEYS]
+    last = len(ks) - 1
+    tt = min(ks[last][0], max(0.0, t))
+    i = 0
+    while i < last - 1 and tt > ks[i + 1][0]:
+        i += 1
+
+    def slope(n, c):
+        if n in (0, last):
+            return 0.0
+        d0 = (ks[n][1][c] - ks[n - 1][1][c]) / (ks[n][0] - ks[n - 1][0])
+        d1 = (ks[n + 1][1][c] - ks[n][1][c]) / (ks[n + 1][0] - ks[n][0])
+        return 0.0 if d0 * d1 <= 0 else 2 * d0 * d1 / (d0 + d1)
+
+    (ta, a), (tb, b) = ks[i], ks[i + 1]
+    h = tb - ta
+    u = (tt - ta) / h
+    u2, u3 = u * u, u ** 3
+    v = [(2 * u3 - 3 * u2 + 1) * a[c] + (u3 - 2 * u2 + u) * h * slope(i, c) + (3 * u2 - 2 * u3) * b[c] + (u3 - u2) * h * slope(i + 1, c) for c in range(7)]
+    # The operator breathes: never more than 0.008 rad.
+    yaw = 0.0032 * math.sin(t * 0.73) + 0.0014 * math.sin(t * 1.87 + 1)
+    pitch = 0.0026 * math.sin(t * 0.91 + 0.6) + 0.001 * math.sin(t * 2.3)
+    reach = math.hypot(v[3] - v[0], v[5] - v[2])
+    return V(v[:3]), V((v[3] + yaw * reach, v[4] + pitch * reach, v[5])), v[6]
 
 
 def aim(ob, pos, target, lens):

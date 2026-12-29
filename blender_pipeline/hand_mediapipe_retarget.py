@@ -16,7 +16,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from typing import Dict, List, Tuple
+import sys
+from typing import Dict, List, Optional, Tuple
 
 try:
     import bpy  # type: ignore
@@ -77,7 +78,7 @@ def extract_from_video(video_path: str, out_json: str) -> None:
         ) from exc
 
     cap = cv2.VideoCapture(video_path)
-    fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     frames_out = []
     with mp.solutions.hands.Hands(static_image_mode=False, max_num_hands=1, min_detection_confidence=0.6) as hands:
         f_idx = 0
@@ -110,8 +111,13 @@ def apply_to_blender_rig(json_path: str, armature_name: str, side: str = "R", no
         data = json.load(fh)
 
     pbones = arm.pose.bones
+    if not any(f"{chain[0][3]}.{side}" in pbones for chain in FINGER_CHAINS.values()):
+        raise ValueError(f"'{armature_name}' has no Rigify finger bones (f_index.01.{side} ...); generate the Rigify rig first")
+    # The video keeps its own frame rate; the scene plays at the project's.
+    scene_fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
+    ratio = scene_fps / float(data.get("fps") or scene_fps)
     for entry in data["frames"]:
-        frame = int(entry["frame"])
+        frame = 1 + (int(entry["frame"]) - 1) * ratio
         for prefix, angle in entry["bones"].items():
             bname = f"{prefix}.{side}"
             if bname in pbones:
@@ -147,7 +153,14 @@ def run_self_test() -> None:
     print("Self-test PASSED:", json.dumps({k: curls[k] for k in ("thumb.02", "f_index.02", "f_index.03")}))
 
 
-def main() -> None:
+def script_args() -> List[str]:
+    """Inside Blender only what follows `--` is ours; the rest are Blender's own arguments."""
+    if "--" in sys.argv:
+        return sys.argv[sys.argv.index("--") + 1:]
+    return [] if bpy is not None and bpy.app.binary_path else sys.argv[1:]
+
+
+def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--extract")
     parser.add_argument("--out")
@@ -155,7 +168,7 @@ def main() -> None:
     parser.add_argument("--armature", default="Arjun_Rig")
     parser.add_argument("--side", default="R")
     parser.add_argument("--self-test", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(script_args() if argv is None else argv)
 
     if args.self_test:
         run_self_test()
@@ -163,6 +176,8 @@ def main() -> None:
         extract_from_video(args.extract, args.out)
     elif args.apply:
         apply_to_blender_rig(args.apply, args.armature, args.side)
+    else:
+        parser.error("nothing to do: pass --self-test, --extract VIDEO --out JSON, or --apply JSON")
 
 
 if __name__ == "__main__":

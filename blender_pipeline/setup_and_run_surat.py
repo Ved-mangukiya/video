@@ -20,6 +20,27 @@ import importlib.util
 import json
 import os
 import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+for _p in (HERE, REPO):                         # the sibling modules are plain scripts, not a package
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+
+def mpfb_status() -> str:
+    """MPFB2 is an extension, so it can only be seen from inside Blender."""
+    try:
+        import bpy  # type: ignore  # noqa: F401
+    except ImportError:
+        return "unknown (run this inside Blender)"
+    from character_mpfb2_rig import MpfbMissing, enable_mpfb
+    try:
+        name, version, _ = enable_mpfb()
+        return "%s %s" % (name, ".".join(map(str, version)))
+    except MpfbMissing as exc:
+        return "missing: %s" % exc
 
 
 def audit_environment() -> dict:
@@ -30,10 +51,11 @@ def audit_environment() -> dict:
         "uvx_binary": shutil.which("uvx"),
         "python_modules": {
             mod: importlib.util.find_spec(mod) is not None
-            for mod in ("bpy", "mpfb", "mediapipe", "cv2", "smplx", "torch")
+            for mod in ("bpy", "mediapipe", "cv2", "smplx", "torch")
         },
-        "spatial_audio_manifest_exists": os.path.exists("AUDIO/spatial_manifest.json"),
-        "spatial_audio_renderer_exists": os.path.exists("scripts/spatial_audio_71.py"),
+        "mpfb2": mpfb_status(),
+        "spatial_audio_manifest_exists": os.path.exists(os.path.join(REPO, "AUDIO", "spatial_manifest.json")),
+        "spatial_audio_renderer_exists": os.path.exists(os.path.join(REPO, "scripts", "spatial_audio_71.py")),
     }
     return report
 
@@ -46,8 +68,10 @@ def run_in_blender(
     samples: int,
     full_render: bool,
 ) -> None:
+    from blender_pipeline.vehicles.vehicle_config import output_dir   # refuses paths inside the repository
     from cycles_12_layer_pipeline import (
         configure_cinema_camera,
+        FPS,
         configure_cycles_12_layer_pipeline,
         create_pbr_wet_road_material,
         render_three_frame_test_strip,
@@ -73,27 +97,38 @@ def run_in_blender(
         apply_natural_hand_curl_cascade(hero, side="R")
 
     # Step 4 & 5: Configure full 12-layer Cycles render pipeline & wet-road shader
-    configure_cycles_12_layer_pipeline(fps=24, samples=samples)
+    configure_cycles_12_layer_pipeline(fps=FPS, samples=samples, output_dir=output_dir("renders_exr", "surat_" + stage_id))
     create_pbr_wet_road_material()
     configure_cinema_camera(lens_mm=40.0, fstop=3.2, focus_object_name=hero.name)
 
     # Step 6: Mandatory 3-frame test strip before full sequence export
-    render_three_frame_test_strip("renders/blender_qa")
+    render_three_frame_test_strip(output_dir("renders_draft", "surat_" + stage_id))
     if full_render:
         import bpy  # type: ignore
         bpy.ops.render.render(animation=True)
 
 
-def main() -> None:
+def script_args() -> list:
+    """Inside Blender only what follows `--` is ours; Blender leaves its own arguments in sys.argv too."""
+    if "--" in sys.argv:
+        return sys.argv[sys.argv.index("--") + 1:]
+    inside = "bpy" in sys.modules or importlib.util.find_spec("bpy") is not None
+    return [] if inside else sys.argv[1:]
+
+
+def main(argv=None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--audit-only", action="store_true")
     p.add_argument("--stage", default="08-old-age")
     p.add_argument("--hero-glb")
     p.add_argument("--bird-glb")
     p.add_argument("--hand-json")
-    p.add_argument("--samples", type=int, default=128)
+    p.add_argument("--samples", type=int, default=48)
+    p.add_argument("--approved", action="store_true", help="needed above 64 samples and for --full-render")
     p.add_argument("--full-render", action="store_true")
-    args = p.parse_args()
+    args = p.parse_args(script_args() if argv is None else argv)
+    if (args.samples > 64 or args.full_render) and not args.approved:
+        p.error("more than 64 samples, or --full-render, needs --approved after a person has looked at the drafts")
 
     audit = audit_environment()
     if args.audit_only or not audit["python_modules"]["bpy"]:

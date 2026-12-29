@@ -13,7 +13,7 @@ Implements all 12 cinematic photorealism layers + anti-flicker video settings:
   8.  Wet-Road & Clearcoat Reflections (puddles flatten bump to 0 & darken albedo 35%)
   9.  Bounded Volumetric Fog Domain (density 0.006, forward-scattering anisotropy 0.65)
   10. Compositor Fog Glow Bloom (threshold 1.2, quality HIGH, size 7)
-  11. 180° Cinema Motion Blur (24 fps, shutter 0.5, CENTER)
+  11. 180° Cinema Motion Blur (30 fps, shutter 0.5, CENTER)
   12. AgX / ACES Filmic Tone Mapping (Medium High Contrast)
 
 Run inside Blender:
@@ -32,6 +32,9 @@ except ImportError:  # Allows syntax check & non-Blender audit outside Blender
     bpy = None
 
 
+FPS = 30                                        # timing.fps in config/studio.config.json
+
+
 def _require_bpy():
     if bpy is None:
         raise RuntimeError(
@@ -41,7 +44,7 @@ def _require_bpy():
 
 
 def configure_cycles_12_layer_pipeline(
-    fps: int = 24,
+    fps: int = FPS,
     samples: int = 128,
     sun_elevation_deg: float = 12.0,
     sun_azimuth_deg: float = -35.0,
@@ -328,7 +331,7 @@ def render_three_frame_test_strip(output_dir: str = "renders/blender_qa") -> Non
     scene.render.image_settings.file_format = orig_fmt
 
 
-def encode_sequence_to_mp4(sequence_pattern: str, output_mp4: str, fps: int = 24, crf: int = 16) -> None:
+def encode_sequence_to_mp4(sequence_pattern: str, output_mp4: str, fps: int = FPS, crf: int = 16) -> None:
     """Assembles rendered PNG/EXR image sequence to cinema-grade H.264 MP4 via FFmpeg."""
     cmd = [
         "ffmpeg", "-y",
