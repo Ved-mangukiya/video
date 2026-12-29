@@ -2,7 +2,7 @@
 
 ## Quick start
 ```bash
-bash scripts/audio/build_all.sh          # stems, recordings, cue sheet, every mix
+bash scripts/audio/build_all.sh          # stems, recordings, cue sheet, every mix, beds
 node scripts/audio/check_audio.mjs       # tests (add --full to render everything twice)
 node scripts/audio/check_audio.mjs --stage1   # hospital opening only, no finished mixes needed
 ```
@@ -16,6 +16,7 @@ Needs node with `node_modules` installed, python3 and ffmpeg; no other packages.
 | 3. Find a stem | `10_PROCESSED` (recordings) → `09_ORIGINAL_SYNTHESIS` (`hero_stems.py`) → `01`–`07` (540-sound library) | First match wins, so a recording replaces synthesis by having the same name. |
 | 4. Render | `scripts/audio/render_mixes.py`, using `render_cue_scene()` in `scripts/spatial_audio_71.py` | Hears each source from the moving camera: panning with camera yaw, distance, air and wall damping, Doppler, room. Joins the film with 1 s cross-fades and sets loudness. |
 | 5. Play | `src/audio/SceneAudio.tsx` | Plays `public/audio/<mix>.m4a` from the first frame, or nothing when it is missing. |
+| 6. Master films | `scripts/audio/render_beds.py` → `public/audio/beds/`, `public/audio/sfx/` | Beds hold the place alone (no steps, doors or vehicles). `MasterComposition.tsx` cross-fades copies of them when a stage lasts longer than its mix. `sfx/` holds the library sounds of the paper moves. |
 
 **Do not edit `AUDIO/scene_cues.json` by hand.** Change `build_cue_sheet.mjs`, or the scene, and rebuild. When a prop moves in the 3D code its sound follows on the next build.
 
@@ -31,7 +32,7 @@ Needs node with `node_modules` installed, python3 and ffmpeg; no other packages.
 | `street`, `street-portrait` | `SuratStreet3D-Landscape`, `-Portrait` | −18 LUFS |
 | `street-rain` | `SuratStreet3D-WetRain-Landscape` | −18 LUFS |
 
-Stereo peaks stay under −1 dBTP. 7.1 mixes are set to −24 LUFS and written to `renders/audio/<mix>_71.flac` (48 kHz, 16-bit, FL FR FC LFE BL BR SL SR). The stereo file is a downmix of the 7.1 mix, not native surround. Measured levels are saved in `renders/audio/levels.json`.
+Stereo peaks stay under −1 dBTP. 7.1 mixes are set to −24 LUFS and written to `renders/audio/<mix>_71.flac` (48 kHz, 24-bit, FL FR FC LFE BL BR SL SR). The stereo file is a downmix of the 7.1 mix, not native surround. Measured levels are saved in `renders/audio/levels.json`.
 
 **Cloud renders:** mixes are not in Git, so a GitHub runner has none unless the workflow runs `build_all.sh`. For the 20-part render, mux the finished mix once at the end instead of joining 20 pieces of AAC:
 ```bash
@@ -46,7 +47,7 @@ To add one: read its licence on its own page, add it to the JSON with its hash, 
 Never commit WAV, MP3, M4A or FLAC files. All audio folders are covered by `.gitignore`.
 
 ## Tense hospital opening (manifest schema 2.1)
-The 14 cues are designed once, under `stage01_hospital_opening` in `AUDIO/spatial_manifest.json`. The standalone renderer plays them as written. `build_cue_sheet.mjs` takes the same list for the film and the `hospital` mix, moves each cue onto its prop (monitor, gurney, wing doors, ambulance, ceiling fitting 2) and lets glass muffling follow the camera. A prop the scene does not have keeps its manifest position, and the builder prints a line saying so.
+The 17 cues are designed once, under `stage01_hospital_opening` in `AUDIO/spatial_manifest.json`. The standalone renderer plays them as written. `build_cue_sheet.mjs` takes the same list for the film and the `hospital` mix, moves each cue onto its prop (monitor, gurney, wing doors, ambulance, ceiling fitting 2) and lets glass muffling follow the camera. A prop the scene does not have keeps its manifest position, and the builder prints a line saying so.
 
 - **Footsteps:** the feet in the picture win, until the silence starts at 10.2 s; the nurse walks on unheard. The 0.78 s steps in the manifest are only used by the standalone render.
 - **Gurney:** it is parked, so its rolling and brake cue is off (`storyFlags.gurneyMoves`).

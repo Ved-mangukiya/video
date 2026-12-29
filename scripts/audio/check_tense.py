@@ -17,7 +17,7 @@ from array import array
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 from render_mixes import CUES, ROOMS, load_stem, read, stereo  # noqa: E402
-from spatial_audio_71 import SR, apply_silence_gate, compute_tube_flicker, drive_override, hash_u32, hash_float01, pulse_beats, render_cue_scene  # noqa: E402
+from spatial_audio_71 import SR, apply_silence_gate, compute_tube_flicker, drive_override, hash_u32, hash_float01, hospital_sign_flicker, pulse_beats, render_cue_scene  # noqa: E402
 
 DRY = {"profile": "open_street", "rt60Sec": 0.2, "wet": 0.0, "tail": 0.0}
 db = lambda p: 10.0 * math.log10(p + 1e-20)
@@ -75,7 +75,7 @@ def dips():
 
 def open_mix(path):
     with tempfile.TemporaryDirectory() as tmp:
-        if not path.endswith(".wav"):
+        if not path.endswith(".wav") or wave.open(path).getsampwidth() != 2:
             subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", path, "-c:a", "pcm_s16le", os.path.join(tmp, "x.wav")], check=True)
             path = os.path.join(tmp, "x.wav")
         with wave.open(path) as w:
@@ -102,6 +102,21 @@ def flicker_checks():
         late.append(next((i for i, v in enumerate(part) if v > 0.05 * max(part)), 99) - 5)
     share = burst / sum(e)
     say(share > 0.98 and all(-1 <= v <= 20 for v in late), "ballast crackle is heard only when the tube drops", f"{100 * share:.2f} % of its treble within 36 ms after the {len(live)} drops at {', '.join(f'{t:.3f}' for t in live)} s; dark spells {', '.join(f'{a:.3f}-{b:.3f}' for a, b in dark)} s; latest start {max(late)} ms")
+
+
+def sign_checks():
+    """The snaps of the dying letter must land on the film frames where it changes."""
+    left, right = stereo(solo("hospital_sign_letter_arc"))
+    x = [a + b for a, b in zip(left, right)]
+    y, px, py = [], 0.0, 0.0
+    for v in x:
+        py = 0.6 * (py + v - px); px = v
+        y.append(py)
+    lv = [hospital_sign_flicker(f)[0] for f in range(120)]
+    turns = [f for f in range(1, 110) if abs(lv[f] - lv[f - 1]) > 0.3]
+    level = lambda f, k: sum(v * v for v in y[round(f * SR / 30):round((f + k) * SR / 30)]) / k
+    rise = [level(f, 1) / (level(f - 1, 1) + 1e-12) for f in turns if lv[f - 1] < 0.2 or f == turns[0]]
+    say(len(turns) >= 5 and min(rise) > 1.3, "the sign crackles on the very frames its letter changes", f"letter changes on frames {', '.join(map(str, turns))}; treble rises at least {min(rise):.1f} times there")
 
 
 def heart_checks():
@@ -167,9 +182,10 @@ def drive_checks():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--flicker"]:
-        print(json.dumps({"flicker": [[compute_tube_flicker(i / 300, k) for i in range(3601)] for k in (1, 2)], "u32": [hash_u32(i * 2654435761 % 2 ** 32) for i in range(4000)], "f01": [hash_float01(i, s) for i in range(-2, 60) for s in (0, 1, 101, 9999)]}))
+        print(json.dumps({"sign": [hospital_sign_flicker(i) for i in range(600)], "flicker": [[compute_tube_flicker(i / 300, k) for i in range(3601)] for k in (1, 2)], "u32": [hash_u32(i * 2654435761 % 2 ** 32) for i in range(4000)], "f01": [hash_float01(i, s) for i in range(-2, 60) for s in (0, 1, 101, 9999)]}))
     else:
         flicker_checks()
+        sign_checks()
         heart_checks()
         gate_checks(sys.argv[1:])
         drive_checks()

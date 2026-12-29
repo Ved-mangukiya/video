@@ -8,7 +8,7 @@ Renders AUDIO/scene_cues.json with the 7.1 engine in scripts/spatial_audio_71.py
 
 For each mix:
   public/audio/<mix>.m4a        stereo, played by the Remotion compositions
-  renders/audio/<mix>_71.flac   8 channels, 48 kHz 16-bit, FL FR FC LFE BL BR SL SR
+  renders/audio/<mix>_71.flac   8 channels, 48 kHz 24-bit, FL FR FC LFE BL BR SL SR
   renders/audio/<mix>.wav       the stereo mix before compression
 """
 import argparse
@@ -72,17 +72,20 @@ def db(v):
 
 
 def write_wav(path, channels, gains=None, scale=1.0):
-    """Writes 16-bit PCM; `gains` is one gain per sample from the limiter."""
+    """Writes 24-bit PCM; `gains` is one gain per sample from the limiter."""
     n, c = len(channels[0]), len(channels)
-    pcm = array("h", bytes(2 * n * c))
+    pcm = array("i", bytes(4 * n * c))
     for k, x in enumerate(channels):
         y = [v * scale for v in x] if gains is None else [v * scale * g for v, g in zip(x, gains)]
-        pcm[k::c] = array("h", [32767 if v > 1 else -32767 if v < -1 else round(v * 32767) for v in y])
+        pcm[k::c] = array("i", [8388607 if v > 1 else -8388607 if v < -1 else round(v * 8388607) for v in y])
     if sys.byteorder == "big":
         pcm.byteswap()
+    wide, data = pcm.tobytes(), bytearray(3 * n * c)
+    for byte in range(3):  # the fourth byte only repeats the sign
+        data[byte::3] = wide[byte::4]
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with wave.open(path, "wb") as w:
-        w.setnchannels(c); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+        w.setnchannels(c); w.setsampwidth(3); w.setframerate(SR); w.writeframes(bytes(data))
 
 
 def loudness(path):

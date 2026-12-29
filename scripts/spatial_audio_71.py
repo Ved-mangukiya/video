@@ -141,11 +141,16 @@ def base_freq_for(stype: str) -> float:
 
 
 def load_wav_mono(wav_path: str) -> list[float]:
-    """Loads a 16-bit PCM mono/stereo WAV file into normalized float samples [-1, 1]."""
+    """Loads a 16-bit or 24-bit PCM mono/stereo WAV file into normalized float samples [-1, 1]."""
     with wave.open(wav_path, "rb") as wf:
         ch = wf.getnchannels()
         n_frames = wf.getnframes()
+        width = wf.getsampwidth()
         raw = wf.readframes(n_frames)
+    if width == 3:  # keep the top 16 bits of each little-endian 24-bit sample
+        top = bytearray(len(raw) // 3 * 2)
+        top[0::2], top[1::2] = raw[1::3], raw[2::3]
+        raw = bytes(top)
     total = struct.unpack(f"<{n_frames * ch}h", raw)
     if ch == 1:
         return [s / 32768.0 for s in total]
@@ -191,6 +196,61 @@ def compute_tube_flicker(t: float, fixture_idx: int = 2, seed: int = 101) -> flo
     return 0.97 + 0.03 * math.sin(t * 19.0 + fixture_idx * 3.1)
 
 
+# One dying letter of the hospital's name. The numbers must stay equal to SIGN_FLICKER in hospitalFlicker.ts.
+SIGN_FLICKER = {"period": 5.2, "sag": 0.55, "sagDepth": 0.08, "blinks": ((0.8, 0.8667), (0.9333, 1.0)), "dead": 1.0667, "deadHold": 0.45, "surge": 1.5167, "settle": 0.42, "afterglowTau": 0.16, "dim": 0.03}
+
+
+def hospital_sign_flicker(frame: int, fps: float = 30.0) -> tuple[float, float, float, str]:
+    """(level, afterglow, arc, phase) of the letter on a film frame; the same as getHospitalSignFlicker in TypeScript."""
+    f = SIGN_FLICKER
+    t, hum = (frame / fps) % f["period"] + 1e-3, 0.99 + 0.01 * math.sin(frame * 2.39996)
+    if t < f["sag"]:
+        return hum, 0.0, 0.0, "steady"
+    if t < f["blinks"][0][0]:
+        return 1.0 - f["sagDepth"] * min(1.0, (t - f["sag"]) / 0.1), 0.0, 0.0, "sag"
+    if t < f["dead"]:
+        off = any(a <= t < b for a, b in f["blinks"])
+        return (0.07, 0.5, 0.0, "blink") if off else (1.08, 0.0, 0.5, "blink")
+    if t < f["surge"]:
+        return f["dim"], math.exp(-(t - f["dead"]) / f["afterglowTau"]), 0.0, "dead"
+    s = (t - f["surge"]) / f["settle"]
+    if s < 1.0:
+        crackle = 0.5 + 0.5 * math.sin(frame * 12.9898 + 4.1)
+        return 1.0 + (1.0 - s) * (0.42 - 0.5 * crackle * (1.0 - s)), 0.0, (1.0 - s) * (0.55 + 0.45 * crackle), "surge"
+    return hum, 0.0, 0.0, "steady"
+
+
+def synth_sign_arc(n: int, start: float, rng: random.Random, fps: float = 30.0) -> list[float]:
+    """
+    The letter heard: a 100 Hz ballast buzz that follows its brightness and strains in the sag, a snap on every
+    change of state, a thin filament whine while it is dead, and dense arcs in the surge. All of it steps with the frame.
+    """
+    out, last, snap, ring, x1, y1 = [], None, 0.0, 0.0, 0.0, 0.0
+    level = after = arc = 0.0
+    phase = "steady"
+    for i in range(n):
+        t = start + i / SR
+        frame = math.floor(t * fps + 1e-6)
+        if frame != last:
+            before = level if last is not None else None
+            level, after, arc, phase = hospital_sign_flicker(frame, fps)
+            if before is not None and abs(level - before) > 0.3:
+                snap = 1.0  # the contact opens or closes on exactly this frame
+            last = frame
+        snap *= 0.99935  # a tenth of a second to nothing
+        x = 0.0
+        if rng.random() < 0.012 * snap * snap + 0.02 * arc * arc:
+            x = rng.uniform(-1.0, 1.0) * (0.35 + 0.65 * rng.random() ** 2)
+        ring = ring * 0.8 + x
+        y1 = 0.7 * (y1 + ring - x1); x1 = ring
+        strain = 1.8 if phase == "sag" else 1.0
+        buzz = sum(math.sin(2.0 * math.pi * 100.0 * k * t + k) / k ** 0.8 for k in (1, 2, 3, 5, 7, 9, 12)) * min(1.2, level) * strain
+        zap = math.tanh(3.0 * math.sin(2.0 * math.pi * 100.0 * t)) * rng.uniform(-1.0, 1.0) * arc
+        whine = math.sin(2.0 * math.pi * 3150.0 * t) * after * 0.03
+        out.append(y1 + 0.02 * buzz + 0.16 * zap + whine)
+    return out
+
+
 ARC_SEC = 0.03  # brightness is compared with this long ago, so one drop gives a short burst and not a single click
 
 
@@ -228,14 +288,14 @@ def pulse_beats(bpm_start: float, bpm_end: float, dur: float) -> list[float]:
 
 def synth_sub_heartbeat_pulse(t: float, bpm_start: float = 64.0, bpm_end: float = 74.0, dur: float = 10.2, harmonic: int = 1) -> float:
     """
-    Lub (58 falling to 36 Hz) and, 0.22 s later, a softer dub (52 to 32 Hz), each a sine under a Gaussian.
+    Lub (78 falling to 47 Hz) and, 0.22 s later, a softer dub (70 to 45 Hz), each a sine under a Gaussian.
     `harmonic` 1 is the sub itself for the LFE; 3 is the same beat three times higher, for speakers without bass.
     """
     a, b = (bpm_end - bpm_start) / (120.0 * dur), bpm_start / 60.0
     n = math.floor(b * t + a * t * t + 1e-9)
     tau = t - (n / b if abs(a) < 1e-12 else (-b + math.sqrt(b * b + 4.0 * a * n)) / (2.0 * a))
     out = 0.0
-    for at, level, f0, f1 in ((0.0, 1.0, 58.0, 36.0), (0.22, 0.62, 52.0, 32.0)):
+    for at, level, f0, f1 in ((0.0, 1.0, 78.0, 47.0), (0.22, 0.62, 70.0, 45.0)):
         u = tau - at
         if 0.0 <= u < 0.22:
             out += level * math.exp(-(((u - 0.085) / 0.034) ** 2)) * math.sin(2.0 * math.pi * harmonic * (f0 * u + (f1 - f0) * u * u / 0.44))
@@ -259,6 +319,8 @@ def synth_stem(name: str, seconds: float, start: float = 0.0, occ=None) -> list[
             saw = sum(math.sin(2.0 * math.pi * BALLAST_HUM_HZ * k * t) / k for k in (1, 2, 3, 4, 5, 6))
             out.append(y2 + 0.012 * saw)
         return out
+    if name == "sign_letter_arc":
+        return synth_sign_arc(n, start, rng)
     if name == "siren_tail_occluded":
         state = {}
         return [synth_siren_tail_occluded(i / SR, seconds, occ(start + i / SR) if occ else i / n, rng, state) for i in range(n)]

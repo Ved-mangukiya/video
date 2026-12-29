@@ -18,7 +18,8 @@ const PAINT = /(suratTextures|surfaces|scans|proceduralPBR|AgedMaterial|humans\/
 /** Recorded with their world position, not descended into. */
 const LEAF = /^(Human|Newborn|Tree|Curtain|CeilingFan|WallClock|AmbientBird|MirrorSurface|.*(Ambulance|Rickshaw|Scooter|Sedan|Bike|Motorcycle|Bus|Truck).*)$/;
 /** Not worth recording: plain shapes and light rigs. */
-const NOISE = /^(Block|Board|Plate|Crease|Bills|Neighbours|HeapView|Rod|Turned|Grounding|Paper|AgedMaterial|RoomCreases|Outdoors|Indoors|RoomInside|SkyDome|Sun|Outlook|Backdrop|SubtleStageCaption|SceneAudio|CinemaCanvas|AbsoluteFill|ThreeCanvas|StageRunner|CinemaSplineCamera|CameraRig)$/;
+// HumanFigure only looks a role up; the Human inside it is what gets recorded.
+const NOISE = /^(HumanFigure|Block|Board|Plate|Crease|Bills|Neighbours|HeapView|Rod|Turned|Grounding|Paper|AgedMaterial|RoomCreases|Outdoors|Indoors|RoomInside|SkyDome|Sun|Outlook|Backdrop|SubtleStageCaption|SceneAudio|CinemaCanvas|AbsoluteFill|ThreeCanvas|StageRunner|CinemaSplineCamera|CameraRig)$/;
 
 /** Placed by a plain group around it, or by numbers of its own: recorded and descended into. */
 const MARK = /^(ShopRow|ChaiStall|Rainfall|RoofDrips)$/;
@@ -49,7 +50,7 @@ const REMOTION = `
   const G = globalThis.__probe, real = require('remotion/no-react');
   module.exports = { __esModule: true, AbsoluteFill: 'fragment', Sequence: 'sequence', Composition: 'composition', Still: 'composition', Folder: 'fragment',
     useCurrentFrame: () => G.frame, useVideoConfig: () => G.config,
-    interpolate: real.NoReactInternals.interpolate || real.interpolate, Easing: real.Easing, spring: real.spring, random: real.random,
+    interpolate: real.NoReactInternals.interpolate || real.interpolate, Easing: real.Easing || require('./node_modules/remotion/dist/cjs/easing.js').Easing, spring: real.spring, random: real.random,
     staticFile: (f) => f, getStaticFiles: () => [], continueRender: () => {}, delayRender: () => 0, Audio: 'nothing', Html5Audio: 'nothing', Img: 'nothing', registerRoot: () => {} };`;
 // esbuild copies own keys but keeps the prototype, so the catch-all answers from there.
 const ANY = `
@@ -84,7 +85,7 @@ export const load = async (entry, keep) => {
   const out = await esbuild.build({
     stdin: {
       contents: entry ?? `export { RemotionRoot } from './src/Root'; export { getPerson } from './src/humans/humanMesh';
-        export { solvePose, stridePeriod, legLength, hash } from './src/humans/pose'; export * as THREE from 'three';
+        export { solvePose, stridePeriod, legLength, hash } from './src/humans/pose'; export { footShape } from './src/characters/gait'; export * as THREE from 'three';
         export * as layout from './src/surat/world/worldLayout'; export * as traffic from './src/surat/world/traffic'; export { LOOSE_PROPS } from './src/surat/StreetLife';
         export { heartPhase } from './src/lifeInMotion/stages/hospital/equipment';`,
       resolveDir: ROOT, loader: 'ts',
@@ -150,7 +151,7 @@ const walk = (THREE, element, frame, config) => {
       G.path = here; G.hook = 0;
       const drawn = type(props);
       // Drips: where each drop lets go, the ground under it, and the two numbers that time it.
-      if (name === 'RoofDrips') { const g = drawn.props.geometry; Object.assign(found.at(-1).props, { from: [...g.getAttribute('aFrom').array], seed: [...g.getAttribute('aSeed').array] }); }
+      if (name === 'Drips' && trail.includes('RoofDrips')) { const g = [drawn.props.children].flat()[0].props.geometry; Object.assign(found.at(-1).props, { from: [...g.getAttribute('aFrom').array], seed: [...g.getAttribute('aSeed').array] }); }
       visit(drawn, parent, seq, here);
       return;
     }
@@ -206,9 +207,9 @@ export const probeComposition = async (id, stepFrames = 3) => {
 
 /** Walk-cycle facts for one recorded person, from src/humans/pose.ts. */
 export const poseKit = async () => {
-  const { getPerson, solvePose, stridePeriod, hash, THREE, layout, traffic, heartPhase, LOOSE_PROPS } = await load();
+  const { getPerson, solvePose, stridePeriod, footShape, hash, THREE, layout, traffic, heartPhase, LOOSE_PROPS } = await load();
   const BONES = getPerson && JSON.parse(fs.readFileSync(path.join(ROOT, 'src/humans/humanData.json'), 'utf8')).bones;
-  return { getPerson, solvePose, stridePeriod, hash, THREE, layout, traffic, heartPhase, LOOSE_PROPS, bone: (b) => BONES.indexOf(b) };
+  return { getPerson, solvePose, stridePeriod, footShape, hash, THREE, layout, traffic, heartPhase, LOOSE_PROPS, bone: (b) => BONES.indexOf(b) };
 };
 
 /** The four name lists above, so the checks can tell when one no longer matches anything. */

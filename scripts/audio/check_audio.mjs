@@ -76,7 +76,7 @@ const stems = new Map();
 }
 
 // --- 2. picture sync --------------------------------------------------------------------------------------------
-const { getPerson, solvePose, THREE, bone, layout, traffic, heartPhase } = await poseKit();
+const { getPerson, solvePose, footShape, THREE, bone, layout, traffic, heartPhase } = await poseKit();
 const compositions = [...new Set(Object.values(sheet.scenes).map((s) => s.composition))];
 const probes = {}; for (const id of compositions) probes[id] = await probeComposition(id, 1);
 const probeOf = (scene) => probes[sheet.scenes[scene].composition].find((p) => p.id === scene) ?? probes[sheet.scenes[scene].composition][0];
@@ -84,8 +84,10 @@ const DT = 1 / 240, START = -0.1; // start just before the scene so an event on 
 /** World position of a joint, from the scene's own root track and solvePose. */
 const joint = (o, name, t) => {
   const p = o.props, action = p.action ?? 'stand';
-  const pose = solvePose(getPerson(p.who), { action, time: t, phase: p.phase ?? 0, stoop: p.stoop ?? 0, speed: p.speed, seat: p.seat, desk: p.desk, look: p.look });
-  const j = pose.joint[bone(name)];
+  const pose = solvePose(getPerson(p.who), { action, time: t, phase: p.phase ?? 0, stoop: p.stoop ?? 0, speed: p.speed, seat: p.seat, desk: p.desk, look: Array.isArray(p.look) ? p.look : undefined });
+  // Besides the joints: the back edge of a heel, which meets the ground first, and the tip of a walking stick.
+  const j = name === 'cane' ? new THREE.Vector3(0, -0.85 * getPerson(p.who).height / 1.75, 0).applyQuaternion(pose.props.cane.q).add(pose.props.cane.p)
+    : name.startsWith('heel') ? new THREE.Vector3(0, -footShape(getPerson(p.who)).ankleY, footShape(getPerson(p.who)).heel).applyQuaternion(pose.rot[bone(name.replace('heel', 'foot'))]).add(pose.joint[bone(name.replace('heel', 'foot'))]) : pose.joint[bone(name)];
   const tr = o.track, a = tr[0], b = tr.at(-1), u = tr.length > 1 ? (t - a[0]) / (b[0] - a[0]) : 0; // people walk in straight lines at constant speed
   const root = [1, 2, 3].map((i) => a[i] + (b[i] - a[i]) * u), c = Math.cos(o.ry), s = Math.sin(o.ry);
   return [root[0] + j.x * c + j.z * s, root[1] + j.y, root[2] - j.x * s + j.z * c, j.x, j.y, j.z];
@@ -115,18 +117,18 @@ const report = (name, kind, tol, find, both = true) => {
 };
 const who = (c, p) => p.objects[c.who];
 
-report('footsteps land when the foot stops moving forward', 'footstep', 0.034, (c, p, dur) => Object.fromEntries(['L', 'R'].map((side) => {
-  const o = who(c, p), hits = [], v = (t) => forward(o, joint(o, `toe3-1.${side}`, t), joint(o, `toe3-1.${side}`, t + DT));
+report('footsteps land when the heel stops moving forward', 'footstep', 0.034, (c, p, dur) => Object.fromEntries(['L', 'R'].map((side) => {
+  const o = who(c, p), hits = [], v = (t) => forward(o, joint(o, `heel.${side}`, t), joint(o, `heel.${side}`, t + DT));
   for (let t = START, was = v(t - DT); t < dur; t += DT) { const now = v(t); if (was > 0.25 * o.props.speed && now <= 0.25 * o.props.speed) hits.push(t); was = now; }
   return [side, hits];
 })));
-report('cane taps land when the cane hand has slowed to a quarter of walking speed', 'cane', 0.034, (c, p, dur) => {
-  const o = who(c, p), hits = [], v = (t) => forward(o, joint(o, 'wrist.R', t), joint(o, 'wrist.R', t + DT));
+report('cane taps land when the tip of the stick has slowed to a quarter of walking speed', 'cane', 0.034, (c, p, dur) => {
+  const o = who(c, p), hits = [], v = (t) => forward(o, joint(o, 'cane', t), joint(o, 'cane', t + DT));
   const rest = 0.25 * o.props.speed;
   for (let t = START, was = v(t - DT); t < dur; t += DT) { const now = v(t); if (was > rest && now <= rest) hits.push(t); was = now; }
   return { all: hits };
 });
-report('pen strokes start where the writing hand turns', 'pen', 0.05, (c, p, dur) => {
+report('pen strokes start where the writing hand turns', 'pen', 0.034, (c, p, dur) => {
   const o = who(c, p), hits = [], x = (t) => joint(o, 'wrist.R', t)[3];
   for (let t = DT; t < dur; t += DT) { const a = x(t) - x(t - DT), b = x(t + DT) - x(t); if (a * b <= 0 && Math.abs(a) < 0.005 && Math.abs(b) < 0.005) hits.push(t); }
   return { all: hits };
@@ -144,7 +146,7 @@ report('the chai glass touches down when the hand finishes lowering', 'sip', 0.1
 /** Formula constants copied into the cue builder must still be the ones in the source. */
 const expression = (f, re) => { const m = text(f).match(re); if (!m) throw new Error(`${f} no longer contains ${re}`); return m[1]; };
 report('head turns: clothing and seats answer a new gaze target', 'gaze', 0.11, (c, p, dur) => {
-  const beat = new Function('time', 'phase', `return ${expression('src/humans/pose.ts', /const beat = (time \* [\d.]+ \+ phase \* [\d.]+);/)}`), phase = who(c, p).props.phase ?? 0, hits = [];
+  const beat = new Function('time', 'phase', `return ${expression('src/humans/pose.ts', /const beat = (\(time \+ ahead\) \* [\d.]+ \+ phase \* [\d.]+)/).replace('+ ahead', '')}`), phase = who(c, p).props.phase ?? 0, hits = [];
   for (let t = START; t < dur; t += DT) if (Math.floor(beat(t, phase)) !== Math.floor(beat(t + DT, phase))) hits.push(t);
   return { all: [...hits, ...hits.map((t) => t + 0.1)] };
 }, false);
@@ -225,7 +227,7 @@ report('each axle knocks when its wheel meets the speed breaker', 'breaker', 0.0
     for (const m of cars) for (const part of ['engine', 'tyres']) {
       const c = on.find((v) => v.id === `${id}/${m.id}.${part}`), seen = p.objects[m.id].track;
       if (!c) { out.push(`${id}: ${m.id} has no ${part}`); continue; }
-      for (const [t, x, , z] of c.position) { const k = seen.find((v) => Math.abs(v[0] - t) < 0.02); if (k && Math.hypot(k[1] - x, k[3] - z) > 1.4) out.push(`${c.id}: ${Math.hypot(k[1] - x, k[3] - z).toFixed(1)} m from the vehicle at ${t} s`); }
+      for (const [t, x, , z] of c.position) { const k = seen.find((v) => Math.abs(v[0] - t) < 0.02); if (k && Math.hypot(k[1] - x, k[3] - z) > Math.max(1.4, layout.VEHICLE_SIZE[m.kind].l / 2)) out.push(`${c.id}: ${Math.hypot(k[1] - x, k[3] - z).toFixed(1)} m from the vehicle at ${t} s`); }
     }
   }
   check('every prop, person and vehicle in the picture has a sound or is quiet on purpose', [...new Set(out)], `${kinds.size} kinds, ${moving} moving things`);
@@ -257,7 +259,7 @@ const pyChecks = (label, ...args) => {
 };
 {
   const manifest = JSON.parse(text('AUDIO/spatial_manifest.json')), seq = manifest.sequences.stage01_hospital_opening, ids = seq.sources.map((s) => s.id), out = [];
-  const want = ['sub_tension_heartbeat_bed', 'oppenheimer_quiet_drone', 'hospital_hvac_vent_bed', 'distant_ecg_monitor_beep', 'fluorescent_ballast_hum_crackle', 'corridor_footsteps_glazed_tile', 'gurney_wheel_rattle_brake', 'wing_door_hinge_creak', 'ambulance_diesel_idle_occluded', 'distant_siren_tail_behind_glass', 'portico_glazing_wind_resonance', 'oppenheimer_tension_swell', 'HELD_SILENCE_BEAT', 'subtle_post_silence_cue_hook'];
+  const want = ['sub_tension_heartbeat_bed', 'oppenheimer_quiet_drone', 'hospital_hvac_vent_bed', 'distant_ecg_monitor_beep', 'fluorescent_ballast_hum_crackle', 'hospital_sign_letter_arc', 'night_cricket_chorus', 'slow_steps_into_hospital', 'corridor_footsteps_glazed_tile', 'gurney_wheel_rattle_brake', 'wing_door_hinge_creak', 'ambulance_diesel_idle_occluded', 'distant_siren_tail_behind_glass', 'portico_glazing_wind_resonance', 'oppenheimer_tension_swell', 'HELD_SILENCE_BEAT', 'subtle_post_silence_cue_hook'];
   if (manifest.schemaVersion !== '2.1' || manifest.voiceoverStatus !== 'DISABLED_AWAITING_CLIENT_SCRIPT') out.push('schema version or voiceover status is wrong');
   if (JSON.stringify(ids) !== JSON.stringify(want)) out.push(`manifest sources are ${ids.join(', ')}`);
   for (const f of ['AUDIO/spatial_manifest.json', 'AUDIO/scene_cues.json']) if (/LOC_HS_028/.test(text(f))) out.push(`${f} uses LOC_HS_028`);
@@ -268,17 +270,18 @@ const pyChecks = (label, ...args) => {
     for (const [k, c] of has) if (/^gurney/.test(k) && c.enabled !== false) out.push(`${scene}: ${k} sounds, but the gurney is parked`);
     if (has.get('corridor_footsteps_glazed_tile').hits.at(-1).t >= seq.tensionAutomation.silenceGate.startSec) out.push(`${scene}: the nurse is heard in the silence`);
     if (s.cues.some((c) => /LOC_HS_035|ballast/.test(JSON.stringify([c.stem, c.hits])) && Math.abs(c.position[0][3] - tiredTube) > 0.01)) out.push(`${scene}: a tube hums that is not the flickering one`);
-    if (has.get(want[13])?.enabled !== false) out.push(`${scene}: the cue after the silence is not switched off`);
+    if (has.get(want.at(-1))?.enabled !== false) out.push(`${scene}: the cue after the silence is not switched off`);
     if (s.cues.some((c) => c.enabled !== false && /NEWBORN|LOC_HS_029|VOICE|HUM_(?!FS)/.test(JSON.stringify([c.stem, c.hits])))) out.push(`${scene}: a voice is switched on`);
     if (JSON.stringify(s.silenceGate) !== JSON.stringify({ ...seq.tensionAutomation.silenceGate, floorDbfs: -42 })) out.push(`${scene}: silence gate differs from the manifest`);
   }
-  check('all 14 hospital cues are in the manifest, the film and the hospital mix; the last one is off and nobody speaks', out);
+  check('all 17 hospital cues are in the manifest, the film and the hospital mix; the last one is off and nobody speaks', out);
 
-  const bundle = await esbuild.build({ stdin: { contents: "export { computeTubeFlicker } from './src/lifeInMotion/stages/hospitalFlicker'; export { hashU32, hashFloat01 } from './src/surat/world/deterministicRng';", resolveDir: ROOT, loader: 'ts' }, bundle: true, write: false, format: 'esm', logLevel: 'silent' });
+  const bundle = await esbuild.build({ stdin: { contents: "export { computeTubeFlicker, getHospitalSignFlicker, SIGN_FLICKER } from './src/lifeInMotion/stages/hospitalFlicker'; export { hashU32, hashFloat01 } from './src/surat/world/deterministicRng';", resolveDir: ROOT, loader: 'ts' }, bundle: true, write: false, format: 'esm', logLevel: 'silent' });
   const ts = await import(`data:text/javascript,${encodeURIComponent(bundle.outputFiles[0].text)}`);
   const py = JSON.parse(python(file('scripts/audio/check_tense.py'), '--flicker').stdout), far = []; let worst = 0, n = 0;
   [1, 2].forEach((k, row) => { for (let i = 0; i <= 3600; i++, n++) worst = Math.max(worst, Math.abs(ts.computeTubeFlicker(i / 300, k, 101) - py.flicker[row][i])); });
   if (worst > 1e-12) far.push(`brightness differs by ${worst}`);
+  py.sign.forEach(([level, afterglow, arc, phase], i) => { const s = ts.getHospitalSignFlicker(i, 30); if (s.phase !== phase || Math.max(Math.abs(s.level - level), Math.abs(s.afterglow - afterglow), Math.abs(s.arc - arc)) > 1e-12) far.push(`name board letter on frame ${i}`); });
   py.u32.forEach((v, i) => { if (v !== ts.hashU32((i * 2654435761) % 2 ** 32)) far.push(`hashU32 of item ${i}`); });
   let at = 0; for (let i = -2; i < 60; i++) for (const salt of [0, 1, 101, 9999]) if (py.f01[at++] !== ts.hashFloat01(i, salt)) far.push(`hashFloat01(${i}, ${salt})`);
   check('Python and TypeScript flicker are the same', far, `${n} moments 1/300 s apart, largest difference ${worst}; ${py.u32.length + py.f01.length} hashes equal`);

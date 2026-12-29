@@ -737,6 +737,23 @@ def kitchen_far(rng):
     return out
 
 
+def cricket_chorus(rng):
+    """Tree and field crickets after rain: each insect keeps its own pitch, pulse rate and rest."""
+    sec = 8; out = silence(sec)
+    for k in range(7):
+        f, near = rng.uniform(4100, 5200), rng.uniform(0.25, 1.0) ** 1.6
+        rate, pulses, every = rng.uniform(26, 34), rng.choice((3, 4, 5)), sec / rng.choice((9, 11, 13, 16))
+        m = n_of(0.017); chirp = silence(pulses / rate + 0.03)
+        for p in range(pulses):
+            tone = glide(m, [f * (1.02 - 0.04 * i / m) for i in range(m)], [1, 0.12])
+            add(chirp, mul(tone, curve([(0, 0), (0.3, 1), (0.6, 0.9), (1, 0)], m)), p / rate, 0.6 + 0.4 * p / pulses)
+        t = rng.random() * every
+        while t < sec - 0.25:
+            add(out, chirp, t, near * rng.uniform(0.8, 1)); t += every
+    return loopable(out)
+
+
+HERO["CRICKET_CHORUS"] = (cricket_chorus, "Crickets after rain", 0.7)
 HERO["RAIN_ROOF"] = (rain_canvas, "Rain on a porch roof", 0.7)
 HERO["KITCHEN_FAR"] = (kitchen_far, "Cutlery handled in the next room", 0.7)
 
@@ -757,7 +774,7 @@ def render(stem_id):
     return x
 
 
-LOOPS = {"RAIN_ROAD", "RAIN_ROOF", "RAIN_LEAVES", "RAIN_CANVAS", "RAIN_TIN", "GUTTER", "KETTLE", "AMBULANCE_IDLE", "AUTO_IDLE", "AUTO_RUN", "SCOOTER_RUN", "SEDAN_RUN", "TYRE_DRY", "TYRE_WET", "FAN_MOTOR", "AC_UNIT", "ROOM_TONE", "CITY_FAR", "LEAVES", "TROLLEY_ROLL", "TENSION_BED", "MURMUR_STREET", "MURMUR_CLASS"}
+LOOPS = {"CRICKET_CHORUS", "RAIN_ROAD", "RAIN_ROOF", "RAIN_LEAVES", "RAIN_CANVAS", "RAIN_TIN", "GUTTER", "KETTLE", "AMBULANCE_IDLE", "AUTO_IDLE", "AUTO_RUN", "SCOOTER_RUN", "SEDAN_RUN", "TYRE_DRY", "TYRE_WET", "FAN_MOTOR", "AC_UNIT", "ROOM_TONE", "CITY_FAR", "LEAVES", "TROLLEY_ROLL", "TENSION_BED", "MURMUR_STREET", "MURMUR_CLASS"}
 
 
 def write_wav(path, x, channels=1):

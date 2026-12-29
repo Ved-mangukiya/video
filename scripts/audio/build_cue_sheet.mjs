@@ -96,7 +96,9 @@ class Scene {
   writing(name, levelDb) {
     const o = this.person(name), { phase = 0, desk = 0.74 } = o.props, r = seeded(`${this.id}/${name}.pen`), times = [];
     const hand = local(o.p, o.ry, [-0.15, desk + 0.02, 0.42]);
-    for (let n = 0; n < 200; n++) { const t = (Math.PI * (n + 0.5) - phase) / 5.2; if (r() > 0.22) times.push({ t, at: hand }); }
+    // The hand creeps along the line while it scribbles, so it turns where cos = -(0.05 × 0.13) / (0.005 × 5.2) (pose.ts).
+    const turn = Math.acos(-0.25);
+    for (let n = 0; n < 200; n++) { const t = (2 * Math.PI * Math.floor((n + 1) / 2) + (n % 2 ? -turn : turn) - phase) / 5.2; if (r() > 0.22) times.push({ t, at: hand }); }
     this.add({ id: `${name}.pen`, prop: `${name}: pen on paper`, kind: 'hits', sync: 'pen', who: name, levelDb, refDistM: 1.2, rolloff: 1, hits: this.vary(`${name}.pen`, times, 'ABCD'.split('').map((v) => `PENCIL_${v}`), { rate: 0.12, db: 3 }) });
     // The writing hand jumps back to the margin whenever 0.13 t wraps.
     this.add({ id: `${name}.paper`, prop: `${name}: hand back to the margin`, kind: 'hits', sync: 'margin', who: name, levelDb: levelDb + 2, refDistM: 1.2, rolloff: 1, hits: this.vary(`${name}.paper`, [1, 2].map((n) => ({ t: n / 0.13, at: hand })), ['PAPER_SLIDE_A', 'PAPER_SLIDE_B', 'PAPER_SLIDE_C']) });
@@ -149,21 +151,21 @@ class Scene {
   }
   /** Traffic on the move: engine and tyres travel with the vehicle, and each axle knocks on the speed breaker. */
   traffic(wet) {
-    const sound = { auto: ['AUTO_RUN', 0, 0.45, -0.7], scooter: ['SCOOTER_RUN', -2, 0.35, -0.4], sedan: ['SEDAN_RUN', -5, 0.5, 1.2] };
+    const sound = { auto: ['AUTO_RUN', 0, 0.45, -0.7], scooter: ['SCOOTER_RUN', -2, 0.35, -0.4], sedan: ['SEDAN_RUN', -5, 0.5, 1.2], ambassador: ['SEDAN_RUN', -4, 0.55, 1.3], coach: ['SEDAN_RUN', 1, 0.8, 4.2] }, low = { ambassador: 0.88, coach: 0.66 };
     for (const m of traffic.MOVERS) {
       const o = this.probe.objects[m.id];
       if (!o) { console.warn(`${this.id}: ${m.id} is not on the road`); continue; }
       const [stem, db, high, engineZ] = sound[m.kind], path = (dz, up) => { const k = []; for (let t = -0.5; t <= this.dur + 0.51; t += 0.25) { const p = traffic.moverAt(m, t); k.push([t, ...local([p.x, p.y, p.z], p.yaw, [0, up, dz])]); } return k; };
       const more = { mover: m.id, doppler: true, refDistM: 3, rolloff: 1, sync: 'traffic' };
-      this.loop(`${m.id}.engine`, `${m.id}: engine`, stem, db, path(engineZ, high), { ...more, lfeSend: 0.2 });
-      this.loop(`${m.id}.tyres`, `${m.id}: tyres on the ${wet ? 'wet ' : ''}road`, wet ? 'TYRE_WET' : 'TYRE_DRY', db + (wet ? -3 : -11), path(0, 0.1), { ...more, rate: { auto: 0.96, scooter: 1.08, sedan: 0.9 }[m.kind] });
+      this.loop(`${m.id}.engine`, `${m.id}: engine`, stem, db, path(engineZ, high), { ...more, ...(low[m.kind] ? { rate: low[m.kind] } : {}), lfeSend: 0.2 });
+      this.loop(`${m.id}.tyres`, `${m.id}: tyres on the ${wet ? 'wet ' : ''}road`, wet ? 'TYRE_WET' : 'TYRE_DRY', db + (wet ? -3 : -11), path(0, 0.1), { ...more, rate: { auto: 0.96, scooter: 1.08, sedan: 0.9, ambassador: 0.88, coach: 0.74 }[m.kind] });
       const size = layout.VEHICLE_SIZE[m.kind], hits = [];
       for (const [tag, dz] of [['front', size.front], ['rear', size.rear]]) for (let t = 0, was = 0; t < this.dur; t += 0.002) {
         const p = traffic.moverAt(m, t), [x, , z] = local([p.x, 0, p.z], p.yaw, [0, 0, dz]), h = layout.getBreakerHeight(x, z);
         if (h > 0 && was === 0) hits.push({ t, tag, at: [x, p.y + 0.2, z], db: tag === 'rear' ? 1 : 0 });
         was = h;
       }
-      this.add({ id: `${m.id}.breaker`, prop: `${m.id}: axles over the speed breaker`, kind: 'hits', sync: 'breaker', mover: m.id, levelDb: { auto: 2, scooter: -2, sedan: 0 }[m.kind], refDistM: 3, rolloff: 0.9, lfeSend: 0.25, hits: this.vary(`${m.id}.breaker`, hits, V3('BUMP'), { rate: 0.05, db: 1 }) });
+      this.add({ id: `${m.id}.breaker`, prop: `${m.id}: axles over the speed breaker`, kind: 'hits', sync: 'breaker', mover: m.id, levelDb: { auto: 2, scooter: -2, sedan: 0, ambassador: 0, coach: 3 }[m.kind], refDistM: 3, rolloff: 0.9, lfeSend: 0.25, hits: this.vary(`${m.id}.breaker`, hits, V3('BUMP'), { rate: 0.05, db: 1 }) });
     }
   }
   /** Hand-placed one-shots without a visible action. */
@@ -193,7 +195,8 @@ const hospital = (s) => {
   // Extras of the picture that are not on the cue sheet.
   s.bed('city', 'City beyond the gate', 'CITY_FAR', -20, { occlusion: outer, envelopeDb: s.over((c) => -18 * inside(c)) });
   s.trees(-17, { occlusion: outer }, 40);
-  s.spots('birds', 'Sparrows in the forecourt trees', V3('SPARROW'), -13, [[0.9, 12.7, 4.6, 4.1], [2.7, -12.1, 4.4, 7]], { occlusion: outer });
+  // Night: no birds. Water still falls from the porch edge into the puddles.
+  s.spots('porchdrips', 'Porch dripping after rain', ['DROP_PAVER_A', 'DROP_PAVER_B', 'DROP_PAVER_C', 'DROP_PAVER_D'], -15, [0.3, 0.8, 1.15, 1.9, 2.3, 2.85, 3.2, 3.9, 4.4].map((t, i) => [t, [-3.1, 2.2, -0.8, 4.1, -4.4, 0.9, 3.0, -1.9, 1.6][i], 0.05, 4.85]), { occlusion: outer });
   const amb = s.one(/Ambulance/), part = (x, y, z) => local(amb.p, amb.ry, [x, y, z]);
   const closed = 'The ambulance doors and ramp stay shut in this shot. Enable when they move and set t to the moment rearDoorsOpenPhase / rampDeployPhase changes.';
   s.off('ambulance.latch', 'Ambulance: rear door latch', closed, { kind: 'hits', levelDb: -4, refDistM: 2.5, rolloff: 0.8, hits: [{ t: 1, stem: 'DOOR_LATCH', at: part(0, 1.05, -2.4) }] });
@@ -218,11 +221,13 @@ const hospital = (s) => {
     gurney_wheel_rattle_brake: prop(/Gurney|Stretcher/, 'gurney', (p) => p),
     wing_door_hinge_creak: wing && [0, 1.4, wing.p[2]],
     ambulance_diesel_idle_occluded: part(0, 0.72, 2.05),
+    hospital_sign_letter_arc: [1.25, 4.9, 4.72],
     subtle_post_silence_cue_hook: wing && [0, 1.2, wing.p[2] - 0.1],
   };
   const muffled = { // glass and distance follow the camera, not the clock
     ambulance_diesel_idle_occluded: s.over((c) => 0.18 + 0.7 * inside(c)),
     distant_siren_tail_behind_glass: s.over((c) => 0.3 + 0.55 * inside(c)),
+    hospital_sign_letter_arc: s.over((c) => 0.8 * inside(c)),
   };
   // The monitor beeps when its trace peaks: every whole number of heartPhase.
   const beeps = (a, b) => { const out = []; for (let n = Math.ceil(heartPhase(a) - 1e-6); ; n++) { let lo = a, hi = b; if (heartPhase(b) <= n) return out; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (heartPhase(m) < n) lo = m; else hi = m; } out.push(hi); } };
