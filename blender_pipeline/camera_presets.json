@@ -1,0 +1,1427 @@
+{
+  "note": "Written by `node scripts/check_camera_clips.mjs --write-presets` from src/lifeInMotion/cameraRigs.ts. Do not edit by hand: the clip check compares the two.",
+  "axes": "Metres, +Y up, hero at the origin facing +Z. In Blender (x, y, z) becomes (x, -z, y).",
+  "lens": {
+    "sensorWidthMm": 36,
+    "landscape": "sensor_fit HORIZONTAL, sensor_width 36, lens = focalLengthMm",
+    "portrait": "sensor_fit VERTICAL, sensor_height 36, lens = focalLengthMm"
+  },
+  "motionBlur": {
+    "motion_blur_shutter": 0.5,
+    "motion_blur_position": "CENTER"
+  },
+  "samples": "Finished poses at 30 fps, breathing and roll included, for a shot of sampleShotSec. Between them use the keyframes with the easing of cameraRigs.ts.",
+  "sampleShotSec": 6,
+  "presets": {
+    "fighter-kinetic-opener": {
+      "id": "fighter-kinetic-opener",
+      "styleFamily": "fighter-kinetic",
+      "focalLengthMm": 35,
+      "apertureFStop": 4.5,
+      "shutterAngleDeg": 180,
+      "bankStrength": 0.16,
+      "microBreathAmp": 0.008,
+      "easing": "hook-snap-settle",
+      "hookLandsWithinSec": 1.5,
+      "keyframes": {
+        "landscape": [
+          {
+            "position": [-2.4, 0.34, 10.8],
+            "lookAt": [0, 0.55, 0]
+          },
+          {
+            "position": [0.65, 0.88, 5.2],
+            "lookAt": [0, 1.15, 0]
+          },
+          {
+            "position": [0, 1.44, 2.95],
+            "lookAt": [0, 1.48, 0]
+          }
+        ],
+        "portrait": [
+          {
+            "position": [-1.6, 0.38, 11.8],
+            "lookAt": [0, 0.45, 0]
+          },
+          {
+            "position": [0.42, 0.96, 6],
+            "lookAt": [0, 1.12, 0]
+          },
+          {
+            "position": [-0.08, 1.46, 3.85],
+            "lookAt": [0, 1.4, 0]
+          }
+        ]
+      },
+      "samples": {
+        "landscape": [
+          {
+            "frame": 0,
+            "eye": [-2.4, 0.34, 10.8],
+            "at": [0, 0.55, 0],
+            "rollRad": -0.000044,
+            "vFovDeg": 32.2688,
+            "focusM": 11.0654
+          },
+          {
+            "frame": 8,
+            "eye": [-2.02233, 0.40586, 10.13479],
+            "at": [0, 0.62075, 0],
+            "rollRad": -0.053734,
+            "vFovDeg": 32.2688,
+            "focusM": 10.3368
+          },
+          {
+            "frame": 15,
+            "eye": [-0.80099, 0.58883, 8.06636],
+            "at": [0, 0.83788, 0],
+            "rollRad": 0.048941,
+            "vFovDeg": 32.2688,
+            "focusM": 8.1099
+          },
+          {
+            "frame": 30,
+            "eye": [0.34249, 1.26403, 3.55556],
+            "at": [0, 1.38343, 0],
+            "rollRad": -0.021329,
+            "vFovDeg": 32.2688,
+            "focusM": 3.574
+          },
+          {
+            "frame": 45,
+            "eye": [0.00255, 1.44366, 2.95],
+            "at": [0, 1.48, 0],
+            "rollRad": -0.000001,
+            "vFovDeg": 32.2688,
+            "focusM": 2.9502
+          },
+          {
+            "frame": 90,
+            "eye": [-0.00265, 1.44376, 2.95],
+            "at": [0, 1.48, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 2.9502
+          },
+          {
+            "frame": 135,
+            "eye": [-0.00214, 1.43474, 2.95],
+            "at": [0, 1.48, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 2.9503
+          },
+          {
+            "frame": 179,
+            "eye": [-0.00012, 1.43979, 2.95],
+            "at": [0, 1.48, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 2.9503
+          }
+        ],
+        "portrait": [
+          {
+            "frame": 0,
+            "eye": [-1.6, 0.38, 11.8],
+            "at": [0, 0.45, 0],
+            "rollRad": -0.000033,
+            "vFovDeg": 54.4322,
+            "focusM": 11.9082
+          },
+          {
+            "frame": 8,
+            "eye": [-1.35064, 0.45037, 11.11717],
+            "at": [0, 0.5287, 0],
+            "rollRad": -0.041351,
+            "vFovDeg": 54.4322,
+            "focusM": 11.1992
+          },
+          {
+            "frame": 15,
+            "eye": [-0.54366, 0.65062, 8.98009],
+            "at": [0, 0.77398, 0],
+            "rollRad": 0.036367,
+            "vFovDeg": 54.4322,
+            "focusM": 8.9974
+          },
+          {
+            "frame": 30,
+            "eye": [0.19672, 1.29424, 4.45274],
+            "at": [0, 1.31815, 0],
+            "rollRad": 0.02312,
+            "vFovDeg": 54.4322,
+            "focusM": 4.4572
+          },
+          {
+            "frame": 45,
+            "eye": [-0.07745, 1.46366, 3.85],
+            "at": [0, 1.4, 0],
+            "rollRad": -0.000001,
+            "vFovDeg": 54.4322,
+            "focusM": 3.8513
+          },
+          {
+            "frame": 90,
+            "eye": [-0.08265, 1.46376, 3.85],
+            "at": [0, 1.4, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 3.8514
+          },
+          {
+            "frame": 135,
+            "eye": [-0.08214, 1.45474, 3.85],
+            "at": [0, 1.4, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 3.8513
+          },
+          {
+            "frame": 179,
+            "eye": [-0.08012, 1.45979, 3.85],
+            "at": [0, 1.4, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 3.8513
+          }
+        ]
+      }
+    },
+    "asphalt-skim-to-viewer": {
+      "id": "asphalt-skim-to-viewer",
+      "styleFamily": "fighter-kinetic",
+      "focalLengthMm": 35,
+      "apertureFStop": 4,
+      "shutterAngleDeg": 180,
+      "bankStrength": 0.12,
+      "microBreathAmp": 0.007,
+      "easing": "hook-snap-settle",
+      "hookLandsWithinSec": 1.5,
+      "keyframes": {
+        "landscape": [
+          {
+            "position": [0.2, 0.24, 9.5],
+            "lookAt": [0, 0.35, 0]
+          },
+          {
+            "position": [0.05, 0.92, 4.8],
+            "lookAt": [0, 1.32, 0]
+          },
+          {
+            "position": [0, 1.48, 2.75],
+            "lookAt": [0, 1.52, 0]
+          }
+        ],
+        "portrait": [
+          {
+            "position": [0.1, 0.28, 10.6],
+            "lookAt": [0, 0.32, 0]
+          },
+          {
+            "position": [0, 0.98, 5.6],
+            "lookAt": [0, 1.24, 0]
+          },
+          {
+            "position": [-0.08, 1.46, 3.65],
+            "lookAt": [0, 1.42, 0]
+          }
+        ]
+      },
+      "samples": {
+        "landscape": [
+          {
+            "frame": 0,
+            "eye": [0.2, 0.24, 9.5],
+            "at": [0, 0.35, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 9.5027
+          },
+          {
+            "frame": 8,
+            "eye": [0.18509, 0.32596, 8.91682],
+            "at": [0, 0.47178, 0],
+            "rollRad": 0.000534,
+            "vFovDeg": 32.2688,
+            "focusM": 8.9199
+          },
+          {
+            "frame": 15,
+            "eye": [0.12578, 0.57828, 7.08009],
+            "at": [0, 0.86282, 0],
+            "rollRad": -0.00062,
+            "vFovDeg": 32.2688,
+            "focusM": 7.0869
+          },
+          {
+            "frame": 30,
+            "eye": [0.01535, 1.3203, 3.28019],
+            "at": [0, 1.48432, 0],
+            "rollRad": 0.000517,
+            "vFovDeg": 32.2688,
+            "focusM": 3.2843
+          },
+          {
+            "frame": 45,
+            "eye": [0.00223, 1.4832, 2.75],
+            "at": [0, 1.52, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 2.7502
+          },
+          {
+            "frame": 90,
+            "eye": [-0.00232, 1.48329, 2.75],
+            "at": [0, 1.52, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 2.7502
+          },
+          {
+            "frame": 135,
+            "eye": [-0.00188, 1.4754, 2.75],
+            "at": [0, 1.52, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 2.7504
+          },
+          {
+            "frame": 179,
+            "eye": [-0.0001, 1.47982, 2.75],
+            "at": [0, 1.52, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 2.7503
+          }
+        ],
+        "portrait": [
+          {
+            "frame": 0,
+            "eye": [0.1, 0.28, 10.6],
+            "at": [0, 0.32, 0],
+            "rollRad": -0.000001,
+            "vFovDeg": 54.4322,
+            "focusM": 10.6005
+          },
+          {
+            "frame": 8,
+            "eye": [0.09206, 0.3659, 10.00088],
+            "at": [0, 0.4313, 0],
+            "rollRad": -0.001356,
+            "vFovDeg": 54.4322,
+            "focusM": 10.0015
+          },
+          {
+            "frame": 15,
+            "eye": [0.05658, 0.6201, 8.11424],
+            "at": [0, 0.78765, 0],
+            "rollRad": 0.001327,
+            "vFovDeg": 54.4322,
+            "focusM": 8.1162
+          },
+          {
+            "frame": 30,
+            "eye": [-0.04999, 1.30898, 4.19756],
+            "at": [0, 1.38699, 0],
+            "rollRad": 0.000395,
+            "vFovDeg": 54.4322,
+            "focusM": 4.1986
+          },
+          {
+            "frame": 45,
+            "eye": [-0.07777, 1.4632, 3.65],
+            "at": [0, 1.42, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 3.6511
+          },
+          {
+            "frame": 90,
+            "eye": [-0.08232, 1.46329, 3.65],
+            "at": [0, 1.42, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 3.6512
+          },
+          {
+            "frame": 135,
+            "eye": [-0.08188, 1.4554, 3.65],
+            "at": [0, 1.42, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 3.6511
+          },
+          {
+            "frame": 179,
+            "eye": [-0.0801, 1.45982, 3.65],
+            "at": [0, 1.42, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 3.6511
+          }
+        ]
+      }
+    },
+    "hospital-corridor-push": {
+      "id": "hospital-corridor-push",
+      "styleFamily": "hospital-tense",
+      "focalLengthMm": 40,
+      "apertureFStop": 2.8,
+      "shutterAngleDeg": 180,
+      "bankStrength": 0,
+      "microBreathAmp": 0.0055,
+      "easing": "tense-linear-creep",
+      "keyframes": {
+        "landscape": [
+          {
+            "position": [-0.18, 1.34, 8.2],
+            "lookAt": [0, 1.3, -1.5]
+          },
+          {
+            "position": [-0.08, 1.36, 5.4],
+            "lookAt": [0, 1.3, -1.5]
+          },
+          {
+            "position": [0, 1.38, 3.1],
+            "lookAt": [0, 1.3, -1.5]
+          }
+        ],
+        "portrait": [
+          {
+            "position": [-0.14, 1.48, 9.2],
+            "lookAt": [0, 1.18, -1.5]
+          },
+          {
+            "position": [-0.06, 1.46, 6.2],
+            "lookAt": [0, 1.18, -1.5]
+          },
+          {
+            "position": [-0.04, 1.42, 3.9],
+            "lookAt": [0, 1.18, -1.5]
+          }
+        ]
+      },
+      "samples": {
+        "landscape": [
+          {
+            "frame": 0,
+            "eye": [-0.18, 1.34, 8.2],
+            "at": [0, 1.3, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 9.7018
+          },
+          {
+            "frame": 8,
+            "eye": [-0.17621, 1.34272, 8.17765],
+            "at": [0, 1.3, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 9.6794
+          },
+          {
+            "frame": 15,
+            "eye": [-0.17251, 1.344, 8.07702],
+            "at": [0, 1.3, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 9.5787
+          },
+          {
+            "frame": 30,
+            "eye": [-0.15672, 1.34724, 7.62675],
+            "at": [0, 1.3, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 9.1282
+          },
+          {
+            "frame": 45,
+            "eye": [-0.14003, 1.34998, 7.13257],
+            "at": [0, 1.3, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 8.6339
+          },
+          {
+            "frame": 90,
+            "eye": [-0.09067, 1.36066, 5.65003],
+            "at": [0, 1.3, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 7.1509
+          },
+          {
+            "frame": 135,
+            "eye": [-0.03845, 1.36684, 4.16746],
+            "at": [0, 1.3, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 5.668
+          },
+          {
+            "frame": 179,
+            "eye": [-0.00008, 1.37986, 3.10005],
+            "at": [0, 1.3, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.6007
+          }
+        ],
+        "portrait": [
+          {
+            "frame": 0,
+            "eye": [-0.14, 1.48, 9.2],
+            "at": [0, 1.18, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 10.7051
+          },
+          {
+            "frame": 8,
+            "eye": [-0.13639, 1.48241, 9.17678],
+            "at": [0, 1.18, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 10.6819
+          },
+          {
+            "frame": 15,
+            "eye": [-0.13346, 1.4823, 9.0722],
+            "at": [0, 1.18, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 10.5774
+          },
+          {
+            "frame": 30,
+            "eye": [-0.12071, 1.47961, 8.60432],
+            "at": [0, 1.18, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 10.1095
+          },
+          {
+            "frame": 45,
+            "eye": [-0.10696, 1.47614, 8.09082],
+            "at": [0, 1.18, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 9.596
+          },
+          {
+            "frame": 90,
+            "eye": [-0.06915, 1.46612, 6.55025],
+            "at": [0, 1.18, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 8.0556
+          },
+          {
+            "frame": 135,
+            "eye": [-0.04774, 1.43769, 5.00942],
+            "at": [0, 1.18, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 6.5147
+          },
+          {
+            "frame": 179,
+            "eye": [-0.04008, 1.41986, 3.90005],
+            "at": [0, 1.18, -1.5],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.4055
+          }
+        ]
+      }
+    },
+    "hospital-door-hold": {
+      "id": "hospital-door-hold",
+      "styleFamily": "hospital-tense",
+      "focalLengthMm": 50,
+      "apertureFStop": 2.4,
+      "shutterAngleDeg": 180,
+      "bankStrength": 0,
+      "microBreathAmp": 0.0035,
+      "easing": "slow-breath-ease",
+      "keyframes": {
+        "landscape": [
+          {
+            "position": [0.12, 1.42, 3.25],
+            "lookAt": [0, 1.36, 0]
+          },
+          {
+            "position": [0.08, 1.42, 2.95],
+            "lookAt": [0, 1.36, 0]
+          }
+        ],
+        "portrait": [
+          {
+            "position": [-0.08, 1.48, 4.1],
+            "lookAt": [0, 1.24, 0]
+          },
+          {
+            "position": [-0.06, 1.47, 3.78],
+            "lookAt": [0, 1.24, 0]
+          }
+        ]
+      },
+      "samples": {
+        "landscape": [
+          {
+            "frame": 0,
+            "eye": [0.12, 1.42, 3.25],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 3.2528
+          },
+          {
+            "frame": 8,
+            "eye": [0.12171, 1.42163, 3.24854],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 3.2514
+          },
+          {
+            "frame": 15,
+            "eye": [0.12129, 1.42199, 3.24489],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 3.2477
+          },
+          {
+            "frame": 30,
+            "eye": [0.11908, 1.42204, 3.2299],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 3.2327
+          },
+          {
+            "frame": 45,
+            "eye": [0.11526, 1.4216, 3.20607],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 3.2087
+          },
+          {
+            "frame": 90,
+            "eye": [0.09884, 1.42165, 3.1],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 3.1022
+          },
+          {
+            "frame": 135,
+            "eye": [0.08492, 1.4177, 2.99393],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 2.9957
+          },
+          {
+            "frame": 179,
+            "eye": [0.07995, 1.41991, 2.95002],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 2.9517
+          }
+        ],
+        "portrait": [
+          {
+            "frame": 0,
+            "eye": [-0.08, 1.48, 4.1],
+            "at": [0, 1.24, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 4.1078
+          },
+          {
+            "frame": 8,
+            "eye": [-0.078, 1.48158, 4.09844],
+            "at": [0, 1.24, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 4.1063
+          },
+          {
+            "frame": 15,
+            "eye": [-0.07769, 1.48182, 4.09455],
+            "at": [0, 1.24, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 4.1024
+          },
+          {
+            "frame": 30,
+            "eye": [-0.0769, 1.48137, 4.07856],
+            "at": [0, 1.24, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 4.0864
+          },
+          {
+            "frame": 45,
+            "eye": [-0.07596, 1.48013, 4.05314],
+            "at": [0, 1.24, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 4.061
+          },
+          {
+            "frame": 90,
+            "eye": [-0.07116, 1.47665, 3.94],
+            "at": [0, 1.24, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 3.9477
+          },
+          {
+            "frame": 135,
+            "eye": [-0.06387, 1.46916, 3.82686],
+            "at": [0, 1.24, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 3.8343
+          },
+          {
+            "frame": 179,
+            "eye": [-0.06005, 1.46991, 3.78002],
+            "at": [0, 1.24, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 3.7875
+          }
+        ]
+      }
+    },
+    "oppenheimer-atmospheric-pullback": {
+      "id": "oppenheimer-atmospheric-pullback",
+      "styleFamily": "oppenheimer-contemplative",
+      "focalLengthMm": 65,
+      "apertureFStop": 2.8,
+      "shutterAngleDeg": 180,
+      "bankStrength": 0,
+      "microBreathAmp": 0.0028,
+      "easing": "quintic",
+      "keyframes": {
+        "landscape": [
+          {
+            "position": [0.1, 1.48, 2.65],
+            "lookAt": [0, 1.36, 0]
+          },
+          {
+            "position": [0.04, 1.62, 5.8],
+            "lookAt": [0, 1.42, 0]
+          },
+          {
+            "position": [0, 1.85, 9.4],
+            "lookAt": [0, 1.5, 0]
+          }
+        ],
+        "portrait": [
+          {
+            "position": [-0.06, 1.52, 3.45],
+            "lookAt": [0, 1.28, 0]
+          },
+          {
+            "position": [-0.05, 1.72, 7.1],
+            "lookAt": [0, 1.34, 0]
+          },
+          {
+            "position": [-0.04, 1.98, 11.2],
+            "lookAt": [0, 1.44, 0]
+          }
+        ]
+      },
+      "samples": {
+        "landscape": [
+          {
+            "frame": 0,
+            "eye": [0.1, 1.48, 2.65],
+            "at": [0, 1.36, 0],
+            "rollRad": 0,
+            "vFovDeg": 17.7075,
+            "focusM": 2.6546
+          },
+          {
+            "frame": 8,
+            "eye": [0.10142, 1.48155, 2.65554],
+            "at": [0, 1.36011, 0],
+            "rollRad": 0,
+            "vFovDeg": 17.7075,
+            "focusM": 2.6603
+          },
+          {
+            "frame": 15,
+            "eye": [0.10092, 1.48312, 2.68436],
+            "at": [0, 1.36065, 0],
+            "rollRad": 0,
+            "vFovDeg": 17.7075,
+            "focusM": 2.689
+          },
+          {
+            "frame": 30,
+            "eye": [0.09677, 1.49209, 2.88971],
+            "at": [0, 1.36454, 0],
+            "rollRad": 0,
+            "vFovDeg": 17.7075,
+            "focusM": 2.8941
+          },
+          {
+            "frame": 45,
+            "eye": [0.08701, 1.51098, 3.34913],
+            "at": [0, 1.37309, 0],
+            "rollRad": 0,
+            "vFovDeg": 17.7075,
+            "focusM": 3.3531
+          },
+          {
+            "frame": 90,
+            "eye": [0.03583, 1.63402, 6.02656],
+            "at": [0, 1.42474, 0],
+            "rollRad": 0,
+            "vFovDeg": 17.7075,
+            "focusM": 6.0303
+          },
+          {
+            "frame": 135,
+            "eye": [0.00664, 1.80263, 8.70162],
+            "at": [0, 1.48433, 0],
+            "rollRad": 0,
+            "vFovDeg": 17.7075,
+            "focusM": 8.7074
+          },
+          {
+            "frame": 179,
+            "eye": [-0.00004, 1.84993, 9.39999],
+            "at": [0, 1.5, 0],
+            "rollRad": 0,
+            "vFovDeg": 17.7075,
+            "focusM": 9.4065
+          }
+        ],
+        "portrait": [
+          {
+            "frame": 0,
+            "eye": [-0.06, 1.52, 3.45],
+            "at": [0, 1.28, 0],
+            "rollRad": 0,
+            "vFovDeg": 30.9573,
+            "focusM": 3.4589
+          },
+          {
+            "frame": 8,
+            "eye": [-0.05846, 1.52165, 3.45636],
+            "at": [0, 1.2801, 0],
+            "rollRad": 0,
+            "vFovDeg": 30.9573,
+            "focusM": 3.4653
+          },
+          {
+            "frame": 15,
+            "eye": [-0.05832, 1.52375, 3.48944],
+            "at": [0, 1.28065, 0],
+            "rollRad": 0,
+            "vFovDeg": 30.9573,
+            "focusM": 3.4984
+          },
+          {
+            "frame": 30,
+            "eye": [-0.05783, 1.53661, 3.72516],
+            "at": [0, 1.28444, 0],
+            "rollRad": 0,
+            "vFovDeg": 30.9573,
+            "focusM": 3.7341
+          },
+          {
+            "frame": 45,
+            "eye": [-0.05689, 1.56457, 4.2525],
+            "at": [0, 1.29257, 0],
+            "rollRad": 0,
+            "vFovDeg": 30.9573,
+            "focusM": 4.2616
+          },
+          {
+            "frame": 90,
+            "eye": [-0.05035, 1.73484, 7.32597],
+            "at": [0, 1.34477, 0],
+            "rollRad": 0,
+            "vFovDeg": 30.9573,
+            "focusM": 7.3365
+          },
+          {
+            "frame": 135,
+            "eye": [-0.04269, 1.92682, 10.39797],
+            "at": [0, 1.42, 0],
+            "rollRad": 0,
+            "vFovDeg": 30.9573,
+            "focusM": 10.4104
+          },
+          {
+            "frame": 179,
+            "eye": [-0.04004, 1.97993, 11.19999],
+            "at": [0, 1.44, 0],
+            "rollRad": 0,
+            "vFovDeg": 30.9573,
+            "focusM": 11.2131
+          }
+        ]
+      }
+    },
+    "whip-tilt-to-reveal": {
+      "id": "whip-tilt-to-reveal",
+      "styleFamily": "neutral-cinema",
+      "focalLengthMm": 35,
+      "apertureFStop": 5.6,
+      "shutterAngleDeg": 180,
+      "bankStrength": 0,
+      "microBreathAmp": 0.0055,
+      "easing": "quintic",
+      "keyframes": {
+        "landscape": [
+          {
+            "position": [0, 0.65, 5.4],
+            "lookAt": [0, 0.1, 0]
+          },
+          {
+            "position": [0, 1.68, 4.9],
+            "lookAt": [0, 1.85, 0]
+          }
+        ],
+        "portrait": [
+          {
+            "position": [0, 0.72, 6.4],
+            "lookAt": [0, 0.08, 0]
+          },
+          {
+            "position": [0, 1.72, 5.75],
+            "lookAt": [0, 1.92, 0]
+          }
+        ]
+      },
+      "samples": {
+        "landscape": [
+          {
+            "frame": 0,
+            "eye": [0, 0.65, 5.4],
+            "at": [0, 0.1, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 5.4279
+          },
+          {
+            "frame": 8,
+            "eye": [0.00299, 0.65341, 5.39959],
+            "at": [0, 0.10144, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 5.4277
+          },
+          {
+            "frame": 15,
+            "eye": [0.00309, 0.65837, 5.39746],
+            "at": [0, 0.1089, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 5.4254
+          },
+          {
+            "frame": 30,
+            "eye": [0.00277, 0.68976, 5.38225],
+            "at": [0, 0.16211, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 5.4081
+          },
+          {
+            "frame": 45,
+            "eye": [0.00175, 0.75913, 5.34824],
+            "at": [0, 0.28115, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 5.3696
+          },
+          {
+            "frame": 90,
+            "eye": [-0.00182, 1.16759, 5.15],
+            "at": [0, 0.975, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 5.1536
+          },
+          {
+            "frame": 135,
+            "eye": [-0.00147, 1.56976, 4.95176],
+            "at": [0, 1.66885, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 4.9527
+          },
+          {
+            "frame": 179,
+            "eye": [-0.00008, 1.67985, 4.9],
+            "at": [0, 1.85, 0],
+            "rollRad": 0,
+            "vFovDeg": 32.2688,
+            "focusM": 4.903
+          }
+        ],
+        "portrait": [
+          {
+            "frame": 0,
+            "eye": [0, 0.72, 6.4],
+            "at": [0, 0.08, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 6.4319
+          },
+          {
+            "frame": 8,
+            "eye": [0.00299, 0.72338, 6.39947],
+            "at": [0, 0.08151, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 6.4316
+          },
+          {
+            "frame": 15,
+            "eye": [0.00309, 0.72821, 6.39669],
+            "at": [0, 0.08936, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 6.4285
+          },
+          {
+            "frame": 30,
+            "eye": [0.00277, 0.75869, 6.37693],
+            "at": [0, 0.14531, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 6.4064
+          },
+          {
+            "frame": 45,
+            "eye": [0.00175, 0.82603, 6.33271],
+            "at": [0, 0.27047, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 6.357
+          },
+          {
+            "frame": 90,
+            "eye": [-0.00182, 1.22259, 6.075],
+            "at": [0, 1, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 6.0791
+          },
+          {
+            "frame": 135,
+            "eye": [-0.00147, 1.61287, 5.81729],
+            "at": [0, 1.72953, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 5.8185
+          },
+          {
+            "frame": 179,
+            "eye": [-0.00008, 1.71985, 5.75],
+            "at": [0, 1.92, 0],
+            "rollRad": 0,
+            "vFovDeg": 54.4322,
+            "focusM": 5.7535
+          }
+        ]
+      }
+    },
+    "gentle-orbit": {
+      "id": "gentle-orbit",
+      "styleFamily": "neutral-cinema",
+      "focalLengthMm": 40,
+      "apertureFStop": 3.2,
+      "shutterAngleDeg": 180,
+      "bankStrength": 0,
+      "microBreathAmp": 0.0045,
+      "easing": "quintic",
+      "keyframes": {
+        "landscape": [
+          {
+            "position": [1.5768189779993214, 1.5, 4.107753876587688],
+            "lookAt": [0, 1.25, 0]
+          },
+          {
+            "position": [1.1388037984510913, 1.5, 4.250073635671901],
+            "lookAt": [0, 1.25, 0]
+          },
+          {
+            "position": [0.6883116461770159, 1.5, 4.3458286986186065],
+            "lookAt": [0, 1.25, 0]
+          },
+          {
+            "position": [0.23027820746895294, 1.5, 4.393969952920125],
+            "lookAt": [0, 1.25, 0]
+          },
+          {
+            "position": [-0.23027820746895278, 1.5, 4.393969952920125],
+            "lookAt": [0, 1.25, 0]
+          },
+          {
+            "position": [-0.6883116461770159, 1.5, 4.3458286986186065],
+            "lookAt": [0, 1.25, 0]
+          },
+          {
+            "position": [-1.1388037984510913, 1.5, 4.250073635671901],
+            "lookAt": [0, 1.25, 0]
+          },
+          {
+            "position": [-1.5768189779993214, 1.5, 4.107753876587688],
+            "lookAt": [0, 1.25, 0]
+          }
+        ],
+        "portrait": [
+          {
+            "position": [1.8993501325900914, 1.56, 4.947976260435169],
+            "lookAt": [0, 1.18, 0]
+          },
+          {
+            "position": [1.37174093904336, 1.56, 5.119406879332062],
+            "lookAt": [0, 1.18, 0]
+          },
+          {
+            "position": [0.8291026647132236, 1.56, 5.23474820515423],
+            "lookAt": [0, 1.18, 0]
+          },
+          {
+            "position": [0.27738056808760236, 1.56, 5.292736534199241],
+            "lookAt": [0, 1.18, 0]
+          },
+          {
+            "position": [-0.27738056808760214, 1.56, 5.292736534199241],
+            "lookAt": [0, 1.18, 0]
+          },
+          {
+            "position": [-0.8291026647132236, 1.56, 5.23474820515423],
+            "lookAt": [0, 1.18, 0]
+          },
+          {
+            "position": [-1.37174093904336, 1.56, 5.119406879332062],
+            "lookAt": [0, 1.18, 0]
+          },
+          {
+            "position": [-1.8993501325900914, 1.56, 4.947976260435169],
+            "lookAt": [0, 1.18, 0]
+          }
+        ]
+      },
+      "samples": {
+        "landscape": [
+          {
+            "frame": 0,
+            "eye": [1.57682, 1.5, 4.10775],
+            "at": [0, 1.25, 0],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.4071
+          },
+          {
+            "frame": 8,
+            "eye": [1.57675, 1.5021, 4.10857],
+            "at": [0, 1.25, 0],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.408
+          },
+          {
+            "frame": 15,
+            "eye": [1.56375, 1.50256, 4.11285],
+            "at": [0, 1.25, 0],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.4073
+          },
+          {
+            "frame": 30,
+            "eye": [1.47057, 1.50262, 4.14419],
+            "at": [0, 1.25, 0],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.4046
+          },
+          {
+            "frame": 45,
+            "eye": [1.26184, 1.50206, 4.21422],
+            "at": [0, 1.25, 0],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.4063
+          },
+          {
+            "frame": 90,
+            "eye": [-0.00149, 1.50212, 4.39999],
+            "at": [0, 1.25, 0],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.4072
+          },
+          {
+            "frame": 135,
+            "eye": [-1.26161, 1.49704, 4.21422],
+            "at": [0, 1.25, 0],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.4059
+          },
+          {
+            "frame": 179,
+            "eye": [-1.57688, 1.49988, 4.10776],
+            "at": [0, 1.25, 0],
+            "rollRad": 0,
+            "vFovDeg": 28.4093,
+            "focusM": 4.4071
+          }
+        ],
+        "portrait": [
+          {
+            "frame": 0,
+            "eye": [1.89935, 1.56, 4.94798],
+            "at": [0, 1.18, 0],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.3136
+          },
+          {
+            "frame": 8,
+            "eye": [1.89876, 1.5621, 4.94896],
+            "at": [0, 1.18, 0],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.3145
+          },
+          {
+            "frame": 15,
+            "eye": [1.8831, 1.56256, 4.95412],
+            "at": [0, 1.18, 0],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.3137
+          },
+          {
+            "frame": 30,
+            "eye": [1.7709, 1.56262, 4.99186],
+            "at": [0, 1.18, 0],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.3105
+          },
+          {
+            "frame": 45,
+            "eye": [1.51965, 1.56206, 5.07622],
+            "at": [0, 1.18, 0],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.3126
+          },
+          {
+            "frame": 90,
+            "eye": [-0.00149, 1.56212, 5.29999],
+            "at": [0, 1.18, 0],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.3137
+          },
+          {
+            "frame": 135,
+            "eye": [-1.51943, 1.55704, 5.07622],
+            "at": [0, 1.18, 0],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.3121
+          },
+          {
+            "frame": 179,
+            "eye": [-1.89941, 1.55988, 4.94798],
+            "at": [0, 1.18, 0],
+            "rollRad": 0,
+            "vFovDeg": 48.4555,
+            "focusM": 5.3136
+          }
+        ]
+      }
+    },
+    "golden-years-slow-push": {
+      "id": "golden-years-slow-push",
+      "styleFamily": "oppenheimer-contemplative",
+      "focalLengthMm": 50,
+      "apertureFStop": 2.5,
+      "shutterAngleDeg": 180,
+      "bankStrength": 0,
+      "microBreathAmp": 0.0035,
+      "easing": "quintic",
+      "keyframes": {
+        "landscape": [
+          {
+            "position": [0, 1.52, 5.4],
+            "lookAt": [0, 1.34, 0]
+          },
+          {
+            "position": [0, 1.44, 3.75],
+            "lookAt": [0, 1.34, 0]
+          }
+        ],
+        "portrait": [
+          {
+            "position": [-0.08, 1.58, 6.6],
+            "lookAt": [0, 1.2, 0]
+          },
+          {
+            "position": [-0.05, 1.5, 4.75],
+            "lookAt": [0, 1.2, 0]
+          }
+        ]
+      },
+      "samples": {
+        "landscape": [
+          {
+            "frame": 0,
+            "eye": [0, 1.52, 5.4],
+            "at": [0, 1.34, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 5.403
+          },
+          {
+            "frame": 8,
+            "eye": [0.0019, 1.52157, 5.39865],
+            "at": [0, 1.34, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 5.4017
+          },
+          {
+            "frame": 15,
+            "eye": [0.00197, 1.52158, 5.39161],
+            "at": [0, 1.34, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 5.3947
+          },
+          {
+            "frame": 30,
+            "eye": [0.00176, 1.5192, 5.34144],
+            "at": [0, 1.34, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 5.3444
+          },
+          {
+            "frame": 45,
+            "eye": [0.00111, 1.51332, 5.2292],
+            "at": [0, 1.34, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 5.2321
+          },
+          {
+            "frame": 90,
+            "eye": [-0.00116, 1.48165, 4.575],
+            "at": [0, 1.34, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 4.5772
+          },
+          {
+            "frame": 135,
+            "eye": [-0.00094, 1.44598, 3.9208],
+            "at": [0, 1.34, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 3.9222
+          },
+          {
+            "frame": 179,
+            "eye": [-0.00005, 1.43991, 3.75],
+            "at": [0, 1.34, 0],
+            "rollRad": 0,
+            "vFovDeg": 22.8952,
+            "focusM": 3.7513
+          }
+        ],
+        "portrait": [
+          {
+            "frame": 0,
+            "eye": [-0.08, 1.58, 6.6],
+            "at": [0, 1.2, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 6.6114
+          },
+          {
+            "frame": 8,
+            "eye": [-0.07807, 1.58157, 6.59848],
+            "at": [0, 1.2, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 6.61
+          },
+          {
+            "frame": 15,
+            "eye": [-0.07788, 1.58158, 6.59059],
+            "at": [0, 1.2, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 6.6021
+          },
+          {
+            "frame": 30,
+            "eye": [-0.07717, 1.5792, 6.53434],
+            "at": [0, 1.2, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 6.5458
+          },
+          {
+            "frame": 45,
+            "eye": [-0.07578, 1.57332, 6.4085],
+            "at": [0, 1.2, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 6.4198
+          },
+          {
+            "frame": 90,
+            "eye": [-0.06616, 1.54165, 5.675],
+            "at": [0, 1.2, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 5.6857
+          },
+          {
+            "frame": 135,
+            "eye": [-0.05404, 1.50598, 4.9415],
+            "at": [0, 1.2, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 4.9513
+          },
+          {
+            "frame": 179,
+            "eye": [-0.05005, 1.49991, 4.75],
+            "at": [0, 1.2, 0],
+            "rollRad": 0,
+            "vFovDeg": 39.5978,
+            "focusM": 4.7597
+          }
+        ]
+      }
+    }
+  }
+}

@@ -28,7 +28,30 @@ Turnkey headless **Blender 4.5.18 LTS Cycles (OptiX / CUDA)** pipeline that auto
 3. Click **Runtime → Run all** (and click **Allow** on the single Google Drive mount popup).
    - Defaults run safe **`draft`** previews first, save PNGs to Drive, and display them inline.
    - When done reviewing, click **Runtime → Disconnect and delete runtime**.
-   - For full-res hero renders later (on `L4`, `A100`, or `G4`): set `RUN_MODE = "hero_approved"` and `USER_APPROVED_HERO = True` in Cell 1 and hit **Run all** again.
+   - Full-quality renders come later, through the three gates below.
+
+## The Four Videos: Hindi and Gujarati
+
+| | Upright (9:16) | Wide (16:9) |
+| --- | --- | --- |
+| **Hindi** | `hi_portrait` | `hi_landscape` |
+| **Gujarati** | `gu_portrait` | `gu_landscape` |
+
+`LOCALE = "hi"` (the default) is the sign set with Hindi and Gujarati together, so both languages use the same rendered frames. `VIDEO_LANGUAGE` (`hi` or `gu`) in Cell 1 sets the name of the finished MP4. Render each orientation once, then assemble it once per language. The `en` sign set stays in the code but is not used.
+
+## Three Gates (Save Credits)
+
+Set `RUN_MODE` in Cell 1, and turn on `RENDER_HOSPITAL_ANIMATION` or `RENDER_OFFICE_ANIMATION` for the moving shots.
+
+| Gate | `RUN_MODE` | What you get |
+| --- | --- | --- |
+| 1 | `draft` | Half size, at most 32 samples: a draft MP4 in `renders/draft_previews/` and a time estimate for the full render |
+| 2 | `qa_strip` | First, hero and last frame at full quality, side by side, in `renders/qa_sheets/`. **Disconnect the runtime, then look at it.** |
+| 3 | `hero_approved` + `USER_APPROVED_HERO` | All frames. Refused if the `.blend`, size, samples or camera changed since the strip |
+
+- **Disconnected?** Run the same cells again. Finished frames stay on Drive and are skipped; a half-written frame is never kept.
+- **Credits:** type the rate from Colab's **Resources** panel into `CREDITS_PER_HOUR`. `MAX_CREDITS` and `MAX_MINUTES` then stop the session between two frames. The notebook never guesses a rate.
+- Cell 1 stops if Drive has less than 15 GB free.
 
 ## Why Paid GPUs (`L4`/`A100`/`G4`/`H100`) Might Show Greyed Out
 
@@ -54,9 +77,12 @@ Default: `/content/drive/MyDrive/MK_Advisor_3D`
 | `cc0_cache/optix_cache/` | Cached OptiX compiled kernels (faster startup next session!) |
 | `assets/vehicles/` | Saved `*_hero.blend` & exported `.glb` vehicles |
 | `assets/hospital/` | Saved `hospital_set_<locale>.blend` |
+| `assets/office/` | Saved `office_set_<locale>.blend` |
+| `assets/signage_en/` & `signage_hi/` | 2K sign board PNGs and their letter masks |
 | `qa/vehicles/<key>/` | Turntable QA PNGs & GLB round-trip JSONs |
-| `qa/hospital/` | Hospital set QA PNGs |
-| `renders/draft_previews/` | Draft previews & contact sheets |
+| `qa/hospital/` & `qa/office/` | Hospital and records office QA PNGs |
+| `renders/qa_sheets/` | Three-frame strips, contact sheets, hardware report |
+| `renders/draft_previews/` | Draft frames and `*_draft_preview.mp4` |
 | `renders/frames_png/` / `frames_exr/` | Atomic per-frame checkpoints (safe resume on disconnect!) |
 | `renders/masters_mp4/` | Final H.264 `bt709` MP4 masters + `.qa.json` + `SHA256SUMS.txt` |
 | `exports_dated/<YYYY-MM-DD>/` | Auto-organized dated `photos/`, `videos/`, `assets_3d/`, + `MANIFEST_<YYYY-MM-DD>.md` |
@@ -69,7 +95,8 @@ Every delivered render on Google Drive is named cleanly with **asset/scene, view
 
 - **Vehicle photos:** `<vehicle>_<view>_<locale>_<mode>_<YYYY-MM-DD>.png` (e.g. `ambulance_front34_hi_draft_2026-12-28.png`)
 - **Hospital photos:** `hospital_<view>_<locale>_<mode>_<YYYY-MM-DD>.png` (e.g. `hospital_ext_portrait_hi_draft_2026-12-28.png`)
-- **Master videos:** `<scene>_<locale>_<orientation>_<mode>_<YYYY-MM-DD>.mp4` (e.g. `hospital_hi_portrait_hero_2026-12-28.mp4`)
+- **Office photos:** `office_<view>_<locale>_<mode>_<YYYY-MM-DD>.png`
+- **Master videos:** `<scene>_<hi|gu>_<orientation>_<mode>_<YYYY-MM-DD>.mp4` (e.g. `hospital_gu_portrait_hero_approved_2026-12-28.mp4`)
 - **3D assets:** `<asset>_<YYYY-MM-DD>.(glb|blend)`
 - **Run manually anytime:** `python3 scripts/drive_naming.py --organize /content/drive/MyDrive/MK_Advisor_3D`
 
@@ -77,4 +104,9 @@ Every delivered render on Google Drive is named cleanly with **asset/scene, view
 
 - **SFX only, zero voiceovers (VO)** until the client confirms the final script & stage count.
 - **Prompt 2 vehicles** (`blender_pipeline/vehicles/`): ready to draft-render and GLB-export on GPU right now.
-- **Prompt 3 hospital** (`blender_pipeline/hospital_set_build.py`): marked WIP in `DOCUMENTATION/NEXT_STEPS.md` (stand-in sleeves & bare neem trees need polish) — Cell 7 runs `--check` first and passes `--sign stacked` for `portrait` so the fascia text never clips.
+- **Hospital** (`blender_pipeline/hospital_set_build.py`): night by default (`--time-of-day day` for the old evening look). The sign words and the timing of the one failing letter are read from the TypeScript files, and `--check` compares both versions when Node is installed.
+- **Records office** (`blender_pipeline/govt_office_set_build.py`): a 12 second shot with rubber stamp, signing pen, docket ribbon and page turn. Forms come from `config/paper_forms.example.json`; everything on them is invented.
+- **Skies of the later chapters** (`blender_pipeline/chapter_skies.py`): `monsoon`, `afternoon` and `dusk`. Try them with `--still` or `--check`, or put one over the hospital with `hospital_set_build.py --sky dusk`.
+- **Night sky:** `python3 scripts/fetch_ambientcg_cc0.py --tier 4K --slot hdri_night` (pinned CC0 file). Without it the hospital makes its own clouds and moon.
+- **Sign boards:** `python3 scripts/generate_signage_textures.py --locale hi` needs no GPU, so run it on any PC with `MK_DRIVE_ROOT` set to your synced Drive folder.
+- Not run on a Colab GPU yet: everything above was tested on a CPU with small pictures only.

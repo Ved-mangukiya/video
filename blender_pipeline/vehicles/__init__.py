@@ -84,7 +84,7 @@ def add_build_args(ap):
     ap.add_argument("--brake", action="store_true")
     ap.add_argument("--upright", action="store_true", help="two-wheelers: fold the side stand")
     ap.add_argument("--center-stand", action="store_true")
-    ap.add_argument("--locale", default="en", choices=("en", "hi"))
+    ap.add_argument("--locale", default="hi", choices=("en", "hi"))
     ap.add_argument("--script", default="devanagari", choices=("devanagari", "gujarati"))
     ap.add_argument("--signage", help="JSON file with primaryText / secondaryText")
     ap.add_argument("--siren", type=float, default=None, metavar="SECONDS")

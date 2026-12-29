@@ -49,6 +49,16 @@ CHANNELS = {
     "Color": "_Color", "NormalGL": "_NormalGL", "Roughness": "_Roughness", "Metalness": "_Metalness",
     "AmbientOcclusion": "_AmbientOcclusion", "Displacement": "_Displacement", "Radiance": "_HDR",
 }
+# Skies that only the Blender night needs. A slot of the same name in the manifest takes over.
+BLENDER_ONLY = [{
+    "slot": "hdri_night", "provider": "ambientcg", "assetId": "NightSkyHDRI016A", "license": LICENSE,
+    "targetResolution": "4K", "localDevResolution": "1K", "channels": ["Radiance"], "targetMaterialId": "sky-night-overcast",
+    "packages": {"1K": 3496939, "2K": 9936740, "4K": 36476804, "8K": 147870831},
+    "sha256": {
+        "1K": {"Radiance": "af15ead869112344ef3fcb619c0e42ae04eb9ee9a040172d25a8bd290c69f56c"},
+        "4K": {"Radiance": "96c6b22c68b3c8e3e2d70821ba7af51b5ae9d60860e45344681b3a923bf88181"},
+    },
+}]
 MAGIC = {".jpg": b"\xff\xd8\xff", ".png": b"\x89PNG\r\n\x1a\n", ".exr": b"\x76\x2f\x31\x01"}
 
 
@@ -85,6 +95,8 @@ def head_size(name):
 
 def load_manifest(path=MANIFEST):
     data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    listed = {a.get("slot") for a in data["assets"]}
+    data["assets"] += [a for a in BLENDER_ONLY if a["slot"] not in listed]
     seen = set()
     for a in data["assets"]:
         where = a.get("slot", "?")
@@ -234,7 +246,7 @@ def mb(n):
     return f"{n / 1e6:.1f} MB"
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     act = ap.add_mutually_exclusive_group()
     act.add_argument("--list", action="store_true", help="show every slot and whether it is cached")
@@ -246,7 +258,7 @@ def main():
     ap.add_argument("--profile", choices=("auto", "local", "colab"), default="auto")
     ap.add_argument("--package", help="use this package instead of the profile's, e.g. 2K-JPG (1K for skies)")
     ap.add_argument("--cache-dir", help="cache folder (also CC0_CACHE_DIR)")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     data = load_manifest()
     known = {x["slot"]: x for x in data["assets"]}

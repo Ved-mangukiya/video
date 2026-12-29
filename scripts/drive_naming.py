@@ -8,6 +8,7 @@ clean, sortable name:
 
   Vehicles:  <vehicle>_<view>_<locale>_<mode>_<YYYY-MM-DD>.png
   Hospital:  hospital_<view>_<locale>_<mode>_<YYYY-MM-DD>.png
+  Office:    office_<view>_<locale>_<mode>_<YYYY-MM-DD>.png
   Videos:    <scene>_<locale>_<orientation>_<mode>_<YYYY-MM-DD>.mp4
   Exports:   <MK_DRIVE_ROOT>/exports_dated/<YYYY-MM-DD>/ (+ MANIFEST_<YYYY-MM-DD>.md)
 
@@ -32,8 +33,8 @@ _VEH_RE = re.compile(
     r"^(?P<vehicle>[a-z_]+)_(?P<idx>\d+)_(?P<view>[a-z0-9_]+?)(?:_(?P<wet>wet))?_(?P<mode>draft|hero)(?:_(?P<rest>[a-z0-9_-]+))?\.png$",
     re.IGNORECASE,
 )
-_HOSP_RE = re.compile(
-    r"^hosp_(?P<view>[a-z0-9_]+?)_(?P<mode>draft|qa_strip|hero_approved|hero)_(?P<locale>en|hi)(?:_(?P<date>\d{4}-\d{2}-\d{2}))?\.png$",
+_SET_RE = re.compile(
+    r"^(?P<scene>hosp|office)_(?P<view>[a-z0-9_]+?)_(?P<mode>draft|qa_strip|hero_approved|hero)_(?P<locale>en|hi|gu)(?:_(?P<date>\d{4}-\d{2}-\d{2}))?\.png$",
     re.IGNORECASE,
 )
 _MP4_RE = re.compile(r"^(?P<stem>.+)\.mp4$", re.IGNORECASE)
@@ -88,17 +89,17 @@ def _dated_vehicle_name(filename: str, fallback_locale: str, date_str: str) -> O
     locale = fallback_locale
     if rest:
         toks = [t for t in rest.split("_") if t and not _DATE_RE.fullmatch(t)]
-        if toks and toks[0].lower() in ("en", "hi"):
+        if toks and toks[0].lower() in ("en", "hi", "gu"):
             locale = toks[0].lower()
     return build_media_name(m.group("vehicle"), locale, view, m.group("mode"), "png", d)
 
 
-def _dated_hospital_name(filename: str, date_str: str) -> Optional[str]:
-    m = _HOSP_RE.match(filename)
+def _dated_set_name(filename: str, date_str: str) -> Optional[str]:
+    m = _SET_RE.match(filename)
     if not m:
         return None
     d = m.group("date") or date_str
-    return build_media_name("hospital", m.group("locale"), m.group("view"), m.group("mode"), "png", d)
+    return build_media_name("hospital" if m.group("scene").lower() == "hosp" else "office", m.group("locale"), m.group("view"), m.group("mode"), "png", d)
 
 
 def organize_drive(drive_root: str, date_str: str, locale: str = "hi", dry_run: bool = False) -> dict:
@@ -138,13 +139,15 @@ def organize_drive(drive_root: str, date_str: str, locale: str = "hi", dry_run: 
                     new_name = _dated_vehicle_name(n, locale, date_str) or f"{slug(os.path.splitext(n)[0])}_{date_str}.png"
                     _collect(os.path.join(root, n), photos_dir, new_name, "photo_vehicle")
 
-    # 2. Hospital QA photos
-    hosp_qa = os.path.join(drive_root, "qa", "hospital")
-    if os.path.isdir(hosp_qa):
-        for n in sorted(os.listdir(hosp_qa)):
+    # 2. Hospital and records office QA photos
+    for scene in ("hospital", "office"):
+        folder = os.path.join(drive_root, "qa", scene)
+        if not os.path.isdir(folder):
+            continue
+        for n in sorted(os.listdir(folder)):
             if n.lower().endswith(".png"):
-                new_name = _dated_hospital_name(n, date_str) or f"hospital_{slug(os.path.splitext(n)[0])}_{date_str}.png"
-                _collect(os.path.join(hosp_qa, n), photos_dir, new_name, "photo_hospital")
+                new_name = _dated_set_name(n, date_str) or f"{scene}_{slug(os.path.splitext(n)[0])}_{date_str}.png"
+                _collect(os.path.join(folder, n), photos_dir, new_name, f"photo_{scene}")
 
     # 3. Master MP4 videos
     mp4_dir = os.path.join(drive_root, "renders", "masters_mp4")
@@ -158,7 +161,7 @@ def organize_drive(drive_root: str, date_str: str, locale: str = "hi", dry_run: 
             _collect(os.path.join(mp4_dir, n), videos_dir, new_name, "video_mp4")
 
     # 4. 3D assets (.glb & .blend)
-    for sub in ("assets/vehicles", "assets/hospital"):
+    for sub in ("assets/vehicles", "assets/hospital", "assets/office"):
         folder = os.path.join(drive_root, sub)
         if not os.path.isdir(folder):
             continue
@@ -207,7 +210,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--print-date", action="store_true", help="Print today's IST date (YYYY-MM-DD)")
     ap.add_argument("--organize", help="MK_DRIVE_ROOT directory to index into exports_dated/<YYYY-MM-DD>/")
     ap.add_argument("--date", default="", help="Override YYYY-MM-DD date (defaults to today IST)")
-    ap.add_argument("--locale", default="hi", choices=("en", "hi"), help="Fallback locale for untagged vehicle PNGs")
+    ap.add_argument("--locale", default="hi", choices=("hi", "gu", "en"), help="Fallback locale for untagged vehicle PNGs")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 

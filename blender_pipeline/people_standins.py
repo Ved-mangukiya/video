@@ -53,7 +53,7 @@ class Person:
         raw = d["raw"]["cast"][name]
         p = _ints(raw["positions"], "h")
         q = d["raw"]["quant"]
-        self.name, self.height = name, raw["height"]
+        self.name, self.height, self._sole = name, raw["height"], {}
         self.rest = [V((p[i] / q, p[i + 1] / q, p[i + 2] / q)) for i in range(0, len(p), 3)]
         self.heads = [V(raw["heads"][i:i + 3]) for i in range(0, len(raw["heads"]), 3)]
         self.tails = [V(raw["tails"][i:i + 3]) for i in range(0, len(raw["tails"]), 3)]
@@ -61,10 +61,24 @@ class Person:
     def head(self, bone):
         return self.heads[_data()["at"][bone]]
 
+    def sole(self, side):
+        """Lowest point of the foot in each centimetre from heel to toe."""
+        if side not in self._sole:
+            sg, low = 1 if side == "L" else -1, {}
+            for v in self.rest:
+                if v.x * sg > 0 and v.y < 0.05 and (round(v.z * 100) not in low or v.y < low[round(v.z * 100)].y):
+                    low[round(v.z * 100)] = v
+            self._sole[side] = list(low.values())
+        return self._sole[side]
+
 
 # --------------------------------------------------------------------------
 # Pose
 # --------------------------------------------------------------------------
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
 def _smooth(t):
     t = min(1.0, max(0.0, t))
     return t * t * (3 - 2 * t)
@@ -98,8 +112,8 @@ def stride_period(p, speed):
     return 1.55 * leg * math.sqrt(speed / (1.32 * math.sqrt(leg / 0.85))) / speed
 
 
-def solve_pose(p, action, time, speed=0.8, seat=0.44, stoop=0.0, look=(0.0, 0.0), phase=0.0):
-    """(world delta rotation, joint position) per bone, in the figure's own +Y-up, +Z-forward frame."""
+def solve_pose(p, action, time, speed=0.8, seat=0.44, stoop=0.0, look=(0.0, 0.0), phase=0.0, sole=0.0):
+    """`sole` is the thickness of the shoe under the skin. (world delta rotation, joint position) per bone, in the figure's own +Y-up, +Z-forward frame."""
     d = _data()
     at, parents, rest = d["at"], d["parents"], p.heads
     n = len(rest)
@@ -154,7 +168,7 @@ def solve_pose(p, action, time, speed=0.8, seat=0.44, stoop=0.0, look=(0.0, 0.0)
                 pitch = push + (-0.3 - push) * _smooth(g * 1.15)
                 lift = 0.055 * k * math.sin(math.pi * g)
             if pitch > 0:
-                bend = -pitch * (0.95 if f < duty else 0.4)
+                bend = -pitch * lerp(0.95, 0.4, _smooth((f - duty) / 0.12))       # the toes let go after they leave the floor
         else:
             ball.z += (rest[u1] - rest[l1]).length * 0.98 + (0.05 * k if s == "R" else 0.0)
         footq = q(Y, sg * (0.09 if walk else 0.2) - sg * 0.12) @ q(X, pitch)
@@ -162,6 +176,11 @@ def solve_pose(p, action, time, speed=0.8, seat=0.44, stoop=0.0, look=(0.0, 0.0)
         ankle.y += lift
         if pitch < 0:
             ankle.y = lift + rest[foot].y + math.sin(-pitch) * 0.05 * k * 0.6
+        if walk and hasattr(p, "sole"):          # neither heel nor toe may go through the floor
+            toeq = footq @ q(X, bend)
+            tip = ankle + footq @ (ball0 - rest[foot])
+            low = min((tip + toeq @ (v - ball0) if v.z > ball0.z else ankle + footq @ (v - rest[foot])).y for v in p.sole(s)) - sole
+            ankle.y -= min(0.0, low)
         pole = V((sg * 0.1, 0.0 if walk else 0.6, 1)).normalized()
         mid, end = _two_bone(hip, ankle, (rest[u1] - rest[l1]).length, (rest[l1] - rest[foot]).length, pole)
         s0 = (rest[foot] - rest[u1]).cross(V((sg * 0.12, 0, 1))).normalized()

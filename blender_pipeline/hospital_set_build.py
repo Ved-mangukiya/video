@@ -2,8 +2,11 @@
 
     blender -b --factory-startup -P blender_pipeline/hospital_set_build.py -- \
         [--views corridor,wing_door] [--locale hi] [--time 1.6] [--size 540x960] [--samples 48] [--save-blend] [--animate]
+        [--time-of-day night|day] [--night-sky auto|generated|FILE]
 
-Run with `--check` for the assertions only (flicker times, sign texts, grounded props, closed doors).
+Run with `--check` for the assertions only (sign, tube and strobe timing against the TypeScript, sign texts,
+grounded props, closed doors). Night (22:00-02:00) is the default; its sky, wet ground, lit name board and lamps
+live in `hospital_night.py`. `--still` is short for one draft of every main night view.
 
 Coordinates below are written in the stage frame (+Y up, -Z into the building) and converted once, when a
 mesh is made: Blender X = X, Y = -Z, Z = Y. Collections are HOSP_00 .. HOSP_07. Outputs go to MK_DRIVE_ROOT
@@ -27,12 +30,14 @@ if __package__ in (None, ""):
 import bpy  # type: ignore
 from mathutils import Matrix  # type: ignore
 
+from . import hospital_night as night
 from . import people_standins as people
+from . import stage_source
 from .vehicles import ambientcg_cache, build_ambulance, script_args
 from .vehicles import vehicle_parts as vp
 from .vehicles.indic_text import text_contours
 from .vehicles.qa_turntable_cycles import configure, pick_device
-from .vehicles.vehicle_config import VEHICLES, BuildOptions, audit_text, cc0_dir, font_dir, output_dir
+from .vehicles.vehicle_config import VEHICLES, BuildOptions, audit_text, cc0_dir, font_dir, lightbar_pulse, output_dir
 from .vehicles.vehicle_geometry import (
     SPEC_TO_BL, Geo, Node, V, _mesh, bar, circle, curve, ellipsoid, extrude, fill, fillet_path, glyph_mesh, grid, helix,
     lathe, lerp, linspace, look, merge, pi, rbox, rect, round_poly, rrect, set_detail, smooth, spline_pts, sweep, thicken, tube,
@@ -57,7 +62,7 @@ BENCH_B, FATHER_AT = (-1.52, -10.8), (-1.45, -10.8)
 BIN_AT, DRIPS, GURNEY_AT = (-3.45, -7.5), ((1.55, -11.6), (-1.45, -19.45)), (-1.62, -17.9, 0.04)
 WING_W, WING_H, WING_Z = 1.92, 2.26, -27.90
 AMBULANCE = (5.8, 5.8, -0.22)                   # x, z, yaw
-BEACON_HZ, SECONDS = 1.35, 12.0
+SECONDS = 12.0
 
 COLLECTIONS = ("HOSP_00_Cameras_Lights", "HOSP_01_Exterior_Site", "HOSP_02_Ambulance_Hero", "HOSP_03_Lobby_Reception",
                "HOSP_04_Corridor_Shell", "HOSP_05_Medical_Props", "HOSP_06_Characters_MPFB2", "HOSP_07_Atmosphere_Volume")
@@ -65,12 +70,12 @@ CAM, EXT, AMB, LOB, COR, MED, CHR, ATM = COLLECTIONS
 
 SIGNS = {
     "en": {
-        "fascia": ("TAPI MEMORIAL HOSPITAL", "EMERGENCY & MATERNITY WING"),
+        "fascia": stage_source.fascia_words()["en"],
         "wing": ("RESTRICTED WING · PLEASE WAIT",), "exit": ("EXIT",), "reception": ("RECEPTION · ENQUIRY",),
         "bay": ("AMBULANCE",), "ward": ("GENERAL WARD",),
     },
     "hi": {
-        "fascia": ("તાપી મેમોરિયલ હોસ્પિટલ / तापी मेमोरियल अस्पताल", "आपातकालीन एवं प्रसूति विभाग · सूरत"),
+        "fascia": stage_source.fascia_words()["hi"],
         "wing": ("प्रतिबंधित कक्ष · कृपया प्रतीक्षा करें",), "exit": ("निकास / બહાર",), "reception": ("स्वागत एवं पूछताछ",),
         "bay": ("एम्बुलेंस / એમ્બ્યુલન્સ",), "ward": ("सामान्य वार्ड",),
     },
@@ -78,7 +83,7 @@ SIGNS = {
 
 # name: position, target, lens (mm on a 36 mm sensor along the long side), frame w x h, collection note
 VIEWS = {
-    "ext_portrait": ((-0.5, 1.65, 11.5), (0.6, 2.8, -3.0), 35, (1080, 1920)),
+    "ext_portrait": ((-0.7, 1.62, 14.6), (0.95, 3.75, -3.0), 32, (1080, 1920)),
     "ext_wide": ((-2.6, 1.55, 18.5), (1.3, 3.5, 0.0), 30, (1920, 1080)),
     "ambulance_bay": ((1.8, 0.72, 10.6), (5.8, 1.1, 5.8), 40, (1920, 1080)),
     "lobby": ((-2.4, 1.55, -3.8), (2.2, 1.2, -7.2), 32, (1920, 1080)),
@@ -88,8 +93,12 @@ VIEWS = {
     "wing_door": ((0.0, 1.32, -23.4), (0.0, 1.35, -28.0), 50, (1080, 1920)),
     "props": ((0.6, 1.45, -14.6), (-1.35, 0.85, -18.4), 35, (1920, 1080)),
     "nurse": ((-0.5, 1.35, -11.6), (0.42, 1.0, -15.6), 50, (1080, 1920)),
-    "fascia": ((0.0, 3.2, 13.0), (0.0, 4.75, 4.6), 45, (1920, 1080)),
+    "fascia": ((-1.3, 3.0, 12.6), (0.1, 4.62, 4.6), 45, (1920, 1080)),
+    "fascia_portrait": ((-1.6, 2.2, 10.4), (0.25, 4.7, 4.6), 40, (1080, 1920)),
+    "sign_letter": ((-0.4, 3.9, 7.6), (0.95, 4.75, 4.7), 60, (1920, 1080)),
+    "puddle": ((0.2, 0.42, 12.4), (1.6, 1.9, 2.0), 32, (1080, 1920)),
 }
+STILLS = "ext_portrait,fascia,puddle,corridor,wing_door"
 
 
 # --------------------------------------------------------------------------
@@ -154,9 +163,9 @@ def assert_flicker() -> None:
 
 
 def beacon(time_sec: float):
-    """(red, blue) 0..1.65, phase opposed at 1.35 Hz."""
-    s = math.sin(math.tau * BEACON_HZ * time_sec)
-    return 0.825 * (1 + s), 0.825 * (1 - s)
+    """(red, blue) 0..1: the double bursts of computeLightbarPulse() in kinematics.ts."""
+    p = lightbar_pulse(time_sec)
+    return p["red"], p["blue"]
 
 
 # --------------------------------------------------------------------------
@@ -172,10 +181,10 @@ def bl(p):
 class Set:
     """Named geometry per collection, turned into Blender objects at the end."""
 
-    def __init__(self, lib):
+    def __init__(self, lib, collections=COLLECTIONS):
         self.lib, self.geo, self.home, self.objects = lib, {}, {}, {}
         self.cols = {}
-        for name in COLLECTIONS:
+        for name in collections:
             c = bpy.data.collections.new(name)
             bpy.context.scene.collection.children.link(c)
             self.cols[name] = c
@@ -478,15 +487,18 @@ def shade(c, k):
 class HospitalMaterials(MaterialLibrary):
     """Vehicle materials plus the hospital recipes. Tube glass is one material per fixture, so one can sag."""
 
-    def __init__(self, opts, time):
+    def __init__(self, opts, time, fps=30, is_night=True):
         super().__init__(opts)
-        self.time = time
+        self.time, self.fps, self.night = time, fps, is_night
+        self.sign_power, self.tired_at = 1.0 if is_night else 0.55, (0.0, night.SY)
 
     def _make(self, key):
         if key.startswith("tube-"):
             return self._tube(int(key[5:]))
         if key in GLOW:
             return self._glow(key)
+        if key in night.MATS:
+            return night.material(self, key, sys.modules[__name__])
         if key not in MATS:
             return super()._make(key)
         hexc, metal, rough, coat, recipe = MATS[key]
@@ -517,6 +529,8 @@ class HospitalMaterials(MaterialLibrary):
         mat.use_nodes = True
         b = mat.node_tree.nodes["Principled BSDF"].inputs
         b["Base Color"].default_value = shade(srgb(hexc), 0.35)
+        if self.night and key == "window-lit":
+            power = 1.15
         b["Emission Color"].default_value, b["Emission Strength"].default_value = srgb(hexc), power
         return mat
 
@@ -525,7 +539,7 @@ class HospitalMaterials(MaterialLibrary):
         mat.use_nodes = True
         n, b = Nodes(mat.node_tree), mat.node_tree.nodes["Principled BSDF"]
         b.inputs["Base Color"].default_value = (0.8, 0.8, 0.78, 1)
-        b.inputs["Emission Color"].default_value = srgb("#E8F0ED")
+        b.inputs["Emission Color"].default_value = srgb("#F0C890" if self.night and i == 0 else "#E8F0ED")    # the lobby is warm at night
         level = n.new("ShaderNodeValue", name="Level")
         level.outputs[0].default_value = compute_tube_flicker(self.time, i)
         power = n.op("MULTIPLY", level.outputs[0], 7.5 * POOL[i])
@@ -608,8 +622,8 @@ class HospitalMaterials(MaterialLibrary):
         col = n.mix(chip(cb[1], 0.86, 0.40, big), col, srgb("#DDE0DC"))
         n.put(n.mix(grout, col, srgb("#7E8482")), b.inputs["Base Color"])
         scuff = n.op("MULTIPLY", n.ramp(n.op("ABSOLUTE", x), 1.05, 0.55), n.ramp(n.noise(n.pos((1.6, 0.45, 1)), 1.5, 3.0), 0.35, 0.70))
-        glaze = n.ramp(n.noise(p, 2.4), 0.25, 0.75, 0.16, 0.24)
-        r = n.op("ADD", glaze, n.op("MULTIPLY", scuff, 0.11))
+        glaze = n.ramp(n.noise(p, 2.4), 0.25, 0.75, 0.08, 0.15)       # 0.08 fresh glaze .. 0.22 where people walk
+        r = n.op("ADD", glaze, n.op("MULTIPLY", scuff, 0.07))
         n.put(n.op("MAXIMUM", r, n.op("MULTIPLY", grout, 0.86)), b.inputs["Roughness"])
         n.put(n.ramp(scuff, 0.0, 1.0, 0.58, 0.46), b.inputs["Coat Weight"])
         # each tile was laid a hair out of level, so tube reflections break at the joints
@@ -728,17 +742,7 @@ class HospitalMaterials(MaterialLibrary):
         n.put(n.bump(n.op("SUBTRACT", 1.0, chip), 0.002), b.inputs["Normal"])
 
     def _r_asphalt(self, n, b, base, rough):
-        p = n.pos()
-        d, _c = n.cells(p, 120.0)
-        x, y, _z = n.xyz(p)
-        # rain water stands where the ground dips, most of it near the canopy drip line and the bay
-        low = n.op("ADD", n.noise(p, 0.42, 3.0), n.op("MULTIPLY", n.ramp(n.op("ABSOLUTE", n.op("ADD", y, 5.6)), 5.5, 0.0), 0.10))
-        wet = n.ramp(low, 0.55, 0.63)
-        col = n.mix(n.ramp(n.noise(p, 1.4, 6.0), 0.3, 0.7), shade(base, 0.70), shade(base, 1.10))
-        n.put(n.mix(n.op("ADD", n.op("MULTIPLY", wet, 0.55), 0.10), col, shade(base, 0.35)), b.inputs["Base Color"])
-        damp = n.ramp(n.noise(p, 3.0, 4.0), 0.3, 0.7, 0.34, 0.60)
-        n.put(n.op("ADD", n.op("MULTIPLY", damp, n.op("SUBTRACT", 1.0, wet)), 0.035), b.inputs["Roughness"])
-        n.put(n.bump(n.op("MULTIPLY", n.ramp(d, 0.55, 0.0), n.op("SUBTRACT", 1.0, wet)), 0.003), b.inputs["Normal"])
+        night.wet_asphalt(n, b, base, sys.modules[__name__], self.time, self.night)
 
     def _r_leaf(self, n, b, base, rough):
         n.put(n.mix(n.noise(n.pos(), 4.0), shade(base, 0.55), shade(base, 1.5)), b.inputs["Base Color"])
@@ -785,10 +789,7 @@ def rod(a, b, r=0.02, mat="steel-medical", segs=14):
     return bar(a, b, r, segs, mat)
 
 
-FASCIA_LAMPS = {True: (-1.2, 0.0, 1.2), False: (-3.4, -1.13, 1.13, 3.4)}
-
-
-def exterior(st, signs, rng, stacked):
+def exterior(st, signs, rng, locale):
     g = plane(rect(-22, -25, 22, 3.0), [rect(-5.30, -2.30, 5.30, 3.0)], "asphalt-wet", lambda x, z: (x, 0.0, -z))
     st.add(EXT, "Forecourt_Asphalt_Wet", g)
     st.add(EXT, "Forecourt_Asphalt_Wet", box(-40, 40, -0.05, -0.01, -30, 60, "asphalt-wet"))
@@ -837,20 +838,8 @@ def exterior(st, signs, rng, stacked):
         st.add(EXT, "Portico_Soffit", lathe([(0.102, 3.650), (0.098, 3.643), (0.086, 3.643), (0.080, 3.668)], 24, "tbar", "y").move(x, 0, z),
                lathe([(0.080, 3.668), (0.0, 3.669)], 24, "downlight", "y").move(x, 0, z))
     facade(st)
-    # fascia sign stands on the canopy's front edge: at the brief's z = 1.95 the canopy hides it from the street
-    name, wing_name = signs["fascia"]
-    if stacked:                                  # 9:16 sees 4.3 m at this distance, so the name goes on two lines
-        lines = name.split(" / ") + [wing_name]
-        sizes, gaps = ((0.27, 0.27, 0.17), (0.27, -0.045, -0.335)) if len(lines) == 3 else ((0.27, 0.17), (0.12, -0.24))
-        sign = board(lines, 3.9, 1.50, "sign-ivory", "sign-ink", "steel-brushed", 0.09, sizes, gaps)
-    else:
-        sign = board((name, wing_name), 9.2, 1.45, "sign-ivory", "sign-ink", "steel-brushed", 0.09, (0.40, 0.235), (0.17, -0.25))
-    st.add(EXT, "Fascia_Sign_Localized", sign.move(0, 4.83, 4.52))
-    for x in FASCIA_LAMPS[stacked]:
-        st.add(EXT, "Fascia_Sign_Localized", tube(fillet_path([(x, 5.50, 4.50), (x, 5.86, 4.50), (x, 5.90, 4.98), (x, 5.80, 5.06)], 0.09), 0.013, 10, "frame-dark"),
-               lathe([(0.018, 0.05), (0.030, 0.03), (0.082, -0.03), (0.078, -0.032), (0.0, 0.01)], 22, "frame-dark", "y").rot("x", 0.45).move(x, 5.79, 5.08))
-    for x in ((-1.6, 1.6) if stacked else (-4.2, -1.4, 1.4, 4.2)):      # struts back to the slab
-        st.add(EXT, "Fascia_Sign_Localized", rod((x, 5.2, 4.52), (x, 4.07, 3.70), 0.022, "frame-dark", 8))
+    night.sign_board(sys.modules[__name__], st, locale)
+    night.street(sys.modules[__name__], st)
     # bay marking: hatched box and stencil, turned with the vehicle
     bay = Geo()
     hw, hl = 1.55, 3.05
@@ -875,6 +864,8 @@ def exterior(st, signs, rng, stacked):
             st.add(EXT, "Compound_Walls", box(x - 0.012, x + 0.012, y, y + 0.03, -12, 19, "frame-dark"))
         for z in (-9.0, -4.0, 1.0, 6.0, 11.0, 16.0):
             st.add(EXT, "Compound_Walls", box(x - 0.2, x + 0.2, 0, 2.45, z - 0.2, z + 0.2, "plaster-out"), box(x - 0.25, x + 0.25, 2.45, 2.53, z - 0.25, z + 0.25, "concrete"))
+    # after ten in the evening one flat in four is still awake
+    late = lambda k: "window-lit" if st.lib.night and rng(k, 60) > 0.80 else "window-cool" if st.lib.night and rng(k, 60) > 0.74 else "glass-window"
     tree(st, (-9.4, 0, 6.2), 5.6, 1, rng)
     tree(st, (11.4, 0, 1.2), 6.2, 2, rng)
     for i, (x, z, w, h, d) in enumerate(((-24, -4, 9, 13, 10), (-33, 9, 9, 17, 12), (23, -6, 8, 16, 11), (32, 5, 9, 12, 10), (-20, -26, 13, 21, 9), (19, -28, 12, 24, 9), (2, -40, 15, 19, 9))):
@@ -883,10 +874,10 @@ def exterior(st, signs, rng, stacked):
             y = 1.0 + k * 3.2
             for u in range(int(w / 2.2)):
                 xx = x - w / 2 + 1.1 + u * 2.2
-                st.add(EXT, "City_Blocks", box(xx - 0.55, xx + 0.55, y, y + 1.4, z + d / 2, z + d / 2 + 0.03, "glass-window"))
+                st.add(EXT, "City_Blocks", box(xx - 0.55, xx + 0.55, y, y + 1.4, z + d / 2, z + d / 2 + 0.03, late(i * 97 + k * 13 + u)))
             for u in range(int(d / 2.4)):
                 zz, side = z - d / 2 + 1.2 + u * 2.4, (1 if x < 0 else -1)
-                st.add(EXT, "City_Blocks", box(x + side * w / 2, x + side * (w / 2 + 0.03), y, y + 1.4, zz - 0.55, zz + 0.55, "glass-window"))
+                st.add(EXT, "City_Blocks", box(x + side * w / 2, x + side * (w / 2 + 0.03), y, y + 1.4, zz - 0.55, zz + 0.55, late(i * 89 + k * 17 + u + 400)))
 
 
 def facade(st):
@@ -1520,7 +1511,8 @@ def ambulance(st, args):
     """The hero ambulance from the vehicle set, tyres on y = 0."""
     opts = BuildOptions(locale=args.locale, siren_time=args.time, wetness=0.35, dust=0.18, detail=args.ambulance_detail,
                         texture_res=args.texture_res, use_ambientcg=not args.no_scans)
-    objs = build_ambulance.make_rig(opts).build(MaterialLibrary(opts, prefix="amb-"), st.cols[AMB])
+    st.amb_lib = MaterialLibrary(opts, prefix="amb-")
+    objs = build_ambulance.make_rig(opts).build(st.amb_lib, st.cols[AMB])
     root = objs["Vehicle_Root"]
     x, z, yaw = AMBULANCE
     root.matrix_world = C4 @ at(x, 0, z, yaw) @ C4.inverted()
@@ -1545,7 +1537,7 @@ def pose_figures(st, t, frame=None):
     glance = smooth(6.2, 7.0, t) * smooth(8.8, 8.0, t)          # one look toward the shut doors
     people.apply_pose(st.father, st.father_p, people.solve_pose(st.father_p, "wait", t, seat=0.445, stoop=0.42, look=(lerp(0.62, 0.12, glance), 0.75 * glance)), frame)
     st.father.matrix_world = C4 @ at(FATHER_AT[0], F, FATHER_AT[1], pi / 2) @ C4.inverted()
-    people.apply_pose(st.nurse, st.nurse_p, people.solve_pose(st.nurse_p, "walk", t, speed=NURSE_SPEED, phase=0.08), frame)
+    people.apply_pose(st.nurse, st.nurse_p, people.solve_pose(st.nurse_p, "walk", t, speed=NURSE_SPEED, phase=0.08, sole=0.0025), frame)
     st.nurse.matrix_world = C4 @ at(0.42, F, -4.5 - NURSE_SPEED * t, pi) @ C4.inverted()
     if frame is not None:
         st.nurse.keyframe_insert("location", frame=frame)
@@ -1599,7 +1591,7 @@ def atmosphere(st, args):
         st.motes.append(ob)
 
 
-def lamp(st, name, kind, pos, energy, color, target=None, **props):
+def lamp(st, name, kind, pos, energy, color, target=None, col=CAM, **props):
     data = bpy.data.lights.new(name, kind)
     data.energy, data.color = energy, color
     for k, v in props.items():
@@ -1609,7 +1601,7 @@ def lamp(st, name, kind, pos, energy, color, target=None, **props):
     if target is not None:
         ob.rotation_euler = (bl(target) - bl(pos)).to_track_quat("-Z", "Y").to_euler()
     ob.visible_camera = False
-    return st.link(CAM, ob)
+    return st.link(col, ob)
 
 
 def _black_body(k):
@@ -1630,11 +1622,51 @@ def kelvin(k, white=5300):
 
 
 TROFFER_WATTS = 46.0
-BEACON_WATTS = 26.0
 
 
 def lights(st, args):
-    """Mood D: grey late-afternoon outside, separate cool pools inside, one warm sealed threshold."""
+    """Separate cool pools inside, one warm sealed threshold; outside either the night or a grey late afternoon."""
+    is_night, H = st.lib.night, sys.modules[__name__]
+    K = lambda k: kelvin(k, 4350 if is_night else 5300)       # at night the camera is balanced so 4700 K tubes read cool-neutral
+    if is_night:
+        choice = args.night_sky
+        night.world(H, (night.night_sky_file() or "") if choice == "auto" else "" if choice == "generated" else choice)
+        night.lamps(H, st, args, K)
+    else:
+        if args.sky:
+            from . import chapter_skies
+            chapter_skies.sky(args.sky, "generated" if args.no_scans else "auto")
+        else:
+            dusk(st)
+    night.tired_lamp(H, st)
+    night.set_flicker(st, round(args.time * args.fps), args.fps)
+    night.drops(H, st, args.time)
+    st.troffers = []
+    for i, z in enumerate(FIXTURES):
+        y = Y_LOBBY if z > Z_LOBBY else Y_HALL if z > Z_DROP else Y_LOW
+        ob = lamp(st, "AREA_Troffer_%d" % i, "AREA", (0, y - 0.008, z), TROFFER_WATTS * POOL[i] * compute_tube_flicker(args.time, i), K(3300 if is_night and i == 0 else 4700), (0, 0, z),
+                  shape="RECTANGLE", size=1.10, size_y=0.22, spread=math.radians(95))
+        ob.rotation_euler = (0, 0, 0)            # a lamp without rotation already points down
+        st.troffers.append(ob)
+    ob = lamp(st, "AREA_WingDoor_WarmBleed", "AREA", (0, 1.45, -29.2), 24.0, K(2850), (0, 1.35, -27.0), shape="RECTANGLE", size=1.9, size_y=2.2)
+    slot = lamp(st, "AREA_UnderDoor_Slot", "AREA", (0, F + 0.012, WING_Z + 0.026), 1.6, K(2850), (0, F + 0.004, -26.0), shape="RECTANGLE", size=1.86, size_y=0.012)
+    for s in (-1, 1):                            # soft glow leaving each porthole
+        lamp(st, "AREA_Porthole_%s" % ("L" if s > 0 else "R"), "AREA", (s * WING_W / 4, 1.52, WING_Z + 0.034), 1.5, K(2850), (s * WING_W / 4, 1.40, -26.0), shape="ELLIPSE", size=0.26, size_y=0.44)
+    for i, (x, z) in enumerate([(x, z) for x in (-3.2, 0.0, 3.2) for z in (0.45, 3.35)]):
+        lamp(st, "SPOT_Portico_%d" % i, "SPOT", (x, 3.63, z), 42.0 if is_night else 95.0, K(3400), (x, 0, z), spot_size=1.6, spot_blend=0.7, shadow_soft_size=0.06)
+    # wall washer over the reception panel, the one warm practical in the lobby
+    lamp(st, "AREA_Reception_Washer", "AREA", (LOBBY - 0.34, Y_LOBBY - 0.10, -6.35), 30.0, K(3400), (LOBBY - 0.02, 2.0, -6.35), shape="RECTANGLE", size=2.5, size_y=0.06)
+    red, blue = beacon(args.time)
+    x, z, yaw = AMBULANCE
+    m = at(x, 0, z, yaw)
+    st.beacons, st.beacon_watts = [], night.STROBE_WATTS if is_night else 40.0
+    for name, sx, col, k in (("PT_AmbBeacon_Red", -0.45, "#E02A22", red), ("PT_AmbBeacon_Blue", 0.45, "#2462D8", blue)):
+        p = m @ V((sx, 2.60, 1.02))
+        st.beacons.append(lamp(st, name, "POINT", p, st.beacon_watts * k, srgb(col)[:3], shadow_soft_size=0.10))
+
+
+def dusk(st):
+    """The grey late afternoon of the first version, kept for `--time-of-day day`."""
     scene = bpy.context.scene
     world = bpy.data.worlds.new("Hospital_Dusk")
     scene.world = world
@@ -1654,30 +1686,6 @@ def lights(st, args):
     bg.inputs["Strength"].default_value = 0.085
     d = V((math.sin(azimuth) * math.cos(elevation), math.sin(elevation), -math.cos(azimuth) * math.cos(elevation)))
     lamp(st, "SUN_Nishita_Exterior", "SUN", d * 30, 0.55, kelvin(5200), (0, 0, 0), angle=math.radians(9))
-    st.troffers = []
-    for i, z in enumerate(FIXTURES):
-        y = Y_LOBBY if z > Z_LOBBY else Y_HALL if z > Z_DROP else Y_LOW
-        ob = lamp(st, "AREA_Troffer_%d" % i, "AREA", (0, y - 0.008, z), TROFFER_WATTS * POOL[i] * compute_tube_flicker(args.time, i), kelvin(4800), (0, 0, z),
-                  shape="RECTANGLE", size=1.10, size_y=0.22, spread=math.radians(95))
-        ob.rotation_euler = (0, 0, 0)            # a lamp without rotation already points down
-        st.troffers.append(ob)
-    ob = lamp(st, "AREA_WingDoor_WarmBleed", "AREA", (0, 1.45, -29.2), 24.0, kelvin(2850), (0, 1.35, -27.0), shape="RECTANGLE", size=1.9, size_y=2.2)
-    slot = lamp(st, "AREA_UnderDoor_Slot", "AREA", (0, F + 0.012, WING_Z + 0.026), 1.6, kelvin(2850), (0, F + 0.004, -26.0), shape="RECTANGLE", size=1.86, size_y=0.012)
-    for s in (-1, 1):                            # soft glow leaving each porthole
-        lamp(st, "AREA_Porthole_%s" % ("L" if s > 0 else "R"), "AREA", (s * WING_W / 4, 1.52, WING_Z + 0.034), 1.5, kelvin(2850), (s * WING_W / 4, 1.40, -26.0), shape="ELLIPSE", size=0.26, size_y=0.44)
-    for i, (x, z) in enumerate([(x, z) for x in (-3.2, 0.0, 3.2) for z in (0.45, 3.35)]):
-        lamp(st, "SPOT_Portico_%d" % i, "SPOT", (x, 3.63, z), 95.0, kelvin(3600), (x, 0, z), spot_size=1.6, spot_blend=0.7, shadow_soft_size=0.06)
-    for i, x in enumerate(FASCIA_LAMPS[args.sign == "stacked"]):
-        lamp(st, "SPOT_Fascia_%d" % i, "SPOT", (x, 5.74, 5.10), 26.0, kelvin(3900), (x, 4.7, 4.62), spot_size=2.0, spot_blend=0.9, shadow_soft_size=0.05)
-    # wall washer over the reception panel, the one warm practical in the lobby
-    lamp(st, "AREA_Reception_Washer", "AREA", (LOBBY - 0.34, Y_LOBBY - 0.10, -6.35), 30.0, kelvin(3600), (LOBBY - 0.02, 2.0, -6.35), shape="RECTANGLE", size=2.5, size_y=0.06)
-    red, blue = beacon(args.time)
-    x, z, yaw = AMBULANCE
-    m = at(x, 0, z, yaw)
-    st.beacons = []
-    for name, sx, col, k in (("PT_AmbBeacon_Red", -0.45, "#D63A32", red), ("PT_AmbBeacon_Blue", 0.45, "#2F68A8", blue)):
-        p = m @ V((sx, 2.60, 1.02))
-        st.beacons.append(lamp(st, name, "POINT", p, BEACON_WATTS * k, srgb(col)[:3], shadow_soft_size=0.10))
 
 
 CAMERA_KEYS = (                                 # seconds, eye, target, lens: CAMERA_KEYS in layout.ts
@@ -1740,6 +1748,22 @@ def animate(st, args):
     fps, last = args.fps, int(round(args.seconds * args.fps))
     scene.render.fps, scene.frame_start, scene.frame_end = fps, 0, last
     level = st.lib("tube-2").node_tree.nodes["Level"].outputs[0] if "tube-2" in st.lib.cache else None
+    # the coloured domes carry their own light; at build time they were set for `args.time`
+    domes = []
+    if hasattr(st, "amb_lib"):
+        for key, colour in (("siren-red", "red"), ("siren-blue", "blue"), ("siren-amber", "amber")):
+            if key in st.amb_lib.cache:
+                socket = st.amb_lib(key).node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+                domes.append((socket, colour, socket.default_value / lightbar_pulse(args.time)[colour]))
+    for mat in bpy.data.materials:               # rain rings run on the shot's own clock
+        clock = mat.node_tree and mat.node_tree.nodes.get("Time")
+        if clock:
+            for f, t in ((0, 0.0), (last, last / fps)):
+                clock.outputs[0].default_value = t
+                clock.outputs[0].keyframe_insert("default_value", frame=f)
+            for fc in mat.node_tree.animation_data.action.fcurves:
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "LINEAR"
     for f in range(last + 1):
         t = f / fps
         k = compute_tube_flicker(t, 2)
@@ -1748,8 +1772,15 @@ def animate(st, args):
         level.default_value = k
         level.keyframe_insert("default_value", frame=f)
         for ob, b in zip(st.beacons, beacon(t)):
-            ob.data.energy = BEACON_WATTS * b
+            ob.data.energy = st.beacon_watts * b
             ob.data.keyframe_insert("energy", frame=f)
+        for socket, colour, full in domes:
+            socket.default_value = full * lightbar_pulse(t)[colour]
+            socket.keyframe_insert("default_value", frame=f)
+        night.set_flicker(st, f, fps, key=True)
+        for i, ob in enumerate(st.drops):
+            ob.location = bl(night.drop_at(i, t))
+            ob.keyframe_insert("location", frame=f)
         if f % 2 == 0 or f == last:
             if not args.no_people:
                 pose_figures(st, t, f)
@@ -1762,7 +1793,9 @@ def animate(st, args):
             for i, ob in enumerate(st.motes):
                 ob.location = bl(mote(i, t))
                 ob.keyframe_insert("location", frame=f)
-    held = [st.troffers[2].data.animation_data.action, st.lib("tube-2").node_tree.animation_data.action]
+    held = [st.troffers[2].data.animation_data.action, st.lib("tube-2").node_tree.animation_data.action] + night.flicker_actions(st)
+    held += [ob.data.animation_data.action for ob in st.beacons] + [socket.id_data.animation_data.action for socket, _c, _k in domes]
+    held += [ob.animation_data.action for ob in st.drops]
     for action in held:
         for fc in action.fcurves:
             for kp in fc.keyframe_points:
@@ -1781,9 +1814,10 @@ def lowest(ob):
     return z
 
 
-def check(st):
+def check(st, now=0.8):
     """Assertions on the finished scene; returns a report."""
-    rep = {"flicker_dips": flicker_dips(), "collections": {n: len(c.objects) for n, c in st.cols.items()}}
+    H = sys.modules[__name__]
+    rep = {"typescript_parity": stage_source.check_parity(600, 30, compute_tube_flicker), "sign": night.check_sign(H, st, st.locale), "flicker_dips": flicker_dips(), "collections": {n: len(c.objects) for n, c in st.cols.items()}}
     assert_flicker()
     for lines in (l for s in SIGNS.values() for l in s.values()):
         for text in lines:
@@ -1803,6 +1837,17 @@ def check(st):
         limit = 12.0 if name in ("Father_Seated_BenchB", "Nurse_Walking_Corridor") else 4.0
         if abs(mm) > limit:
             raise AssertionError("%s is %.1f mm off the floor" % (name, mm))
+    if getattr(st, "nurse", None):               # a full stride and more: a foot on the floor in every pose, never through it
+        steps = []
+        for i in range(16):
+            pose_figures(st, 0.04 + i * 0.09)
+            bpy.context.view_layer.update()
+            steps.append(round((min(lowest(c) for c in st.nurse.children) - F) * 1000, 1))
+        pose_figures(st, now)
+        bpy.context.view_layer.update()
+        rep["nurse_walk_mm"] = steps
+        if min(steps) < -4 or max(steps) > 12:
+            raise AssertionError("The walking nurse leaves the floor: %s mm" % steps)
     doors = st.objects["WingDoors_Double_Teak"]
     me = doors.data
     teak = [i for i, m in enumerate(me.materials) if m.name.startswith("hosp-teak")]
@@ -1819,11 +1864,11 @@ def check(st):
 # --------------------------------------------------------------------------
 def build_set(args):
     set_detail("hero")
-    lib = HospitalMaterials(BuildOptions(dust=0.0, texture_res=args.texture_res, use_ambientcg=not args.no_scans), args.time)
+    lib = HospitalMaterials(BuildOptions(dust=0.0, texture_res=args.texture_res, use_ambientcg=not args.no_scans), args.time, args.fps, args.time_of_day == "night")
     st = Set(lib)
-    st.skipped = set()
+    st.skipped, st.locale = set(), args.locale
     signs = SIGNS[args.locale]
-    exterior(st, signs, hash_float01, args.sign == "stacked")
+    exterior(st, signs, hash_float01, args.locale)
     lobby(st, signs)
     corridor(st, signs)
     ceiling(st)
@@ -1850,7 +1895,11 @@ def parse(argv):
     ap = argparse.ArgumentParser(description="Hospital opening set (Cycles)")
     ap.add_argument("--views", default="", help="comma separated: %s, move_portrait, move_landscape" % ", ".join(VIEWS))
     ap.add_argument("--locale", default="hi", choices=("en", "hi"))
-    ap.add_argument("--sign", choices=("stacked", "wide"), help="fascia layout; default stacked when every view is 9:16")
+    ap.add_argument("--time-of-day", default="night", choices=("night", "day"))
+    ap.add_argument("--sky", choices=("monsoon", "afternoon", "dusk"), help="a sky of the later chapters (chapter_skies.py); means --time-of-day day")
+    ap.add_argument("--night-sky", default="auto", help="auto: a cached CC0 night panorama, else the generated sky; generated; or a file")
+    ap.add_argument("--still", action="store_true", help="one draft of every main night view: %s" % STILLS)
+    ap.add_argument("--aspect", choices=("portrait", "landscape"), help="with --still: only the views of this shape")
     ap.add_argument("--time", type=float, default=0.8, help="seconds into the shot")
     ap.add_argument("--size", help="WxH; default is a third of the delivery frame")
     ap.add_argument("--samples", type=int, default=48)
@@ -1870,14 +1919,16 @@ def parse(argv):
     ap.add_argument("--save-blend", action="store_true")
     ap.add_argument("--check", action="store_true", help="assertions only")
     a = ap.parse_args(argv)
+    if a.sky:
+        a.time_of_day = "day"
     if a.samples > 64 and not a.approved:
         ap.error("more than 64 samples needs --approved")
     known = set(VIEWS) | {"move_portrait", "move_landscape"}
-    a.views = [v for v in a.views.split(",") if v]
+    a.views = [v for v in (a.views or (STILLS if a.still else "")).split(",") if v]
+    if a.still and a.aspect:
+        a.views = [v for v in a.views if (VIEWS[v][3][0] < VIEWS[v][3][1]) == (a.aspect == "portrait")]
     if set(a.views) - known:
         ap.error("unknown view %s" % sorted(set(a.views) - known))
-    tall = [v == "move_portrait" or (v in VIEWS and VIEWS[v][3][0] < VIEWS[v][3][1]) for v in a.views]
-    a.sign = a.sign or ("stacked" if tall and all(tall) else "wide")
     return a
 
 
@@ -1886,7 +1937,7 @@ def main():
     assert_flicker()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     st = build_set(args)
-    print("[hospital] checks", json.dumps(check(st), ensure_ascii=False))
+    print("[hospital] checks", json.dumps(check(st, args.time), ensure_ascii=False))
     if st.lib.textures_used:
         print("[hospital] scans", st.lib.textures_used)
     if args.animate:

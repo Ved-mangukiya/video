@@ -214,7 +214,7 @@ class BuildOptions:
     # rickshaw
     fare_meter: bool = True
     # ambulance
-    locale: str = "en"                    # en | hi
+    locale: str = "hi"                    # en | hi
     script: str = "devanagari"            # devanagari | gujarati (when locale=hi)
     signage: Dict[str, str] = field(default_factory=dict)
     mirror_hood_text: bool = True

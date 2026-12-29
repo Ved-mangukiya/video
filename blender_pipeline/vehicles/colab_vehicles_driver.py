@@ -105,7 +105,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--vehicle", default="all", choices=["all"] + list(VEHICLE_MODULES))
     ap.add_argument("--mode", default="draft", choices=sorted(MODES))
-    ap.add_argument("--locale", default="en", choices=("en", "hi"))
+    ap.add_argument("--locale", default="hi", choices=("en", "hi"))
     ap.add_argument("--script", default="devanagari", choices=("devanagari", "gujarati"))
     ap.add_argument("--signage", help="JSON file with primaryText / secondaryText")
     ap.add_argument("--samples", type=int, help="override the mode's sample count")

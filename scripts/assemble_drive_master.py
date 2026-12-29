@@ -6,7 +6,10 @@ Safety guarantees:
   - Verifies contiguous frame numbering (`frame_%04d.<ext>`) with zero missing gaps.
   - Encodes H.264 High Profile (`yuv420p`, `bt709`, CFR, `-movflags +faststart`).
   - Current phase: muxes SFX/ambience only (no voiceover required).
-  - Writes `ffprobe` JSON and `SHA256SUMS.txt` next to the output MP4.
+  - Writes `ffprobe` JSON and `SHA256SUMS.txt` next to the output MP4, and a contact
+    sheet (2 pictures per second) to `renders/qa_sheets/`.
+  - Render EXRs are scene-linear. Blender gives them the film look first (`--look`,
+    `--exposure`, as in the render), because ffmpeg would show them wrong.
 
 Example:
   python3 scripts/assemble_drive_master.py \
@@ -25,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from typing import Optional
 
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
@@ -79,6 +83,41 @@ def discover_frames(frames_dir: str) -> tuple[str, int, int, int]:
     return next(iter(exts)), start, end, len(nums)
 
 
+GRADE = """
+import bpy, json, os
+job = json.loads(os.environ["MK_GRADE_JOB"])
+s = bpy.context.scene
+s.view_settings.view_transform = "AgX"
+s.view_settings.look = job["look"]
+s.view_settings.exposure = job["exposure"]
+s.render.image_settings.file_format = "PNG"
+s.render.image_settings.color_mode = "RGB"
+s.render.image_settings.color_depth = "16"
+for src, dst in job["files"]:
+    im = bpy.data.images.load(src)
+    im.save_render(dst, scene=s)
+    bpy.data.images.remove(im)
+"""
+
+
+def grade_exr(frames_dir: str, start: int, end: int, out_dir: str, blender: str, look: str, exposure: float) -> None:
+    files = [[os.path.join(frames_dir, f"frame_{n:04d}.exr"), os.path.join(out_dir, f"frame_{n:04d}.png")] for n in range(start, end + 1)]
+    env = {**os.environ, "MK_GRADE_JOB": json.dumps({"files": files, "look": look, "exposure": exposure})}
+    subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", GRADE], check=True, env=env, stdout=subprocess.DEVNULL)
+
+
+def contact_sheet(ffmpeg: str, mp4: str, seconds: float) -> str:
+    """Two pictures per second, at most 60, beside the masters in renders/qa_sheets/."""
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(mp4))), "qa_sheets")
+    os.makedirs(folder, exist_ok=True)
+    rate = min(2.0, 60 / max(seconds, 0.001))
+    count = max(1, round(seconds * rate))
+    cols = min(10, count)
+    out = os.path.join(folder, os.path.splitext(os.path.basename(mp4))[0] + "_contact.png")
+    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", mp4, "-vf", f"fps={rate:g},scale=192:-2,tile={cols}x{-(-count // cols)}", "-frames:v", "1", out], check=True)
+    return out
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--frames-dir", required=True)
@@ -89,6 +128,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--audio", default="", help="Optional SFX/ambience WAV or M4A (stereo or 7.1)")
     ap.add_argument("--audio-bitrate", default="320k")
     ap.add_argument("--auto-date", action="store_true", help="Append IST YYYY-MM-DD to output filename if missing")
+    ap.add_argument("--expected-frames", type=int, default=0, help="stop unless exactly this many frames are there")
+    ap.add_argument("--look", default="AgX - Medium High Contrast", help="EXR only: Blender look")
+    ap.add_argument("--exposure", type=float, default=0.0, help="EXR only")
+    ap.add_argument("--blender", default=os.environ.get("BLENDER_BIN", "") or shutil.which("blender") or "", help="EXR only")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
@@ -103,6 +146,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         raise SystemExit(f"Audio file not found: {args.audio}")
 
     ext, start, end, count = discover_frames(args.frames_dir)
+    if args.expected_frames and count != args.expected_frames:
+        raise SystemExit(f"Expected {args.expected_frames} frames, found {count} ({start:04d}..{end:04d}). Resume the render first.")
     pattern = os.path.join(args.frames_dir, f"frame_%04d.{ext}")
     print(f"[assemble] found {count} contiguous .{ext} frames ({start:04d}..{end:04d}) -> {count / args.fps:.2f}s @ {args.fps} fps")
 
@@ -110,6 +155,14 @@ def main(argv: Optional[list[str]] = None) -> int:
     ffprobe = shutil.which("ffprobe")
     if not args.dry_run and not ffmpeg:
         raise SystemExit("ffmpeg not found. Install ffmpeg before assembling master MP4.")
+
+    graded = None
+    if ext == "exr" and not args.dry_run:
+        if not args.blender:
+            raise SystemExit("EXR frames need Blender for the film look. Pass --blender or set BLENDER_BIN.")
+        graded = tempfile.TemporaryDirectory(prefix="graded_")
+        grade_exr(args.frames_dir, start, end, graded.name, args.blender, args.look, args.exposure)
+        pattern = os.path.join(graded.name, "frame_%04d.png")
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     cmd = [
@@ -122,6 +175,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.audio:
         cmd += ["-i", args.audio, "-shortest"]
     cmd += [
+        "-vf", "scale=out_color_matrix=bt709:out_range=tv",     # tags alone do not change the RGB conversion
         "-c:v", "libx264",
         "-profile:v", "high",
         "-level:v", "4.1",
@@ -145,6 +199,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 0
 
     subprocess.run(cmd, check=True)
+    if graded:
+        graded.cleanup()
     size_mb = os.path.getsize(args.out) / 1e6
     digest = sha256_file(args.out)
 
@@ -160,6 +216,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         "duration_sec": round(count / args.fps, 3),
         "audio": args.audio or None,
         "sha256": digest,
+        "contact_sheet": contact_sheet(ffmpeg, args.out, count / args.fps),
     }
     if ffprobe:
         probe = subprocess.run(

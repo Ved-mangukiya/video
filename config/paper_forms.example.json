@@ -1,0 +1,349 @@
+{
+  "note": "Invented forms for the paper scenes. No real authority, emblem, scheme, person or number appears here; every seal is a geometric pattern. `stageForms` is read round and round, so any number of stages works; `stageFormById` pins a form to a stage id.",
+  "office": {"en": "River District Records Office", "hi": "नदी ज़िला अभिलेख कार्यालय", "gu": "નદી જિલ્લા અભિલેખ કચેરી"},
+  "specimen": {"en": "Specimen made for a film · not an official paper", "hi": "फ़िल्म के लिए बना नमूना · सरकारी काग़ज़ नहीं", "gu": "ફિલ્મ માટે બનાવેલ નમૂનો · સરકારી કાગળ નથી"},
+  "words": {
+    "photo": {"en": "Paste photograph here", "hi": "यहाँ चित्र चिपकाएँ", "gu": "અહીં ફોટો ચોંટાડો"},
+    "seal": {"en": "Seal", "hi": "मुहर", "gu": "મહોર"},
+    "plan": {"en": "Site plan", "hi": "स्थल नक्शा", "gu": "સ્થળ નકશો"},
+    "file": {"en": "File no.", "hi": "फ़ाइल सं.", "gu": "ફાઇલ નં."},
+    "duty": {"en": "Paper duty", "hi": "पत्र शुल्क", "gu": "પત્ર શુલ્ક"},
+    "register": {"en": "Inward · Outward Register", "hi": "आवक · जावक पंजी", "gu": "આવક · જાવક રજિસ્ટર"}
+  },
+  "stageForms": ["birth_slip", "school_admission", "scholarship", "degree_folder", "work_ledger", "property_deed", "pension_file", "closing_folio"],
+  "stageFormById": {},
+  "forms": [
+    {
+      "id": "birth_slip",
+      "title": {"en": "Birth Registration Slip", "hi": "जन्म पंजीकरण पर्ची", "gu": "જન્મ નોંધણી કાપલી"},
+      "sub": {"en": "Counterfoil to be kept by the family", "hi": "प्रतिपर्ण परिवार के पास रहे", "gu": "અડધિયું પરિવાર પાસે રાખવું"},
+      "serial": "B-0000-01",
+      "size": [0.21, 0.297],
+      "stock": "cream",
+      "ink": "#3b3a5c",
+      "seal": "waves",
+      "legend": {"en": "REGISTERED", "hi": "पंजीकृत", "gu": "નોંધાયેલ"},
+      "stamp": {"ink": "violet", "at": [0.7, 0.23], "turn": -0.16},
+      "creases": {"h": [0.5], "v": [0.5]},
+      "wear": 0.55,
+      "blocks": [
+        {
+          "type": "fields",
+          "beside": "seal",
+          "rows": [
+            [{"label": {"en": "Name of child", "hi": "बालक का नाम", "gu": "બાળકનું નામ"}, "value": {"en": "Asha", "hi": "आशा", "gu": "આશા"}}],
+            [
+              {"label": {"en": "Day and month", "hi": "दिन और माह", "gu": "દિવસ અને માસ"}, "value": {"en": "12 June", "hi": "12 जून", "gu": "12 જૂન"}},
+              {"label": {"en": "Hour", "hi": "समय", "gu": "સમય"}, "value": {"en": "4:38 am", "hi": "प्रातः 4:38", "gu": "સવારે 4:38"}}
+            ],
+            [{"label": {"en": "Place", "hi": "स्थान", "gu": "સ્થળ"}, "value": {"en": "Tapi Memorial Ward", "hi": "तापी मेमोरियल वार्ड", "gu": "તાપી મેમોરિયલ વોર્ડ"}}]
+          ]
+        },
+        {
+          "type": "fields",
+          "rows": [
+            [
+              {"label": {"en": "Mother", "hi": "माता", "gu": "માતા"}, "value": {"en": "Meera", "hi": "मीरा", "gu": "મીરા"}},
+              {"label": {"en": "Father", "hi": "पिता", "gu": "પિતા"}, "value": {"en": "Kiran", "hi": "किरण", "gu": "કિરણ"}}
+            ],
+            [
+              {"label": {"en": "Weight", "hi": "वज़न", "gu": "વજન"}, "value": {"en": "2.9 kg", "hi": "2.9 कि.ग्रा.", "gu": "2.9 કિ.ગ્રા."}},
+              {"label": {"en": "Ward", "hi": "वार्ड", "gu": "વોર્ડ"}, "value": {"en": "River Ward", "hi": "नदी वार्ड", "gu": "નદી વોર્ડ"}}
+            ]
+          ]
+        },
+        {"type": "tear"},
+        {"type": "para", "text": {"en": "Entered in the register of new arrivals, folio 0001.", "hi": "नवजात पंजी के पृष्ठ 0001 पर दर्ज।", "gu": "નવજાત રજિસ્ટરના પાના 0001 પર નોંધેલ."}},
+        {
+          "type": "signs",
+          "items": [{"en": "Parent or guardian", "hi": "माता-पिता या अभिभावक", "gu": "માતા-પિતા અથવા વાલી"}, {"en": "Records officer", "hi": "अभिलेख अधिकारी", "gu": "રેકર્ડ અધિકારી"}]
+        }
+      ]
+    },
+    {
+      "id": "school_admission",
+      "title": {"en": "School Admission Form", "hi": "विद्यालय प्रवेश पत्र", "gu": "શાળા પ્રવેશ પત્ર"},
+      "sub": {"en": "To be filled in clear hand", "hi": "स्पष्ट अक्षरों में भरें", "gu": "સ્પષ્ટ અક્ષરે ભરવું"},
+      "serial": "S-0000-02",
+      "size": [0.21, 0.325],
+      "stock": "buff",
+      "ink": "#24382f",
+      "seal": "squares",
+      "legend": {"en": "ADMITTED", "hi": "प्रवेश स्वीकृत", "gu": "પ્રવેશ મંજૂર"},
+      "stamp": {"ink": "indigo", "at": [0.3, 0.2], "turn": 0.12},
+      "creases": {"h": [0.34, 0.67], "v": []},
+      "wear": 0.5,
+      "blocks": [
+        {
+          "type": "fields",
+          "beside": "photo",
+          "rows": [
+            [{"label": {"en": "Name of pupil", "hi": "विद्यार्थी का नाम", "gu": "વિદ્યાર્થીનું નામ"}, "value": {"en": "Asha", "hi": "आशा", "gu": "આશા"}}],
+            [
+              {"label": {"en": "Class", "hi": "कक्षा", "gu": "ધોરણ"}, "value": {"en": "First", "hi": "पहली", "gu": "પહેલું"}},
+              {"label": {"en": "Roll no.", "hi": "क्रमांक", "gu": "ક્રમાંક"}, "value": "00"}
+            ],
+            [{"label": {"en": "Mother tongue", "hi": "मातृभाषा", "gu": "માતૃભાષા"}, "value": {"en": "Gujarati", "hi": "गुजराती", "gu": "ગુજરાતી"}}]
+          ]
+        },
+        {
+          "type": "fields",
+          "rows": [
+            [
+              {"label": {"en": "Parent or guardian", "hi": "माता-पिता या अभिभावक", "gu": "માતા-પિતા અથવા વાલી"}, "value": {"en": "Kiran", "hi": "किरण", "gu": "કિરણ"}},
+              {"label": {"en": "Occupation", "hi": "व्यवसाय", "gu": "વ્યવસાય"}, "value": {"en": "Weaver", "hi": "बुनकर", "gu": "વણકર"}}
+            ],
+            [{"label": {"en": "Address", "hi": "पता", "gu": "સરનામું"}, "value": {"en": "River Ward", "hi": "नदी वार्ड", "gu": "નદી વોર્ડ"}}]
+          ]
+        },
+        {
+          "type": "checks",
+          "items": [
+            {"en": "Birth slip", "hi": "जन्म पर्ची", "gu": "જન્મ કાપલી"},
+            {"en": "Two photographs", "hi": "दो चित्र", "gu": "બે ફોટા"},
+            {"en": "Health card", "hi": "स्वास्थ्य पत्रक", "gu": "આરોગ્ય પત્રક"}
+          ]
+        },
+        {"type": "signs", "items": [{"en": "Parent or guardian", "hi": "माता-पिता या अभिभावक", "gu": "માતા-પિતા અથવા વાલી"}, {"en": "Head teacher", "hi": "प्रधानाध्यापक", "gu": "મુખ્ય શિક્ષક"}]}
+      ]
+    },
+    {
+      "id": "scholarship",
+      "title": {"en": "Scholarship Application", "hi": "छात्रवृत्ति आवेदन पत्र", "gu": "શિષ્યવૃત્તિ અરજી પત્ર"},
+      "sub": {"en": "Lantern Merit Scheme · booklet page 1", "hi": "दीपक योग्यता योजना · पुस्तिका पृष्ठ 1", "gu": "દીપક યોગ્યતા યોજના · પુસ્તિકા પાનું 1"},
+      "serial": "SCH-0000-03",
+      "size": [0.215, 0.33],
+      "stock": "cream",
+      "ink": "#5a2620",
+      "seal": "hex",
+      "legend": {"en": "SANCTIONED", "hi": "स्वीकृत", "gu": "મંજૂર"},
+      "stamp": {"ink": "violet", "at": [0.72, 0.17], "turn": -0.1},
+      "creases": {"h": [0.5], "v": []},
+      "wear": 0.6,
+      "blocks": [
+        {
+          "type": "fields",
+          "beside": "photo",
+          "rows": [
+            [{"label": {"en": "Name of student", "hi": "छात्र का नाम", "gu": "વિદ્યાર્થીનું નામ"}, "value": {"en": "Asha", "hi": "आशा", "gu": "આશા"}}],
+            [{"label": {"en": "School", "hi": "विद्यालय", "gu": "શાળા"}, "value": {"en": "River Ward School", "hi": "नदी वार्ड विद्यालय", "gu": "નદી વોર્ડ શાળા"}}],
+            [
+              {"label": {"en": "Household", "hi": "परिवार", "gu": "કુટુંબ"}, "value": {"en": "Five", "hi": "पाँच", "gu": "પાંચ"}},
+              {"label": {"en": "Class", "hi": "कक्षा", "gu": "ધોરણ"}, "value": {"en": "Tenth", "hi": "दसवीं", "gu": "દસમું"}}
+            ]
+          ]
+        },
+        {
+          "type": "grid",
+          "head": [
+            {"en": "Subject", "hi": "विषय", "gu": "વિષય"},
+            {"en": "Out of", "hi": "पूर्णांक", "gu": "કુલ ગુણ"},
+            {"en": "Marks", "hi": "प्राप्तांक", "gu": "મેળવેલ ગુણ"},
+            {"en": "Grade", "hi": "श्रेणी", "gu": "ગ્રેડ"}
+          ],
+          "rows": [
+            [{"en": "Mathematics", "hi": "गणित", "gu": "ગણિત"}, "100", "91", "A"],
+            [{"en": "Science", "hi": "विज्ञान", "gu": "વિજ્ઞાન"}, "100", "88", "A"],
+            [{"en": "Language", "hi": "भाषा", "gu": "ભાષા"}, "100", "84", "B"],
+            [{"en": "Drawing", "hi": "चित्रकला", "gu": "ચિત્રકલા"}, "50", "46", "A"]
+          ]
+        },
+        {
+          "type": "para",
+          "beside": "seal",
+          "text": {
+            "en": "I ask for help to continue my studies. What I have written here is true.",
+            "hi": "मैं पढ़ाई जारी रखने के लिए सहायता चाहती हूँ। यहाँ लिखी बातें सत्य हैं।",
+            "gu": "હું ભણતર ચાલુ રાખવા મદદ માગું છું. અહીં લખેલી વિગતો સાચી છે."
+          }
+        },
+        {
+          "type": "signs",
+          "items": [{"en": "Signature of applicant", "hi": "आवेदक के हस्ताक्षर", "gu": "અરજદારની સહી"}, {"en": "Parent or guardian", "hi": "माता-पिता या अभिभावक", "gu": "માતા-પિતા અથવા વાલી"}]
+        }
+      ]
+    },
+    {
+      "id": "degree_folder",
+      "title": {"en": "Certificate of Study", "hi": "अध्ययन प्रमाण पत्र", "gu": "અભ્યાસ પ્રમાણપત્ર"},
+      "sub": {"en": "Open College of the River District", "hi": "नदी ज़िला मुक्त महाविद्यालय", "gu": "નદી જિલ્લા મુક્ત મહાવિદ્યાલય"},
+      "serial": "D-0000-04",
+      "size": [0.215, 0.3],
+      "stock": "ivory",
+      "ink": "#2b3550",
+      "seal": "diamond",
+      "legend": {"en": "AWARDED", "hi": "प्रदत्त", "gu": "એનાયત"},
+      "stamp": {"ink": "red", "at": [0.5, 0.2], "turn": 0.05},
+      "creases": {"h": [], "v": []},
+      "wear": 0.3,
+      "border": true,
+      "blocks": [
+        {
+          "type": "cite",
+          "text": {"en": "This is to certify that", "hi": "प्रमाणित किया जाता है कि", "gu": "આથી પ્રમાણિત કરવામાં આવે છે કે"},
+          "name": {"en": "Asha", "hi": "आशा", "gu": "આશા"},
+          "after": {"en": "has completed the full course with distinction.", "hi": "ने संपूर्ण पाठ्यक्रम विशेष योग्यता सहित पूर्ण किया।", "gu": "એ સંપૂર્ણ અભ્યાસક્રમ વિશેષ યોગ્યતા સાથે પૂર્ણ કર્યો છે."}
+        },
+        {
+          "type": "fields",
+          "rows": [
+            [
+              {"label": {"en": "Course", "hi": "पाठ्यक्रम", "gu": "અભ્યાસક્રમ"}, "value": {"en": "Textile Design", "hi": "वस्त्र रूपांकन", "gu": "વસ્ત્ર ડિઝાઇન"}},
+              {"label": {"en": "Class", "hi": "श्रेणी", "gu": "શ્રેણી"}, "value": {"en": "First", "hi": "प्रथम", "gu": "પ્રથમ"}}
+            ]
+          ]
+        },
+        {"type": "signs", "items": [{"en": "Registrar", "hi": "कुलसचिव", "gu": "કુલસચિવ"}, {"en": "Principal", "hi": "प्राचार्य", "gu": "આચાર્ય"}]}
+      ]
+    },
+    {
+      "id": "work_ledger",
+      "title": {"en": "Employment and Family Ledger", "hi": "रोज़गार एवं परिवार पंजी", "gu": "રોજગાર અને કુટુંબ નોંધપોથી"},
+      "sub": {"en": "Service book · running page", "hi": "सेवा पुस्तिका · चालू पृष्ठ", "gu": "સેવાપોથી · ચાલુ પાનું"},
+      "serial": "E-0000-05",
+      "size": [0.22, 0.33],
+      "stock": "ledger",
+      "ink": "#2a4a3a",
+      "seal": "triangles",
+      "legend": {"en": "ENTERED", "hi": "प्रविष्ट", "gu": "નોંધ કરેલ"},
+      "stamp": {"ink": "indigo", "at": [0.68, 0.16], "turn": -0.2},
+      "creases": {"h": [], "v": [0.5]},
+      "wear": 0.65,
+      "blocks": [
+        {
+          "type": "fields",
+          "rows": [
+            [
+              {"label": {"en": "Employee", "hi": "कर्मचारी", "gu": "કર્મચારી"}, "value": {"en": "Asha", "hi": "आशा", "gu": "આશા"}},
+              {"label": {"en": "Post", "hi": "पद", "gu": "હોદ્દો"}, "value": {"en": "Pattern master", "hi": "नमूना प्रमुख", "gu": "પેટર્ન માસ્ટર"}}
+            ]
+          ]
+        },
+        {
+          "type": "grid",
+          "ruled": 7,
+          "head": [
+            {"en": "Entry", "hi": "प्रविष्टि", "gu": "નોંધ"},
+            {"en": "Family member", "hi": "परिवार सदस्य", "gu": "કુટુંબ સભ્ય"},
+            {"en": "Relation", "hi": "संबंध", "gu": "સંબંધ"},
+            {"en": "Share", "hi": "अंश", "gu": "હિસ્સો"}
+          ],
+          "rows": [
+            ["01", {"en": "Rohan", "hi": "रोहन", "gu": "રોહન"}, {"en": "Husband", "hi": "पति", "gu": "પતિ"}, "—"],
+            ["02", {"en": "Tara", "hi": "तारा", "gu": "તારા"}, {"en": "Daughter", "hi": "पुत्री", "gu": "પુત્રી"}, "1/2"],
+            ["03", {"en": "Neel", "hi": "नील", "gu": "નીલ"}, {"en": "Son", "hi": "पुत्र", "gu": "પુત્ર"}, "1/2"]
+          ]
+        },
+        {"type": "signs", "items": [{"en": "Employee", "hi": "कर्मचारी", "gu": "કર્મચારી"}, {"en": "Records officer", "hi": "अभिलेख अधिकारी", "gu": "રેકર્ડ અધિકારી"}]}
+      ]
+    },
+    {
+      "id": "property_deed",
+      "title": {"en": "Deed of House Property", "hi": "गृह संपत्ति विलेख", "gu": "ઘર મિલકત દસ્તાવેજ"},
+      "sub": {"en": "Stamped sheet · first copy", "hi": "मुद्रांकित पत्र · प्रथम प्रति", "gu": "મુદ્રાંકિત પત્ર · પ્રથમ નકલ"},
+      "serial": "P-0000-06",
+      "size": [0.216, 0.345],
+      "stock": "green",
+      "ink": "#1f3d33",
+      "seal": "squares",
+      "legend": {"en": "RECORDED", "hi": "अभिलिखित", "gu": "દફતરે નોંધેલ"},
+      "stamp": {"ink": "violet", "at": [0.74, 0.2], "turn": 0.18},
+      "creases": {"h": [0.25, 0.5, 0.75], "v": []},
+      "wear": 0.7,
+      "border": true,
+      "sticker": true,
+      "blocks": [
+        {
+          "type": "para",
+          "text": {
+            "en": "This deed records that the house on Lane Three, River Ward, with its open court and shared well, passes to the holder named below.",
+            "hi": "यह विलेख दर्ज करता है कि नदी वार्ड की गली तीन का मकान, आँगन और साझे कुएँ सहित, नीचे लिखे धारक को सौंपा जाता है।",
+            "gu": "આ દસ્તાવેજ નોંધે છે કે નદી વોર્ડની શેરી ત્રણનું મકાન, ચોક અને સહિયારા કૂવા સહિત, નીચે જણાવેલ ધારકને સોંપાય છે."
+          }
+        },
+        {
+          "type": "fields",
+          "beside": "plan",
+          "rows": [
+            [{"label": {"en": "Holder", "hi": "धारक", "gu": "ધારક"}, "value": {"en": "Asha", "hi": "आशा", "gu": "આશા"}}],
+            [
+              {"label": {"en": "Plot", "hi": "भूखंड", "gu": "પ્લોટ"}, "value": "00/03"},
+              {"label": {"en": "Area", "hi": "क्षेत्रफल", "gu": "ક્ષેત્રફળ"}, "value": {"en": "84 sq m", "hi": "84 वर्ग मी.", "gu": "84 ચો.મી."}}
+            ],
+            [{"label": {"en": "North side", "hi": "उत्तर दिशा", "gu": "ઉત્તર દિશા"}, "value": {"en": "Neem tree", "hi": "नीम का पेड़", "gu": "લીમડાનું ઝાડ"}}]
+          ]
+        },
+        {
+          "type": "signs",
+          "items": [{"en": "Seller", "hi": "विक्रेता", "gu": "વેચનાર"}, {"en": "Witness", "hi": "साक्षी", "gu": "સાક્ષી"}, {"en": "Records officer", "hi": "अभिलेख अधिकारी", "gu": "રેકર્ડ અધિકારી"}]
+        }
+      ]
+    },
+    {
+      "id": "pension_file",
+      "title": {"en": "Senior Pension and Protection File", "hi": "वरिष्ठ पेंशन एवं सुरक्षा फ़ाइल", "gu": "વરિષ્ઠ પેન્શન અને સુરક્ષા ફાઇલ"},
+      "sub": {"en": "For the comfort of later years", "hi": "आने वाले वर्षों की निश्चिंतता के लिए", "gu": "આવતાં વર્ષોની નિરાંત માટે"},
+      "serial": "R-0000-07",
+      "size": [0.213, 0.32],
+      "stock": "blue",
+      "ink": "#26406a",
+      "seal": "waves",
+      "legend": {"en": "VERIFIED", "hi": "सत्यापित", "gu": "ચકાસેલ"},
+      "stamp": {"ink": "red", "at": [0.28, 0.2], "turn": -0.12},
+      "creases": {"h": [0.5], "v": []},
+      "wear": 0.6,
+      "blocks": [
+        {
+          "type": "fields",
+          "beside": "photo",
+          "rows": [
+            [{"label": {"en": "Name of pensioner", "hi": "पेंशनभोगी का नाम", "gu": "પેન્શનરનું નામ"}, "value": {"en": "Asha", "hi": "आशा", "gu": "આશા"}}],
+            [{"label": {"en": "Years of service", "hi": "सेवा के वर्ष", "gu": "સેવાનાં વર્ષ"}, "value": "34"}, {"label": {"en": "Age", "hi": "आयु", "gu": "ઉંમર"}, "value": "60"}],
+            [{"label": {"en": "Nominee", "hi": "नामित व्यक्ति", "gu": "વારસદાર"}, "value": {"en": "Tara and Neel", "hi": "तारा और नील", "gu": "તારા અને નીલ"}}]
+          ]
+        },
+        {
+          "type": "checks",
+          "items": [
+            {"en": "Monthly pension", "hi": "मासिक पेंशन", "gu": "માસિક પેન્શન"},
+            {"en": "Health cover", "hi": "स्वास्थ्य सुरक्षा", "gu": "આરોગ્ય સુરક્ષા"},
+            {"en": "Family protection", "hi": "परिवार सुरक्षा", "gu": "કુટુંબ સુરક્ષા"}
+          ]
+        },
+        {
+          "type": "para",
+          "text": {"en": "Payment to be made on the first working day of each month.", "hi": "भुगतान हर माह के पहले कार्यदिवस पर किया जाए।", "gu": "ચુકવણી દર મહિનાના પહેલા કામકાજના દિવસે કરવી."}
+        },
+        {"type": "signs", "items": [{"en": "Pensioner", "hi": "पेंशनभोगी", "gu": "પેન્શનર"}, {"en": "Records officer", "hi": "अभिलेख अधिकारी", "gu": "રેકર્ડ અધિકારી"}]}
+      ]
+    },
+    {
+      "id": "closing_folio",
+      "title": {"en": "Closing Folio", "hi": "समापन पृष्ठ", "gu": "સમાપન પૃષ્ઠ"},
+      "sub": {"en": "One life, kept in good order", "hi": "एक जीवन, सहेजकर रखा हुआ", "gu": "એક જીવન, સાચવીને રાખેલું"},
+      "serial": "Z-0000-08",
+      "size": [0.21, 0.31],
+      "stock": "ivory",
+      "ink": "#4a3a2a",
+      "seal": "hex",
+      "legend": {"en": "COMPLETE", "hi": "पूर्ण", "gu": "પૂર્ણ"},
+      "stamp": {"ink": "indigo", "at": [0.5, 0.22], "turn": -0.06},
+      "creases": {"h": [0.5], "v": []},
+      "wear": 0.75,
+      "blocks": [
+        {
+          "type": "index",
+          "items": [
+            {"en": "Birth", "hi": "जन्म", "gu": "જન્મ"},
+            {"en": "School", "hi": "विद्यालय", "gu": "શાળા"},
+            {"en": "Study", "hi": "अध्ययन", "gu": "અભ્યાસ"},
+            {"en": "Work and family", "hi": "कार्य और परिवार", "gu": "કામ અને કુટુંબ"},
+            {"en": "Home", "hi": "घर", "gu": "ઘર"},
+            {"en": "Rest", "hi": "विश्राम", "gu": "વિશ્રામ"}
+          ]
+        },
+        {"type": "cite", "text": {"en": "Every page is in its place.", "hi": "हर पृष्ठ अपनी जगह पर है।", "gu": "દરેક પાનું પોતાની જગ્યાએ છે."}}
+      ]
+    }
+  ]
+}

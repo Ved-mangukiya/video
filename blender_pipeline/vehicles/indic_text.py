@@ -13,8 +13,12 @@ needed for short signage strings:
 It is not a general replacement for HarfBuzz: split matras, below-base forms of
 southern scripts and right-to-left text are out of scope.
 
-Fonts: Noto Sans (SIL Open Font License 1.1), fetched once into the Drive cache
-(`vehicle_config.font_dir()`); nothing is stored in the repository.
+Fonts (all SIL Open Font License 1.1) come from the bundled `public/fonts/`. When a
+file is missing there, the three Noto Sans faces are fetched once into the Drive cache
+(`vehicle_config.font_dir()`). Every file must match its SHA-256.
+
+`scripts/generate_signage_textures.py --check` draws the same words with Chromium
+(HarfBuzz) and with this module and compares the pictures.
 """
 from __future__ import annotations
 
@@ -34,14 +38,44 @@ FONTS = {
                    "ff2f76a23aad41e0608c2d7dbc4bacd247ff3bec78f0ec2a8fb106b561636e58"),
     "gujarati": ("NotoSansGujarati", "NotoSansGujarati-Bold.ttf",
                  "3ce0cf6e1d0bfe2ef5823772eeb2f25da28ec0c2c1d99c0fce529025723e61a1"),
+    # other faces: bundled only, chosen with `face=`; a variable font gives its default instance (regular)
+    "latin-regular": (None, "NotoSans-VF.ttf",
+        "fb53504de62e767a54695416123d68d67f71c9b69722175184ad56e7dd13547b"),
+    "latin-serif": (None, "NotoSerif-VF.ttf",
+        "9374c4d81d2e21b03ac03fbc165458e8cf63e434a44c82193aa0305d20dc1037"),
+    "devanagari-regular": (None, "NotoSansDevanagari-VF.ttf",
+        "bf99bf762743ff3259e73196852520ab0ffe8d384238bff3e4806a84b981e972"),
+    "devanagari-serif": (None, "NotoSerifDevanagari-VF.ttf",
+        "3f197f51f354630db0011cd191f5eb48ab814a9af62b97e8c32aace82bc0de3c"),
+    "gujarati-civic": (None, "HindVadodara-Bold.ttf",
+        "756fbdd4d4cbed464b148eda63b7008e4f2e06d8aa140d2b594402ee70aeba8c"),
+    "gujarati-civic-regular": (None, "HindVadodara-Medium.ttf",
+        "56da99a97ead900a1c4e260724637fcd8b20e8d7acfeb7045a246c8217f34bc1"),
+    "gujarati-serif": (None, "NotoSerifGujarati-Bold.ttf",
+        "85e32eec27cb59cb92e006f0d244241835cc341d51c87405c4796f4fe929c35c"),
+    "gujarati-serif-regular": (None, "NotoSerifGujarati-Regular.ttf",
+        "b8961ff6faf8e5561e3d0109953c4a9798e9bb8e8d48f66c3d1ef038fe45c940"),
+    "gujarati-retro": (None, "Shrikhand-Regular.ttf",
+        "8ba32f6d6a96fb8dbc92fc1acfbc4d2123d5348063d89b2c3dd784e7afcb81af"),
 }
+# the bundled Noto Sans files are another build of the same fonts
+BUNDLED_SHA = {
+    "NotoSans-Bold.ttf": "1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913",
+    "NotoSansDevanagari-Bold.ttf": "6a09c8d797cfc803d32cdc731e809424d74cbaff59f503de34ade421a08e5bc2",
+    "NotoSansGujarati-Bold.ttf": "7c1da9cad53f83804a330bad413b015987f4b6520da54263b0e39b7b8736525b",
+}
+BUNDLED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "public", "fonts")
 
 
-def font_path(script: str, cache_dir: str) -> str:
-    """Return a verified local font path, downloading it once if necessary."""
-    family, filename, sha = FONTS[script]
-    path = os.path.join(cache_dir, filename)
+def font_path(face: str, cache_dir: str) -> str:
+    """Return a verified font path: the bundled file, else the cache (downloaded once)."""
+    family, filename, sha = FONTS[face]
+    path = os.path.join(BUNDLED, filename)
     if not os.path.exists(path):
+        path = os.path.join(cache_dir, filename)
+    if not os.path.exists(path):
+        if family is None:
+            raise RuntimeError("Bundled font public/fonts/%s is missing" % filename)
         os.makedirs(cache_dir, exist_ok=True)
         url = "%s/%s/unhinted/ttf/%s" % (_FONT_BASE, family, filename)
         req = urllib.request.Request(url, headers={"User-Agent": "asset-cache/1.0"})
@@ -52,7 +86,7 @@ def font_path(script: str, cache_dir: str) -> str:
         os.replace(path + ".part", path)
     with open(path, "rb") as fh:
         digest = hashlib.sha256(fh.read()).hexdigest()
-    if digest != sha:
+    if digest not in (sha, BUNDLED_SHA.get(filename)):
         raise RuntimeError("Font checksum mismatch for %s (got %s)" % (filename, digest))
     return path
 
@@ -717,12 +751,12 @@ def shape(text: str, script: str, font: Font) -> List[_Glyph]:
 _FONT_CACHE: Dict[str, Font] = {}
 
 
-def text_contours(text: str, script: str, cache_dir: str, steps: int = 4):
-    """Shape `text`; returns (contours in em units, advance width in em).
+def glyph_contours(text: str, script: str, cache_dir: str, steps: int = 4, face: str = ""):
+    """Shape `text`; returns (contours of each glyph in em units, in visual order, advance width in em).
 
     Contours use the non-zero winding rule and may overlap.
     """
-    path = font_path(script, cache_dir)
+    path = font_path(face or script, cache_dir)
     font = _FONT_CACHE.get(path) or _FONT_CACHE.setdefault(path, Font(path))
     glyphs = shape(text, script, font)
     if any(g.gid == 0 for g in glyphs):
@@ -741,11 +775,15 @@ def text_contours(text: str, script: str, cache_dir: str, steps: int = 4):
             pen += font.advance(g.gid) + g.adv
     out, k = [], 1.0 / font.upm
     for g, (ox, oy) in zip(glyphs, origin):
-        for c in font.outline(g.gid):
-            flat = _flatten(c, steps)
-            if len(flat) >= 3:
-                out.append([((x + ox) * k, (y + oy) * k) for x, y in flat])
+        flats = [_flatten(c, steps) for c in font.outline(g.gid)]
+        out.append([[((x + ox) * k, (y + oy) * k) for x, y in flat] for flat in flats if len(flat) >= 3])
     return out, pen * k
+
+
+def text_contours(text: str, script: str, cache_dir: str, steps: int = 4, face: str = ""):
+    """All contours of the shaped line and its advance width, in em units."""
+    glyphs, width = glyph_contours(text, script, cache_dir, steps, face)
+    return [c for g in glyphs for c in g], width
 
 
 if __name__ == "__main__":
