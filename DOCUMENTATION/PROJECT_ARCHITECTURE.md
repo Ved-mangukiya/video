@@ -1,73 +1,84 @@
-# PROJECT: A LIFE IN MOTION — Project Architecture
+# How the Project Is Built
 
-## Engine & Stack
-- **Framework**: Remotion `4.0.551` (deterministic frame-accurate video pipeline)
-- **3D Engine**: Three.js `0.169.0` + `@react-three/fiber` `8.18` + `@react-three/drei` `9.122` + `@remotion/three` `4.0.551`
-- **Post-Processing**: `@react-three/postprocessing` (disabled on *A Life in Motion* realistic film compositions for clean natural ACES Filmic grading)
-- **Audio Pipeline**: Pure Python 3.12 native 8-channel 48kHz 7.1 surround renderer (`scripts/spatial_audio_71.py`) + existing 510-preset SFX catalog (`libraries/audio/sfxCatalog.json`)
-- **Cloud Rendering**: 20-worker parallel GitHub Actions shard pipeline (`.github/workflows/render_parallel.yml`)
+## From settings to a finished film
 
-> **Important Honesty Note**: Blender / Houdini / XPBD fluid-cloth solvers and `ffmpeg` are not preinstalled on the build VM. All 3D geometry, PBR maps, vertex cloth sway, puddle ripple shaders, and 7.1 audio renders are authored deterministically inside TypeScript/GLSL/Python so every worker reproduces bit-identical frames and audio without external cloud downloads.
-
-## Directory Structure
 ```text
-src/
-├── Root.tsx                            # Master Remotion composition registry
-├── types.ts                            # Shared studio & Prop3DType schemas
-├── three/
-│   └── proceduralPBR.ts                # Legacy/gallery PBR & offline plaque generator
-├── components/
-│   ├── SceneEnvironment3D.tsx          # Vaulted gallery environment + CameraRig
-│   └── SceneProps3D.tsx                # 12 procedural PBR showcase props
-├── surat/
-│   ├── suratTextures.ts                # Real-world Surat PBR maps, signs, foliage, skyline
-│   ├── world/                          # The street, one file per job:
-│   │   ├── worldLayout.ts              #   every position and height (road, plots, trees, poles, parked vehicles, wind)
-│   │   ├── townBlocks.tsx, facadeKit.tsx, openings.tsx   # Houses, merged by street side; windows with a room traced behind the glass
-│   │   ├── road.tsx, footpath.tsx, groundMesh.ts, rain.tsx   # Ground, wet film, falling rain, drips
-│   │   ├── traffic.ts, Vehicles.tsx, chaiStall.tsx           # Moving and parked vehicles, tea stall
-│   │   ├── localizedSignage.ts, signSheet.ts   # Every word on every board (en, hi + gu) and how it is painted
-│   │   ├── materials.ts, worldConfig.ts        # Surface limits; weather presets; what a client version may change
-│   │   ├── collisionAudit.ts           #   used by scripts/audit_street.mjs and audit_hospital.mjs
-│   │   └── WorldQA.tsx                 #   fixed QA cameras: SuratWorldQA-Portrait / -Landscape
-│   ├── vehicles/                       # Five vehicles, shared parts, QA studio, size audit
-│   ├── SuratVehicles.tsx               # Re-exports the vehicles under their old names
-│   ├── streetKit.ts, StreetLife.tsx    # Shops, cart, washing, poles, litter, people
-│   └── SuratEnvironment.tsx            # Re-exports ./world for older imports
-├── humans/                             # MakeHuman CC0 people, clothing, hair, poses
-├── world/                              # Sky, sun, surfaces, scans, interiors, trees, curtains, neighbours
-├── audio/SceneAudio.tsx                # Plays the mix of a composition when it exists
-├── lifeInMotion/
-│   ├── worldConstants.ts               # Shared 1m=1u scale, lighting moods, lens math, 8 stages
-│   ├── cameraRigs.ts                   # Catmull-Rom spline & FPV drone banking camera rig
-│   ├── physicsSystems.tsx              # Birds and ceiling fan
-│   ├── characterSystem.tsx             # Unified 8-stage Protagonist3D ("Arjun") age system
-│   └── stages/
-│       ├── Stage01Hospital.tsx         # Tapi Memorial Hospital: porch, lobby, corridor, closed doors
-│       ├── hospital/                   # Its layout, shell, equipment, doors, lights, floor and QA cameras
-│       ├── hospitalFlicker.ts          # The one failing light, from frame numbers only
-│       └── LifeStages02To08.tsx        # Stages 02–08 modular interiors & courtyards
-└── compositions/
-    ├── ALifeInMotion.tsx               # Master 8-stage film, Hospital, OldAge, Lineup, WetRain
-    ├── SuratStreet3D.tsx               # Standalone cinematic Surat boulevard dolly
-    ├── WrapperScene3D.tsx              # Upgraded 3D milestone corridor composition
-    ├── PropsShowcase3D.tsx             # 12-prop PBR gallery walkthrough
-    └── DiagnosticTimeline2D.tsx        # Original 2D explainer (preserved)
-
-AUDIO/
-└── spatial_manifest.json               # World-space 3D 7.1 surround source & listener manifest
-scripts/
-├── spatial_audio_71.py                 # Native 8ch 48kHz 7.1 WAV + stereo downmix renderer
-├── sfx_synth.py                        # Legacy 510-preset SFX generator
-├── audio_master.py                     # FFmpeg mastering helper
-├── audit_street.mjs, audit_hospital.mjs   # Overlaps, clearances, wheels and feet on the ground, look-alikes
-├── check_vehicles.mjs                  # Vehicle sizes, geometry and tyre clearance, in seconds
-├── render_local.sh                     # MP4 with sound where Remotion's encoder does not start
-├── audio/, textures/                   # Sound mixes; CC0 surface downloads
-├── render_chunk.mjs                    # 20-worker parallel render shard CLI
-└── qa_verify.mjs                       # ffprobe + keyframe extractor
-DOCUMENTATION/                          # Complete Claude Opus handoff bible
+config/studio.config.json  or  config/client/client.json (private, not in Git)
+        │  checked by src/config/validateConfig.ts
+        ▼
+src/config/timeline.ts            stages in order, transitions, total length in frames
+        ▼
+src/compositions/MasterComposition.tsx     Master-Portrait and Master-Landscape
+        ├── picture   one scene per stage: hospital, street, stages 2 to 8, or a finished Blender clip
+        │             (src/lifeInMotion/, src/surat/world/), drawn in src/world/CinemaCanvas.tsx
+        │             camera: the scene's own, or a preset from src/lifeInMotion/cameraRigs.ts
+        │             people: src/characters/ and src/humans/; paper moves between stages: src/paperWorld/
+        ├── sound     public/audio/*.m4a, then public/audio/beds/ when a stage is longer than its mix;
+        │             public/audio/sfx/ for paper moves and extra cues; voice from the config, later
+        └── words     header, opening question, captions, end card (src/components/), signs in the scenes
+        ▼
+scripts/render_chunk.mjs          one part of the film as MP4  ──►  parts joined with ffmpeg
+        ▼
+scripts/qa_verify.mjs  ──►  Google Drive (never GitHub)
 ```
 
-## Determinism Contract
-Every animation, camera spline, particle, cloth sway, fan rotation, raindrop, and spatial audio sample is driven purely by `frame / fps` (never `Date.now()`, `Math.random()`, or `useFrame(delta)`). This guarantees seamless frame-accurate parallel cloud rendering across 20 workers.
+**Two tracks make pictures.** Track A is the Three.js preview above, which runs on a normal computer and is not photoreal. Track B is Blender Cycles on Google Colab: `colab/render_pipeline.ipynb` builds the sets with `blender_pipeline/`, saves frames on Drive, and `scripts/assemble_drive_master.py` turns them into an MP4. Its clips can go into the film as a `blender-plate` stage. Track B has not run on a GPU yet.
+
+**Sound follows the picture.** `scripts/audio/scene_probe.mjs` asks the scene code where people, doors and vehicles are. `build_cue_sheet.mjs` writes that to `AUDIO/scene_cues.json`, and `render_mixes.py` and `render_beds.py` make the mixes. After changing when or where something moves, run `bash scripts/audio/build_all.sh` again.
+
+## Folders
+
+```text
+src/
+  index.ts, Root.tsx        start of Remotion; every composition with its size and length
+  types.ts                  shape of the settings file
+  config/                   defaults, checks, languages, timeline; validateConfig.test.mjs tests the checks
+  compositions/             MasterComposition (the films), ALifeInMotion, SuratStreet3D, test scenes in acceptance/,
+                            CameraPresetQA, FontStress, and three older demos
+  components/               header, opening question, captions, end card, safe areas; gallery for the demos
+  lifeInMotion/             stages/Stage01Hospital.tsx with stages/hospital/, stages/LifeStages02To08.tsx,
+                            cameraRigs.ts, characterSystem.tsx (Arjun at eight ages), sceneBounds.ts
+  surat/world/              the street: worldLayout.ts holds every position, localizedSignage.ts every word
+  surat/vehicles/           five hero vehicles, their shared parts and size audit
+  surat/                    StreetLife.tsx and streetKit.ts: shops, cart, washing, people
+  humans/, characters/      bodies, clothes, hair, poses, walking, grip, and the cast
+  paperWorld/               records office, forms, stamp, paper transitions and their sounds
+  world/                    sky, haze, surfaces, photo scans, imported models, trees, curtains, windows
+  audio/SceneAudio.tsx      plays the finished mix of a single scene
+  utils/, three/            fonts, text over the picture; textures for the demos
+libraries/                  voice tags, sound presets, picture effects, list of 40 effects
+config/                     settings, client example, forms, asset lists, scene descriptions (scene_ir/)
+AUDIO/                      cue sheet, list of real recordings, sound library lists
+assets/library/catalog.json every asset with licence and checksum, written by scripts/build_asset_catalog.mjs
+blender_pipeline/, colab/, notebooks/    Track B
+scripts/                    render, sound, checks and downloads
+public/fonts/               letters with their licences
+prompts/, PROMPTS.txt       the owner's instructions
+DOCUMENTATION/              the guides, listed in the README
+```
+
+Not in Git, because they are large or private: `node_modules/`, `public/cc0/`, `public/audio/`, `renders/`, `config/client/`, `public/client/`.
+
+## Scripts
+
+| Job | Script |
+| --- | --- |
+| Render a part of a film | `scripts/render_chunk.mjs` (`--help` lists the options), used by `.github/workflows/render_parallel.yml` |
+| Short clip on an older Mac | `scripts/render_local.sh` |
+| Check a finished clip, compare two pictures | `scripts/qa_verify.mjs`, `scripts/compare_stills.mjs` |
+| Check scenes, people, cameras, lists | The table in [WORK_DONE.md](WORK_DONE.md#checks) |
+| Sound | `scripts/audio/build_all.sh` runs all of `scripts/audio/`; library: `scripts/build_sound_library_540.py` |
+| Download surfaces and models | `scripts/textures/fetch_cc0.py` (preview), `scripts/fetch_cc0_assets.py` and `scripts/fetch_ambientcg_cc0.py` (Blender) |
+| Lists of assets | `scripts/build_asset_catalog.mjs`, `scripts/write_asset_table.py` |
+| People from MakeHuman | `scripts/humans/build_humans.py`, `scripts/humans/build_clothes.py` |
+| Signs as pictures for Blender | `scripts/generate_signage_textures.py` |
+| Files on Drive | `scripts/assemble_drive_master.py`, `scripts/drive_naming.py` |
+| Older sound tools, not part of the film | `scripts/sfx_synth.py`, `scripts/audio_master.py`, `scripts/generate_sfx_catalog.py` |
+
+## Versions in use
+
+Remotion 4.0.551, Three.js 0.169.0, React Three Fiber 8.18.0, Drei 9.122.0, React 18.3.1, TypeScript 5.9.3, Blender 4.5.18 LTS.
+
+## Movement comes from the frame number
+
+Every movement is worked out from `frame / fps`. `Date.now()`, `Math.random()` and `useFrame(delta)` are not allowed in `src/`. Only this way do parts rendered on different computers fit together without a jump.

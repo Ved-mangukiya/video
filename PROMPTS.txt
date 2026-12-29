@@ -1,34 +1,35 @@
-# CONTINUE HERE: the code of Prompts 1 to 6 is written (29 December 2026). Start with DOCUMENTATION/NEXT_STEPS.md (what is left) and DOCUMENTATION/WORK_DONE.md (what is finished).
+# START HERE: DOCUMENTATION/NEXT_STEPS.md (what is left), then DOCUMENTATION/WORK_DONE.md (what exists).
+# The code of prompts 1 to 6 is written (29 December 2026). The Blender part has not run on a Colab GPU yet.
 #
-# PLAN CHANGE, 29 December 2026: THE FILM IS IN HINDI AND GUJARATI. NO ENGLISH VERSION.
+# THE FILM IS IN HINDI AND GUJARATI. NO ENGLISH VERSION (changed 29 December 2026).
 #   Four videos: Hindi upright (first), Gujarati upright, Hindi wide, Gujarati wide.
 #   Signs show Hindi with Gujarati (`locale: "hi"`). The English option stays in the code and is not used.
-#   Where a prompt below asks for English videos or signs, this change comes first.
+#   Where a prompt asks for English videos or signs, this change comes first.
 #
-# ACTIVE MASTER QUEUE — See `prompts/` (replaces the shorter queue below!)
-#   1. `prompts/01_audit_and_baseline.txt`      — Audit (Office GT 710 + Colab 96GB GPU + Drive), baseline QA & defect report
-#   2. `prompts/02_vehicles.txt`                — 1:1 authentic Surat vehicles (Three.js + Blender Cycles/GLB) incl. hero Ambulance
-#   3. `prompts/03_world_and_materials.txt`     — Expanded Surat world, DETAILED TENSE HOSPITAL + 7.1 SFX, localized signs (EN vs HI/GU) & Oppenheimer/Fighter shaders
-#   4. `prompts/04_characters_and_tools.txt`    — MakeHuman CC0 LOD (<15k tris) + MPFB2/Colab photoreal humans, ZERO cloth/hand/body clipping, natural walk/sit, night hospital acting, tool matrix & full repo arsenal (v3.0 §21)
-#   5. `prompts/05_branding_camera_signoff.txt` — Multi-font OFL Gujarati pack (5 families), NIGHT hospital + 3D backlit board + stylized plus emblem + flickering single letter w/ electricity & heartbeat SFX, dynamic skies & water reflections, vintage Indian govt/scholarship 3D paper & rubber stamp transitions, Colab 4.5.18 LTS -> Drive pipeline & QA sign-off (v3.0 §6)
-#   6. `prompts/prompt6.txt`                    — Applies to all the others: import free ready-made cars, people, houses and streets (also the MakeHuman GitHub repo) instead of modelling from scratch
+# THE MASTER PROMPTS (the owner's instructions; do not change them)
+#   1. prompts/01_audit_and_baseline.txt       Audit of the computers, Colab and Drive; first test pictures
+#   2. prompts/02_vehicles.txt                 Surat vehicles in real sizes, with the hero ambulance
+#   3. prompts/03_world_and_materials.txt      Surat street, tense hospital, 7.1 sound, signs, surfaces and light
+#   4. prompts/04_characters_and_tools.txt     People: MakeHuman in the preview, MPFB2 on Colab; outside tools
+#   5. prompts/05_branding_camera_signoff.txt  Fonts, night hospital, skies, paper and stamps, cameras, Colab, sign-off
+#   6. prompts/prompt6.txt                     Applies to all: import free ready-made models before building by hand
 #
-# HOW TO USE (minimal typing on office/workstation PC):
-# Paste this single line into Claude Code:
-#   "First read ALL docs in the repo (CLAUDE.md, AGENTS.md, README.md, AGENT_INSTRUCTIONS.md, CREATIVE_*.md, AUDIO/METADATA/AUDIO_INDEX.md, and every file in DOCUMENTATION/*.md incl. REFERENCE_VIDEOS_GUIDE.md), then continue from DOCUMENTATION/NEXT_STEPS.md into prompts/04_characters_and_tools.txt (incl. §21 v3.0) and prompts/05_branding_camera_signoff.txt (incl. §6 v3.0). Do one prompt at a time and stop for review."
+# HOW TO CONTINUE: paste this line into Claude Code
+#   "Read CLAUDE.md, README.md and DOCUMENTATION/NEXT_STEPS.md, then the guides in DOCUMENTATION/ that belong to the next open point. Do one point at a time and stop for review."
 #
-# CURRENT PHASE: SURROUNDINGS, VEHICLES, NIGHT TENSE HOSPITAL, VINTAGE PAPER/GOVT FORMS, CHARACTERS & PIPELINE ONLY
-# - NO spoken voiceovers (VO) and NO final script/stage-count lock yet! (Proposal showed 5 stages; final count may change.)
-# - ALL final rendered MP4s (500–600 MB) & heavy files go to GOOGLE DRIVE ONLY:
-#     Rendered masters: https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N (ID: 1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N)
+# THIS PHASE: surroundings, vehicles, night hospital, paper forms, people, sound effects and pipeline only
+# - NO spoken voice-over and NO final script or number of stages yet. The proposal showed 5 stages; that may change.
+# - ALL finished MP4s (500-600 MB) and heavy files go to GOOGLE DRIVE ONLY. GitHub holds code, notebooks, fonts and docs.
+#     Rendered films:     https://drive.google.com/drive/folders/1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N (ID: 1F5oCkuXaP-_UjmqlIC5yLEUuUQr91W3N)
 #     MK_Advisor_3D root: https://drive.google.com/drive/folders/1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd (ID: 1TpfH8iDW7qtSyy-tK8p0_YyfBz1fNUxd)
-#     Reference videos (5): https://drive.google.com/drive/folders/1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT (ID: 1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT)
-#   GitHub holds codebase/scripts/notebooks/OFL fonts/docs only.
-# - Use ALL 45 vendored `.claude/skills/`, ALL free sound packs (540 WAVs + 14 CC0 + 510 DSP SFX), ALL CC0 texture/HDRI packs (ambientCG), and MakeHuman CC0 / MPFB2!
-# - Cinematography target: Timeless, Oppenheimer & Fighter inspired (dynamic skies, Fresnel water reflections, AgX/ACES, NIGHT hospital w/ flickering letter + heartbeat/electricity SFX).
-# - Signage localization: all videos show Hindi/Gujarati shop and hospital signs (5 SIL-OFL Gujarati fonts).
-# - Client: M & K Advisor (4-video bundle: Hindi Portrait FIRST, then Gujarati Portrait, Hindi Landscape, Gujarati Landscape once confirmed).
-# - DO NOT hardcode client scripts, phone numbers, emails, logos, official protected Red Cross trademark, or official State Emblem of India. This repo is PUBLIC.
+#     Reference videos:   https://drive.google.com/drive/folders/1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT (ID: 1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT)
+# - Use the 45 skills in .claude/skills/, the sound library and real recordings, the CC0 surfaces and skies, MakeHuman and MPFB2.
+# - Look: timeless, inspired by Oppenheimer and Fighter. Moving skies, reflections in water, AgX/ACES colours, a hospital at
+#   night with a failing letter, heartbeat and electric crackle. No year in the picture.
+# - Client: M & K Advisor. Never write client scripts, phone numbers, emails or logos into the code. No Red Cross mark and
+#   no State Emblem of India. This repository is PUBLIC.
+#
+# Below: the older short version of prompts 1 to 5, kept word for word. The files in prompts/ replace it.
 
 ================================================================================
 [ ] PROMPT 1 — Full Repo Audit, Prerequisite Setup & Baseline Visual QA

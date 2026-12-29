@@ -1,19 +1,26 @@
-# Environment Bible — Authentic Surat, Gujarat
+# Environment Bible: the Surat street
 
-## World Scale & Coordinate System
-- `1 Three.js unit = 1.0 meter`, `+Y` up, `-Z` forward down the boulevard/corridor.
-- Road width: `9.4m` (`x = -4.7..+4.7`), parabolic center crown `+0.065m`.
-- Interlocking Smart City paver footpaths: about `3.9m` wide on both flanks, top surface `y = +0.16m`.
-- Building line: `x = ±8.6m`, standard floor height `3.25m`.
+1 unit is 1 metre. `+X` is east, `+Y` up, `-Z` north, the way the film camera looks. All measurements are in [`worldLayout.ts`](../src/surat/world/worldLayout.ts); the scene, the traffic and the check read them from there.
 
-## Architectural Continuity
-- **West Boulevard Frontage**: Old Surat *Kshetrapal Sheri*/*Chakawala Sheri*-inspired **Sheth House** (cream stucco, carved teak balustrade, louvered shutters, Mangalore tiles, brick plinth) → **Tapi Chai House & Surat Looms Arcade** (ochre plaster, striped awning, warm inhabited interior, half-open rolling shutter, AC unit) → **G+4 Sage Mid-Rise** → varied sandstone/concrete midground blocks.
-- **East Boulevard Frontage**: Modern exposed concrete boutique block with brick accent bay → sandstone residence → varied G+3..G+5 midground buildings.
-- **Distant Skyline**: Multi-storey textured apartment blocks softening into warm late-afternoon haze (`#DDD0BA`) with open sky sightline down `-Z`.
-- **Family Home Continuity**: Stages `02`, `05`, `07`, and `08` reuse `FamilyHomeRoomShell` (same window orientation, teak frame, ceiling fan, mosaic/terrazzo floor) showing gradual aging of walls, flooring, and furnishings over decades.
-- **Hospital Continuity**: Stage `01` features *Tapi Memorial Hospital* (Surat portico, ambulance bay, glass entrance doors with a lit name board (one letter is dying) leading straight into glazed-tile corridor with closed ward doors; **zero delivery-room visuals**).
+## Measurements
+- Road 9.4 m wide, 65 mm higher in the middle. Cross street at `z = -32`.
+- Footpaths 3.85 m wide, kerb top at 0.165 m, falling 1.5 % to the kerb.
+- Building line at `x = ±8.6`. Fronts away from the camera stand up to 0.9 m behind it. Floors are 3.05 to 3.5 m high.
 
-## Next-Level Polish Targets
-- Done: Gujarati, Devanagari and Latin fonts are bundled in `public/fonts/`; signs come in English or Hindi with Gujarati.
-- Done: chipped kerbs, leaves and litter, repair patches in the road, junction boxes and a transformer yard.
-- Done: nobody stands next to a twin. `node scripts/audit_street.mjs` fails when two neighbouring buildings share height, wall or front.
+## Buildings
+- **West, near the camera:** Sheth House (cream, carved teak, Mangalore tiles), the tea and cloth arcade (ochre), a five-storey sage block.
+- **East:** a concrete block with sweets, chemist and hardware; a sandstone house with cloth, footwear and tailor.
+- Other blocks, side lanes, a transformer yard and a skyline close the view on every side.
+- Stages 2, 5, 6, 7 and 8 use the same `HomeRoom` from [`Interior.tsx`](../src/world/Interior.tsx) in other colours. The hospital has its own files in `src/lifeInMotion/stages/hospital/`. Its ward doors stay closed: no delivery room is ever shown.
+
+## Signs
+Words are in [`localizedSignage.ts`](../src/surat/world/localizedSignage.ts). Boards show Hindi with Gujarati below, the same in the Hindi and the Gujarati film. A config can replace them. All names are invented: no phone numbers, no years, no Red Cross mark.
+
+## Weather
+Three skies: `afternoon`, `golden-hour`, `overcast-rain`. Rain, wind, trees, pigeons and puddles depend only on the time of the frame.
+
+## Check
+`node scripts/audit_street.mjs` fails when things touch, wheels or feet leave the ground, a sign lacks a language, or neighbouring houses look alike. It does not check wires.
+
+## Not done
+The street is too heavy (about 719,000 triangles and 359 draw calls, allowed 450,000 and 240). See [NEXT_STEPS.md](NEXT_STEPS.md).

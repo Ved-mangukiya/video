@@ -3,6 +3,10 @@
 > **Read alongside [`HOME_OFFICE_WORKFLOW.md`](HOME_OFFICE_WORKFLOW.md), [`CINEMATOGRAPHY_GUIDE.md`](CINEMATOGRAPHY_GUIDE.md), [`LIGHTING_GUIDE.md`](LIGHTING_GUIDE.md), and [`NEXT_STEPS.md`](NEXT_STEPS.md).**
 >
 > This guide catalogs all **5 reference videos** stored in **Google Drive** (never committed to GitHub!) so Claude Opus (`ved-invica`), Antigravity, and Colab GPU sessions can quickly inspect exact timestamps, grab local reference frames, and translate real film grammar directly into **Three.js previz** and **Blender 4.5.18 LTS Cycles** scenes.
+>
+> The descriptions below were written from real frames of the videos. The videos themselves were not opened again during the work of 28 and 29 December 2026, because Google Drive was not connected.
+>
+> The film is in Hindi and Gujarati only. English titles and terms below belong to the reference videos, not to our film.
 
 ---
 
@@ -14,7 +18,7 @@
 - **Reference Folder URL:** https://drive.google.com/drive/folders/1jx2gkiptxdu8XTlXkVmBztTfk7afp7KT
 - **Windows Mount (Owner PC):** `G:\My Drive\MK_Advisor_3D\reference\`
 - **Colab Mount:** `/content/drive/MyDrive/MK_Advisor_3D/reference/`
-- **Privacy / Git Rule:** **NEVER commit `.mp4`, `.mkv`, or extracted copyrighted film stills into the public GitHub repo.** Extract screenshots locally into gitignored `renders/ref_frames/` (or `/tmp/ref_frames/`), inspect them, and delete or keep strictly on Drive.
+- **Privacy / Git Rule:** **NEVER commit `.mp4`, `.mkv`, or extracted copyrighted film stills into the public GitHub repo.** Extract screenshots locally into gitignored `renders/ref_frames/` , inspect them, and delete or keep strictly on Drive.
 
 | # | Exact Filename in Drive | Drive File ID | Specs (verified via `ffprobe`) | Duration | Primary Inspiration For |
 |---|---|---|---|---|---|
@@ -52,7 +56,7 @@ ffmpeg -y -i "<path>/Amazing Shots of CHRISTOPHER NOLAN [u35WIs62R2M].mp4" -vf "
 3. **Overhead Linear Fluorescent Strip Reflections on Glossy Floor:** Bright ceiling fluorescent tubes reflecting vividly as long parallel bars across a dark glossy command-room floor with a single walking figure centered.
    - *3D translation:* **Exact realism blueprint for `Stage01Hospital` terrazzo floor** — tune subtle roughness breakup (`0.08–0.22`) with elongated overhead rectangular strip reflections + soft contact shadows so walking figures and the Father look grounded in real space.
 4. **Real Emergency Beacon Speculars on Wet Night Asphalt:** Red/blue strobe reflections stretching crisply across dark city asphalt without turning the entire frame into neon soup.
-   - *3D translation:* **Exact blueprint for `GJ-05 Ambulance`** bay reflections in `Stage01Hospital` exterior and wet street puddles (`SuratWetRain3D`).
+   - *3D translation:* **Exact blueprint for `GJ-05 Ambulance`** bay reflections in `Stage01Hospital` exterior and wet street puddles (`SuratStreet3D-WetRain-Landscape`).
 5. **Atmospheric Haze + Warm Practical Bulbs:** Dense fog receding with warm glowing practical lights creating layered depth; cool steel-blue night architecture contrasted against warm orange fire glow; backlit desert dust silhouette.
    - *3D translation:* Always pair **warm practical bounce / accent pools** against cool overcast or neutral clinical ambience, and keep AgX/ACES shadow detail readable.
 6. **Natural Sidelit Skin Close-Up:** Soft directional light grazing collarbone/chest skin texture with matte pores and warm subsurface falloff — zero glossy plastic wax.
@@ -105,7 +109,7 @@ ffmpeg -y -i "<path>/Amazing Shots of CHRISTOPHER NOLAN [u35WIs62R2M].mp4" -vf "
      2. **`designed snow step`** — crisp layered foley transient / tactile ground impact
      3. **`designed texture`** — continuous atmospheric air/room texture bed
      4. **`air passing`** — soft directional whoosh / motion bridge between cuts
-   - *Direct match to our no-VO phase:* Map those 4 functional layers cleanly onto `AUDIO/spatial_manifest.json` (`riser` → hospital tension swell, `designed step` → wet terrazzo footsteps, `designed texture` → fluorescent ballast hum + room tone, `air passing` → subtle door/camera pass-by air).
+   - *Direct match to our no-VO phase:* The 4 functional layers in our sound, whose cues are in `AUDIO/scene_cues.json` (`riser` → hospital tension swell, `designed step` → wet terrazzo footsteps, `designed texture` → fluorescent ballast hum + room tone, `air passing` → subtle door/camera pass-by air).
 3. **Music-First Rhythm (`01:21–02:29`)** *(future phase — SFX-only right now!)*:
    - Skip generic lo-fi ("stale and overused"). Prefer expressive jazz, house, or cinematic cues.
    - **Pick music before shooting/animating** so you know the **BPM** (cut pace) and **waveform dips** (natural quiet transitions where scene changes sit organically without chopping audio awkwardly).
@@ -138,7 +142,7 @@ ffmpeg -y -i "<path>/Amazing Shots of CHRISTOPHER NOLAN [u35WIs62R2M].mp4" -vf "
 2. **Authentic Wet Alley Puddle Reflections:** Narrow urban lane lined with dark wet bins mirroring the cool overcast sky inside glossy puddles — zero mirror-flat CGI chrome, natural rough-to-wet curb transition.
 3. **One Pop-Color Real Facade:** A slightly weathered muted yellow painted shopfront standing out naturally against desaturated concrete/grey sky — much more believable than painting every building bright primary colors.
 4. **Architectural Foreground Framing & Backlit Exits:** Dark steel elevated-train trestle framing bright street crossing traffic; deep dark concrete stairwell climbing into soft foggy daylight sky.
-5. **Log-to-Rec709 Dynamic Roll-Off:** Rich shadow information inside dark wet metal and deep alleys with zero blown-out neon clipping — exact tonal reference for **`SuratWetRain3D`** and **`Stage01Hospital` exterior rain/overcast**.
+5. **Log-to-Rec709 Dynamic Roll-Off:** Rich shadow information inside dark wet metal and deep alleys with zero blown-out neon clipping — exact tonal reference for **`SuratStreet3D-WetRain-Landscape`** and **`Stage01Hospital` exterior rain/overcast**.
 
 ---
 
@@ -169,7 +173,7 @@ ffmpeg -y -i "<path>/Amazing Shots of CHRISTOPHER NOLAN [u35WIs62R2M].mp4" -vf "
 - **Equal-Length Shot-Sequence Hook (Video 3):** Add/verify a fast, rhythmic 3–5 beat opening sequence (same action/world, uniform cut length, continuous motion direction) landing hero subject inside `<= 1.5s` for `Portrait 9:16` retention.
 - **12-Shot Variety Audit (Video 2):** Ensure master timeline configs avoid sitting in flat eye-level Medium shots — combine **Establishing → Wide → Full → Cowboy → Medium → MCU → CU/ECU → Group → OTS → POV → Low/High angle** intentionally. (Keep Dutch tilts `0°` by default per `CINEMATOGRAPHY_GUIDE.md`.)
 - **Nolan Scale & Fluorescent Corridor Reflections (Video 1):** Lock `Stage01Hospital` corridor camera to a calm one-point vanishing push with ceiling fluorescent tube reflections stretching down glazed terrazzo toward closed double doors; mirror wet asphalt strobe reflections off `GJ-05 Ambulance`.
-- **4-Layer Non-Vocal SFX Parity (Video 3):** Verify every stage's `AUDIO/spatial_manifest.json` cues cover all 4 functional roles seen in Video 3 (`riser` / `designed step` / `designed texture` / `air passing`) — still **ZERO voiceovers** right now.
+- **4-Layer Non-Vocal SFX Parity (Video 3):** Verify that every stage's cues in `AUDIO/scene_cues.json` cover all 4 functional roles seen in Video 3 (`riser` / `designed step` / `designed texture` / `air passing`) — still **ZERO voiceovers** right now.
 - **Apple Log Desaturated Realism + Selective Warm Pop (Videos 3, 4):** Keep Surat ambient overcast/wet shadow palettes muted and grounded; let **warm interior practicals**, **hospital entrance glow**, and **1–2 weathered accent facades** carry color contrast under **AgX / ACES Filmic**.
 - **Clean Editorial 9:16 Motion Graphics (Video 5):** Keep `DiagnosticTimeline2D` / `FourthWallHook` minimal with one focal hero, crisp hairline callouts, subtle grain, and spotlight/mask reveals — zero card soup!
 

@@ -3,7 +3,7 @@
 Everything is made in this repository, or is CC0, public domain or OFL. Downloads are listed by address and SHA-256 and stay out of Git.
 
 ## Code & Procedural Asset Libraries
-- **Surat Architectural PBR & Signage (`src/surat/suratTextures.ts`)**: `asphalt`, `paver-blocks`, `plaster-cream`, `plaster-ochre`, `plaster-sage`, `plaster-sandstone`, `raw-concrete`, `brick-weathered`, `teak-wood`, `rolling-shutter`, `mangalore-tiles`, `tree-bark`, `striped-awning`, `createShopSignTexture`, `createRoadSignTexture`, `createLicensePlateTexture`, `createWindowInteriorTexture`, `createChaiInteriorTexture`, `createNeemFoliageTexture`, `createSkylineFacadeTexture`, `getContactShadowTexture`.
+- **Surat Architectural PBR & Signage (`src/surat/suratTextures.ts`)**: `asphalt`, `paver-blocks`, `plaster-cream`, `plaster-ochre`, `plaster-sage`, `plaster-sandstone`, `raw-concrete`, `brick-weathered`, `teak-wood`, `rolling-shutter`, `mangalore-tiles`, `tree-bark`, `striped-awning`, `createShopSignTexture`, `createLicensePlateTexture`, `createWindowInteriorTexture`, `createSkylineFacadeTexture`, `getContactShadowTexture`.
 - **Layered Indian Road (`src/surat/world/road.tsx`)**: Parabolic crowned camber, bitumen repair patches, cast-iron manhole covers, stormwater grates, yellow/black speed breaker, worn zebra crossing, median divider, optional wet-road Fresnel puddles.
 - **Vehicles (`src/surat/vehicles/`)**: auto-rickshaw, scooter, motorcycle, sedan and ambulance, each with a close-up and a far version. Sizes, sources and geometry counts: `src/surat/vehicles/DIMENSION_AUDIT.md`. Check with `node scripts/check_vehicles.mjs`.
 - **Street props (`src/surat/streetKit.ts`, `src/surat/StreetLife.tsx`)**: nine kinds of shop, vegetable cart, crates, water drum and pots, service poles, railings, washing, plants, air conditioners, pipes, litter.
@@ -14,7 +14,7 @@ Everything is made in this repository, or is CC0, public domain or OFL. Download
 - **SFX Catalog (`libraries/audio/sfxCatalog.json`)**: 510 procedural DSP SFX presets from repository base.
 
 ## Photographed Surfaces (CC0, ambientCG)
-Fetch with `python3 -I scripts/textures/fetch_cc0.py` into `public/cc0/` (about 72 MB, gitignored). Without them the scenes use generated textures. Cloud renders fetch them by themselves.
+Fetch with `python3 -I scripts/textures/fetch_cc0.py` into `public/cc0/` (75 MB of surfaces, 42 MB of models, 24 MB of skins; gitignored). Without them the scenes use generated textures. `rust` and `oldpaint` are downloaded but no scene uses them. Cloud renders fetch them by themselves.
 
 | Name in code | Asset |
 | --- | --- |
@@ -55,7 +55,7 @@ One more sky for Blender is pinned in `scripts/fetch_cc0_assets.py` itself (slot
 | `hdri_night` | [NightSkyHDRI016A](https://ambientcg.com/view?id=NightSkyHDRI016A) | Night sky of the hospital | 4K on Colab, 1K for local drafts (2K and 8K exist, not pinned) | CC0 1.0 | `cc0_cache/ambientcg/NightSkyHDRI016A/` | `96c6b22c68b3…` (4K), `af15ead86911…` (1K) |
 
 ## Ready-made 3D Models (CC0 1.0)
-Listed in `config/imported_models.json` with page, author, address and SHA-256; `python3 -I scripts/textures/fetch_cc0.py` puts them in `public/cc0/models/` (gitignored) and `--check` verifies them. Loaded by `src/world/importedModels.tsx`. Without them the scenes fall back to the vehicles and props built in this repository.
+Listed in `config/imported_models.json` with page, author, address and SHA-256; `python3 -I scripts/textures/fetch_cc0.py` puts them in `public/cc0/models/` (gitignored) and `--check` verifies them. Loaded by `src/world/importedModels.tsx`. Without them cars and rickshaws fall back to the ones built in this repository; the coach and the ready-made props (chairs, bench, crates, wheelchair and so on) are simply missing.
 
 | Name in code | Model | Author | Size |
 | --- | --- | --- | --- |
@@ -90,35 +90,35 @@ Written by `python3 -I scripts/write_asset_table.py`; full checksums are in the 
 <!-- asset table: start -->
 | Asset ID | Category | Source URL | Resolution | Maps (GL/Rough/Disp) | License | Drive Rel Path | SHA-256 | Used In |
 |---|---|---|---|---|---|---|---|---|
-| asphalt | Surface (web) | https://ambientcg.com/view?id=Asphalt031 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/asphalt/` (local) | `bf8ac1621f09…` + 3 | StreetLife.tsx, exterior.tsx, road.tsx and 2 more |
+| asphalt | Surface (web) | https://ambientcg.com/view?id=Asphalt031 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/asphalt/` (local) | `bf8ac1621f09…` + 3 | suratTextures.ts, surfaces.ts |
 | paver | Surface (web) | https://ambientcg.com/view?id=PavingStones071 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/paver/` (local) | `82e23e9820a5…` + 3 | suratTextures.ts |
-| plaster | Surface (web) | https://ambientcg.com/view?id=PaintedPlaster017 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/plaster/` (local) | `ed8a69a6437d…` + 2 | ALifeInMotion.tsx, Interior.tsx, LifeStages02To08.tsx and 5 more |
+| plaster | Surface (web) | https://ambientcg.com/view?id=PaintedPlaster017 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/plaster/` (local) | `ed8a69a6437d…` + 2 | suratTextures.ts |
 | oldplaster | Surface (web) | https://ambientcg.com/view?id=PaintedPlaster015 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/oldplaster/` (local) | `bbe74a1814c3…` + 3 | suratTextures.ts |
 | smooth | Surface (web) | https://ambientcg.com/view?id=Concrete034 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/smooth/` (local) | `8ceb9186d990…` + 2 | surfaces.ts |
 | concrete | Surface (web) | https://ambientcg.com/view?id=Concrete042A | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/concrete/` (local) | `8c941072f216…` + 3 | AcceptanceScenes.tsx, suratTextures.ts |
 | brick | Surface (web) | https://ambientcg.com/view?id=Bricks094 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/brick/` (local) | `bbb0160473c6…` + 3 | suratTextures.ts |
-| shutter | Surface (web) | https://ambientcg.com/view?id=CorrugatedSteel009 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/shutter/` (local) | `5bbe0875736d…` + 3 | openings.tsx, streetKit.ts, suratTextures.ts and 1 more |
+| shutter | Surface (web) | https://ambientcg.com/view?id=CorrugatedSteel009 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/shutter/` (local) | `5bbe0875736d…` + 3 | suratTextures.ts |
 | rooftile | Surface (web) | https://ambientcg.com/view?id=RoofingTiles014A | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/rooftile/` (local) | `03d682643780…` + 3 | suratTextures.ts |
-| terrazzo | Surface (web) | https://ambientcg.com/view?id=Terrazzo005 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/terrazzo/` (local) | `32e2ebb8685e…` + 2 | Interior.tsx, LifeStages02To08.tsx, OfficeSet.tsx and 1 more |
+| terrazzo | Surface (web) | https://ambientcg.com/view?id=Terrazzo005 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/terrazzo/` (local) | `32e2ebb8685e…` + 2 | surfaces.ts |
 | ceramic | Surface (web) | https://ambientcg.com/view?id=Tiles107 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/ceramic/` (local) | `3fd5b3313cdf…` + 3 | surfaces.ts |
-| teak | Surface (web) | https://ambientcg.com/view?id=Wood066 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/teak/` (local) | `e8b483629421…` + 2 | Interior.tsx, LifeStages02To08.tsx, OfficeSet.tsx and 3 more |
-| darkwood | Surface (web) | https://ambientcg.com/view?id=Wood051 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/darkwood/` (local) | `f3c6c5456457…` + 2 | Interior.tsx, LifeStages02To08.tsx, OfficeSet.tsx and 1 more |
-| planks | Surface (web) | https://ambientcg.com/view?id=WoodFloor040 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/planks/` (local) | `9ddff33f0a7c…` + 3 | Interior.tsx, LifeStages02To08.tsx, surfaces.ts |
+| teak | Surface (web) | https://ambientcg.com/view?id=Wood066 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/teak/` (local) | `e8b483629421…` + 2 | suratTextures.ts, surfaces.ts |
+| darkwood | Surface (web) | https://ambientcg.com/view?id=Wood051 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/darkwood/` (local) | `f3c6c5456457…` + 2 | surfaces.ts |
+| planks | Surface (web) | https://ambientcg.com/view?id=WoodFloor040 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/planks/` (local) | `9ddff33f0a7c…` + 3 | surfaces.ts |
 | bark | Surface (web) | https://ambientcg.com/view?id=Bark012 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/bark/` (local) | `4f695890ad51…` + 3 | AcceptanceScenes.tsx, suratTextures.ts |
-| grass | Surface (web) | https://ambientcg.com/view?id=Grass004 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/grass/` (local) | `04dde1520975…` + 3 | AcceptanceScenes.tsx, surfaces.ts |
+| grass | Surface (web) | https://ambientcg.com/view?id=Grass004 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/grass/` (local) | `04dde1520975…` + 3 | surfaces.ts |
 | soil | Surface (web) | https://ambientcg.com/view?id=Ground103 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/soil/` (local) | `65d013373542…` + 3 | AcceptanceScenes.tsx |
-| canvas | Surface (web) | https://ambientcg.com/view?id=Fabric030 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/canvas/` (local) | `c0f6be3cc614…` + 3 | AcceptanceScenes.tsx, Ambulance.tsx, Assembly.tsx and 22 more |
-| leather | Surface (web) | https://ambientcg.com/view?id=Leather037 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/leather/` (local) | `e1033ea8a95a…` + 2 | SceneProps3D.tsx, clothingShells.ts, materials.ts and 1 more |
+| canvas | Surface (web) | https://ambientcg.com/view?id=Fabric030 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/canvas/` (local) | `c0f6be3cc614…` + 3 | materials.ts |
+| leather | Surface (web) | https://ambientcg.com/view?id=Leather037 | 1K JPG | color/normal/rough | CC0 1.0 | `public/cc0/leather/` (local) | `e1033ea8a95a…` + 2 | materials.ts |
 | rust | Surface (web) | https://ambientcg.com/view?id=Rust009 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/rust/` (local) | `baa1e5157eaf…` + 3 | not used |
 | oldpaint | Surface (web) | https://ambientcg.com/view?id=PaintedMetal006 | 1K JPG | ao/color/normal/rough | CC0 1.0 | `public/cc0/oldpaint/` (local) | `3045de18946e…` + 3 | not used |
-| hatchback | Model (web) | https://mint.gg/free-3d-models/blue-hatchback-car | 3.9 × 1.9 × 1.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c6101adf7779…` | Vehicles.tsx, worldLayout.ts |
-| boxyHatch | Model (web) | https://mint.gg/free-3d-models/1980s-boxy-hatchback | 3.5 × 1.7 × 1.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `652124da1003…` | Vehicles.tsx, worldLayout.ts |
-| compactHatch | Model (web) | https://mint.gg/free-3d-models/1990s-compact-hatchback | 3.6 × 1.9 × 1.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `8b51aa67ae73…` | Vehicles.tsx, worldLayout.ts |
-| sedan | Model (web) | https://mint.gg/free-3d-models/blue-sedan-car | 4.3 × 1.9 × 1.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f46e9d8edc39…` | CompactSedan.tsx, Vehicles.tsx, materials.ts and 2 more |
-| ambassador | Model (web) | https://mint.gg/free-3d-models/classic-indian-sedan-car | 4.3 × 1.8 × 1.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `9ebe01d0b4a2…` | Vehicles.tsx, traffic.ts, worldLayout.ts |
-| coach | Model (web) | https://mint.gg/free-3d-models/indian-tourist-bus | 8.6 × 2.8 × 3.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ba8eec3daf56…` | Vehicles.tsx, traffic.ts, worldLayout.ts |
+| hatchback | Model (web) | https://mint.gg/free-3d-models/blue-hatchback-car | 3.9 × 1.9 × 1.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c6101adf7779…` | Vehicles.tsx |
+| boxyHatch | Model (web) | https://mint.gg/free-3d-models/1980s-boxy-hatchback | 3.5 × 1.7 × 1.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `652124da1003…` | Vehicles.tsx |
+| compactHatch | Model (web) | https://mint.gg/free-3d-models/1990s-compact-hatchback | 3.6 × 1.9 × 1.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `8b51aa67ae73…` | Vehicles.tsx |
+| sedan | Model (web) | https://mint.gg/free-3d-models/blue-sedan-car | 4.3 × 1.9 × 1.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f46e9d8edc39…` | Vehicles.tsx |
+| ambassador | Model (web) | https://mint.gg/free-3d-models/classic-indian-sedan-car | 4.3 × 1.8 × 1.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `9ebe01d0b4a2…` | Vehicles.tsx |
+| coach | Model (web) | https://mint.gg/free-3d-models/indian-tourist-bus | 8.6 × 2.8 × 3.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ba8eec3daf56…` | Vehicles.tsx |
 | cargoAuto | Model (web) | https://mint.gg/free-3d-models/cargo-auto-rickshaw | 3.0 × 1.5 × 1.9 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `3c039e88b968…` | Vehicles.tsx |
-| autoGreen | Model (web) | https://mint.gg/free-3d-models/auto-rickshaw | 2.6 × 1.3 × 1.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `05b14288bd13…` | Vehicles.tsx, worldLayout.ts |
+| autoGreen | Model (web) | https://mint.gg/free-3d-models/auto-rickshaw | 2.6 × 1.3 × 1.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `05b14288bd13…` | Vehicles.tsx |
 | foodCart | Model (web) | https://mint.gg/free-3d-models/indian-street-food-cart | 1.2 × 1.3 × 2.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f6034a816e90…` | StreetLife.tsx |
 | monobloc | Model (web) | https://polyhaven.com/a/plastic_monobloc_chair_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `899bf148139a…` + 4 | StreetLife.tsx |
 | wheelchair | Model (web) | https://polyhaven.com/a/wheelchair_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `6a59d638ceb3…` + 4 | layout.ts |
@@ -127,7 +127,7 @@ Written by `python3 -I scripts/write_asset_table.py`; full checksums are in the 
 | cementBag | Model (web) | https://polyhaven.com/a/cement_bag | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `60749af5830f…` + 4 | StreetLife.tsx |
 | clayPlanter | Model (web) | https://polyhaven.com/a/planter_pot_clay | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f2989068dcff…` + 4 | StreetLife.tsx |
 | lpgCylinder | Model (web) | https://polyhaven.com/a/small_lpg_tank | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `fbe2e6c9c5f9…` + 4 | StreetLife.tsx |
-| tyre | Model (web) | https://polyhaven.com/a/old_tyre | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ba7b417eb3dc…` + 4 | Assembly.tsx, StreetLife.tsx, VehiclesQA.tsx and 3 more |
+| tyre | Model (web) | https://polyhaven.com/a/old_tyre | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ba7b417eb3dc…` + 4 | StreetLife.tsx |
 | pottedPlant | Model (web) | https://polyhaven.com/a/potted_plant_04 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `b3a3bc3e97da…` + 4 | layout.ts |
 | trashBag | Model (web) | https://polyhaven.com/a/trashbag | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `22202e1ec48d…` + 4 | StreetLife.tsx |
 | woodBench | Model (web) | https://polyhaven.com/a/painted_wooden_bench | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `2289ab82f3fe…` + 4 | StreetLife.tsx |

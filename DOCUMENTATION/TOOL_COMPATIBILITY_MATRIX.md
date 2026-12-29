@@ -14,7 +14,7 @@ This is a commercial client video. A tool is only usable if its licence allows c
 | **ambientCG** | **Use** (surfaces, skies) | CC0, commercial use allowed, no credit needed. Already working in this repo. |
 | **physicallybased.info** | **Use** (numbers only) | CC0 database of material values. |
 | **MediaPipe** | **Use, pinned to 0.10.21** (hand motion) | Apache-2.0. The current version breaks our script; see [its notes](#mediapipe). |
-| **MakeHuman** (desktop app) | **Do not use** | Superseded by MPFB2. App code is AGPL-3.0. Its CC0 mesh and shapes, already used by `src/humans/`, stay fine. |
+| **MakeHuman** (desktop app) | **Do not use** | Superseded by MPFB2. App code is AGPL-3.0. Its CC0 mesh and shapes stay fine: every person in the preview (`src/humans/`) is built from them. |
 | **Humanoit** | **Do not use** | Character data is Epic MetaHuman data under the Unreal Engine EULA; portrait hair is **non-commercial**; browser app, two weeks old. |
 | **Bob** | **Later** (background props at most) | MIT, but it is a separate modeller and renderer with no realistic human anatomy. |
 | **blender-mcp** (now `mcp-for-blender`) | **Do not use** in production; **never in Colab** | Runs unsandboxed code through a socket with no login. See the [threat model](#blender-mcp-security-threat-model). |
@@ -33,7 +33,7 @@ This is a commercial client video. A tool is only usable if its licence allows c
 | **MANO** (required by HaMeR) | Non-commercial research, education or art only; commercial use needs a paid licence from Max Planck. | [MANO licence](https://mano.is.tue.mpg.de/license.html) |
 | **SAFE-Hair** (Humanoit's hair-from-photo) | "Only for internal, noncommercial research"; the model itself is CC BY-NC 4.0. | [notice](https://github.com/azakhary/humanoit/blob/main/public/licenses/SAFE-Hair.txt) |
 
-`DOCUMENTATION/BLENDER_CYCLES_PIPELINE.md` follows these verdicts since 2026-12-29.
+[BLENDER_CYCLES_PIPELINE.md](BLENDER_CYCLES_PIPELINE.md) follows these verdicts. MPFB2 and MediaPipe are used by our scripts, but neither has been run in this project yet.
 
 ## Matrix
 
@@ -130,7 +130,7 @@ This is a commercial client video. A tool is only usable if its licence allows c
 - **API:** `/api/v3/assets` returns 100 results by default and 500 at most, with `limit` and `offset`. No rate limit is published, so keep downloads few and cached. The site warns that the API is not built for enterprise-level reliability.
 - **Maps:** materials come at 1K, 2K, 4K and 8K as JPG or PNG. Normal maps ship as both `NormalGL` and `NormalDX`; we use `NormalGL`. Roughness is standard. Ambient occlusion, opacity and metalness exist only on some assets, so check the `maps` field.
 - **Displacement is PNG or JPG, not EXR.** In the PNG package we opened (`Terrazzo005_1K-PNG`), displacement and normals are 16-bit; colour and roughness are 8-bit. Use PNG packages for real displacement.
-- **What was run:** `scripts/fetch_cc0_assets.py` downloaded all 28 listed packages (188.2 MB, 1K) into the local cache, and a later `--check` found every file intact. The 2K to 8K Drive download on Colab has not been run.
+- **What was run:** `scripts/fetch_cc0_assets.py` downloaded 28 packages (188.2 MB, 1K) into the local cache, and a later `--check` found every file intact. The night sky (`hdri_night`) was added to the list afterwards and is not in this cache. The 2K to 8K Drive download on Colab has not been run.
 
 #### Our materials against the database
 

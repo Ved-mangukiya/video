@@ -1,6 +1,6 @@
 # What the project owns, and what is really used
 
-Checked on 29 December 2026 for Prompt 5, section 6.5. "Not used" is said plainly, with the reason.
+Counted on 29 December 2026 from the lists in the repository. "Not used" is said plainly, with the reason.
 
 ## The 45 vendored skills (`.claude/skills/`)
 
@@ -21,7 +21,7 @@ Checked on 29 December 2026 for Prompt 5, section 6.5. "Not used" is said plainl
 | Source | Owned | In the current mixes |
 | --- | --- | --- |
 | Library (`AUDIO/METADATA/AUDIO_INDEX.md`) | 540 made sounds | 19: thriller 9, hospital and other places 7, environment 2, human 1 |
-| Real recordings (`AUDIO/cc0_recordings.json`) | 14, all CC0 or public domain | All 14, cut into 25 clips |
+| Real recordings (`AUDIO/cc0_recordings.json`) | 14, all CC0 or public domain | All 14; 23 of the 25 clips cut from them |
 | Made for a scene (`scripts/audio/hero_stems.py`) | 112 | 112 |
 | Effect presets (`libraries/audio/sfxCatalog.json`) | 510 recipes | 5 recipes |
 
@@ -31,10 +31,10 @@ Most library sounds are not used, because the scene sounds made for one prop fit
 
 | Source | Owned | Used |
 | --- | --- | --- |
-| ambientCG surfaces for the preview | 21 sets | 19. `oldpaint` and `rust` are not used |
-| Larger scans and skies for Blender (`config/cc0_assets_manifest.json`) | 28 | Read by the Blender scripts on Colab; 7 have no checksum yet, because they were never downloaded |
+| ambientCG surfaces for the preview (`config/cc0_textures.json`) | 21 sets | 19. `oldpaint` and `rust` are not used |
+| Larger scans and skies for Blender (`scripts/fetch_cc0_assets.py --list`) | 25 surfaces, 4 skies | Read by the Blender scripts. The small versions are in the cache of the project Mac, except the night sky. The large ones have not been downloaded on Colab yet. 7 have no checksum in `config/cc0_assets_manifest.json` |
 | Ready-made models (`config/imported_models.json`) | 22, CC0 | Cars, coach, carts, chairs, plants, wheelchair, cylinder and more |
-| MakeHuman | Body, clothes, six skins, all CC0 | Every person in the film |
+| MakeHuman | Body, clothes, six skins, all CC0 | Every person in the preview |
 | MPFB2 2.0.18 | For Colab | The script is ready; it has not run on a Colab GPU |
 
 Every asset with its page, licence and checksum is in [ASSET_MANIFEST.md](ASSET_MANIFEST.md).
@@ -42,3 +42,15 @@ Every asset with its page, licence and checksum is in [ASSET_MANIFEST.md](ASSET_
 ## The five reference videos
 
 They are on Google Drive, which could not be opened from here. The work follows the written [REFERENCE_VIDEOS_GUIDE.md](REFERENCE_VIDEOS_GUIDE.md), not the videos themselves.
+
+## Files that nothing in the film uses
+
+Found by following every import from `src/index.ts`. They do no harm. Ask before deleting one.
+
+| File | What it is |
+| --- | --- |
+| `src/characters/poses.ts`, `src/surat/SuratCharacters.tsx`, `src/surat/world/ambientcgCache.ts`, `src/paperWorld/index.ts` | Second names for code that lives elsewhere, kept because the prompts name them |
+| `src/lifeInMotion/spatialAudioComponents.ts` | Older sound descriptions. The film's sound comes from `scripts/audio/` |
+| `libraries/audio/sfxLibrary.ts`, `libraries/audio/audioTransitions.ts` | Older sound helpers |
+| `scripts/sfx_synth.py`, `scripts/generate_sfx_catalog.py`, `scripts/audio_master.py` | Older sound tools, started by hand |
+| `config/performance.presets.json` | Five speed settings. Only `scripts/check_catalogs.mjs` reads them; the render scripts keep their own |

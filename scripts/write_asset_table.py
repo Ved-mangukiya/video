@@ -15,8 +15,10 @@ STAINS = re.compile(r"\bstain\('[a-z]+'|type Stain =[^;]*;|const STAINS[^;]*;")
 code = {f: STAINS.sub("", (ROOT / f).read_text()) for f in files if (ROOT / f).is_file()}
 
 
-def used(name):
-    hits = [pathlib.Path(f).name for f, t in code.items() if re.search(rf"""['"`]{re.escape(name)}['"`]|\b{re.escape(name)}:""", t)]
+def used(name, model=False):
+    """Files that really load it: only those that know the model or scan lists, and only as a model or scan name."""
+    say = rf"""['"]{re.escape(name)}['"]""" if model else rf"""(?:\bscan: |\bsurface\(|\bwrapScan\([^\n]*, ){"['" + chr(34) + "]"}{re.escape(name)}['"]"""
+    hits = [pathlib.Path(f).name for f, t in code.items() if ("ModelName" if model else "ScanName") in t and re.search(say, t)]
     return ", ".join(sorted(hits)[:3]) + (f" and {len(hits) - 3} more" if len(hits) > 3 else "") if hits else "not used"
 
 
@@ -32,7 +34,7 @@ for name, v in sets.items():
     maps = v.get("sha256", {})
     rows.append((name, "Surface (web)", f"https://ambientcg.com/view?id={v['asset']}", v.get("resolution", web.get("resolution", "1K")) + " JPG", "/".join(maps) or "color/normal/rough", "CC0 1.0", f"`public/cc0/{name}/` (local)", sha(maps.values()), used(name)))
 for name, v in read("imported_models.json")["models"].items():
-    rows.append((name, "Model (web)", v["page"], "%.1f × %.1f × %.1f m" % tuple(v["size"]) if v.get("size") else "as published", "GLB", "CC0 1.0", "`public/cc0/models/` (local)", sha(f["sha256"] for f in v["files"].values()), used(name)))
+    rows.append((name, "Model (web)", v["page"], "%.1f × %.1f × %.1f m" % tuple(v["size"]) if v.get("size") else "as published", "GLB", "CC0 1.0", "`public/cc0/models/` (local)", sha(f["sha256"] for f in v["files"].values()), used(name, True)))
 for v in read("cc0_assets_manifest.json")["assets"]:
     page = v.get("page") or (f"https://ambientcg.com/view?id={v['assetId']}" if v["provider"] == "ambientcg" else f"https://polyhaven.com/a/{v['assetId']}")
     sums = [s for r in v.get("sha256", {}).values() for s in (r.values() if isinstance(r, dict) else [r])]

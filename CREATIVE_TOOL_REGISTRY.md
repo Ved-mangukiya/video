@@ -1,34 +1,38 @@
-# Creative Tool Registry
+# Tools in This Project
 
-Verified rendering, 3D, motion, and verification tools configured in **QA Replay Studio**.
+Versions read on 29 December 2026 from `node_modules/` and the installed programs of the project Mac. Outside tools that were checked and accepted or refused are in [TOOL_COMPATIBILITY_MATRIX.md](DOCUMENTATION/TOOL_COMPATIBILITY_MATRIX.md).
 
-## 1. Installed Node / NPM Stack (`package.json`)
-| Tool / Package | Version | Role |
+## Packages (`package.json`)
+
+| Package | Version | Job |
 | --- | --- | --- |
-| `remotion`, `@remotion/cli`, `@remotion/renderer` | `^4.0.242` | Deterministic React video compositions & frame-range slice rendering |
-| `@remotion/three` | `^4.0.242` | Frame-synced `<ThreeCanvas>` bridge between Remotion and R3F |
-| `three`, `@types/three` | `^0.169.0` | Core WebGL 3D scene graph, PBR materials, GLSL shaders, instancing |
-| `@react-three/fiber`, `@react-three/drei` | `^8.17.10` / `^9.114.3` | Declarative React 3D components, rounded beveled boxes, 3D text |
-| `@react-three/postprocessing`, `postprocessing` | `^2.16.3` / `^6.36.4` | Selective Bloom and filmic post-processing composer (`multisampling={0}`) |
-| `gsap` | `^3.12.7` | Easing curves and timeline choreography |
+| `remotion`, `@remotion/cli`, `@remotion/renderer` | 4.0.551 | Turns React scenes into pictures and video, frame by frame |
+| `@remotion/three` | 4.0.551 | Ties the 3D scene to Remotion's frame number |
+| `three` | 0.169.0 | 3D engine |
+| `@react-three/fiber`, `@react-three/drei` | 8.18.0, 9.122.0 | 3D scenes written as React components |
+| `@react-three/postprocessing`, `postprocessing` | 2.19.1, 6.39.6 | Glow in the older demo scenes |
+| `gsap` | 3.15.1 | Installed. Nothing in `src/` or `libraries/` imports it: it runs on its own clock, and the film may only follow the frame number |
+| `react`, `typescript` | 18.3.1, 5.9.3 | Base |
 
-## 2. System & CI Binaries
-| Binary | Status | Purpose |
+## Programs
+
+| Program | Here | Job |
 | --- | --- | --- |
-| `node` (`v22.23.5`) / `npm` | Available | Bundling, TypeScript check, Remotion renderer |
-| `ffmpeg` / `ffprobe` (`6.1.1`) | Installed | Chunk concatenation, AAC 320kbps audio muxing, QA keyframe extraction |
-| `google-chrome` / Remotion headless shell | Installed | Headless ANGLE/SwiftShader WebGL frame capture |
-| `fonts-noto-core`, `fonts-lohit-deva` | Installed | Clean Latin + Hindi/Devanagari glyph rendering |
+| Node | 24.19.0 (the GitHub workflow uses 22) | Renders and checks |
+| Python | 3.15.0 | Sound, downloads, Blender scripts |
+| `ffmpeg`, `ffprobe` | 9.0.2 | Joins the parts, adds sound, checks files |
+| Chrome Headless Shell | Downloaded by Remotion | Draws the frames. Only `--gl=swangle` works on this Mac |
+| Blender | 4.5.18 LTS | Track B and the test of the file formats |
 
-## 3. Procedural 3D Props & 510-Preset Audio DSP Engine
-| Module | Path | Role |
+## Libraries of our own
+
+| What | Where | Used by |
 | --- | --- | --- |
-| `SceneProp3D` (8 procedural PBR props) | `src/components/SceneProps3D.tsx` | `portal-rings`, `document-stack`, `shield-emblem`, `academic-crest`, `arch-pavilion`, `passport-compass`, `growth-bars`, `terrace-lamp` |
-| 510-Preset 3D SFX Catalog | `libraries/audio/sfxCatalog.json`, `libraries/audio/sfxLibrary.ts` | 16 categories covering risers, sub impacts, 4th-wall glass FX, paper/stamps, reverb tails, 3D binaural sweeps & ambience beds |
-| Procedural SFX Synthesizer | `scripts/sfx_synth.py` | Generates 48kHz stereo spatial WAV/M4A cues from any preset ID |
-| Cinematic Audio DSP & Mastering | `scripts/audio_master.py`, `libraries/audio/audioTransitions.ts` | Hall ending reverb tails (`ending-reverb`), 5s→15s slowed-to-rise filter curves (`rise-curve`), VO sidechain ducking & -14 LUFS `loudnorm` |
+| Voice tags such as `[whispers]` | `libraries/audio/voiceTags.ts` | Captions, which leave the tags out |
+| Picture effects | `libraries/effects/ShaderPresets.tsx` | The three older demo compositions |
+| List of 40 effects | `libraries/fx/effectsCatalog.json` | `scripts/check_catalogs.mjs` |
+| 510 sound recipes in 16 groups | `libraries/audio/sfxCatalog.json` | The film's mixes use a few; `scripts/sfx_synth.py` makes a sound from any of them |
+| Older sound helpers | `libraries/audio/sfxLibrary.ts`, `libraries/audio/audioTransitions.ts`, `scripts/audio_master.py` | Nothing in the film |
+| 12 showcase objects | `src/components/SceneProps3D.tsx` | `PropsShowcase3D`, `WrapperScene3D` |
 
-## 4. Optional External Extensions (Add When Needed)
-- **3D Mesh/CAD Pipeline**: `wrong-nebula/sculta`, `wrong-nebula/hullyeah`, `wrong-nebula/bonedry`, `wrong-nebula/jolteon`, `shefq/blendrelay-mcp`
-- **Local Video QA MCP**: `OAMaestro/video-vision-mcp` or `Kling-Keye/VibeVideoAgent`
-- **HTML-to-MP4 Alternative**: `heygen-com/hyperframes`, `blixvip/NullMotion`
+The sound of the film is made by `scripts/audio/`. See [AUDIO_GUIDE.md](DOCUMENTATION/AUDIO_GUIDE.md).

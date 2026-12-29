@@ -1,8 +1,11 @@
-# Agent Quick-Start Instructions
+# Quick Start for Agents
 
-1. Read `DOCUMENTATION/HOME_OFFICE_WORKFLOW.md` and `PROMPTS.txt` first (asset-first phase for M & K Advisor — no final script yet).
-2. Run `npm run typecheck` before any render.
-3. Read `CLAUDE.md` and relevant `.claude/skills/*/SKILL.md` files before modifying UI, motion, or 3D code.
-4. Pass custom runtime configs via `--config path/to/custom.config.json` to `scripts/render_chunk.mjs` or GitHub Actions `workflow_dispatch` inputs so `config/studio.config.json` remains clean and generic.
-5. Always visually inspect rendered QA stills (and run `node scripts/qa_verify.mjs <output.mp4>` on video slices) before committing.
-6. Never commit secrets, API keys, private contact details, or generated `renders/` outputs (this repo is PUBLIC).
+[CLAUDE.md](CLAUDE.md) holds the full rules. This is the short order of work.
+
+1. Read [NEXT_STEPS.md](DOCUMENTATION/NEXT_STEPS.md), [HOME_OFFICE_WORKFLOW.md](DOCUMENTATION/HOME_OFFICE_WORKFLOW.md) and [PROMPTS.txt](PROMPTS.txt). The film is in Hindi and Gujarati. There is no final script and no voice-over yet.
+2. Read `CLAUDE.md` and the matching `.claude/skills/<name>/SKILL.md` before you change UI, motion or 3D code. [CREATIVE_SKILLS_REGISTRY.md](CREATIVE_SKILLS_REGISTRY.md) lists all 45.
+3. Find the file you need in [PROJECT_ARCHITECTURE.md](DOCUMENTATION/PROJECT_ARCHITECTURE.md).
+4. Run `npm run typecheck` before any render, and the check that covers your change (table in [WORK_DONE.md](DOCUMENTATION/WORK_DONE.md#checks)).
+5. Keep client data out of the code. Pass a settings file with `--config <file>` to `scripts/render_chunk.mjs`; `config/studio.config.json` stays neutral. See [CLIENT_CONFIG_GUIDE.md](DOCUMENTATION/CLIENT_CONFIG_GUIDE.md).
+6. Look at every still you render. Check a finished clip with `node scripts/qa_verify.mjs <file.mp4>`.
+7. This repository is **public**. Never commit secrets, keys, private contact details, client files or anything from `renders/`.
