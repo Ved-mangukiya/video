@@ -1,0 +1,2791 @@
+{
+ "schemaVersion": 1,
+ "about": "Built by scripts/build_asset_catalog.mjs. Do not edit by hand. qualityRating is our own judgement (1 to 5); below 3.5 should be replaced before the last master. An asset of several files has the checksum of its sorted list \"name sha256\".",
+ "licenseAllowlist": [
+  "CC0-1.0",
+  "CC-BY-4.0",
+  "OFL-1.1",
+  "MIT",
+  "Apache-2.0",
+  "Commercial-Owned-Local"
+ ],
+ "assets": [
+  {
+   "id": "pbr-asphalt",
+   "name": "Asphalt031 (asphalt)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Asphalt031",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"asphalt\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Asphalt031)",
+   "localPath": "public/cc0/asphalt/",
+   "checksumSha256": "da382eedea52f8dd7ddbea2d032d0ca45d2eb9065b27cd5ec9ca060dc0cf96a7",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-paver",
+   "name": "PavingStones071 (paver)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=PavingStones071",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"paver\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (PavingStones071)",
+   "localPath": "public/cc0/paver/",
+   "checksumSha256": "33b83822bea592d3ef8f50614c10e196a877d6bc8b12af379be6c1d5b795230d",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-plaster",
+   "name": "PaintedPlaster017 (plaster)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=PaintedPlaster017",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"plaster\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (PaintedPlaster017)",
+   "localPath": "public/cc0/plaster/",
+   "checksumSha256": "077242fc723eecd103970377a2b15f6246b978338be772dc346033cb012025b5",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-oldplaster",
+   "name": "PaintedPlaster015 (oldplaster)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=PaintedPlaster015",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"oldplaster\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (PaintedPlaster015)",
+   "localPath": "public/cc0/oldplaster/",
+   "checksumSha256": "cd1398e8b2fb7a7bcc1fb1596636dc6c14ad56c49737a5859caeb881fc924aa4",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-smooth",
+   "name": "Concrete034 (smooth)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Concrete034",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"smooth\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Concrete034)",
+   "localPath": "public/cc0/smooth/",
+   "checksumSha256": "5b344b7147839f9eabe6f6890cf9c9be9204fbe8990f51aa18173f321a414fb1",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-concrete",
+   "name": "Concrete042A (concrete)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Concrete042A",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"concrete\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Concrete042A)",
+   "localPath": "public/cc0/concrete/",
+   "checksumSha256": "e20c02009b536b5ca09d95a24f011c154ddfc1008719cdcb73ea7dfaa07f70cb",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-brick",
+   "name": "Bricks094 (brick)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Bricks094",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"brick\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Bricks094)",
+   "localPath": "public/cc0/brick/",
+   "checksumSha256": "311dfc048f100283cb8a2fc3d248a696adb9c6c25e3bce0943b71a00913399de",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-shutter",
+   "name": "CorrugatedSteel009 (shutter)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=CorrugatedSteel009",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"shutter\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (CorrugatedSteel009)",
+   "localPath": "public/cc0/shutter/",
+   "checksumSha256": "140bda7d048adb8eb8f361b3ecdf029f24a291ad6763f5c18aa6343969da60fe",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-rooftile",
+   "name": "RoofingTiles014A (rooftile)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=RoofingTiles014A",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"rooftile\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (RoofingTiles014A)",
+   "localPath": "public/cc0/rooftile/",
+   "checksumSha256": "4aee77a292d124338fc0b362f84c0b18fe9fccfb2811549a1f2b889dcd7277cf",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-terrazzo",
+   "name": "Terrazzo005 (terrazzo)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Terrazzo005",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"terrazzo\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Terrazzo005)",
+   "localPath": "public/cc0/terrazzo/",
+   "checksumSha256": "6cbcb9f32a734de578c7a391fd08ab1184e73630a0720a80b4c9a7ffacc093e9",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-ceramic",
+   "name": "Tiles107 (ceramic)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Tiles107",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"ceramic\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Tiles107)",
+   "localPath": "public/cc0/ceramic/",
+   "checksumSha256": "58054730548e0324aecbea986887b57dc5072bd137fdea8b128fd21e56ab4466",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-teak",
+   "name": "Wood066 (teak)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Wood066",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"teak\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Wood066)",
+   "localPath": "public/cc0/teak/",
+   "checksumSha256": "9f576a608c55f7c05c15311c244cd6d72ec9e46a8f14803d6a8ea2ca7dcb8431",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-darkwood",
+   "name": "Wood051 (darkwood)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Wood051",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"darkwood\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Wood051)",
+   "localPath": "public/cc0/darkwood/",
+   "checksumSha256": "2e25da19b08c57295b8d98bd413942bc4f05ad5b7099d045dd818342a1a5b4ca",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-planks",
+   "name": "WoodFloor040 (planks)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=WoodFloor040",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"planks\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (WoodFloor040)",
+   "localPath": "public/cc0/planks/",
+   "checksumSha256": "33bb2093e36f0a65de1fe9528351f691e78c41f1b001a0324f41d032dceab430",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-bark",
+   "name": "Bark012 (bark)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Bark012",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"bark\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Bark012)",
+   "localPath": "public/cc0/bark/",
+   "checksumSha256": "6451c7868deb646334984f5ea7c7c0bbc5ffe4188fbcee3b5bc1ee6a00bab4c7",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-grass",
+   "name": "Grass004 (grass)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Grass004",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"grass\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Grass004)",
+   "localPath": "public/cc0/grass/",
+   "checksumSha256": "f7d322db1a77ac6bf3fb8d4c392855f756be87de0da37ccc618a645264ffdd9e",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-soil",
+   "name": "Ground103 (soil)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Ground103",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"soil\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Ground103)",
+   "localPath": "public/cc0/soil/",
+   "checksumSha256": "b5c0990345160fbad94b9d4b71e8be17468434e41a0d37e1a0790c656145be29",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-canvas",
+   "name": "Fabric030 (canvas)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Fabric030",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"canvas\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Fabric030)",
+   "localPath": "public/cc0/canvas/",
+   "checksumSha256": "c0f5f441299b66a031bd6692e95cdc166879a1db7cecfa8c4a9aaa38ac710834",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-leather",
+   "name": "Leather037 (leather)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Leather037",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"leather\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Leather037)",
+   "localPath": "public/cc0/leather/",
+   "checksumSha256": "69ca085a5ab3112211e375855173bcfb3b9d72de199cdf4e179223302063f644",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-rust",
+   "name": "Rust009 (rust)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=Rust009",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"rust\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (Rust009)",
+   "localPath": "public/cc0/rust/",
+   "checksumSha256": "9e6e8b11b38b28d2caafac5122213ff879eaaadb1c93921b6409692bb5e095ca",
+   "gitTracked": false
+  },
+  {
+   "id": "pbr-oldpaint",
+   "name": "PaintedMetal006 (oldpaint)",
+   "category": "material-pbr",
+   "source": "https://ambientcg.com/view?id=PaintedMetal006",
+   "license": "CC0-1.0",
+   "fileFormat": "JPG",
+   "resolution": {
+    "textures": "1024x1024",
+    "channels": [
+     "AO",
+     "Color",
+     "NormalGL",
+     "Roughness"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surface \"oldpaint\" of src/world/scans.ts",
+   "qualityRating": 3.8,
+   "colorSpace": {
+    "AO": "linear",
+    "Color": "sRGB",
+    "NormalGL": "linear",
+    "Roughness": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (PaintedMetal006)",
+   "localPath": "public/cc0/oldpaint/",
+   "checksumSha256": "87bd6c00a9e4b6e5953def923659d0e48bc465f44c6fb4bb07de8ce65f2327c6",
+   "gitTracked": false
+  },
+  {
+   "id": "hdri-overcast",
+   "name": "DaySkyHDRI068A sky",
+   "category": "hdri",
+   "source": "https://ambientcg.com/view?id=DaySkyHDRI068A",
+   "license": "CC0-1.0",
+   "fileFormat": "EXR",
+   "resolution": {
+    "textures": "8K",
+    "channels": [
+     "Radiance"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": false
+   },
+   "intendedUsage": "Blender world light \"world-ibl-overcast\"",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Radiance": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (DaySkyHDRI068A)",
+   "checksumSha256": null,
+   "checksumNote": "Pinned by scripts/fetch_cc0_assets.py when it is first downloaded.",
+   "gitTracked": false
+  },
+  {
+   "id": "hdri-afternoon",
+   "name": "DaySkyHDRI066A sky",
+   "category": "hdri",
+   "source": "https://ambientcg.com/view?id=DaySkyHDRI066A",
+   "license": "CC0-1.0",
+   "fileFormat": "EXR",
+   "resolution": {
+    "textures": "8K",
+    "channels": [
+     "Radiance"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": false
+   },
+   "intendedUsage": "Blender world light \"world-ibl-afternoon\"",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Radiance": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (DaySkyHDRI066A)",
+   "checksumSha256": null,
+   "checksumNote": "Pinned by scripts/fetch_cc0_assets.py when it is first downloaded.",
+   "gitTracked": false
+  },
+  {
+   "id": "hdri-golden-hour",
+   "name": "EveningSkyHDRI046A sky",
+   "category": "hdri",
+   "source": "https://ambientcg.com/view?id=EveningSkyHDRI046A",
+   "license": "CC0-1.0",
+   "fileFormat": "EXR",
+   "resolution": {
+    "textures": "8K",
+    "channels": [
+     "Radiance"
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": false
+   },
+   "intendedUsage": "Blender world light \"world-ibl-golden-hour\"",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Radiance": "linear"
+   },
+   "driveCachePath": "cc0_cache/ (EveningSkyHDRI046A)",
+   "checksumSha256": null,
+   "checksumNote": "Pinned by scripts/fetch_cc0_assets.py when it is first downloaded.",
+   "gitTracked": false
+  },
+  {
+   "id": "model-hatchback",
+   "name": "hatchback",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/blue-hatchback-car",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 19262,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     3.85,
+     1.95,
+     1.5
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/hatchback/",
+   "checksumSha256": "c6101adf77792ef7932049ec9828a8a87348ee7f0d35e382fc43cfb3361f6c35",
+   "gitTracked": false
+  },
+  {
+   "id": "model-boxy-hatch",
+   "name": "boxyHatch",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/1980s-boxy-hatchback",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 19624,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     3.5,
+     1.68,
+     1.4
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/boxyHatch/",
+   "checksumSha256": "652124da100370f1b070d3c1836d2dce47b624a9fb1ca61502035bcd4b473308",
+   "gitTracked": false
+  },
+  {
+   "id": "model-compact-hatch",
+   "name": "compactHatch",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/1990s-compact-hatchback",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 19734,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     3.6,
+     1.86,
+     1.48
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/compactHatch/",
+   "checksumSha256": "8b51aa67ae736701d294b80e26d67037588bbfdab22f2045f22e1843c445b731",
+   "gitTracked": false
+  },
+  {
+   "id": "model-sedan",
+   "name": "sedan",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/blue-sedan-car",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 19858,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     4.3,
+     1.88,
+     1.47
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/sedan/",
+   "checksumSha256": "f46e9d8edc394d70daa2f11095393fff79bd782887e1e35a2a1d007d3d2b9833",
+   "gitTracked": false
+  },
+  {
+   "id": "model-ambassador",
+   "name": "ambassador",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/classic-indian-sedan-car",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 19774,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     4.3,
+     1.8,
+     1.6
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/ambassador/",
+   "checksumSha256": "9ebe01d0b4a2b403eb3247b6aa4cf8070e2241cd83339c17e76f6600a69b6058",
+   "gitTracked": false
+  },
+  {
+   "id": "model-coach",
+   "name": "coach",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/indian-tourist-bus",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 19432,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     8.6,
+     2.75,
+     3.35
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/coach/",
+   "checksumSha256": "ba8eec3daf561ea257ec986d22e81ad8e20ab4d88c7984f2f86f2c687cc8799b",
+   "gitTracked": false
+  },
+  {
+   "id": "model-cargo-auto",
+   "name": "cargoAuto",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/cargo-auto-rickshaw",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 19072,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     3.05,
+     1.5,
+     1.85
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/cargoAuto/",
+   "checksumSha256": "3c039e88b968af2fba18c66120d97d9ac9b964093305cfb2c89421b244aea932",
+   "gitTracked": false
+  },
+  {
+   "id": "model-auto-green",
+   "name": "autoGreen",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/auto-rickshaw",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 19428,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     2.65,
+     1.32,
+     1.76
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/autoGreen/",
+   "checksumSha256": "05b14288bd131c524a3383235c74b6b2820af9f111710b0b24b364ea0075bc11",
+   "gitTracked": false
+  },
+  {
+   "id": "model-food-cart",
+   "name": "foodCart",
+   "category": "vehicle",
+   "source": "https://mint.gg/free-3d-models/indian-street-food-cart",
+   "author": "Mint (generated with Mint Modeler)",
+   "license": "CC0-1.0",
+   "fileFormat": "GLB",
+   "resolution": {
+    "lod0Tris": 18882,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "metres": [
+     1.25,
+     1.3,
+     2.15
+    ]
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Traffic and kerb side of the Surat street, through src/world/importedModels.tsx",
+   "qualityRating": 3.4,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/foodCart/",
+   "checksumSha256": "f6034a816e90a70d2040eafb8fc3aff712eb0def2303dd56a1a98852a7301c65",
+   "gitTracked": false
+  },
+  {
+   "id": "model-monobloc",
+   "name": "monobloc",
+   "category": "prop-interior",
+   "source": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+   "author": "Kuutti Siitonen",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 3356,
+    "lod1Tris": null,
+    "lod2Tris": null
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Hospital and rooms, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/monobloc/",
+   "checksumSha256": "891e9ae2bd68ca086d4bdda325d89a08f417bbd8c71dbc102cebc55c6aa6ff7f",
+   "gitTracked": false
+  },
+  {
+   "id": "model-wheelchair",
+   "name": "wheelchair",
+   "category": "prop-interior",
+   "source": "https://polyhaven.com/a/wheelchair_01",
+   "author": "Garreth Dean",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 40252,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "reducedToTris": 9000
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Hospital and rooms, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/wheelchair/",
+   "checksumSha256": "5aed99f2c64700f0ceace22201252e37bf09e1777f5a669c2bf2c09d07f4663b",
+   "gitTracked": false
+  },
+  {
+   "id": "model-covered-car",
+   "name": "coveredCar",
+   "category": "prop-exterior",
+   "source": "https://polyhaven.com/a/covered_car",
+   "author": "MP",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 12592,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "reducedToTris": 7000
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Street dressing, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/coveredCar/",
+   "checksumSha256": "11de0ce0239904c1fa5d212f9e78c5bb2964746a33d734ff9054252965a2b4d7",
+   "gitTracked": false
+  },
+  {
+   "id": "model-crate",
+   "name": "crate",
+   "category": "prop-exterior",
+   "source": "https://polyhaven.com/a/plastic_crate_02",
+   "author": "Fabi_G",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 5840,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "reducedToTris": 1800
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Street dressing, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/crate/",
+   "checksumSha256": "6e9b0d5791ce1b4dfd8b8698f94a9c038030d688416b3e25b33937fe4b3a7a8e",
+   "gitTracked": false
+  },
+  {
+   "id": "model-cement-bag",
+   "name": "cementBag",
+   "category": "prop-exterior",
+   "source": "https://polyhaven.com/a/cement_bag",
+   "author": "PierreB3D",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 844,
+    "lod1Tris": null,
+    "lod2Tris": null
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Street dressing, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/cementBag/",
+   "checksumSha256": "a938dced5d503fb9449074e06aa1da0dcb312d1ed1de4db1fe5ed3bfef9cf3b7",
+   "gitTracked": false
+  },
+  {
+   "id": "model-clay-planter",
+   "name": "clayPlanter",
+   "category": "prop-exterior",
+   "source": "https://polyhaven.com/a/planter_pot_clay",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 3080,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "reducedToTris": 900
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Street dressing, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/clayPlanter/",
+   "checksumSha256": "3701d8e80c6f2a51495b86a01e4c6211a94d0a4d67c85eb3e156556351a8c442",
+   "gitTracked": false
+  },
+  {
+   "id": "model-lpg-cylinder",
+   "name": "lpgCylinder",
+   "category": "prop-exterior",
+   "source": "https://polyhaven.com/a/small_lpg_tank",
+   "author": "Ulan Cabanilla",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 15042,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "reducedToTris": 2500
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Street dressing, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/lpgCylinder/",
+   "checksumSha256": "5bdccea8936f03d268f498cbe47a60be72ad77d927dc0d9217e099fd1b79ac4d",
+   "gitTracked": false
+  },
+  {
+   "id": "model-tyre",
+   "name": "tyre",
+   "category": "prop-exterior",
+   "source": "https://polyhaven.com/a/old_tyre",
+   "author": "MP",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 2880,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "reducedToTris": 1200
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Street dressing, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/tyre/",
+   "checksumSha256": "676142a79cd1e9d75dbb895b6f2b06b2e89ba3bf815b6f7993359ed4b4f12861",
+   "gitTracked": false
+  },
+  {
+   "id": "model-potted-plant",
+   "name": "pottedPlant",
+   "category": "prop-interior",
+   "source": "https://polyhaven.com/a/potted_plant_04",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 8929,
+    "lod1Tris": null,
+    "lod2Tris": null
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Hospital and rooms, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/pottedPlant/",
+   "checksumSha256": "e69d8687c52c3d45361bd79292f8bff598fdbb501aa4276f242ae59a9fc183bf",
+   "gitTracked": false
+  },
+  {
+   "id": "model-trash-bag",
+   "name": "trashBag",
+   "category": "prop-exterior",
+   "source": "https://polyhaven.com/a/trashbag",
+   "author": "Benny Weimer",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 4482,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "reducedToTris": 1500
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Street dressing, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/trashBag/",
+   "checksumSha256": "5bf8977c62153ef9f36a23d57e2b4179981720efbbd6f5f60acc57c8824f1d18",
+   "gitTracked": false
+  },
+  {
+   "id": "model-wood-bench",
+   "name": "woodBench",
+   "category": "prop-interior",
+   "source": "https://polyhaven.com/a/painted_wooden_bench",
+   "author": "Kirill Sannikov",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 630,
+    "lod1Tris": null,
+    "lod2Tris": null
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Hospital and rooms, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/woodBench/",
+   "checksumSha256": "16dc20bef6832b1120c6a959015523e2e211a8d01009350aa3c16ae9bb9c156a",
+   "gitTracked": false
+  },
+  {
+   "id": "model-jerrycan",
+   "name": "jerrycan",
+   "category": "prop-exterior",
+   "source": "https://polyhaven.com/a/plastic_jerrycan",
+   "author": "Ulan Cabanilla",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 7348,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "reducedToTris": 1500
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Street dressing, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/jerrycan/",
+   "checksumSha256": "d5863351b9372a1f282718fbfc26a85bab2720164f7cc3c45a63331857c56e17",
+   "gitTracked": false
+  },
+  {
+   "id": "model-floor-sign",
+   "name": "floorSign",
+   "category": "prop-interior",
+   "source": "https://polyhaven.com/a/WetFloorSign_01",
+   "author": "Fran Calvente",
+   "license": "CC0-1.0",
+   "fileFormat": "glTF",
+   "resolution": {
+    "lod0Tris": 228,
+    "lod1Tris": null,
+    "lod2Tris": null
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Hospital and rooms, through src/world/importedModels.tsx",
+   "qualityRating": 4.2,
+   "colorSpace": {
+    "Color": "sRGB",
+    "Normal": "linear",
+    "ORM": "linear"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/models/floorSign/",
+   "checksumSha256": "d99a3bf2c45f3584e43422afa7795cfe4002cf530aea7890d0c58bcc5ce1f1d9",
+   "gitTracked": false
+  },
+  {
+   "id": "skin-young-male",
+   "name": "Skin young male",
+   "category": "character",
+   "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+   "author": "MakeHuman Community",
+   "license": "CC0-1.0",
+   "fileFormat": "PNG",
+   "resolution": {
+    "textures": null,
+    "channels": [
+     "Color"
+    ],
+    "note": "Size in pixels is not recorded in config/imported_models.json."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Skin of the people in src/humans",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Color": "sRGB"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/skins/young_male.png",
+   "checksumSha256": "f50016a5507fc687dc8df06599c8ea48de950cd185de33a71cafc1319ddab4d5",
+   "gitTracked": false
+  },
+  {
+   "id": "skin-young-female",
+   "name": "Skin young female",
+   "category": "character",
+   "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+   "author": "MakeHuman Community",
+   "license": "CC0-1.0",
+   "fileFormat": "PNG",
+   "resolution": {
+    "textures": null,
+    "channels": [
+     "Color"
+    ],
+    "note": "Size in pixels is not recorded in config/imported_models.json."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Skin of the people in src/humans",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Color": "sRGB"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/skins/young_female.png",
+   "checksumSha256": "1d82f782b7d2da732229633bd2d14754d873fff53cdb1d088977bcf67ae19dde",
+   "gitTracked": false
+  },
+  {
+   "id": "skin-mid-male",
+   "name": "Skin mid male",
+   "category": "character",
+   "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+   "author": "MakeHuman Community",
+   "license": "CC0-1.0",
+   "fileFormat": "PNG",
+   "resolution": {
+    "textures": null,
+    "channels": [
+     "Color"
+    ],
+    "note": "Size in pixels is not recorded in config/imported_models.json."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Skin of the people in src/humans",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Color": "sRGB"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/skins/mid_male.png",
+   "checksumSha256": "e897c4cc1b6ad5d10a7d2b2be92402feda4e772e6582dfaf0a1e8fc4621d8097",
+   "gitTracked": false
+  },
+  {
+   "id": "skin-mid-female",
+   "name": "Skin mid female",
+   "category": "character",
+   "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+   "author": "MakeHuman Community",
+   "license": "CC0-1.0",
+   "fileFormat": "PNG",
+   "resolution": {
+    "textures": null,
+    "channels": [
+     "Color"
+    ],
+    "note": "Size in pixels is not recorded in config/imported_models.json."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Skin of the people in src/humans",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Color": "sRGB"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/skins/mid_female.png",
+   "checksumSha256": "39c505ca224387bef0b20cd2bf513c3997c27c7e7434447228c9991b87cb8d01",
+   "gitTracked": false
+  },
+  {
+   "id": "skin-old-male",
+   "name": "Skin old male",
+   "category": "character",
+   "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+   "author": "MakeHuman Community",
+   "license": "CC0-1.0",
+   "fileFormat": "PNG",
+   "resolution": {
+    "textures": null,
+    "channels": [
+     "Color"
+    ],
+    "note": "Size in pixels is not recorded in config/imported_models.json."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Skin of the people in src/humans",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Color": "sRGB"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/skins/old_male.png",
+   "checksumSha256": "8b3232676c5b271b4f44ead68845155d93f15de641b6819561781e16701a6c59",
+   "gitTracked": false
+  },
+  {
+   "id": "skin-old-female",
+   "name": "Skin old female",
+   "category": "character",
+   "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+   "author": "MakeHuman Community",
+   "license": "CC0-1.0",
+   "fileFormat": "PNG",
+   "resolution": {
+    "textures": null,
+    "channels": [
+     "Color"
+    ],
+    "note": "Size in pixels is not recorded in config/imported_models.json."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Skin of the people in src/humans",
+   "qualityRating": 4,
+   "colorSpace": {
+    "Color": "sRGB"
+   },
+   "driveCachePath": null,
+   "localPath": "public/cc0/skins/old_female.png",
+   "checksumSha256": "e0c6317c2354ee54c16ad5f871293121e4eee697d16423536bb1db3641d56bc9",
+   "gitTracked": false
+  },
+  {
+   "id": "font-anek-gujarati-vf",
+   "name": "AnekGujarati-VF",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_AnekGujarati.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_AnekGujarati.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "New shop fronts",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/AnekGujarati-VF.ttf",
+   "checksumSha256": "7d68cf90804e69cd23717f9f5485f4ac10b660096ab0b406e86f32e09d96029b",
+   "gitTracked": true
+  },
+  {
+   "id": "font-hind-vadodara-bold",
+   "name": "HindVadodara-Bold",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_HindVadodara.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_HindVadodara.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Public signs, form fields",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/HindVadodara-Bold.ttf",
+   "checksumSha256": "756fbdd4d4cbed464b148eda63b7008e4f2e06d8aa140d2b594402ee70aeba8c",
+   "gitTracked": true
+  },
+  {
+   "id": "font-hind-vadodara-medium",
+   "name": "HindVadodara-Medium",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_HindVadodara.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_HindVadodara.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Public signs, form fields",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/HindVadodara-Medium.ttf",
+   "checksumSha256": "56da99a97ead900a1c4e260724637fcd8b20e8d7acfeb7045a246c8217f34bc1",
+   "gitTracked": true
+  },
+  {
+   "id": "font-hind-vadodara-regular",
+   "name": "HindVadodara-Regular",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_HindVadodara.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_HindVadodara.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Public signs, form fields",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/HindVadodara-Regular.ttf",
+   "checksumSha256": "064d35104e20e5508f2ed40d0634e30fb5f990aa011d884e0b4541c0fb9d881d",
+   "gitTracked": true
+  },
+  {
+   "id": "font-hind-vadodara-semi-bold",
+   "name": "HindVadodara-SemiBold",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_HindVadodara.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_HindVadodara.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Public signs, form fields",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/HindVadodara-SemiBold.ttf",
+   "checksumSha256": "f7c4250f6721f57ecc465ae4f0271518dd6e2fab01d673ece7acef8fd4a71fff",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-sans-bold",
+   "name": "NotoSans-Bold",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSans.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSans.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Captions, header, signs",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSans-Bold.ttf",
+   "checksumSha256": "1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-sans-vf",
+   "name": "NotoSans-VF",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSans.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSans.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Captions, header, signs",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSans-VF.ttf",
+   "checksumSha256": "fb53504de62e767a54695416123d68d67f71c9b69722175184ad56e7dd13547b",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-sans-devanagari-bold",
+   "name": "NotoSansDevanagari-Bold",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSansDevanagari.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSansDevanagari.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Captions, header, signs",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSansDevanagari-Bold.ttf",
+   "checksumSha256": "6a09c8d797cfc803d32cdc731e809424d74cbaff59f503de34ade421a08e5bc2",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-sans-devanagari-vf",
+   "name": "NotoSansDevanagari-VF",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSansDevanagari.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSansDevanagari.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Captions, header, signs",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSansDevanagari-VF.ttf",
+   "checksumSha256": "bf99bf762743ff3259e73196852520ab0ffe8d384238bff3e4806a84b981e972",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-sans-gujarati-bold",
+   "name": "NotoSansGujarati-Bold",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSansGujarati.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSansGujarati.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Captions, header, signs",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSansGujarati-Bold.ttf",
+   "checksumSha256": "7c1da9cad53f83804a330bad413b015987f4b6520da54263b0e39b7b8736525b",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-sans-gujarati-medium",
+   "name": "NotoSansGujarati-Medium",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSansGujarati.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSansGujarati.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Captions, header, signs",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSansGujarati-Medium.ttf",
+   "checksumSha256": "28b9986004e60d073562ab1be7de208b6c890a48cbd1b661c322fff70817d025",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-sans-gujarati-regular",
+   "name": "NotoSansGujarati-Regular",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSansGujarati.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSansGujarati.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Captions, header, signs",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSansGujarati-Regular.ttf",
+   "checksumSha256": "9b5a7aaeeb649a2e75a49d8b006a1f87db1b61c0df3b001609f4e0725d88dbf6",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-sans-gujarati-semi-bold",
+   "name": "NotoSansGujarati-SemiBold",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSansGujarati.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSansGujarati.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Captions, header, signs",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSansGujarati-SemiBold.ttf",
+   "checksumSha256": "aff71b4d505fe2cabcc69489960cdc1559745956c72fdc797b1941c43747c6f3",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-serif-vf",
+   "name": "NotoSerif-VF",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSerif.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSerif.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Headlines and paper forms",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSerif-VF.ttf",
+   "checksumSha256": "9374c4d81d2e21b03ac03fbc165458e8cf63e434a44c82193aa0305d20dc1037",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-serif-devanagari-vf",
+   "name": "NotoSerifDevanagari-VF",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSerifDevanagari.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSerifDevanagari.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Headlines and paper forms",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSerifDevanagari-VF.ttf",
+   "checksumSha256": "3f197f51f354630db0011cd191f5eb48ab814a9af62b97e8c32aace82bc0de3c",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-serif-gujarati-bold",
+   "name": "NotoSerifGujarati-Bold",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSerifGujarati.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSerifGujarati.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Headlines and paper forms",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSerifGujarati-Bold.ttf",
+   "checksumSha256": "85e32eec27cb59cb92e006f0d244241835cc341d51c87405c4796f4fe929c35c",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-serif-gujarati-regular",
+   "name": "NotoSerifGujarati-Regular",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSerifGujarati.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSerifGujarati.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Headlines and paper forms",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSerifGujarati-Regular.ttf",
+   "checksumSha256": "b8961ff6faf8e5561e3d0109953c4a9798e9bb8e8d48f66c3d1ef038fe45c940",
+   "gitTracked": true
+  },
+  {
+   "id": "font-noto-serif-gujarati-semi-bold",
+   "name": "NotoSerifGujarati-SemiBold",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_NotoSerifGujarati.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_NotoSerifGujarati.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Headlines and paper forms",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/NotoSerifGujarati-SemiBold.ttf",
+   "checksumSha256": "84fb6c79c1e03550d984d185ccd461be8c0517a2ba8f5dcbe50d23ffc8993f74",
+   "gitTracked": true
+  },
+  {
+   "id": "font-shrikhand-regular",
+   "name": "Shrikhand-Regular",
+   "category": "font",
+   "source": "public/fonts/README.md lists the official address of this file",
+   "license": "OFL-1.1",
+   "licenseFile": "public/fonts/OFL_Shrikhand.txt",
+   "fileFormat": "TTF",
+   "resolution": {
+    "outlines": "vector"
+   },
+   "dependencies": [
+    "public/fonts/OFL_Shrikhand.txt"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Painted shop banners",
+   "qualityRating": 5,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "public/fonts/Shrikhand-Regular.ttf",
+   "checksumSha256": "8ba32f6d6a96fb8dbc92fc1acfbc4d2123d5348063d89b2c3dd784e7afcb81af",
+   "gitTracked": true
+  },
+  {
+   "id": "audio-crying-newborn-baby",
+   "name": "Crying newborn baby",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Crying_newborn_baby.ogg",
+   "author": "the_yura",
+   "license": "CC0-1.0",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 510174
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Crying_newborn_baby.ogg",
+   "checksumSha256": "f32ddad349ed2a94621ed5dae8863a97f94f8f55cc75e9f18c58de0bfbc1d036",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-clock-ticking",
+   "name": "Clock ticking",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Clock_ticking.ogg",
+   "author": "natalie",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-author). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 504069
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Clock_ticking.ogg",
+   "checksumSha256": "5385f326ecfd7b5d11f18d3c14ab835f24ae9324b7cd1c12bb0fcaff1e997467",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-old-school-bell-5",
+   "name": "Old school bell 5",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Old_school_bell_5.ogg",
+   "author": "ezwa",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-author). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 131724
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Old_school_bell_5.ogg",
+   "checksumSha256": "3bed618ae9cfe0b7d3a63bd765284ae32669c51e6c590445c7755ed60e08c43c",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-house-sparrow",
+   "name": "House Sparrow",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:House_Sparrow.ogg",
+   "author": "Gypsypkd",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-self). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 225742
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/House_Sparrow.ogg",
+   "checksumSha256": "74be92d234318a9d164b5a07b93e5a6a70220484b02684b776c94288ff73ab50",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-redvented-bulbul",
+   "name": "Redvented Bulbul",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Redvented_Bulbul.ogg",
+   "author": "Gypsypkd",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-self). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 206701
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Redvented_Bulbul.ogg",
+   "checksumSha256": "9a7cc30c479eb3bbb1e5092cad91078fed9c36b6022254d6179cfe1fb0a46f9d",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-rain-on-a-veranda-and-t",
+   "name": "Rain on a veranda and t",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Rain_on_a_veranda_and_t.ogg",
+   "author": "ezwa",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-author). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 395253
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Rain_on_a_veranda_and_t.ogg",
+   "checksumSha256": "b4e11d463d1bc4675937a3fd927f9171599bf1474e10c03afffd7e42162c9b40",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-rain",
+   "name": "Rain",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Rain.ogg",
+   "author": "ジダネ",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-self). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 198913
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Rain.ogg",
+   "checksumSha256": "c34d12243125c28f09426c076019f8321b602347a8564c38be771cb997c1a152",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-tonitrus",
+   "name": "Tonitrus",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Tonitrus.ogg",
+   "author": "Mysid",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-self). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 394881
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Tonitrus.ogg",
+   "checksumSha256": "75c4d3911eedd1370db6aa30c90aee9e2eee3d18b429862eee6db221bcd0f421",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-gutter",
+   "name": "Gutter",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Gutter.ogg",
+   "author": "aldor",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-author). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 2905623
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Gutter.ogg",
+   "checksumSha256": "1a072b2ad75421e7bfa7259b7e828df8eba104d0d8980beafaaddc358133ed76",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-binging-glass",
+   "name": "Binging glass",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Binging_glass.ogg",
+   "author": "hugh",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-author). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 922396
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Binging_glass.ogg",
+   "checksumSha256": "8b1fc42dfd9c2e4ffc7f1603b90dd630e5d44cdd0f3a6c93a1814f5be8b7ace3",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-cutlery-on-table",
+   "name": "Cutlery on table",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Cutlery_on_table.ogg",
+   "author": "thore",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-author). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 146364
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Cutlery_on_table.ogg",
+   "checksumSha256": "3cc89fb02a39c7aacb0f5384afdc16d9ffe5d8c571211bdc37f2f3b023981836",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-boiling-lentils",
+   "name": "Boiling lentils",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Boiling_lentils.ogg",
+   "author": "hugh",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-author). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 306498
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Boiling_lentils.ogg",
+   "checksumSha256": "410523b376181ad111e740d505ef1ae502730bfb19628928fdf99ef9802aecb8",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-creaky-wooden-swivel-chair",
+   "name": "Creaky wooden swivel chair",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Creaky_wooden_swivel_chair.ogg",
+   "author": "chocoholic",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-author). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 90505
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Creaky_wooden_swivel_chair.ogg",
+   "checksumSha256": "4593efa9c75a66a66771a5ea4c8b706940cd43d653923cd342de48755b50d54a",
+   "gitTracked": false
+  },
+  {
+   "id": "audio-squeaky-door-hinge",
+   "name": "Squeaky door hinge",
+   "category": "audio-sfx",
+   "source": "https://commons.wikimedia.org/wiki/File:Squeaky_door_hinge.ogg",
+   "author": "MKFI",
+   "license": "LicenseRef-Public-Domain-By-Author",
+   "licenseNote": "Given to the public domain by its author (Commons template PD-self). Free to use, but not one of the licence names on the allowlist, so it stays marked for a decision.",
+   "fileFormat": "OGG",
+   "resolution": {
+    "bytes": 129364
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": false,
+    "blender": true,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Source recording for the 7.1 sound stems (scripts/audio)",
+   "qualityRating": 3.8,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "localPath": "AUDIO/00_CC0_CACHE/Squeaky_door_hinge.ogg",
+   "checksumSha256": "7263bddb13deb0d03b04ffd6cb07d9ba1edb1066354c3ee8d0bf7f32917684f3",
+   "gitTracked": false
+  },
+  {
+   "id": "vehicle-ambulance",
+   "name": "Ambulance",
+   "category": "vehicle",
+   "source": "in-repo procedural",
+   "sourceFile": "src/surat/vehicles/Ambulance.tsx",
+   "license": "Commercial-Owned-Local",
+   "fileFormat": "TSX (built when the scene starts)",
+   "resolution": {
+    "lod0Tris": null,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "note": "Built from code; not counted here."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": false,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surat street and hospital forecourt",
+   "qualityRating": 4,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "checksumSha256": null,
+   "checksumNote": "Source code; git keeps its history.",
+   "gitTracked": true
+  },
+  {
+   "id": "vehicle-auto-rickshaw",
+   "name": "Auto-rickshaw",
+   "category": "vehicle",
+   "source": "in-repo procedural",
+   "sourceFile": "src/surat/vehicles/AutoRickshaw.tsx",
+   "license": "Commercial-Owned-Local",
+   "fileFormat": "TSX (built when the scene starts)",
+   "resolution": {
+    "lod0Tris": null,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "note": "Built from code; not counted here."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": false,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surat street and hospital forecourt",
+   "qualityRating": 4,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "checksumSha256": null,
+   "checksumNote": "Source code; git keeps its history.",
+   "gitTracked": true
+  },
+  {
+   "id": "vehicle-commuter-bike",
+   "name": "Commuter motorcycle",
+   "category": "vehicle",
+   "source": "in-repo procedural",
+   "sourceFile": "src/surat/vehicles/CommuterBike.tsx",
+   "license": "Commercial-Owned-Local",
+   "fileFormat": "TSX (built when the scene starts)",
+   "resolution": {
+    "lod0Tris": null,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "note": "Built from code; not counted here."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": false,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surat street and hospital forecourt",
+   "qualityRating": 4,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "checksumSha256": null,
+   "checksumNote": "Source code; git keeps its history.",
+   "gitTracked": true
+  },
+  {
+   "id": "vehicle-commuter-scooter",
+   "name": "Commuter scooter",
+   "category": "vehicle",
+   "source": "in-repo procedural",
+   "sourceFile": "src/surat/vehicles/CommuterScooter.tsx",
+   "license": "Commercial-Owned-Local",
+   "fileFormat": "TSX (built when the scene starts)",
+   "resolution": {
+    "lod0Tris": null,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "note": "Built from code; not counted here."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": false,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surat street and hospital forecourt",
+   "qualityRating": 4,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "checksumSha256": null,
+   "checksumNote": "Source code; git keeps its history.",
+   "gitTracked": true
+  },
+  {
+   "id": "vehicle-compact-sedan",
+   "name": "Compact sedan",
+   "category": "vehicle",
+   "source": "in-repo procedural",
+   "sourceFile": "src/surat/vehicles/CompactSedan.tsx",
+   "license": "Commercial-Owned-Local",
+   "fileFormat": "TSX (built when the scene starts)",
+   "resolution": {
+    "lod0Tris": null,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "note": "Built from code; not counted here."
+   },
+   "dependencies": [],
+   "compatibility": {
+    "threejs": true,
+    "blender": false,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Surat street and hospital forecourt",
+   "qualityRating": 4,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "checksumSha256": null,
+   "checksumNote": "Source code; git keeps its history.",
+   "gitTracked": true
+  },
+  {
+   "id": "foliage-tree",
+   "name": "Neem and gulmohar trees",
+   "category": "foliage",
+   "source": "in-repo procedural",
+   "sourceFile": "src/world/Tree.tsx",
+   "license": "Commercial-Owned-Local",
+   "fileFormat": "TSX (built when the scene starts)",
+   "resolution": {
+    "lod0Tris": null,
+    "lod1Tris": null,
+    "lod2Tris": null,
+    "note": "Built from code; not counted here."
+   },
+   "dependencies": [
+    "pbr-bark"
+   ],
+   "compatibility": {
+    "threejs": true,
+    "blender": false,
+    "remotionSwangleSafe": true
+   },
+   "intendedUsage": "Streets, courtyards, forest test",
+   "qualityRating": 4,
+   "colorSpace": null,
+   "driveCachePath": null,
+   "checksumSha256": null,
+   "checksumNote": "Source code; git keeps its history.",
+   "gitTracked": true
+  }
+ ]
+}

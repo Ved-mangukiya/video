@@ -1,0 +1,670 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "scene_ir.schema.json",
+ "title": "Scene IR v1.0",
+ "description": "One scene, described once, for the Three.js preview and the Blender render. All fifteen top-level keys have to be there: rendering (with its output) is the fourteenth domain, and a domain that a scene does not need is declared empty. Metres, seconds, degrees, right-handed, +Y up.",
+ "$defs": {
+  "vec3": {
+   "type": "array",
+   "items": { "type": "number" },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "range2": {
+   "type": "array",
+   "items": { "type": "number" },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "hex": {
+   "type": "string",
+   "pattern": "^#[0-9A-Fa-f]{6}$"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+  },
+  "light": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "type", "colorTempK", "intensity" ],
+   "properties": {
+    "type": {
+     "enum": [ "sun", "area", "spot", "point" ]
+    },
+    "position": { "$ref": "#/$defs/vec3" },
+    "target": { "$ref": "#/$defs/vec3" },
+    "direction": { "$ref": "#/$defs/vec3" },
+    "elevationDeg": { "type": "number", "minimum": -90, "maximum": 90 },
+    "azimuthDeg": { "type": "number", "minimum": -360, "maximum": 360 },
+    "colorTempK": { "type": "number", "minimum": 1000, "maximum": 20000 },
+    "intensity": { "type": "number", "minimum": 0 },
+    "shadowMapSize": {
+     "enum": [ 512, 1024, 2048, 3072, 4096 ]
+    },
+    "shadowBias": { "type": "number", "minimum": -0.01, "maximum": 0.01 },
+    "softRadiusM": { "type": "number", "minimum": 0 }
+   }
+  },
+  "key": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "position", "lookAt" ],
+   "properties": {
+    "position": { "$ref": "#/$defs/vec3" },
+    "lookAt": { "$ref": "#/$defs/vec3" }
+   }
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": [ "metadata", "character", "identity", "anatomy", "appearance", "clothing", "environment", "objects", "materials", "lighting", "camera", "animation", "physics", "rendering" ],
+ "properties": {
+  "metadata": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "sceneId", "schemaVersion", "title", "intent", "targetEngine", "deterministicSeed", "coordinateSystem", "tags" ],
+   "properties": {
+    "sceneId": { "$ref": "#/$defs/id" },
+    "schemaVersion": { "const": "1.0" },
+    "title": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "en", "hi" ],
+     "properties": {
+      "en": { "type": "string", "minLength": 1 },
+      "hi": { "type": "string", "minLength": 1 }
+     }
+    },
+    "intent": { "type": "string", "minLength": 1 },
+    "targetEngine": {
+     "enum": [ "threejs-remotion", "blender-cycles", "hybrid" ]
+    },
+    "deterministicSeed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "coordinateSystem": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "upAxis", "handedness", "unit" ],
+     "properties": {
+      "upAxis": {
+       "enum": [ "+Y", "+Z" ]
+      },
+      "handedness": { "const": "right" },
+      "unit": { "const": "meters" }
+     }
+    },
+    "tags": {
+     "type": "array",
+     "items": { "type": "string", "minLength": 1 }
+    }
+   }
+  },
+  "character": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [ "id", "role", "ageYears", "stageKey", "initialTransform", "screenDirection" ],
+    "properties": {
+     "id": { "$ref": "#/$defs/id" },
+     "role": { "type": "string", "minLength": 1 },
+     "ageYears": { "type": "number", "minimum": 0, "maximum": 120 },
+     "stageKey": { "type": "string", "minLength": 1 },
+     "initialTransform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "position", "rotationDeg", "scale" ],
+      "properties": {
+       "position": { "$ref": "#/$defs/vec3" },
+       "rotationDeg": { "$ref": "#/$defs/vec3" },
+       "scale": {
+        "anyOf": [
+         { "type": "number", "minimum": 0.0001 },
+         { "$ref": "#/$defs/vec3" }
+        ]
+       }
+      }
+     },
+     "screenDirection": {
+      "enum": [ "left", "right", "front", "back", "three-quarter-left", "three-quarter-right" ]
+     }
+    }
+   }
+  },
+  "identity": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [ "characterId", "archetypeId", "displayName", "expressionBaseline", "gazeTarget", "voiceProfileRef" ],
+    "properties": {
+     "characterId": { "$ref": "#/$defs/id" },
+     "archetypeId": { "$ref": "#/$defs/id" },
+     "displayName": { "type": "string" },
+     "expressionBaseline": {
+      "enum": [ "neutral", "anxious", "tense", "calm", "warm", "joyful", "focused", "tired" ]
+     },
+     "gazeTarget": {
+      "anyOf": [
+       { "$ref": "#/$defs/vec3" },
+       { "$ref": "#/$defs/id" }
+      ]
+     },
+     "voiceProfileRef": { "const": "", "description": "Stays empty until voice recordings are approved." }
+    }
+   }
+  },
+  "anatomy": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [ "characterId", "heightMeters", "build", "rigStandard", "jointLimits", "handPose", "groundContactFootIK" ],
+    "properties": {
+     "characterId": { "$ref": "#/$defs/id" },
+     "heightMeters": { "type": "number", "minimum": 0.4, "maximum": 2.2 },
+     "build": {
+      "enum": [ "slim", "average", "athletic", "stocky", "heavy", "child", "infant" ]
+     },
+     "rigStandard": {
+      "enum": [ "mpfb2-rigify", "procedural-stylized", "mixamo", "vrm" ]
+     },
+     "jointLimits": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/range2" }
+     },
+     "handPose": { "type": "string", "minLength": 1 },
+     "groundContactFootIK": { "type": "boolean" }
+    }
+   }
+  },
+  "appearance": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [ "characterId", "skinToneHex", "subsurfaceWeight", "tZoneRoughness", "cheekRoughness", "poreMicroBump", "hairStyle", "facialHair", "eyeCorneaIOR", "accessories" ],
+    "properties": {
+     "characterId": { "$ref": "#/$defs/id" },
+     "skinToneHex": { "$ref": "#/$defs/hex" },
+     "subsurfaceWeight": { "type": "number", "minimum": 0, "maximum": 1 },
+     "tZoneRoughness": { "type": "number", "minimum": 0.32, "maximum": 0.44 },
+     "cheekRoughness": { "type": "number", "minimum": 0.48, "maximum": 0.62 },
+     "poreMicroBump": { "type": "number", "minimum": 0, "maximum": 1 },
+     "hairStyle": { "type": "string", "minLength": 1 },
+     "facialHair": { "type": "string", "minLength": 1 },
+     "eyeCorneaIOR": { "type": "number", "minimum": 1.33, "maximum": 1.45 },
+     "accessories": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+     }
+    }
+   }
+  },
+  "clothing": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [ "characterId", "presetId", "primaryColorHex", "secondaryColorHex", "accentHex", "fabricType", "roughness", "sheenWeight", "clothSim" ],
+    "properties": {
+     "characterId": { "$ref": "#/$defs/id" },
+     "presetId": {
+      "enum": [ "hospital-scrubs", "doctor-coat", "kurta-daily", "saree-festive", "smart-formal-blazer", "school-uniform", "terrace-shawl" ]
+     },
+     "primaryColorHex": { "$ref": "#/$defs/hex" },
+     "secondaryColorHex": { "$ref": "#/$defs/hex" },
+     "accentHex": { "$ref": "#/$defs/hex" },
+     "fabricType": {
+      "enum": [ "cotton", "linen", "silk", "wool", "denim", "polyester", "leather" ]
+     },
+     "roughness": { "type": "number", "minimum": 0.55, "maximum": 0.95 },
+     "sheenWeight": { "type": "number", "minimum": 0, "maximum": 1 },
+     "clothSim": {
+      "enum": [ "static", "sway-harmonic", "baked-alembic" ]
+     }
+    }
+   }
+  },
+  "environment": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "biome", "timeOfDay", "weather", "worldBoundsM", "floorPlaneY", "skySystem", "groundWetness", "horizonMist", "signboardSlots" ],
+   "properties": {
+    "biome": {
+     "enum": [ "urban-surat-street", "hospital-portico-corridor", "home-courtyard", "classroom", "campus-arch", "modern-office", "terrace-horizon", "forest", "water-snow", "rock-cut-temple" ]
+    },
+    "timeOfDay": {
+     "enum": [ "dawn", "morning", "noon", "afternoon", "golden-hour", "blue-hour", "night" ]
+    },
+    "weather": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "type", "intensity", "windDirDeg", "windSpeedMs" ],
+     "properties": {
+      "type": {
+       "enum": [ "clear", "overcast", "light-rain", "heavy-rain", "snow", "mist" ]
+      },
+      "intensity": { "type": "number", "minimum": 0, "maximum": 1 },
+      "windDirDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+      "windSpeedMs": { "type": "number", "minimum": 0, "maximum": 40 }
+     }
+    },
+    "worldBoundsM": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "min", "max" ],
+     "properties": {
+      "min": { "$ref": "#/$defs/vec3" },
+      "max": { "$ref": "#/$defs/vec3" }
+     }
+    },
+    "floorPlaneY": { "type": "number" },
+    "skySystem": {
+     "enum": [ "physical-nishita", "hdri", "gradient-dome" ]
+    },
+    "hdriAssetId": { "type": "string" },
+    "groundWetness": { "type": "number", "minimum": 0, "maximum": 1 },
+    "horizonMist": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "enabled", "density", "heightFalloff", "colorHex" ],
+     "properties": {
+      "enabled": { "type": "boolean" },
+      "density": { "type": "number", "minimum": 0, "maximum": 0.2 },
+      "heightFalloff": { "type": "number", "minimum": 0, "maximum": 5 },
+      "colorHex": { "$ref": "#/$defs/hex" }
+     }
+    },
+    "signboardSlots": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "slotId", "position", "sizeM", "configKey" ],
+      "properties": {
+       "slotId": { "$ref": "#/$defs/id" },
+       "position": { "$ref": "#/$defs/vec3" },
+       "sizeM": { "$ref": "#/$defs/range2" },
+       "configKey": { "type": "string", "minLength": 1 }
+      }
+     }
+    }
+   }
+  },
+  "objects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [ "id", "assetRef", "category", "transform", "instancing", "castsShadow", "receivesShadow", "collisionAABB" ],
+    "properties": {
+     "id": { "$ref": "#/$defs/id" },
+     "assetRef": { "type": "string", "minLength": 1 },
+     "category": {
+      "enum": [ "hero", "prop", "vehicle", "architecture", "foliage", "terrain", "water", "light-fixture" ]
+     },
+     "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "position", "rotationDeg", "scale" ],
+      "properties": {
+       "position": { "$ref": "#/$defs/vec3" },
+       "rotationDeg": { "$ref": "#/$defs/vec3" },
+       "scale": {
+        "anyOf": [
+         { "type": "number", "minimum": 0.0001 },
+         { "$ref": "#/$defs/vec3" }
+        ]
+       }
+      }
+     },
+     "instancing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "enabled", "count", "scatterRadiusM", "seedOffset" ],
+      "properties": {
+       "enabled": { "type": "boolean" },
+       "count": { "type": "integer", "minimum": 1 },
+       "scatterRadiusM": { "type": "number", "minimum": 0 },
+       "seedOffset": { "type": "integer", "minimum": 0 }
+      }
+     },
+     "castsShadow": { "type": "boolean" },
+     "receivesShadow": { "type": "boolean" },
+     "collisionAABB": {
+      "anyOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "min", "max" ],
+        "properties": {
+         "min": { "$ref": "#/$defs/vec3" },
+         "max": { "$ref": "#/$defs/vec3" }
+        }
+       },
+       { "type": "null" }
+      ]
+     }
+    }
+   }
+  },
+  "materials": {
+   "type": "object",
+   "propertyNames": { "$ref": "#/$defs/id" },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [ "metallic", "colorSpace" ],
+    "properties": {
+     "kind": {
+      "enum": [ "dielectric", "metal", "bare-plaster", "concrete", "stone", "car-paint", "wet-asphalt", "glass", "skin", "fabric" ]
+     },
+     "albedoTex": { "type": "string" },
+     "normalTex": { "type": "string" },
+     "roughnessTex": { "type": "string" },
+     "metallicTex": { "type": "string" },
+     "aoTex": { "type": "string" },
+     "baseColorHex": { "$ref": "#/$defs/hex" },
+     "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+     "metallic": { "type": "number", "minimum": 0, "maximum": 1 },
+     "ior": { "type": "number", "minimum": 1, "maximum": 3 },
+     "clearcoat": { "type": "number", "minimum": 0, "maximum": 1 },
+     "clearcoatRoughness": { "type": "number", "minimum": 0, "maximum": 1 },
+     "transmission": { "type": "number", "minimum": 0, "maximum": 1 },
+     "emissiveHex": { "$ref": "#/$defs/hex" },
+     "emissiveStrength": { "type": "number", "minimum": 0 },
+     "colorSpace": {
+      "enum": [ "sRGB", "linear" ]
+     }
+    }
+   }
+  },
+  "lighting": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "exposureEV", "toneMapping", "keyLight", "fillLight", "rimLight", "practicals", "volumetrics", "colorGrade" ],
+   "properties": {
+    "exposureEV": { "type": "number", "minimum": -6, "maximum": 6 },
+    "toneMapping": {
+     "enum": [ "AgX", "ACESFilmic" ]
+    },
+    "keyLight": { "$ref": "#/$defs/light" },
+    "fillLight": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "type", "skyColorHex", "groundColorHex", "intensity" ],
+     "properties": {
+      "type": {
+       "enum": [ "hemisphere", "ambient", "area" ]
+      },
+      "skyColorHex": { "$ref": "#/$defs/hex" },
+      "groundColorHex": { "$ref": "#/$defs/hex" },
+      "intensity": { "type": "number", "minimum": 0 }
+     }
+    },
+    "rimLight": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "enabled", "azimuthDeg", "elevationDeg", "colorTempK", "intensity" ],
+     "properties": {
+      "enabled": { "type": "boolean" },
+      "azimuthDeg": { "type": "number", "minimum": -360, "maximum": 360 },
+      "elevationDeg": { "type": "number", "minimum": -90, "maximum": 90 },
+      "colorTempK": { "type": "number", "minimum": 1000, "maximum": 20000 },
+      "intensity": { "type": "number", "minimum": 0 }
+     }
+    },
+    "practicals": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "id", "type", "position", "colorTempK", "lumens", "rangeM", "flickerPreset" ],
+      "properties": {
+       "id": { "$ref": "#/$defs/id" },
+       "type": {
+        "enum": [ "point", "spot", "area", "emissive" ]
+       },
+       "position": { "$ref": "#/$defs/vec3" },
+       "colorTempK": { "type": "number", "minimum": 1000, "maximum": 20000 },
+       "lumens": { "type": "number", "minimum": 0 },
+       "rangeM": { "type": "number", "minimum": 0 },
+       "flickerPreset": {
+        "enum": [ "steady", "beacon-pulse-1hz", "fluorescent-dip", "tapri-bulb-warm", "diya-flame" ]
+       }
+      }
+     }
+    },
+    "volumetrics": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "enabled", "anisotropy", "density", "maxDistanceM", "godRays" ],
+     "properties": {
+      "enabled": { "type": "boolean" },
+      "anisotropy": { "type": "number", "minimum": -1, "maximum": 1 },
+      "density": { "type": "number", "minimum": 0, "maximum": 1 },
+      "maxDistanceM": { "type": "number", "minimum": 0 },
+      "godRays": { "type": "boolean" }
+     }
+    },
+    "colorGrade": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "lift", "gamma", "gain", "saturation", "contrast", "splitToneWarmHex", "splitToneCoolHex" ],
+     "properties": {
+      "lift": { "$ref": "#/$defs/vec3" },
+      "gamma": { "$ref": "#/$defs/vec3" },
+      "gain": { "$ref": "#/$defs/vec3" },
+      "saturation": { "type": "number", "minimum": 0, "maximum": 2 },
+      "contrast": { "type": "number", "minimum": 0.5, "maximum": 2 },
+      "splitToneWarmHex": { "$ref": "#/$defs/hex" },
+      "splitToneCoolHex": { "$ref": "#/$defs/hex" }
+     }
+    }
+   }
+  },
+  "camera": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "presetId", "focalLengthMm", "sensorWidthMm", "sensorFit", "apertureFStop", "shutterAngleDeg", "nearClipM", "farClipM", "dofTarget", "clipCheckRequired" ],
+   "properties": {
+    "presetId": {
+     "enum": [
+      "fighter-kinetic-opener",
+      "asphalt-skim-to-viewer",
+      "hospital-corridor-push",
+      "hospital-door-hold",
+      "oppenheimer-atmospheric-pullback",
+      "whip-tilt-to-reveal",
+      "gentle-orbit",
+      "golden-years-slow-push"
+     ]
+    },
+    "focalLengthMm": {
+     "enum": [ 35, 40, 50, 65 ]
+    },
+    "sensorWidthMm": { "const": 36 },
+    "sensorFit": {
+     "enum": [ "landscape-horizontal", "portrait-rotated-gate", "portrait-crop", "open-gate" ]
+    },
+    "apertureFStop": { "type": "number", "minimum": 1.2, "maximum": 22 },
+    "shutterAngleDeg": { "const": 180 },
+    "nearClipM": { "type": "number", "minimum": 0.08 },
+    "farClipM": { "type": "number", "minimum": 1, "maximum": 400 },
+    "orientationKeyframes": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "portrait", "landscape" ],
+     "properties": {
+      "portrait": {
+       "type": "array",
+       "items": { "$ref": "#/$defs/key" },
+       "minItems": 2
+      },
+      "landscape": {
+       "type": "array",
+       "items": { "$ref": "#/$defs/key" },
+       "minItems": 2
+      }
+     }
+    },
+    "dofTarget": {
+     "anyOf": [
+      { "type": "string", "minLength": 1 },
+      { "$ref": "#/$defs/vec3" }
+     ]
+    },
+    "clipCheckRequired": { "const": true }
+   }
+  },
+  "animation": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "durationSec", "fps", "tracks", "loopMode", "motionStyle", "lipSyncTrackRef" ],
+   "properties": {
+    "durationSec": { "type": "number", "minimum": 0.1 },
+    "fps": { "const": 30 },
+    "tracks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "targetId", "action", "startSec", "endSec", "easing" ],
+      "properties": {
+       "targetId": { "$ref": "#/$defs/id" },
+       "action": { "type": "string", "minLength": 1 },
+       "startSec": { "type": "number", "minimum": 0 },
+       "endSec": { "type": "number", "minimum": 0 },
+       "easing": { "type": "string", "minLength": 1 }
+      }
+     }
+    },
+    "loopMode": {
+     "enum": [ "once", "loop", "ping-pong" ]
+    },
+    "motionStyle": {
+     "enum": [ "cinematic-slow", "natural", "kinetic", "still" ]
+    },
+    "lipSyncTrackRef": { "type": "null", "description": "Stays null until voice recordings are approved." }
+   }
+  },
+  "physics": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "mode", "gravityMs2", "substeps", "cacheFormat", "clothTargets", "fluidDomain", "rigidBodies", "determinismGuarantee" ],
+   "properties": {
+    "mode": {
+     "enum": [ "none", "deterministic-analytic", "baked-cache", "blender-sim" ]
+    },
+    "gravityMs2": { "$ref": "#/$defs/vec3" },
+    "substeps": { "type": "integer", "minimum": 1, "maximum": 64 },
+    "cacheFormat": {
+     "enum": [ "none", "alembic", "openvdb", "json" ]
+    },
+    "clothTargets": {
+     "type": "array",
+     "items": { "type": "string", "minLength": 1 }
+    },
+    "fluidDomain": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [ "min", "max" ],
+       "properties": {
+        "min": { "$ref": "#/$defs/vec3" },
+        "max": { "$ref": "#/$defs/vec3" }
+       }
+      },
+      { "type": "null" }
+     ]
+    },
+    "rigidBodies": {
+     "type": "array",
+     "items": { "type": "string", "minLength": 1 }
+    },
+    "determinismGuarantee": { "const": true }
+   }
+  },
+  "rendering": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [ "presetTier", "colorManagement", "samples", "passes", "driveOutputRoot", "checkpointResume", "output" ],
+   "properties": {
+    "presetTier": {
+     "enum": [ "draft", "preview", "production", "cinematic", "ultra", "colab-96gb-gpu" ]
+    },
+    "colorManagement": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "viewTransform", "look", "workingSpace" ],
+     "properties": {
+      "viewTransform": {
+       "enum": [ "AgX", "ACES", "Filmic" ]
+      },
+      "look": { "type": "string", "minLength": 1 },
+      "workingSpace": {
+       "enum": [ "linear-rec709", "acescg" ]
+      }
+     }
+    },
+    "samples": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "base", "adaptiveThreshold", "denoiser" ],
+     "properties": {
+      "base": { "type": "integer", "minimum": 1, "maximum": 4096 },
+      "adaptiveThreshold": { "type": "number", "minimum": 0, "maximum": 1 },
+      "denoiser": {
+       "enum": [ "OptiX", "OpenImageDenoise", "none" ]
+      }
+     }
+    },
+    "passes": {
+     "type": "array",
+     "items": {
+      "enum": [ "beauty", "depth", "normal", "ao", "cryptomatte", "diffuse-direct", "diffuse-indirect", "glossy-direct", "glossy-indirect", "emission", "shadow" ]
+     },
+     "minItems": 1
+    },
+    "driveOutputRoot": { "type": "string" },
+    "checkpointResume": { "type": "boolean" },
+    "output": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [ "compositionIds", "codecs", "pixelFormat", "crf", "container", "audioMode", "audioCodec", "audioBitrateKbps", "colorTag", "fastStart", "safeAreaGuides" ],
+     "properties": {
+      "compositionIds": {
+       "type": "array",
+       "items": { "type": "string", "minLength": 1 },
+       "minItems": 1
+      },
+      "codecs": {
+       "type": "array",
+       "items": {
+        "enum": [ "h264", "h265" ]
+       },
+       "minItems": 1
+      },
+      "pixelFormat": {
+       "enum": [ "yuv420p", "yuv420p10le" ]
+      },
+      "crf": { "type": "integer", "minimum": 0, "maximum": 51 },
+      "container": {
+       "enum": [ "mp4" ]
+      },
+      "audioMode": { "const": "sfx-only" },
+      "audioCodec": {
+       "enum": [ "aac" ]
+      },
+      "audioBitrateKbps": { "type": "integer", "minimum": 64, "maximum": 512 },
+      "colorTag": { "const": "bt709" },
+      "fastStart": { "type": "boolean" },
+      "safeAreaGuides": { "const": false }
+     }
+    }
+   }
+  }
+ }
+}

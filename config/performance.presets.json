@@ -1,0 +1,293 @@
+{
+ "schemaVersion": 1,
+ "about": "Five quality tiers. A tier changes cost only: framing, timing, cuts and sign positions stay the same. null means no limit, or not used.",
+ "status": "Values only. scripts/render_chunk.mjs and the Colab runner keep their own settings today; nothing reads this file yet except scripts/check_catalogs.mjs.",
+ "defaultTier": "production",
+ "tiers": {
+  "draft": {
+   "hardware": "Office CPU (swangle) or a Colab trial",
+   "outputScale": 0.5,
+   "fps": 15,
+   "webglAntialias": "off",
+   "shadowMapPx": 512,
+   "maxPointLights": 2,
+   "textureCapPx": 512,
+   "lod": "lod2",
+   "volumetrics": "off",
+   "skin": "matte wrap",
+   "post": [
+    "toneMap"
+   ],
+   "cycles": {
+    "device": "OPTIX, else CUDA",
+    "denoiser": "OptiX",
+    "samples": [
+     24,
+     32
+    ],
+    "adaptiveThreshold": 0.05,
+    "bounces": {
+     "total": 4,
+     "diffuse": 2,
+     "glossy": 2
+    }
+   },
+   "encoding": {
+    "codec": "h264",
+    "crf": 28,
+    "preset": "veryfast"
+   },
+   "remotionConcurrency": 4,
+   "fpsNote": "A 15 fps proxy for speed; use 30 when the timing itself is judged."
+  },
+  "preview": {
+   "hardware": "Office CPU (swangle), 32 GB RAM",
+   "outputScale": 0.75,
+   "fps": 30,
+   "webglAntialias": "fxaa",
+   "shadowMapPx": 1024,
+   "maxPointLights": 4,
+   "textureCapPx": 1024,
+   "lod": "lod1",
+   "volumetrics": "cone cards",
+   "skin": "sheen",
+   "post": [
+    "bloom",
+    "toneMap"
+   ],
+   "cycles": {
+    "device": "OPTIX, else CUDA",
+    "denoiser": "OptiX",
+    "samples": [
+     48,
+     64
+    ],
+    "adaptiveThreshold": 0.03,
+    "bounces": {
+     "total": 6,
+     "diffuse": 3,
+     "glossy": 3
+    }
+   },
+   "encoding": {
+    "codec": "h264",
+    "crf": 23,
+    "preset": "medium"
+   },
+   "remotionConcurrency": 2
+  },
+  "production": {
+   "hardware": "Workstation or CI",
+   "outputScale": 1,
+   "fps": 30,
+   "webglAntialias": "msaa4x",
+   "shadowMapPx": 2048,
+   "maxPointLights": 6,
+   "textureCapPx": 2048,
+   "lod": "by distance",
+   "volumetrics": "cone cards and height fog",
+   "skin": "fresnel",
+   "post": [
+    "bloom",
+    "toneMap",
+    "grade",
+    "vignette",
+    "grain",
+    "depthOfField (clamped)"
+   ],
+   "cycles": {
+    "device": "OPTIX, else CUDA",
+    "denoiser": "OptiX",
+    "samples": [
+     96,
+     128
+    ],
+    "adaptiveThreshold": 0.02,
+    "bounces": {
+     "total": 8,
+     "diffuse": 4,
+     "glossy": 4,
+     "transmission": 4
+    }
+   },
+   "encoding": {
+    "codec": "h264",
+    "crf": 18,
+    "preset": "slow",
+    "pixelFormat": "yuv420p"
+   },
+   "remotionConcurrency": 2
+  },
+  "cinematic": {
+   "hardware": "Colab, 24 to 40 GB GPU",
+   "outputScale": 1.333,
+   "fps": 30,
+   "webglAntialias": "smaa+ssaa1.5",
+   "shadowMapPx": 4096,
+   "maxPointLights": 8,
+   "textureCapPx": 4096,
+   "lod": "lod0 hero, lod1 rest",
+   "volumetrics": "ray-marched",
+   "skin": "transmission on heroes",
+   "post": [
+    "bloom",
+    "toneMap",
+    "grade",
+    "vignette",
+    "grain",
+    "depthOfField",
+    "motionBlur180"
+   ],
+   "cycles": {
+    "device": "OPTIX, else CUDA",
+    "denoiser": "OptiX",
+    "samples": [
+     160,
+     256
+    ],
+    "adaptiveThreshold": 0.015,
+    "bounces": {
+     "total": 12,
+     "diffuse": 6,
+     "glossy": 4,
+     "volume": 2
+    }
+   },
+   "encoding": {
+    "codec": "h264",
+    "crf": 17,
+    "targetMbps": [
+     16,
+     20
+    ],
+    "pixelFormat": "yuv420p"
+   },
+   "remotionConcurrency": 1
+  },
+  "ultra": {
+   "hardware": "Colab, 96 GB GPU",
+   "outputScale": 2,
+   "fps": 30,
+   "webglAntialias": "path traced",
+   "shadowMapPx": null,
+   "maxPointLights": null,
+   "textureCapPx": 4096,
+   "lod": "lod0",
+   "volumetrics": "principled volume",
+   "skin": "random walk scattering",
+   "post": [
+    "toneMap",
+    "glare",
+    "grain",
+    "depthOfField",
+    "motionBlur180"
+   ],
+   "cycles": {
+    "device": "OPTIX, else CUDA",
+    "denoiser": "OptiX",
+    "samples": [
+     192,
+     384
+    ],
+    "adaptiveThreshold": 0.012,
+    "bounces": {
+     "total": 14,
+     "diffuse": 6,
+     "glossy": 6,
+     "transmission": 8,
+     "volume": 2
+    },
+    "persistentData": true
+   },
+   "encoding": {
+    "codec": "h264",
+    "targetMegabytes": [
+     500,
+     600
+    ],
+    "pixelFormat": "yuv420p",
+    "archive": "exr on Drive"
+   },
+   "remotionConcurrency": null,
+   "remotionNote": "Blender only: one GPU, one frame at a time."
+  }
+ },
+ "hardware": [
+  {
+   "when": "Office machine with a GT 710",
+   "do": [
+    "Remotion with --gl=swangle --concurrency=2",
+    "write Blender scripts here, render them on Colab"
+   ],
+   "never": "Cycles on the GT 710: it has no modern CUDA or OptiX support"
+  },
+  {
+   "when": "Colab with an NVIDIA GPU",
+   "do": [
+    "read the GPU from nvidia-smi first",
+    "OPTIX, else CUDA",
+    "persistent data on",
+    "one finished frame at a time to Drive",
+    "stop at MAX_WALL_MINUTES"
+   ]
+  }
+ ],
+ "concurrency": {
+  "webgl": "clamp(floor(cores / 2), 1, 4)",
+  "twoD": 8,
+  "reservedCores": {
+   "browser": 1,
+   "ffmpeg": 1
+  }
+ },
+ "memory": [
+  {
+   "belowGb": 8,
+   "concurrency": 1,
+   "chunkFrames": 300
+  },
+  {
+   "belowGb": 16,
+   "concurrency": 2,
+   "chunkFrames": 600
+  },
+  {
+   "belowGb": null,
+   "concurrency": 2,
+   "chunkFrames": 1200
+  }
+ ],
+ "contextLost": {
+  "do": "name the frame, stop with an error, never write a black frame",
+  "tryNext": [
+   "--concurrency 1",
+   "tier preview"
+  ]
+ },
+ "standards": {
+  "lodMetres": {
+   "lod0": [
+    0,
+    8
+   ],
+   "lod1": [
+    8,
+    22
+   ],
+   "lod2": [
+    22,
+    null
+   ]
+  },
+  "lodTriangleShare": {
+   "lod0": 1,
+   "lod1": 0.35,
+   "lod2": 0.1
+  },
+  "instanceFromRepeats": 6,
+  "maxDrawCalls": {
+   "exterior": 80,
+   "interior": 45
+  }
+ }
+}

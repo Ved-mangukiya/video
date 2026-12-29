@@ -1,0 +1,1326 @@
+{
+ "schemaVersion": 1,
+ "about": "The 40 effects of the studio. Ten fields each: name, what, where, system, inputs, settings, performance, limits, use, determinism. `settings` are the values asked for; `status` says what exists in this repository today, in which file, and which words in that file prove it. scripts/check_catalogs.mjs checks every proof.",
+ "states": {
+  "built": "code exists and draws it",
+  "partial": "something close exists; the note says what is missing",
+  "documented-only": "described here, no code"
+ },
+ "effects": [
+  {
+   "number": 1,
+   "id": "fx-god-rays",
+   "name": "Volumetric God Rays / Crepuscular Shafts",
+   "group": "A — Lighting & Optical Atmosphere",
+   "what": "Additive/ray-marched scattering shafts slicing through occluder gaps.",
+   "where": "World-space behind windows, campus arches, hospital blinds, neem canopies.",
+   "system": "Both (Three.js: depth-aware radial cone shader; Blender: Principled Volume `anisotropy 0.65`).",
+   "inputs": "Sun vector, occluder alpha mask, density scalar.",
+   "settings": "`density=0.012–0.025`, `anisotropy=0.58`, `samples=24` (Three.js) / `64` (Colab Cycles).",
+   "performance": "Med (cones) / High (raymarch) / Extreme (Cycles volume).",
+   "limits": "Cone cards flatten edge-on; avoid bright shafts behind thin Devanagari text.",
+   "use": "Stage 04 campus arch, Stage 08 golden terrace, forest canopy, Test 7 temple.",
+   "determinism": "Analytical ray-step from `timeSec` + seeded dust; zero random jitter.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "LightShafts"
+      }
+     ],
+     "note": "Soft additive cards along the light, not a ray-marched volume."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "Volumetric Fog Domain"
+      }
+     ],
+     "note": "Comes from the fog volume and the sun."
+    }
+   }
+  },
+  {
+   "number": 2,
+   "id": "fx-height-fog",
+   "name": "Atmospheric Height Fog & Aerial Perspective",
+   "group": "A — Lighting & Optical Atmosphere",
+   "what": "Exponential vertical + distance extinction fading far silhouettes into horizon haze.",
+   "where": "Global world shader (`FogExp2` / vertical Y chunk / World Volume Scatter).",
+   "system": "Both (Three.js: `onBeforeCompile` vertical fog; Blender: Z-gradient volume).",
+   "inputs": "Horizon RGB, base `y0`, falloff `k`, start `d0`.",
+   "settings": "`density=0.008–0.022`, `heightFalloff=0.18–0.32`, sky-matched hue.",
+   "performance": "Low (Three.js) / Med (Blender volume).",
+   "limits": "Excess density hides localized street signboards and flattens contrast.",
+   "use": "*Oppenheimer* pullback haze, Surat dawn street, Test 5 forest, Test 6 snow peaks.",
+   "determinism": "Closed-form exponential math; 100% chunk-identical.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/world/haze.ts",
+       "proof": "streetHaze"
+      }
+     ],
+     "note": "Replaces linear fog: density falls with height and glows round the sun."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "Volumetric Fog Domain"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 3,
+   "id": "fx-physical-sky",
+   "name": "Physical Sky (Rayleigh / Mie Scattering)",
+   "group": "A — Lighting & Optical Atmosphere",
+   "what": "Physically accurate solar disc, zenith gradient, horizon glow, and turbidity.",
+   "where": "Sky dome + IBL environment cubemap.",
+   "system": "Both (Three.js: `Sky` shader / baked PMREM HDRI; Blender: Nishita Sky Texture).",
+   "inputs": "Sun elevation/azimuth deg, turbidity, ozone, dust factor.",
+   "settings": "Golden hour `elevation=9°`, `turbidity=3.2`; morning `26°`, `2.1`.",
+   "performance": "Low (pre-baked HDRI) / Med (live shader).",
+   "limits": "Directional key light must match solar vector within `±2°`.",
+   "use": "All exterior stages (`SuratStreet3D`, `Stage02`, `Stage04`, `Stage06`, `Stage08`).",
+   "determinism": "Sun angles derived purely from config/frame time.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/world/Atmosphere.tsx",
+       "proof": "cloudLit"
+      }
+     ],
+     "note": "Painted sky dome with a sun disc and clouds. Not a Rayleigh/Mie solution."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "Nishita"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 4,
+   "id": "fx-rim-backlight",
+   "name": "Dynamic Rim & Backlight Separation",
+   "group": "A — Lighting & Optical Atmosphere",
+   "what": "Grazing back-edge highlight carving hero silhouettes off dark/busy backdrops.",
+   "where": "Directional/area light `130°–155°` behind hero shoulder line.",
+   "system": "Both (Three.js: shadow-less Fresnel rim light; Blender: Area Light).",
+   "inputs": "Hero center, backdrop luminance, key color Kelvin.",
+   "settings": "Elevation `20°–30°`, intensity `0.8–1.4×` fill, subtle warm/cool separation.",
+   "performance": "Low (no shadow map required).",
+   "limits": "Over-bright rim makes skin plastic and clips white shirts.",
+   "use": "Tense hospital corridor silhouettes, hero hook landing, all portrait stages.",
+   "determinism": "Static or eased rig transform.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/world/Atmosphere.tsx",
+       "proof": "rim?: number"
+      }
+     ],
+     "note": "A second directional light from behind."
+    },
+    "blender": {
+     "state": "partial",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "Layer"
+      }
+     ],
+     "note": "Only through the light rig of the 12 layer file; there is no switch named after this effect."
+    }
+   }
+  },
+  {
+   "number": 5,
+   "id": "fx-gobo-cookie",
+   "name": "Gobo / Cookie Light Projection",
+   "group": "A — Lighting & Optical Atmosphere",
+   "what": "Textured shadow mask projected through spot/area light (blinds, leaves, jali).",
+   "where": "Interior floors, hospital corridor walls, study desks, temple stone.",
+   "system": "Both (Three.js: `SpotLight.map` mask; Blender: Spot Light Image Texture).",
+   "inputs": "Grayscale 512–1024px PNG mask, cone angle, focus distance.",
+   "settings": "`penumbra=0.35`, gentle sway `±1.5°` driven by `sin(time * 0.45)`.",
+   "performance": "Low–Med (reuses single light shadow slot).",
+   "limits": "Softness degrades if mipmaps off or cone `> 75°`.",
+   "use": "Hospital window blinds, Stage 03 desk neem leaf dappling, Test 7 jali lattice.",
+   "determinism": "Static lookup + harmonic wind sway.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "uDapple"
+      },
+      {
+       "file": "src/compositions/acceptance/AcceptanceScenes.tsx",
+       "proof": "JaliScreen"
+      }
+     ],
+     "note": "Leaf shadows in the shader and a carved screen that casts real ones, both in the acceptance scenes. The films use real blinds and leaves."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 6,
+   "id": "fx-practical-glow",
+   "name": "Practical Emissive Glow & Local Light Bleed",
+   "group": "A — Lighting & Optical Atmosphere",
+   "what": "Synchronized emissive fixture paired with inverse-square fill light.",
+   "where": "GJ-05 ambulance beacon, hospital fluorescents, monitors, tapri bulb, street lamps.",
+   "system": "Both (Three.js: emissive + clamped `PointLight`; Blender: Emission + Area/Point).",
+   "inputs": "Position, Kelvin temp, radius, decay distance.",
+   "settings": "`decay=2`, `distance=4.5–12m`, `emissiveIntensity=1.6–3.4`.",
+   "performance": "Med (cap non-baked `PointLight`s at `<= 6` per Three.js view!).",
+   "limits": "Unclamped specular spikes blow out white under `swangle`.",
+   "use": "Wet rain night street, tense hospital bay/corridor, modern office monitors.",
+   "determinism": "Keyframed harmonic intensity (`beacon-pulse-1hz`, fluorescent dip); zero random flicker.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/lifeInMotion/stages/hospitalFlicker.ts",
+       "proof": "export"
+      },
+      {
+       "file": "src/lifeInMotion/stages/hospital/nightLights.tsx",
+       "proof": "export"
+      }
+     ]
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/hospital_night.py",
+       "proof": "mission"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 7,
+   "id": "fx-caustics",
+   "name": "Refracted Water & Glass Caustic Patterns",
+   "group": "A — Lighting & Optical Atmosphere",
+   "what": "Dual-scroll Voronoi interference filaments dancing on submerged/nearby surfaces.",
+   "where": "Pool beds, riverside rocks, rain puddles, glass tabletops.",
+   "system": "Both (Three.js: projected Voronoi shader; Blender: Cycles caustics or gobo).",
+   "inputs": "Water height, light vector, depth fade scalar.",
+   "settings": "`scale=2.4`, `speed=0.35`, `intensity=0.25–0.55`, RGB offset `0.008`.",
+   "performance": "Low (projected shader) / Extreme (true Cycles path-traced caustics).",
+   "limits": "True path-traced caustics generate fireflies below 512 samples; prefer gobo/shader.",
+   "use": "Test 6 water/snow biome, terrace fountain, rainy curb reflections.",
+   "determinism": "Dual UV scroll = pure function of `timeSec`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "caustic"
+      },
+      {
+       "file": "src/components/SceneEnvironment3D.tsx",
+       "proof": "float caustic"
+      }
+     ],
+     "note": "A drawn pattern. No light is traced through water."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 8,
+   "id": "fx-split-tone-grade",
+   "name": "Color-Temperature Split Grading (Warm/Cool Balance)",
+   "group": "A — Lighting & Optical Atmosphere",
+   "what": "Complementary cool shadows (`slate/teal`) and warm highlights (`amber/gold`).",
+   "where": "Post-FX color grade on 3D canvas ONLY (Blender Compositor 3-way CDL).",
+   "system": "Both (Three.js: LUT/matrix shader; Blender: AgX Look + CDL).",
+   "inputs": "Linear HDR buffer, warm/cool hexes, blend weight.",
+   "settings": "`shadowBlueLift=+0.015`, `highlightWarmGain=[1.04, 1.01, 0.96]`, `strength=0.35–0.65`.",
+   "performance": "Low (<0.4ms fullscreen).",
+   "limits": "NEVER grade over 2D logos/captions — keeps brand colors mathematically exact!",
+   "use": "Unifies tense cool hospital vs warm golden Surat & terrace scenes into one film.",
+   "determinism": "Pure pixel-wise matrix transform.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "SplitTone"
+      },
+      {
+       "file": "src/world/CinemaCanvas.tsx",
+       "proof": "contrast"
+      }
+     ],
+     "note": "Films only get a CSS contrast and saturation grade on the canvas. True split toning is in the acceptance scenes."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 9,
+   "id": "fx-pbr-bloom",
+   "name": "Physically Based Mip-Chain Bloom",
+   "group": "B — Lens & Post-Processing",
+   "what": "Energy-conserving HDR halo strictly above threshold (`> 1.0`).",
+   "where": "Fullscreen 3D Canvas pass (excludes 2D UI text!).",
+   "system": "Both (Three.js: `Bloom mipmapBlur`; Blender: Compositor Glare Fog Glow).",
+   "inputs": "Half-float HDR target, threshold, intensity, radius.",
+   "settings": "`luminanceThreshold=1.05`, `intensity=0.28–0.46`, `radius=0.62`, `levels=6`.",
+   "performance": "Low–Med.",
+   "limits": "Threshold `< 0.85` turns shirts milky; keep off 2D overlays.",
+   "use": "Ambulance beacons, streetlamp haloes, hospital strip reflections, sun rims.",
+   "determinism": "Spatial mip convolution; frame-independent.",
+   "status": {
+    "remotion": {
+     "state": "partial",
+     "where": [
+      {
+       "file": "src/compositions/WrapperScene3D.tsx",
+       "proof": "Bloom"
+      }
+     ],
+     "note": "Post-processing bloom in the older showcase scenes. The street, hospital and life films draw glows as cards instead."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "FOG_GLOW"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 10,
+   "id": "fx-depth-of-field",
+   "name": "Controlled Shallow Depth of Field (Bokeh / Rack Focus)",
+   "group": "B — Lens & Post-Processing",
+   "what": "Physical aperture blur proportional to focal plane distance.",
+   "where": "Linear depth pass (`zBuffer`) / native Blender camera DoF.",
+   "system": "Both (Three.js: `DepthOfField`; Blender: Physical Camera DoF).",
+   "inputs": "`focusDistance`, `focalLengthMm`, `fStop`, linear depth.",
+   "settings": "Street `f/5.6`, corridor `f/2.8`, intimate `f/2.2–2.5`, `swangle` `bokehScale <= 2.4`.",
+   "performance": "Med–High (Three.js gather) / Low (Cycles ray-traced).",
+   "limits": "Never hide bad geometry behind heavy blur; protect signboard legibility.",
+   "use": "*Oppenheimer* `65mm` pullbacks, hospital corridor door rack-focus, golden terrace.",
+   "determinism": "Exact distance derived from deterministic camera & eye anchor.",
+   "status": {
+    "remotion": {
+     "state": "partial",
+     "where": [
+      {
+       "file": "src/lifeInMotion/cameraRigs.ts",
+       "proof": "apertureFStop"
+      }
+     ],
+     "note": "The camera presets carry f-stop, focus distance and bokeh size. No depth of field pass is drawn in Remotion."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "use_dof"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 11,
+   "id": "fx-motion-blur-180",
+   "name": "180° Shutter Directional Motion Blur",
+   "group": "B — Lens & Post-Processing",
+   "what": "Exposure-integrated motion streaking (`shutter = 0.5 / fps`).",
+   "where": "Camera/object velocity pass (disabled on crisp 2D captions/logos).",
+   "system": "Both (Three.js: velocity shader; Blender: native `180°` Motion Blur).",
+   "inputs": "Velocity `(currMatrix - prevMatrix)`, shutter `0.5`.",
+   "settings": "`shutterAngle=180°`, `maxBlurPx=12` cap.",
+   "performance": "Med (Three.js) / High (Cycles multi-sample).",
+   "limits": "Chunk frame 0 MUST compute `prevMatrix(frame - 1)` analytically!",
+   "use": "*Fighter* kinetic low-altitude opener, whip-tilt transitions, passing traffic.",
+   "determinism": "Analytic `t - dt` evaluation guarantees seamless chunk boundaries.",
+   "status": {
+    "remotion": {
+     "state": "documented-only",
+     "where": [],
+     "note": "Remotion has no motion blur pass here; use the Blender route."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "use_motion_blur"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 12,
+   "id": "fx-chromatic-aberration",
+   "name": "Subtle Edge-Only Chromatic Aberration",
+   "group": "B — Lens & Post-Processing",
+   "what": "Micro radial RGB fringing restricted strictly to extreme corners.",
+   "where": "3D canvas shader before 2D text overlay.",
+   "system": "Both (Three.js: radial `ChromaticAberration`; Blender: Dispersion `0.004`).",
+   "inputs": "Radial UV distance squared, strength scalar.",
+   "settings": "`offset=[0.0005, 0.0003]`, mask `smoothstep(0.55, 1.0, r)`.",
+   "performance": "Low.",
+   "limits": "Destroys Devanagari/Gujarati matras if applied globally or `> 0.0015`.",
+   "use": "Subtle cinema realism on `35mm` street hooks.",
+   "determinism": "Pure radial UV offset.",
+   "status": {
+    "remotion": {
+     "state": "documented-only",
+     "where": []
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 13,
+   "id": "fx-vignette",
+   "name": "Optical Vignetting & Corner Falloff",
+   "group": "B — Lens & Post-Processing",
+   "what": "Neutral corner darkening (`<= 12%`) focusing viewer attention centrally.",
+   "where": "Post-FX under UI overlays.",
+   "system": "Both (Three.js: `Vignette`; Blender: radial ellipse Multiply).",
+   "inputs": "`offset`, `darkness`, aspect ratio compensation.",
+   "settings": "`offset=0.38`, `darkness=0.26–0.40`.",
+   "performance": "Low.",
+   "limits": "Excessive darkness clips shoulders at portrait frame edges.",
+   "use": "Universal timeless cinema polish across all stages.",
+   "determinism": "Pure analytical radial falloff.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/world/CinemaCanvas.tsx",
+       "proof": "ignette"
+      }
+     ]
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 14,
+   "id": "fx-film-grain",
+   "name": "Deterministic Seeded 35mm Film Grain",
+   "group": "B — Lens & Post-Processing",
+   "what": "Fine organic luma grain eliminating 8-bit sky/corridor banding.",
+   "where": "Final 3D canvas pass before H.264 encode.",
+   "system": "Both (Three.js: PCG hash `(u, v, globalFrame, seed)`; Blender: procedural grain).",
+   "inputs": "`globalFrame`, `deterministicSeed`, luma curve.",
+   "settings": "`opacity=0.025–0.040`, peaking in midtones, zero in deep black/white.",
+   "performance": "Low.",
+   "limits": "Excess grain bloats H.264 bitrate past 600 MB or flickers across chunk seams!",
+   "use": "Blue-hour hospital gradients, golden-hour skies, wet asphalt shadows.",
+   "determinism": "Strictly keyed on `(px, py, globalFrame, seed)`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "libraries/effects/ShaderPresets.tsx",
+       "proof": "film-grain"
+      }
+     ],
+     "note": "2D overlay preset. The 3D films do not use it at present."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 15,
+   "id": "fx-tone-mapping",
+   "name": "AgX / ACES Filmic Tone Mapping",
+   "group": "B — Lens & Post-Processing",
+   "what": "Scene-linear HDR highlight compression to BT.709 display space.",
+   "where": "Mandatory final color transform in WebGLRenderer / Blender Color Management.",
+   "system": "Both (Three.js: `ACESFilmicToneMapping` or AgX LUT; Blender: `AgX` default).",
+   "inputs": "Linear HDR buffer, exposure scalar, look preset.",
+   "settings": "`exposure=0.95–1.08`, Blender look `'Medium High Contrast'`.",
+   "performance": "Low.",
+   "limits": "Never double-tone-map (disable renderer mapping when postprocessing handles it).",
+   "use": "ALL 3D compositions (non-negotiable baseline).",
+   "determinism": "Exact per-pixel transfer curve.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/world/CinemaCanvas.tsx",
+       "proof": "AgXToneMapping"
+      }
+     ]
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "AgX"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 16,
+   "id": "fx-lens-flare",
+   "name": "Controlled Occluded Anamorphic Streak",
+   "group": "B — Lens & Post-Processing",
+   "what": "Subtle horizontal streak triggered strictly by unoccluded sun/beacon highlights.",
+   "where": "Screen-space additive overlay masked by depth occlusion test.",
+   "system": "Both (Three.js: depth-tested streak sprite; Blender: Glare Streaks `2.5`).",
+   "inputs": "Light UV, depth visibility, tint.",
+   "settings": "`intensity=0.10–0.20`, `angle=0°`, `threshold=2.2`.",
+   "performance": "Low–Med.",
+   "limits": "Unoccluded flare bleeds straight through walls/heads!",
+   "use": "GJ-05 ambulance beacon night glint, golden horizon, temple sun shaft.",
+   "determinism": "Analytical projection + depth check.",
+   "status": {
+    "remotion": {
+     "state": "documented-only",
+     "where": []
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 17,
+   "id": "fx-rain-streaks",
+   "name": "Multi-Layer Rain Streaks (Near / Mid / Far)",
+   "group": "C — Weather & Surface Wetness",
+   "what": "Instanced angled rain streaks moving at terminal velocity around camera.",
+   "where": "Exterior frustum cylinder (strictly excluded inside hospital/roofs!).",
+   "system": "Both (Three.js: `InstancedMesh`; Blender: Geometry Nodes).",
+   "inputs": "Intensity `0..1`, wind vector, indoor exclusion AABBs.",
+   "settings": "`count=900` (prev) / `2400` (prod), `speed=11–14 m/s`, `length=0.28–0.55m`.",
+   "performance": "Low–Med (1 draw call).",
+   "limits": "Must clip strictly outside hospital portico/interior ceiling boxes.",
+   "use": "`SuratWetRain3D`, hospital exterior ambulance bay tension, Test 6 storm.",
+   "determinism": "`y = mod(seedY - speed * timeSec, boxHeight)`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/surat/world/rain.tsx",
+       "proof": "InstancedBufferGeometry"
+      }
+     ]
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 18,
+   "id": "fx-wet-puddles",
+   "name": "Wet Asphalt Fresnel Puddles & Rain Ripples",
+   "group": "C — Weather & Surface Wetness",
+   "what": "Noise-masked low-roughness mirrors with expanding concentric raindrop rings.",
+   "where": "Unified road (`isWet` prop!), hospital portico apron, courtyard tiles.",
+   "system": "Both (Three.js: puddle mask + GLSL ring normal; Blender: Noise Mix + Dynamic Waves).",
+   "inputs": "Wetness `0..1`, ripple seed, HDRI/planar reflection map.",
+   "settings": "Dry `roughness=0.72`, puddle `0.06–0.14`, ripple period `1.1s`, bump `0.08`.",
+   "performance": "Med (planar doubles draws — fallback to PMREM on `swangle`; full raytraced on Colab!).",
+   "limits": "Avoid duplicate road meshes overlapping puddles (z-fighting bug fixed in unified road!).",
+   "use": "`SuratWetRain3D`, GJ-05 ambulance beacon reflection in wet bay asphalt.",
+   "determinism": "Analytical ring wave from `(cellHash, timeSec)`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/world/MirrorSurface.tsx",
+       "proof": "vec2 ripple"
+      }
+     ],
+     "note": "True planar reflection with puddle and ripple masks."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 19,
+   "id": "fx-snowfall",
+   "name": "Layered Snowfall & Normal-Z Accumulation",
+   "group": "C — Weather & Surface Wetness",
+   "what": "Drifting flakes + upward-facing snow blend shader (`dot(N, up)`).",
+   "where": "Frustum volume + alpine rocks/branches/roofs.",
+   "system": "Both (Three.js: soft billboards + triplanar blend; Blender: GN + Normal Z).",
+   "inputs": "Intensity, wind, flake size, slope threshold.",
+   "settings": "`fallSpeed=0.9–1.8 m/s`, `roughness=0.78`, `sss=0.35`, cap albedo `#DCE6F2`.",
+   "performance": "Low–Med.",
+   "limits": "Pure `#FFFFFF` clips under AgX/ACES; preserve blue-grey contour!",
+   "use": "Test 6 dual-biome water & snow verification scene.",
+   "determinism": "Closed-form helix drift keyed to `(seed, timeSec)`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "Snowfall"
+      }
+     ],
+     "note": "In the acceptance scene only. Switched off in the Surat world on purpose."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 20,
+   "id": "fx-steam-vapor",
+   "name": "Steam, Chai Stall Plume & Cold Surface Mist",
+   "group": "C — Weather & Surface Wetness",
+   "what": "Soft rising curl-eroded translucent wisps fading smoothly with height.",
+   "where": "Surat tapri tea kettle, cups, morning vents, cold water surface.",
+   "system": "Both (Three.js: FBM billboard shaders; Blender: Principled Volume cache).",
+   "inputs": "Origin, rise speed, curl scale, opacity, depth fade.",
+   "settings": "`riseSpeed=0.35–0.85 m/s`, `opacity=0.22–0.36`, soft depth fade `0.3m`.",
+   "performance": "Low (Three.js) / High (Cycles volume).",
+   "limits": "Hard intersections against walls unless soft-particle depth fade active.",
+   "use": "Surat street tapri stall, Stage 08 terrace chai moment, Test 6 mist.",
+   "determinism": "Continuous FBM scroll = pure `timeSec` function.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/surat/world/chaiStall.tsx",
+       "proof": "Steam"
+      }
+     ]
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 21,
+   "id": "fx-dust-motes",
+   "name": "Floating Dust Motes in Light Shafts",
+   "group": "C — Weather & Surface Wetness",
+   "what": "Sparse luminous sub-centimeter specks drifting lazily in window beams.",
+   "where": "Hospital corridor overhead fluorescents/window, classroom sunbeam, temple.",
+   "system": "Both (Three.js: soft `Points` shader; Blender: tiny GN spheres).",
+   "inputs": "Bounds, seed, count, light-cone visibility factor.",
+   "settings": "`count=180–450`, `size=0.008–0.020m`, `speed=0.05 m/s`, `alpha=0.25–0.50`.",
+   "performance": "Low.",
+   "limits": "Oversized motes look like indoor snow!",
+   "use": "Tense hospital corridor stillness, Stage 03 desk, Test 7 rock-cut temple.",
+   "determinism": "Pure harmonic drift around seeded home anchors.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/lifeInMotion/stages/hospital/tensionLight.tsx",
+       "proof": "DustMotes"
+      },
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "Motes"
+      }
+     ]
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 22,
+   "id": "fx-wind-sway",
+   "name": "Wind-Driven Foliage, Wire & Cloth Sway",
+   "group": "C — Weather & Surface Wetness",
+   "what": "Height-weighted vertex bend across trunks, leaves, hospital curtains, banners.",
+   "where": "Neem/gulmohar trees, sagging insulator-anchored wires, awnings, terrace shawls.",
+   "system": "Both (Three.js: vertex shader; Blender: GN noise / baked Alembic cloth).",
+   "inputs": "Wind dir, gust envelope, height mask `h`.",
+   "settings": "`trunkAmp=0.02m`, `leafFreq=2.6 Hz`, `clothAmp=0.06m`, gust `7.5s`.",
+   "performance": "Low (GPU vertex pass).",
+   "limits": "Multiply strictly by `smoothstep(0.0, 0.3, localY)` so roots stay pinned!",
+   "use": "Test 5 forest, Surat overhead wires & neem trees, Stage 08 breeze.",
+   "determinism": "Phase = `worldPos.xz · windDir + timeSec * freq`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/surat/world/worldLayout.ts",
+       "proof": "sampleWind"
+      },
+      {
+       "file": "src/world/Curtain.tsx",
+       "proof": "loth"
+      }
+     ],
+     "note": "One wind field for leaves, wires, washing and steam; curtains are a cloth simulation."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 23,
+   "id": "fx-lightning-pulse",
+   "name": "Distant Rainstorm Lightning Flash",
+   "group": "C — Weather & Surface Wetness",
+   "what": "Rare dual-pulse cold-blue (`9500K`) sky illumination spike on wet surfaces.",
+   "where": "Distant sky dome + secondary directional flash key (explicit cue list).",
+   "system": "Both (Three.js: analytic double-peak curve; Blender: keyframed Emission).",
+   "inputs": "Cue timestamp list `tCues[]`, peak gain, `#B8D4FF`.",
+   "settings": "Peak `0.06s`, trough `0.05s`, secondary `0.10s`, decay `0.32s`.",
+   "performance": "Low.",
+   "limits": "WCAG photosensitive safety: max 1 strike per 8s (NEVER `> 3 Hz`!).",
+   "use": "Optional monsoon dramatic bridge ONLY when explicitly cued.",
+   "determinism": "Analytic curve over config timestamps.",
+   "status": {
+    "remotion": {
+     "state": "documented-only",
+     "where": []
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 24,
+   "id": "fx-water-waves",
+   "name": "Gerstner River, Lake & Ocean Waves",
+   "group": "D — Water, Fire, Smoke & Particles",
+   "what": "Sum-of-Gerstner vertex waves + scrolling dual normals + Beer-Lambert absorption.",
+   "where": "Horizontal water basins, riverfronts, terrace water features.",
+   "system": "Both (Three.js: Gerstner GLSL; Blender: Ocean Modifier / GN).",
+   "inputs": "Wave count (`4–6`), steepness, shallow/deep tint, depth buffer.",
+   "settings": "Shallow `#2A7B7D`, deep `#0B253A`, `roughness=0.04–0.10`, foam `0.25m`.",
+   "performance": "Med (shader) / High (reflection + refraction).",
+   "limits": "Keep total steepness sum `<= 0.85` to avoid self-intersecting crests.",
+   "use": "Test 6 water/snow biome, scenic horizon transitions.",
+   "determinism": "Sum of sinusoids of `(k · xz - omega * timeSec)`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "gerstner"
+      },
+      {
+       "file": "src/world/MirrorSurface.tsx",
+       "proof": "gWater"
+      }
+     ],
+     "note": "Gerstner waves are in the acceptance scene; the street has only small ripples."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 25,
+   "id": "fx-waterfall-mist",
+   "name": "Waterfall Cascade, Spray & Foam Cards",
+   "group": "D — Water, Fire, Smoke & Particles",
+   "what": "Prime-ratio dual-scroll water sheet blending into rising plunge-pool mist.",
+   "where": "Rock cliffs meeting pools; courtyard cascades.",
+   "system": "Both (Three.js: layered scroll shaders; Blender: FLIP fluid + volume mist).",
+   "inputs": "Drop height, speed, rock mask, mist radius.",
+   "settings": "`scrollSpeed=2.8 m/s`, speeds `1.0×` & `1.73×`, mist `opacity=0.32`.",
+   "performance": "Med (Three.js) / Extreme (Colab FLIP cache).",
+   "limits": "Single-speed scroll tiles visibly.",
+   "use": "Test 6 alpine stream cascade.",
+   "determinism": "Pure scrolling UV + analytical drift.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "Waterfall"
+      }
+     ],
+     "note": "In the acceptance scene only."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 26,
+   "id": "fx-volumetric-smoke",
+   "name": "Incense, Vehicle Exhaust & Distant Haze Plume",
+   "group": "D — Water, Fire, Smoke & Particles",
+   "what": "Expanding turbulent low-velocity plume thinning smoothly at edges.",
+   "where": "Ambulance/auto exhaust wisps, temple incense, distant skyline chimneys.",
+   "system": "Both (Three.js: curl billboards; Blender: Mantaflow / OpenVDB cache).",
+   "inputs": "Nozzle pos, buoyancy, spread cone, tint, density ramp.",
+   "settings": "Incense `#C8CFD8` (`0.20`), diesel idle exhaust `#505660` (`fade=1.8s`).",
+   "performance": "Med (cards) / High–Extreme (OpenVDB Cycles).",
+   "limits": "Over-dense dark smoke looks apocalyptic; keep residential scenes airy!",
+   "use": "GJ-05 ambulance cold-night diesel idle plume, Test 7 temple incense.",
+   "determinism": "Baked OpenVDB indexed by global frame OR analytical shader plume.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "Smoke"
+      }
+     ],
+     "note": "Soft cards for incense and spray in the acceptance scenes; the incense is so thin that it can hardly be seen in the test still. Vehicle exhaust is not drawn."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 27,
+   "id": "fx-fire-flicker",
+   "name": "Diya, Candle & Oil-Lamp Flicker",
+   "group": "D — Water, Fire, Smoke & Particles",
+   "what": "Multi-harmonic amber (`1900K–2400K`) teardrop flame + synced fill oscillation.",
+   "where": "Temple oil lamps, festive diyas, evening veranda warmth.",
+   "system": "Both (Three.js: flame shader + `PointLight`; Blender: blackbody Emission/Volume).",
+   "inputs": "Base lumens, height, wind lean, seed phase.",
+   "settings": "`base * (1 + 0.14*sin(7.3*t) + 0.08*sin(13.1*t + seed))`, core `#FFF3C4`.",
+   "performance": "Low.",
+   "limits": "Keep amplitude `<= ±22%` to avoid distracting strobe.",
+   "use": "Stage 06 family home, Test 7 rock-cut temple sanctum.",
+   "determinism": "Incommensurate sinusoids (never `Math.random()`).",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "DiyaFlame"
+      }
+     ],
+     "note": "In the acceptance scene only."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 28,
+   "id": "fx-sparks-embers",
+   "name": "Floating Embers & Warm Light Motes",
+   "group": "D — Water, Fire, Smoke & Particles",
+   "what": "Buoyant glowing micro-particles rising and decaying smoothly.",
+   "where": "Temple sanctum lamps, warm evening celebration beats.",
+   "system": "Both (Three.js: seeded `InstancedMesh`; Blender: GN particles).",
+   "inputs": "Origin, lifetime, drag, buoyancy, count.",
+   "settings": "`count=80–220`, `life=2.5–4.5s`, glow `2.2` (triggers selective bloom).",
+   "performance": "Low.",
+   "limits": "Mask outside top/right portrait safe UI zones!",
+   "use": "Test 7 temple sanctuary glow, celebratory transitions.",
+   "determinism": "Closed-form `age = mod(timeSec + seedOffset, life)`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "Motes"
+      }
+     ],
+     "note": "Warm motes in the acceptance scene."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 29,
+   "id": "fx-debris-petals",
+   "name": "Seeded Falling Leaves, Petals & Paper Bursts",
+   "group": "D — Water, Fire, Smoke & Particles",
+   "what": "Analytic tumbling instanced cards clamped cleanly onto ground plane.",
+   "where": "Forest canopy (Test 5), campus graduation (Stage 04), courtyard (Stage 02).",
+   "system": "Both (Three.js: analytic `InstancedMesh`; Blender: baked rigid-body Alembic).",
+   "inputs": "Start frame, emitter box, count, gravity, palette hexes, floor Y.",
+   "settings": "`count=60–180`, `gravity=1.4 m/s²`, `tumble=1.8–3.5 Hz`.",
+   "performance": "Low (analytic) / Med (Alembic).",
+   "limits": "Clamp `y >= floorPlaneY + 0.01` so fallen leaves rest visibly!",
+   "use": "Test 5 forest floor drift, Stage 04 campus, Test 7 temple petals.",
+   "determinism": "Closed-form kinematics of `elapsed = timeSec - burstStartSec`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "FallingLeaves"
+      }
+     ],
+     "note": "In the acceptance scenes only."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 30,
+   "id": "fx-subsurface-scatter",
+   "name": "Soft Random Walk SSS (Skin, Leaves, Wax)",
+   "group": "E — Material & Micro-Detail Fx",
+   "what": "Warm light scattering through translucent flesh, ears, foliage, and wax.",
+   "where": "Colab Cycles MPFB2 hero humans, backlit neem/forest leaves, wax diyas.",
+   "system": "Both (Three.js: `MeshPhysicalMaterial` sheen/wrap; Blender: Cycles Random Walk SSS).",
+   "inputs": "Thickness map, RGB scatter radius `[1.0, 0.35, 0.2]`, T-zone roughness split.",
+   "settings": "Skin `sss=0.24–0.32`, radius `0.008–0.015m`; leaves `transmission=0.28`.",
+   "performance": "Low (wrap approx) / High (Cycles Random Walk on 96 GB GPU!).",
+   "limits": "Excess radius creates gummy wax dolls; keep realistic millimeter scale.",
+   "use": "Hero emotional close-ups (`Stage01Hospital`, `Stage08`), Test 5 canopy.",
+   "determinism": "Deterministic BRDF shader math.",
+   "status": {
+    "remotion": {
+     "state": "partial",
+     "where": [
+      {
+       "file": "src/humans/materials.ts",
+       "proof": "wrap"
+      }
+     ],
+     "note": "Skin uses wrapped light with a red shift, not a scattering solution."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/character_mpfb2_rig.py",
+       "proof": "ubsurface"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 31,
+   "id": "fx-iridescence",
+   "name": "Thin-Film Iridescence (Oil Sheen, Coated Glasses)",
+   "group": "E — Material & Micro-Detail Fx",
+   "what": "View-angle-dependent rainbow interference film over dielectric base.",
+   "where": "Wet monsoon asphalt oil spots, hero eyeglasses lens coating.",
+   "system": "Both (Three.js: `iridescence` / `iridescenceIOR`; Blender: Thin Film node).",
+   "inputs": "Thickness nm (`250–650`), IOR (`1.33–1.55`), blend mask.",
+   "settings": "`iridescence=0.30–0.65`, `thicknessRange=[180, 480]`.",
+   "performance": "Low.",
+   "limits": "Keep `<= 0.35` on eyeglasses so eyes stay crisp behind lenses!",
+   "use": "`SuratWetRain3D` puddles, hero spectacles.",
+   "determinism": "Pure Fresnel viewing-angle math.",
+   "status": {
+    "remotion": {
+     "state": "documented-only",
+     "where": []
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 32,
+   "id": "fx-clearcoat",
+   "name": "Clearcoat / Car Paint / Wet Varnish Layer",
+   "group": "E — Material & Micro-Detail Fx",
+   "what": "Independent crisp specular coat (`IOR ~1.5`, `roughness 0.04–0.18`) over base.",
+   "where": "1:1 Surat vehicles & GJ-05 ambulance, wet stone, lacquered hospital desks.",
+   "system": "Both (Three.js: `MeshPhysicalMaterial.clearcoat`; Blender: Principled Coat Weight).",
+   "inputs": "Coat weight, coat roughness, optional coat normal.",
+   "settings": "Vehicle paint `coat=1.0, coatRough=0.06`; wet stone `0.7, 0.14`.",
+   "performance": "Low.",
+   "limits": "Needs high-contrast AmbientCG HDRI/PMREM or highlights look dead/flat!",
+   "use": "Upgraded Surat fleet, wet rain curbstone, hospital ambulance bay.",
+   "determinism": "Pure BRDF lobe evaluation.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/surat/vehicles/shared/materials.ts",
+       "proof": "clearcoat"
+      }
+     ]
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/vehicles/vehicle_materials.py",
+       "proof": "Coat Weight"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 33,
+   "id": "fx-parallax-detail",
+   "name": "Parallax Occlusion & Micro-Normal Relief",
+   "group": "E — Material & Micro-Detail Fx",
+   "what": "Ray-shifted depth illusion + tiling high-frequency stone/terrazzo/pore normal.",
+   "where": "Weathered Surat plaster, temple carvings, terrazzo tiles, asphalt grit, skin pores.",
+   "system": "Both (Three.js: POM / detail normal; Blender: Adaptive Displacement / Bump).",
+   "inputs": "Linear height map, normal map, tiling scale (`4×–12×`).",
+   "settings": "`heightScale=0.02–0.05m`, `steps=12–24`, `normalScale=0.8–1.2`.",
+   "performance": "Med (POM) / High (Cycles micropolygon displacement).",
+   "limits": "Pair with real beveled silhouettes at close foreground corners.",
+   "use": "Test 7 carved temple, Stage 01 cracked curbs/terrazzo, MPFB2 skin micro-pores.",
+   "determinism": "Analytical UV ray-step.",
+   "status": {
+    "remotion": {
+     "state": "partial",
+     "where": [
+      {
+       "file": "src/surat/world/openings.tsx",
+       "proof": "parallax"
+      },
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "relief"
+      }
+     ],
+     "note": "Rooms behind windows shift with the view, and surfaces have normal maps. There is no stepped parallax on stone."
+    },
+    "blender": {
+     "state": "partial",
+     "where": [
+      {
+       "file": "blender_pipeline/hospital_set_build.py",
+       "proof": "displacement"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 34,
+   "id": "fx-refraction-glass",
+   "name": "Corneal Eye & Architectural Glass Refraction",
+   "group": "E — Material & Micro-Detail Fx",
+   "what": "Physically accurate ray/buffer refraction (`IOR 1.376` cornea, `1.50` glass, `1.33` water).",
+   "where": "Hospital glazed entrance, ambulance windshield, observation glass, tea glasses, MPFB2 eyes.",
+   "system": "Both (Three.js: `transmission` + `ior`; Blender: Principled Transmission).",
+   "inputs": "`transmission`, `ior`, `thickness`, roughness map.",
+   "settings": "Window `ior=1.50, rough=0.04`; frosted triage `0.28`; eye cornea `ior=1.376`.",
+   "performance": "High (extra pass in Three.js — limit objects / fallback on `swangle`; native in Cycles!).",
+   "limits": "Nested glass breaks in single-pass WebGL; use alpha Fresnel fallback on `swangle`.",
+   "use": "Hospital entrance corridor, office partitions, hero eyes on Colab Cycles.",
+   "determinism": "Frame-pure render pass sample.",
+   "status": {
+    "remotion": {
+     "state": "partial",
+     "where": [
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "refract("
+      },
+      {
+       "file": "src/surat/vehicles/shared/materials.ts",
+       "proof": "case 'glass'"
+      },
+      {
+       "file": "src/humans/materials.ts",
+       "proof": "clearcoat"
+      }
+     ],
+     "note": "The stream bends the view of its bed (index 1.33). Glass and eyes are clear surfaces with a sharp highlight; the picture behind them is not bent."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/hospital_night.py",
+       "proof": "transmission"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 35,
+   "id": "fx-contact-ao",
+   "name": "Grounding Contact Shadows & Ambient Occlusion",
+   "group": "E — Material & Micro-Detail Fx",
+   "what": "Tight dark grounding creases where tires, feet, gurney wheels & pillars meet floors.",
+   "where": "Every prop/vehicle/character contact plane across all stages.",
+   "system": "Both (Three.js: baked `ContactShadows` / single-frame `N8AO`; Blender: Cycles GI/AO).",
+   "inputs": "Linear depth + normal, radius, bias, intensity.",
+   "settings": "`radius=0.35–0.85m`, `intensity=0.8–1.4`, `bias=0.025`.",
+   "performance": "Med–High (live GTAO) / Low (baked static decals).",
+   "limits": "Disable temporal AO accumulation across parallel chunks!",
+   "use": "Eliminates \"floating CG ambulance / floating feet\" across every single stage.",
+   "determinism": "Single-frame spatial AO only.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/world/Interior.tsx",
+       "proof": "Grounding"
+      },
+      {
+       "file": "src/compositions/acceptance/acceptanceFx.tsx",
+       "proof": "ContactPatches"
+      }
+     ],
+     "note": "Soft painted patches under things that stand on the floor."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/cycles_12_layer_pipeline.py",
+       "proof": "Cycles"
+      }
+     ],
+     "note": "Path tracing gives it without extra work."
+    }
+   }
+  },
+  {
+   "number": 36,
+   "id": "fx-glass-tap-ripple",
+   "name": "4th-Wall Glass-Tap Ripple & Impact Impulse",
+   "group": "F — Motion, Transition & Narrative Fx",
+   "what": "Expanding concentric lens ring + crisp damped Z kick synced to tap SFX.",
+   "where": "Opening `FourthWallHook.tsx` overlay.",
+   "system": "Three.js / React overlay (or Blender Compositor displaced ring).",
+   "inputs": "Center UV, `tapFrame`, duration `0.9s`, brand accent hex.",
+   "settings": "Radius `140->660px`, border `3px`, Z kick `0.06m` decaying `0.25s`.",
+   "performance": "Low.",
+   "limits": "Strictly behind headline glass container so text stays crisp.",
+   "use": "Optional 4th-wall scroll-stop hook (`0.45s–1.35s`) synced to `glass_tap` SFX.",
+   "determinism": "Exact `interpolate(frame, [tapFrame, tapEnd], [0, 1])`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/components/FourthWallHook.tsx",
+       "proof": "fingertip"
+      }
+     ],
+     "note": "A 2D overlay in the opening hook."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 37,
+   "id": "fx-speed-ramp-freeze",
+   "name": "Closed-Form Time-Remap Speed Ramp",
+   "group": "F — Motion, Transition & Narrative Fx",
+   "what": "Smooth analytic remapping of simulation clock (`worldTime = ∫ rate(t) dt`).",
+   "where": "Global scene clock driving actors, rain droplets, dust motes.",
+   "system": "Both (TypeScript analytic integral / Blender Time Remapping).",
+   "inputs": "Control knots `[(t0, rate0), (t1, rate1)]`.",
+   "settings": "`1.0× -> 0.18×` over `0.35s`, hold `1.1s`, return `0.40s`.",
+   "performance": "Low.",
+   "limits": "NEVER use `time += dt * speed`! Closed-form integral keeps chunk seams exact.",
+   "use": "Tense hospital door moment, raindrop suspend beat, hook settle.",
+   "determinism": "Exact definite integral keyed on global `frame`.",
+   "status": {
+    "remotion": {
+     "state": "documented-only",
+     "where": []
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 38,
+   "id": "fx-match-cut-wipe",
+   "name": "Timeless Crossfade / Luminance Wipe / Whip-Blur",
+   "group": "F — Motion, Transition & Narrative Fx",
+   "what": "Restrained cinema cut carrying momentum cleanly between scenes (zero gimmicks!).",
+   "where": "`MasterComposition.tsx` `transitionIn`.",
+   "system": "Both (React/CSS luminance crossfade, WebGL directional blur, Blender VSE).",
+   "inputs": "Duration (`0.32–0.70s`), overlap flag, easing curve.",
+   "settings": "Crossfade `0.5s`, dip-to-black `0.55s` (hospital tension exit!), whip-blur `0.32s`.",
+   "performance": "Low–Med.",
+   "limits": "Verify zero dropped audio samples or black 1-frame gaps across cut overlap.",
+   "use": "Bridging Surat street -> tense hospital -> modular life stages -> end card.",
+   "determinism": "Pure local cut progress `p = (frame - cutStart) / cutLen`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/compositions/MasterComposition.tsx",
+       "proof": "'crossfade'"
+      }
+     ],
+     "note": "Moves between stages, chosen in the config."
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  },
+  {
+   "number": 39,
+   "id": "fx-camera-breath",
+   "name": "Subtle Grounded Handheld Camera Inertia",
+   "group": "F — Motion, Transition & Narrative Fx",
+   "what": "Ultra-restrained dual-frequency Lissajous sway evoking live cinema operator weight.",
+   "where": "Post-spline offset in `cameraRigs.ts` & Blender Graph Sine modifier.",
+   "system": "Both.",
+   "inputs": "`microBreathAmp`, `timeSec`, zero-fade cut envelope.",
+   "settings": "`0.0028m` (*Oppenheimer*), `0.0055m` (hospital corridor), `0.008m` (*Fighter*).",
+   "performance": "Low.",
+   "limits": "Hard cap `<= 0.012m` so captions never blur or shimmer!",
+   "use": "Gives static held beats organic living cinema tension.",
+   "determinism": "Pure low-frequency sinusoids of `timeSec`.",
+   "status": {
+    "remotion": {
+     "state": "built",
+     "where": [
+      {
+       "file": "src/lifeInMotion/cameraRigs.ts",
+       "proof": "cutEnvelope"
+      }
+     ],
+     "note": "Fades out at both ends of a shot; never more than 12 mm."
+    },
+    "blender": {
+     "state": "built",
+     "where": [
+      {
+       "file": "blender_pipeline/camera_presets.json",
+       "proof": "samples"
+      }
+     ],
+     "note": "The same movement is baked into the preset samples."
+    }
+   }
+  },
+  {
+   "number": 40,
+   "id": "fx-diegetic-callout",
+   "name": "World-Anchored Tracking Callout (Safe-Area Clamped)",
+   "group": "F — Motion, Transition & Narrative Fx",
+   "what": "Crisp projected 3D point (`vector.project(camera)`) with hairline leader & metric pill.",
+   "where": "Milestones, ambulance bay markers, advisory desk props (disabled on pure cinema cuts).",
+   "system": "Three.js + React SVG / Blender 2D Track Empty.",
+   "inputs": "World anchor, localized label key, accent hex, frame window.",
+   "settings": "Stroke `1.5px`, dot `6px`, clamped strictly inside `[40..920, 250..1520]`.",
+   "performance": "Low.",
+   "limits": "Hide cleanly when `z > 1` (behind camera) or near subtitles.",
+   "use": "Optional future milestone explainers once client form/stage names are finalized.",
+   "determinism": "Projected straight from deterministic frame camera matrix.",
+   "status": {
+    "remotion": {
+     "state": "documented-only",
+     "where": []
+    },
+    "blender": {
+     "state": "documented-only",
+     "where": []
+    }
+   }
+  }
+ ]
+}

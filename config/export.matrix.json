@@ -1,0 +1,351 @@
+{
+ "schemaVersion": 1,
+ "about": "What each file format is for, what it can hold and how it is written here. `carries` false means the format cannot hold it.",
+ "conventions": {
+  "metresPerUnit": 1,
+  "three": "right-handed, +Y up, +Z forward",
+  "blender": "right-handed, +Z up, -Y forward",
+  "sRGB": [
+   "Base Color",
+   "Emissive",
+   "UI",
+   "Signs"
+  ],
+  "linear": [
+   "Normal",
+   "Roughness",
+   "Metallic",
+   "AO",
+   "Height",
+   "Depth",
+   "Cryptomatte"
+  ],
+  "master": {
+   "primaries": "bt709",
+   "transfer": "bt709",
+   "matrix": "bt709",
+   "range": "tv"
+  }
+ },
+ "tolerances": {
+  "scaleM": 0.002,
+  "pivotM": 0.002,
+  "triangles": 0,
+  "joints": 0,
+  "boneM": 0.005,
+  "boneFrames": [
+   0,
+   15,
+   30,
+   60
+  ],
+  "shapeKeyM": 0.003,
+  "vFovDeg": 0.15,
+  "cameraM": 0.005,
+  "durationFrames": 0,
+  "audioHz": 48000
+ },
+ "results": [
+  "PASS",
+  "PARTIAL",
+  "FAIL",
+  "UNVERIFIED"
+ ],
+ "report": "renders/export_roundtrip_report.json",
+ "formats": [
+  {
+   "number": 1,
+   "id": "blend",
+   "extensions": [
+    ".blend"
+   ],
+   "role": "Source file of the 3D work",
+   "carries": {
+    "geometry": true,
+    "normalsAndUVs": true,
+    "materials": "full",
+    "skeleton": "full",
+    "animationAndCameras": "full"
+   },
+   "settings": {
+    "missingFiles": 0
+   },
+   "store": "drive:BLENDER_SCENES/",
+   "verifiedBy": "scripts/verify_roundtrip.py"
+  },
+  {
+   "number": 2,
+   "id": "fbx",
+   "extensions": [
+    ".fbx"
+   ],
+   "role": "Exchange with older tools and Unreal",
+   "carries": {
+    "geometry": true,
+    "normalsAndUVs": true,
+    "materials": "subset; bake node materials first",
+    "skeleton": "full",
+    "animationAndCameras": "baked at 30 fps"
+   },
+   "settings": {
+    "apply_scale_options": "FBX_SCALE_ALL",
+    "axis_forward": "-Z",
+    "axis_up": "Y",
+    "mesh_smooth_type": "FACE",
+    "add_leaf_bones": false,
+    "bake_anim_step": 1
+   },
+   "store": "drive:EXPORTS_GLB/",
+   "verifiedBy": "scripts/verify_roundtrip.py"
+  },
+  {
+   "number": 3,
+   "id": "glb",
+   "extensions": [
+    ".glb"
+   ],
+   "role": "Main format for Three.js and Remotion",
+   "carries": {
+    "geometry": true,
+    "normalsAndUVs": true,
+    "materials": "metallic-roughness and KHR extensions, packed",
+    "skeleton": "up to 4 weights a vertex",
+    "animationAndCameras": "keyframes, morph targets, cameras"
+   },
+   "settings": {
+    "export_yup": true,
+    "export_tangents": true,
+    "export_morph": true,
+    "export_animation_mode": "SCENE",
+    "export_anim_scene_split_object": false
+   },
+   "store": "drive:EXPORTS_GLB/",
+   "verifiedBy": "scripts/verify_roundtrip.py",
+   "note": "One animation for the whole scene. With the default a figure, its face and the camera come out as three clips and a viewer plays only the first."
+  },
+  {
+   "number": 4,
+   "id": "gltf",
+   "extensions": [
+    ".gltf",
+    ".bin"
+   ],
+   "role": "The same, readable, with files beside it",
+   "carries": {
+    "geometry": true,
+    "normalsAndUVs": true,
+    "materials": "as glb, files outside",
+    "skeleton": "as glb",
+    "animationAndCameras": "as glb"
+   },
+   "settings": {
+    "export_format": "GLTF_SEPARATE",
+    "linksInsideFolder": true,
+    "export_animation_mode": "SCENE",
+    "export_anim_scene_split_object": false
+   },
+   "store": "drive:EXPORTS_GLB/",
+   "verifiedBy": "scripts/verify_roundtrip.py",
+   "note": "One animation for the whole scene. With the default a figure, its face and the camera come out as three clips and a viewer plays only the first."
+  },
+  {
+   "number": 5,
+   "id": "obj",
+   "extensions": [
+    ".obj",
+    ".mtl"
+   ],
+   "role": "Still shapes only",
+   "carries": {
+    "geometry": true,
+    "normalsAndUVs": true,
+    "materials": "old .mtl: colour and alpha",
+    "skeleton": false,
+    "animationAndCameras": false
+   },
+   "settings": {
+    "forward_axis": "NEGATIVE_Z",
+    "up_axis": "Y"
+   },
+   "store": "drive:EXPORTS_GLB/",
+   "verifiedBy": "scripts/verify_roundtrip.py"
+  },
+  {
+   "number": 6,
+   "id": "usd",
+   "extensions": [
+    ".usd",
+    ".usdc",
+    ".usda"
+   ],
+   "role": "Whole scenes between studios",
+   "carries": {
+    "geometry": true,
+    "normalsAndUVs": true,
+    "materials": "UsdPreviewSurface",
+    "skeleton": "UsdSkel",
+    "animationAndCameras": "time samples, cameras"
+   },
+   "settings": {
+    "upAxis": "Y",
+    "metersPerUnit": 1
+   },
+   "store": "drive:EXPORTS_GLB/",
+   "verifiedBy": "scripts/verify_roundtrip.py"
+  },
+  {
+   "number": 7,
+   "id": "abc",
+   "extensions": [
+    ".abc"
+   ],
+   "role": "Baked cloth, hair and water",
+   "carries": {
+    "geometry": true,
+    "normalsAndUVs": true,
+    "materials": "slots only",
+    "skeleton": "baked into points",
+    "animationAndCameras": "points per frame, cameras"
+   },
+   "settings": {
+    "fps": 30,
+    "uvs": true,
+    "face_sets": true
+   },
+   "store": "drive:EXPORTS_GLB/",
+   "verifiedBy": "scripts/verify_roundtrip.py"
+  },
+  {
+   "number": 8,
+   "id": "exr",
+   "extensions": [
+    ".exr"
+   ],
+   "role": "Skies, single passes, checkpoint frames",
+   "carries": {
+    "geometry": false,
+    "normalsAndUVs": false,
+    "materials": false,
+    "skeleton": false,
+    "animationAndCameras": "numbered frames"
+   },
+   "settings": {
+    "depth": [
+     "16",
+     "32"
+    ],
+    "codec": [
+     "ZIP",
+     "PIZ",
+     "DWAA"
+    ],
+    "magic": "0x762f3101"
+   },
+   "store": "drive:RENDERS/",
+   "verifiedBy": "scripts/verify_roundtrip.py"
+  },
+  {
+   "number": 9,
+   "id": "png",
+   "extensions": [
+    ".png"
+   ],
+   "role": "Logos, signs, stills",
+   "carries": {
+    "geometry": false,
+    "normalsAndUVs": false,
+    "materials": false,
+    "skeleton": false,
+    "animationAndCameras": "stills or RGBA frames"
+   },
+   "settings": {
+    "alpha": "straight",
+    "depth": [
+     "8",
+     "16"
+    ]
+   },
+   "store": "git when small, else drive",
+   "verifiedBy": "scripts/verify_roundtrip.py"
+  },
+  {
+   "number": 10,
+   "id": "exr-multilayer",
+   "extensions": [
+    ".exr"
+   ],
+   "role": "All passes for compositing",
+   "carries": {
+    "geometry": false,
+    "normalsAndUVs": false,
+    "materials": false,
+    "skeleton": false,
+    "animationAndCameras": "numbered frames"
+   },
+   "settings": {
+    "layers": [
+     "Combined",
+     "DiffDir",
+     "DiffInd",
+     "GlossDir",
+     "GlossInd",
+     "Emit",
+     "Depth",
+     "Normal",
+     "AO",
+     "Shadow",
+     "CryptoObject"
+    ],
+    "depth": "32",
+    "codec": "ZIP"
+   },
+   "store": "drive:RENDERS/frames_exr/",
+   "verifiedBy": "scripts/verify_roundtrip.py",
+   "note": "Cycles in Blender 4 writes no Shadow pass any more."
+  },
+  {
+   "number": 11,
+   "id": "mp4",
+   "extensions": [
+    ".mp4"
+   ],
+   "role": "The finished film",
+   "carries": {
+    "geometry": false,
+    "normalsAndUVs": false,
+    "materials": false,
+    "skeleton": false,
+    "animationAndCameras": "30 fps, constant"
+   },
+   "settings": {
+    "codec": "h264",
+    "pixelFormat": "yuv420p",
+    "color": "bt709",
+    "range": "tv",
+    "sizes": [
+     [
+      1080,
+      1920
+     ],
+     [
+      1920,
+      1080
+     ]
+    ],
+    "mbps": [
+     16,
+     20
+    ],
+    "audio": {
+     "codec": "aac",
+     "kbps": 320,
+     "hz": 48000
+    },
+    "faststart": true
+   },
+   "store": "drive only, never git",
+   "verifiedBy": "scripts/verify_export_roundtrip.mjs",
+   "note": "With ffmpeg 7 or newer the colour tags must be set on the picture (setparams) as well; the -color_* options alone leave them empty."
+  }
+ ]
+}
