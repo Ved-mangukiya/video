@@ -17,7 +17,7 @@ import path from 'node:path';
 import { poseKit, probeComposition, ROOT } from './scene_probe.mjs';
 
 const TAU = Math.PI * 2;
-const { bone, getPerson, solvePose, stridePeriod, layout, traffic, heartPhase, LOOSE_PROPS } = await poseKit();
+const { getPerson, stridePeriod, layout, traffic, heartPhase, LOOSE_PROPS } = await poseKit();
 const round = (v, d = 3) => { const r = Math.round(v * 10 ** d) / 10 ** d; return r === 0 ? 0 : r; };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smooth = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };
@@ -65,15 +65,15 @@ class Scene {
   }
 
   // --- things that move ---------------------------------------------------------------------------------
-  /** One hit per heel strike: the left heel lands at cycle 0, the right at 0.5 (src/humans/pose.ts). */
+  /** One hit per heel strike: the left heel lands at cycle 0, the right at 0.5 (src/characters/gait.ts). */
   steps(name, stem, levelDb, { until = this.dur, ...more } = {}) {
-    const o = this.person(name), { who, speed, phase = 0 } = o.props, person = getPerson(who), T = stridePeriod(person, speed), k = person.height / 1.75;
+    const o = this.person(name), { who, action, phase = 0 } = o.props, person = getPerson(who), speed = o.props.speed / (o.props.scale ?? 1), T = stridePeriod(person, speed, action), k = person.height / 1.75;
     const times = [];
     for (let n = Math.ceil(phase / Math.PI); ; n++) {
       const t = T * (n / 2 - phase / TAU);
       if (t > until) break;
       const left = n % 2 === 0;
-      if (t >= 0) times.push({ t, tag: left ? 'L' : 'R', at: local(at(o.track, t), o.ry, [(left ? 1 : -1) * 0.055 * k, 0.02, (speed * T * 0.62) / 2]) });
+      if (t >= 0) times.push({ t, tag: left ? 'L' : 'R', at: local(at(o.track, t), o.ry, [(left ? 1 : -1) * 0.052 * k, 0.02, (speed * T * 0.56) / 2]) });
     }
     this.add({ id: `${name}.steps`, prop: `${name}: footsteps (${o.props.feet})`, kind: 'hits', sync: 'footstep', who: name, levelDb, refDistM: 2, rolloff: 0.8, reverbSend: 1.1, lfeSend: 0.05, ...(until < this.dur ? { endSec: until } : {}), ...more, hits: this.vary(`${name}.steps`, times, 'ABCD'.split('').map((v) => `${stem}_${v}`)) });
     return { o, person };
@@ -82,7 +82,7 @@ class Scene {
   cloth(name, levelDb, y = 1.05, until = this.dur) {
     const o = this.person(name), { action, phase = 0 } = o.props, times = [];
     if (/walk/.test(action)) {
-      const T = stridePeriod(getPerson(o.props.who), o.props.speed);
+      const T = stridePeriod(getPerson(o.props.who), o.props.speed / (o.props.scale ?? 1), action);
       for (let n = 0; n < 60; n++) times.push({ t: T * (n / 2 + 0.31 - phase / TAU) - 0.21 });
     } else for (let n = 0; n < 40; n++) times.push({ t: (n - phase * 3.1) / 0.42 }); // a new gaze target every 1/0.42 s
     this.add({ id: `${name}.cloth`, prop: `${name}: clothing`, kind: 'hits', sync: /walk/.test(action) ? 'stride' : 'gaze', who: name, levelDb, refDistM: 1.6, rolloff: 1, hits: this.vary(`${name}.cloth`, times.filter((h) => h.t < until).map((h) => ({ ...h, at: local(at(o.track, Math.max(0, h.t)), o.ry, [0, y, 0.05]) })), 'ABCD'.split('').map((v) => `CLOTH_SHIFT_${v}`), { rate: 0.1, db: 2.5 }) });
@@ -315,11 +315,9 @@ const stage07 = (s) => {
 const stage08 = (s) => {
   home(s, { city: -24, tone: -27, fan: -12 });
   const n = 'Protagonist_old-age', { o, person } = s.steps(n, 'STEP_OLD_SANDAL', -2), { speed, phase = 0 } = o.props;
-  // The tip never lifts in this walk: it is dragged forward, then stands almost still while the body passes.
-  // The tap is the moment the cane hand has slowed to a quarter of walking speed, the same rule as for a foot.
-  const { action, stoop, look } = o.props, wrist = bone('wrist.R'), hand = (t) => solvePose(person, { action, time: t, phase, stoop, speed, look }).joint[wrist];
-  const pace = (t) => (hand(t + 0.004).z - hand(t).z) / 0.004 + speed, k = person.height / 1.75, taps = [];
-  for (let t = 0; t < s.dur; t += 0.004) if (pace(t) > speed / 4 && pace(t + 0.004) <= speed / 4) { const h = hand(t); taps.push({ t: t + 0.002, at: local(at(o.track, t), o.ry, [h.x - 0.02 * k, 0.01, h.z + 0.1 * k]) }); }
+  // The stick is carried forward with the opposite foot and set down at 0.98 of the left foot's cycle (caneTipAt in src/characters/gait.ts).
+  const { action } = o.props, T = stridePeriod(person, speed, action), k = person.height / 1.75, taps = [];
+  for (let n = Math.floor(phase / TAU); ; n++) { const t = T * (n + 0.98 - phase / TAU); if (t > s.dur) break; if (t >= 0) taps.push({ t, at: local(at(o.track, t), o.ry, [-0.285 * k, 0.01, 0.3 * speed * T + 0.17 * k]) }); }
   s.add({ id: 'cane', prop: 'Cane tip on the floor', kind: 'hits', sync: 'cane', who: n, levelDb: -3, refDistM: 2, rolloff: 0.8, reverbSend: 1.2, hits: s.vary('cane', taps, V3('CANE_TAP'), { rate: 0.03, db: 1.5 }) });
   s.cloth(n, -12);
   const b = s.one(/^AmbientBird$/), coos = [0, 1, 2, 3, 4].map((i) => (Math.PI / 2 + TAU * i - (b.props.phase ?? 0)) / 1.9).filter((t) => t < s.dur - 2);

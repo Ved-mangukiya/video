@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cell, noise } from '../world/noise';
+import { skinPhoto } from '../world/scans';
 import { BODY, BONE, SKIN_INDEX } from './humanMesh';
 import { browField, beardField, FACE_V, lipField, moustacheField, scalpField, type HairSpec } from './hair';
 
@@ -62,6 +63,31 @@ const skinLayers = () => {
   return l;
 };
 
+/**
+ * What a photograph of skin adds to an even tone: pores, creases, knuckles, nails, veins, lips. Stored as a ratio to the
+ * photo's own average, so it can be laid over any skin colour.
+ */
+const photoCache = new Map<string, Float32Array | null>();
+const photoDetail = (years: number, female: boolean): Float32Array | null => {
+  const name = `${years < 36 ? 'young' : years < 60 ? 'mid' : 'old'}_${female || years < 13 ? 'female' : 'male'}`, hit = photoCache.get(name);
+  if (hit !== undefined) return hit;
+  const im = skinPhoto(name);
+  if (!im) { photoCache.set(name, null); return null; }
+  const c = document.createElement('canvas'); c.width = c.height = SIZE;
+  const x = c.getContext('2d', { willReadFrequently: true })!; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, SIZE, SIZE);
+  const d = x.getImageData(0, 0, SIZE, SIZE).data, out = new Float32Array(SIZE * SIZE * 3), mean = [0, 0, 0];
+  // The chest is the reference: large, even and never in shadow.
+  let n = 0;
+  for (let j = Math.floor(SIZE * 0.16); j < SIZE * 0.36; j += 2) for (let i = Math.floor(SIZE * 0.24); i < SIZE * 0.52; i += 2) { const q = (j * SIZE + i) * 4; for (let a = 0; a < 3; a++) mean[a] += d[q + a]; n++; }
+  for (let a = 0; a < 3; a++) mean[a] /= n;
+  for (let q = 0; q < SIZE * SIZE; q++) {
+    const s = [0, 1, 2].map((a) => d[q * 4 + a] / mean[a]), lum = s[0] * 0.3 + s[1] * 0.55 + s[2] * 0.15;
+    for (let a = 0; a < 3; a++) out[q * 3 + a] = Math.min(1.22, Math.max(0.3, lum + (s[a] - lum) * 0.7));
+  }
+  photoCache.set(name, out);
+  return out;
+};
+
 const skinCache = new Map<string, THREE.CanvasTexture>();
 export const skinTexture = (spec: SkinSpec): THREE.CanvasTexture => {
   const key = JSON.stringify(spec);
@@ -75,9 +101,9 @@ export const skinTexture = (spec: SkinSpec): THREE.CanvasTexture => {
   const image = ctx.createImageData(SIZE, SIZE);
   const px = image.data;
   const layers = skinLayers(), face = headPixels();
-  const shadow = spec.stubble ?? 0;
+  const shadow = spec.stubble ?? 0, photo = photoDetail(spec.years, Boolean(spec.female)), paint = photo ? 0.3 : 1;
   const deep = spec.female ? 0.9 : 0.72;
-  const lashK = spec.years < 3 ? 0.12 : spec.years < 13 ? 0.25 : 0.38;
+  const lashK = spec.years < 3 ? 0.12 : spec.years < 13 ? 0.5 : spec.female ? 0.72 : 0.85;
   const headI0 = Math.floor(HEAD.u0 * SIZE), headJ0 = Math.floor((1 - HEAD.v1) * SIZE), headJ1 = Math.ceil((1 - HEAD.v0) * SIZE);
   for (let j = 0; j < SIZE; j++) {
     const v = 1 - (j + 0.5) / SIZE;
@@ -85,17 +111,22 @@ export const skinTexture = (spec: SkinSpec): THREE.CanvasTexture => {
       const q = j * SIZE + i;
       const mottle = layers.mottle[q], fine = cell(i, j, 7) - 0.5;
       let r = tone.r * (1 + mottle * 0.07 + fine * 0.025), g = tone.g * (1 + mottle * 0.11 + fine * 0.03), b = tone.b * (1 + mottle * 0.12 + fine * 0.03);
+      if (photo) {
+        // Under hair the photo shows its own cropped head; there the scene's hair roots take over.
+        const u = (i + 0.5) / SIZE, onHead = i > headI0 && j > headJ0 && j < headJ1 && face[q], keep = onHead ? 1 - soft(scalpField(u, v, 'short'), -0.02, 0.012) : 1;
+        r *= 1 + (photo[q * 3] - 1) * keep; g *= 1 + (photo[q * 3 + 1] - 1) * keep; b *= 1 + (photo[q * 3 + 2] - 1) * keep;
+      }
       if (i > headI0 && j > headJ0 && j < headJ1 && face[q]) {
         const u = (i + 0.5) / SIZE;
-        const blush = layers.blush[q], socket = layers.socket[q] * (0.5 + spec.years * 0.006), lip = layers.lip[q] * deep;
+        const blush = layers.blush[q] * paint, socket = layers.socket[q] * (0.5 + spec.years * 0.006) * paint, lip = layers.lip[q] * deep * paint;
         r *= (1 + blush * 0.015) * (1 - socket * 0.2) * (1 - lip * 0.2);
         g *= (1 - blush * 0.07) * (1 - socket * 0.25) * (1 - lip * 0.36);
         b *= (1 - blush * 0.06) * (1 - socket * 0.2) * (1 - lip * 0.26);
         const field = scalpField(u, v, spec.hair.style);
         const roots = field > -0.01 ? soft(field + (noise2(u * 700, v * 700) - 0.5) * 0.012, -0.002, 0.012) * (spec.hair.style === 'baby' ? 0.55 : 0.93) : 0;
         const beard = layers.beard[q], lipHair = layers.moustache[q];
-        const chin = Math.max(shadow * beard, shadow * 0.8 * lipHair, spec.hair.beard ? beard * 0.75 : 0, spec.hair.moustache ? lipHair * 0.6 : 0) * (0.75 + 0.5 * cell(i * 3, j * 2, 3)) * (1 - layers.lip[q]);
-        const h = Math.min(1, Math.max(layers.brow[q] * lashK, roots, chin));
+        const chin = Math.max(shadow * beard, shadow * lipHair, spec.hair.beard ? beard * 0.75 : 0, spec.hair.moustache ? lipHair * 0.85 : 0) * (0.75 + 0.5 * cell(i * 3, j * 2, 3)) * (1 - layers.lip[q]);
+        const h = Math.min(1, Math.max(layers.brow[q] * lashK * (0.55 + 0.6 * noise2(u * 1500, v * 420)), roots, chin));
         r += (hair.r - r) * h; g += (hair.g - g) * h; b += (hair.b - b) * h;
       }
       if (spec.years > 55) {
@@ -189,36 +220,56 @@ export const eyeMaterial = (iris: string, years: number): THREE.MeshPhysicalMate
 
 export type Weave = 'cotton' | 'denim' | 'wool' | 'silk' | 'leather';
 export type Pattern = 'plain' | 'stripe' | 'check' | 'border' | 'print';
-export interface ClothLook { color: string; accent?: string; weave?: Weave; pattern?: Pattern; placket?: boolean; pocket?: boolean; folds?: number; pleats?: boolean; hemY?: number; soleY?: number; beltY?: number; placketEnd?: number }
+export interface ClothLook { color: string; accent?: string; weave?: Weave; pattern?: Pattern; placket?: boolean; pocket?: boolean; folds?: number; pleats?: boolean; hemY?: number; soleY?: number; beltY?: number; placketEnd?: number; /** Colours for the parts of a ready-made garment, by zone (readyClothes.ts). */ zones?: Partial<Record<number, Pick<ClothLook, 'color' | 'weave' | 'pattern' | 'accent' | 'folds'>>> }
 
 const PATTERNS: Record<Pattern, number> = { plain: 0, stripe: 1, check: 2, border: 3, print: 4 };
 const WEAVE: Record<Weave, { rough: number; sheen: number; scale: number; amp: number }> = {
   cotton: { rough: 0.88, sheen: 0.25, scale: 1500, amp: 0.00005 }, denim: { rough: 0.86, sheen: 0.2, scale: 950, amp: 0.00009 },
-  wool: { rough: 0.95, sheen: 0.6, scale: 620, amp: 0.00018 }, silk: { rough: 0.42, sheen: 0.8, scale: 2100, amp: 0.00002 }, leather: { rough: 0.42, sheen: 0, scale: 700, amp: 0.00005 },
+  wool: { rough: 0.95, sheen: 0.6, scale: 620, amp: 0.00018 }, silk: { rough: 0.6, sheen: 0.55, scale: 2100, amp: 0.00002 }, leather: { rough: 0.42, sheen: 0, scale: 700, amp: 0.00005 },
 };
 
-/** Woven cloth: thread bump, soft folds, seams, buttons and patterns, all placed in rest-pose metres. */
-export const clothMaterial = (look: ClothLook): THREE.MeshPhysicalMaterial => {
-  const w = WEAVE[look.weave ?? 'cotton'];
+/** Everything that sets one cloth apart from another, as numbers for the shader. */
+export const lookNumbers = (look: ClothLook) => {
+  const w = WEAVE[look.weave ?? 'cotton'], c = new THREE.Color(look.color), a = new THREE.Color(look.accent ?? look.color);
+  return {
+    tint: [c.r, c.g, c.b], accent: [a.r, a.g, a.b], look: [PATTERNS[look.pattern ?? 'plain'], look.folds ?? 1, look.placket ? 1 : 0, look.pocket ? 1 : 0],
+    weave: [w.scale, w.amp, look.pleats ? 1 : 0, look.weave === 'denim' ? 1 : 0], hem: [look.hemY ?? -9, look.soleY ?? -9, look.beltY ?? 99, look.placketEnd ?? -9], finish: [w.rough, w.sheen, look.weave === 'leather' ? 0.7 : 0.35],
+  };
+};
+export const LOOK_SIZES = { tint: 3, accent: 3, look: 4, weave: 4, hem: 4, finish: 3 } as const;
+
+/**
+ * Woven cloth: thread bump, soft folds, seams, buttons and patterns, all placed in rest-pose metres.
+ * Without a look, every vertex carries its own, so a whole outfit is one mesh and one draw call.
+ */
+export const clothMaterial = (look?: ClothLook): THREE.MeshPhysicalMaterial => {
+  const n = lookNumbers(look ?? { color: '#ffffff' }), base = new THREE.Color(look?.color ?? '#ffffff');
   const m = new THREE.MeshPhysicalMaterial({
-    color: look.color, roughness: w.rough, side: THREE.DoubleSide, sheen: w.sheen, sheenRoughness: 0.55,
-    sheenColor: new THREE.Color(look.color).lerp(new THREE.Color('#ffffff'), 0.35), specularIntensity: look.weave === 'leather' ? 0.7 : 0.35,
+    color: base, roughness: n.finish[0], side: THREE.DoubleSide, sheen: look ? n.finish[1] : 1, sheenRoughness: 0.55,
+    sheenColor: base.clone().lerp(new THREE.Color('#ffffff'), 0.35), specularIntensity: look ? n.finish[2] : 1,
   });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uAccent = { value: new THREE.Color(look.accent ?? look.color) };
-    s.uniforms.uLook = { value: new THREE.Vector4(PATTERNS[look.pattern ?? 'plain'], look.folds ?? 1, look.placket ? 1 : 0, look.pocket ? 1 : 0) };
-    s.uniforms.uWeave = { value: new THREE.Vector4(w.scale, w.amp, look.pleats ? 1 : 0, look.weave === 'denim' ? 1 : 0) };
-    s.uniforms.uHem = { value: new THREE.Vector4(look.hemY ?? -9, look.soleY ?? -9, look.beltY ?? 99, look.placketEnd ?? -9) };
+    if (look) {
+      s.uniforms.uAccent = { value: new THREE.Vector3(...n.accent) };
+      s.uniforms.uLook = { value: new THREE.Vector4(...n.look) };
+      s.uniforms.uWeave = { value: new THREE.Vector4(...n.weave) };
+      s.uniforms.uHem = { value: new THREE.Vector4(...n.hem) };
+    }
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec3 aRest; attribute vec3 aRestN; attribute vec3 aFold;
-        varying vec3 vRest; varying vec3 vRestN; varying vec3 vFold;`)
+        varying vec3 vRest; varying vec3 vRestN; varying vec3 vFold;
+        ${look ? '' : Object.entries(LOOK_SIZES).map(([k, z]) => `attribute vec${z} a_${k}; varying vec${z} v_${k};`).join(' ')}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vRest = aRest; vRestN = aRestN; vFold = aFold;`);
+        vRest = aRest; vRestN = aRestN; vFold = aFold; ${look ? '' : Object.keys(LOOK_SIZES).map((k) => `v_${k} = a_${k};`).join(' ')}`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vRest; varying vec3 vRestN; varying vec3 vFold;
-        uniform vec3 uAccent; uniform vec4 uLook; uniform vec4 uWeave; uniform vec4 uHem;
+        ${look ? 'uniform vec3 uAccent; uniform vec4 uLook; uniform vec4 uWeave; uniform vec4 uHem;' : `${Object.entries(LOOK_SIZES).map(([k, z]) => `varying vec${z} v_${k};`).join(' ')}
+        #define uAccent v_accent
+        #define uLook v_look
+        #define uWeave v_weave
+        #define uHem v_hem`}
         float h21( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
         float n2( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
           return mix( mix( h21( i ), h21( i + vec2( 1, 0 ) ), f.x ), mix( h21( i + vec2( 0, 1 ) ), h21( i + vec2( 1, 1 ) ), f.x ), f.y ); }
@@ -233,11 +284,15 @@ export const clothMaterial = (look: ClothLook): THREE.MeshPhysicalMaterial => {
           float ringA = n2( vec2( along * 30.0 + warp * 0.8, q.z * 12.0 + warp ) );
           float ringL = n2( vec2( q.y * 25.0 + warp * 1.1, ( q.z + q.x * 0.5 ) * 10.0 ) );
           float base = hang * 0.0042;
-          base += ringA * ringA * 0.0105 * vFold.x + ringL * ringL * 0.012 * vFold.y;
+          base += ringA * ringA * 0.0068 * vFold.x + ringL * ringL * 0.009 * vFold.y;
           if ( uWeave.z > 0.5 ) { float c = exp( -pow( ( q.x + 0.03 ) / 0.075, 2.0 ) ) * step( 0.0, vRestN.z ); base += c * 0.0075 * ( 0.5 + 0.5 * sin( q.x * 230.0 + 0.7 * sin( q.y * 5.0 ) ) ) * smoothstep( 1.4, 0.2, q.y * 0.9 ); }
           return base * uLook.y;
         }`)
+      .replace('#include <roughnessmap_fragment>', look ? '#include <roughnessmap_fragment>' : 'float roughnessFactor = v_finish.x;')
+      .replace('#include <lights_physical_fragment>', look ? '#include <lights_physical_fragment>' : `#include <lights_physical_fragment>
+        material.sheenColor = mix( v_tint, vec3( 1.0 ), 0.35 ) * v_finish.y; material.specularColor *= v_finish.z; material.specularF90 *= v_finish.z;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+        ${look ? '' : 'diffuseColor.rgb *= v_tint;'}
         vec2 cu = clothUv();
         float warpT = sin( cu.x * uWeave.x * 2.0 ), weftT = sin( cu.y * uWeave.x * 2.0 );
         float fadeW = 1.0 - smoothstep( 0.0002, 0.0011, fwidth( cu.x ) + fwidth( cu.y ) );
@@ -279,12 +334,56 @@ export const clothMaterial = (look: ClothLook): THREE.MeshPhysicalMaterial => {
           normal = normalize( abs( det ) * normal - grad * faceDirection ); }`);
     scatterLight(s, 'vec3( 0.1 )');
   };
-  m.customProgramCacheKey = () => 'human-cloth';
+  m.customProgramCacheKey = () => (look ? 'human-cloth' : 'human-outfit');
   return m;
 };
 
 export const hairMaterial = (color: string): THREE.MeshPhysicalMaterial =>
   new THREE.MeshPhysicalMaterial({ color, vertexColors: true, roughness: 0.38, side: THREE.DoubleSide, specularIntensity: 0.75, sheen: 0.45, sheenRoughness: 0.3, sheenColor: new THREE.Color(color).lerp(new THREE.Color('#d8c8b4'), 0.3) });
+
+/** Hair cards, scalp shell and braids: single hairs, their gaps and their shine are drawn here. */
+export const hairCardMaterial = (color: string, centre: THREE.Vector3, pole: THREE.Vector3): THREE.MeshPhysicalMaterial => {
+  const m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, side: THREE.DoubleSide, specularIntensity: 0.7, sheen: 0.4, sheenRoughness: 0.32, sheenColor: new THREE.Color(color).lerp(new THREE.Color('#d8c8b4'), 0.3), alphaTest: 0.35, alphaToCoverage: true });
+  const e1 = new THREE.Vector3(1, 0, 0).addScaledVector(pole, -pole.x).normalize(), e2 = pole.clone().cross(e1);
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uCentre: { value: centre }, uPole: { value: pole }, uE1: { value: e1 }, uE2: { value: e2 } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute vec4 aHair; attribute float aShade; attribute vec3 aRest; varying vec4 vHair; varying float vShade; varying vec3 vHead;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vHair = aHair; vShade = aShade; vHead = aRest;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec4 vHair; varying float vShade; varying vec3 vHead; uniform vec3 uCentre; uniform vec3 uPole; uniform vec3 uE1; uniform vec3 uE2;
+        float hh( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+        float hn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hh( i ), hh( i + vec2( 1, 0 ) ), f.x ), mix( hh( i + vec2( 0, 1 ) ), hh( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+        // x counts hairs side by side, y runs along them.
+        vec2 strand() {
+          if ( vHair.w > 1.5 ) return vec2( vHair.x * 46.0, vHair.y * 5.0 + vHair.z * 40.0 );
+          if ( vHair.w > 0.5 ) return vec2( vHair.x * 15.0 + vHair.z * 97.0, vHair.y * 1.6 + vHair.z * 13.0 );
+          vec3 d = normalize( vHead - uCentre ); float c = dot( d, uPole );
+          return vec2( ( atan( dot( d, uE2 ), dot( d, uE1 ) ) + 3.2 ) * 58.0 * sqrt( max( 0.06, 1.0 - c * c ) ), acos( clamp( c, -1.0, 1.0 ) ) * 3.0 ); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 hs = strand(); float blurH = smoothstep( 0.35, 1.3, fwidth( hs.x ) ), one = mix( hn( hs ), 0.5, blurH ), lock = hn( vec2( hs.x * 0.16, hs.y * 0.7 ) );
+        diffuseColor.rgb *= vShade * ( 0.62 + 0.5 * one ) * ( 0.78 + 0.44 * lock );
+        if ( vHair.w < 0.5 ) diffuseColor.a = smoothstep( 0.0, 0.35, vHair.y * 1.75 - 0.35 - hn( vec2( hs.x * 0.8, hs.y * 5.0 ) ) );
+        else if ( vHair.w < 1.5 ) { float edge = min( vHair.x, 1.0 - vHair.x ) * 5.0, root = 1.0 - smoothstep( 0.0, 0.12, vHair.y );
+          diffuseColor.a = smoothstep( 0.0, 0.3, one + min( 0.0, edge - 1.0 ) * 0.7 - vHair.y * vHair.y * 0.72 + 0.12 - root * 0.35 ); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 P = - vViewPosition; float hgt = ( one * 0.0006 + lock * 0.0022 ) * ( 1.0 - blurH ); vec3 dx = dFdx( P ), dy = dFdy( P ), r1 = cross( dy, normal ), r2 = cross( normal, dx ); float det = dot( dx, r1 );
+          normal = normalize( abs( det ) * normal - sign( det ) * ( dFdx( hgt ) * r1 + dFdy( hgt ) * r2 ) * faceDirection ); }`);
+  };
+  m.customProgramCacheKey = () => 'human-hair-cards';
+  return m;
+};
+
+/** Things people carry and wear that are not cloth: colour, roughness and metalness sit on the vertices. */
+export const hardMaterial = (): THREE.MeshStandardMaterial => {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute vec2 aFinish; varying vec2 vFinish;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vFinish = aFinish;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying vec2 vFinish;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFinish.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFinish.y;');
+  };
+  m.customProgramCacheKey = () => 'human-hard';
+  return m;
+};
+export const clearMaterial = () => new THREE.MeshPhysicalMaterial({ vertexColors: true, transparent: true, roughness: 0.04, specularIntensity: 1, side: THREE.DoubleSide, depthWrite: false });
 
 /** Turns MakeHuman's lash strips into separate tapering hairs. */
 export const lashMaterial = (strength: number): THREE.MeshStandardMaterial => {

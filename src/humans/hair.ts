@@ -47,9 +47,9 @@ export const beardField = (u: number, v: number): number => {
   return Math.min(1, (u - upper) / 0.02) * Math.min(1, (0.112 - o) / 0.012);
 };
 
-interface Strand { pts: THREE.Vector3[]; width: number; shade: number; normal: THREE.Vector3 }
+export interface Strand { pts: THREE.Vector3[]; width: number; shade: number; normal: THREE.Vector3 }
 
-const headMap = (p: Person, centre: THREE.Vector3) => {
+export const headMap = (p: Person, centre: THREE.Vector3) => {
   const W = 40, H = 24;
   const r = new Float32Array(W * H).fill(0);
   const n = new Float32Array(W * H);
@@ -80,7 +80,7 @@ const headMap = (p: Person, centre: THREE.Vector3) => {
 };
 
 /** Area-weighted, hash-driven sampling of skin points where `field` is positive. */
-const scatter = (p: Person, count: number, seed: number, field: (u: number, v: number) => number) => {
+export const scatter = (p: Person, count: number, seed: number, field: (u: number, v: number) => number) => {
   const tris: Array<[number, number, number, number]> = [];
   let total = 0;
   const { quads, cornerVert, cornerUv } = BODY;
@@ -140,7 +140,7 @@ const ribbons = (strands: Strand[]): THREE.BufferGeometry => {
   return g;
 };
 
-const bundle = (path: (t: number) => THREE.Vector3, radius: (t: number) => number, count: number, steps: number, twist: number, seed: number, width: number, out: Strand[]) => {
+export const bundle = (path: (t: number) => THREE.Vector3, radius: (t: number) => number, count: number, steps: number, twist: number, seed: number, width: number, out: Strand[]) => {
   const pts = Array.from({ length: steps + 1 }, (_, i) => path(i / steps));
   for (let s = 0; s < count; s++) {
     const a0 = hash(s * 1.9 + seed) * Math.PI * 2, rr = 0.82 + 0.2 * hash(s * 2.7 + seed);
@@ -160,22 +160,22 @@ const bundle = (path: (t: number) => THREE.Vector3, radius: (t: number) => numbe
 
 export interface HairSpec { style: HairStyle; moustache?: boolean; beard?: boolean; seed?: number; /** 1 = full head of fine strands; lower for people far from the camera. */ density?: number }
 
-/** Every strand is real geometry in rest space, rigid with the head bone. */
-export const buildHair = (p: Person, spec: HairSpec): { hair: THREE.BufferGeometry; brows: THREE.BufferGeometry } => {
-  const seed = spec.seed ?? p.name.length * 3.7;
-  const skull = new THREE.Vector3().fromArray(p.heads, BONE.head * 3);
-  const crown = p.height;
-  const size = crown - skull.y;
-  const centre = new THREE.Vector3(0, skull.y + size * 0.5, skull.z + size * 0.02);
-  const reach = headMap(p, centre);
-  const scale = size / 0.215;
-  const strands: Strand[] = [];
-  const tied = spec.style === 'bun' || spec.style === 'ponytail' || spec.style === 'braid';
-  const density = Math.min(1, Math.max(0.2, spec.density ?? 1)), broad = 1 / Math.sqrt(density);
-  const count = Math.round((tied ? 15000 : spec.style === 'baby' ? 8000 : spec.style === 'crop' ? 26000 : 22000) * density);
-  const roots = scatter(p, count, seed, (u, v) => scalpField(u, v, spec.style) / 0.02);
+/** The head as hair sees it: centre, size, distance to the skin in any direction and the point tied hair runs to. */
+export const headShape = (p: Person, spec: HairSpec) => {
+  const skull = new THREE.Vector3().fromArray(p.heads, BONE.head * 3), size = p.height - skull.y, scale = size / 0.215;
+  const centre = new THREE.Vector3(0, skull.y + size * 0.5, skull.z + size * 0.02), reach = headMap(p, centre);
   const knot = new THREE.Vector3(0, centre.y - 0.012 * scale + (spec.style === 'ponytail' ? 0.045 * scale : -0.02 * scale), centre.z - 0.125 * scale);
-  const knotDir = knot.clone().sub(centre).normalize();
+  return { centre, scale, reach, knot, knotDir: knot.clone().sub(centre).normalize(), tied: spec.style === 'bun' || spec.style === 'ponytail' || spec.style === 'braid' };
+};
+
+/** Grows the head hair as centre lines. `wanted` replaces the full head of fine strands by that many broad locks. */
+export const growHair = (p: Person, spec: HairSpec, wanted?: number): Strand[] => {
+  const seed = spec.seed ?? p.name.length * 3.7;
+  const { centre, scale, reach, knot, knotDir, tied } = headShape(p, spec);
+  const strands: Strand[] = [];
+  const density = Math.min(1, Math.max(0.2, spec.density ?? 1)), broad = 1 / Math.sqrt(density);
+  const count = wanted ?? Math.round((tied ? 15000 : spec.style === 'baby' ? 8000 : spec.style === 'crop' ? 26000 : 22000) * density);
+  const roots = scatter(p, count, seed, (u, v) => scalpField(u, v, spec.style) / 0.02);
 
   // Neighbouring strands share a lock: they bend together and meet towards the tip.
   const lockAt = (d: THREE.Vector3, size: number) => { const a = Math.floor(d.x / size), b = Math.floor(d.y / size), c = Math.floor(d.z / size); return a * 13.7 + b * 71.3 + c * 37.9; };
@@ -228,6 +228,8 @@ export const buildHair = (p: Person, spec: HairSpec): { hair: THREE.BufferGeomet
     strands.push({ pts, width: (spec.style === 'baby' ? 0.0011 : stray ? 0.0009 : 0.00165) * (stray ? 1 : broad) * scale, shade: 0.58 + 0.38 * h2 + 0.34 * k2, normal: n });
   }
 
+  if (wanted !== undefined) return strands;
+
   // Short, thin baby hairs soften the hairline instead of a hard wig edge.
   if (density > 0.5) for (const { p: root, n, f, id } of scatter(p, spec.style === 'receding' ? 5200 : 7000, seed + 101, (u, v) => { const d = scalpField(u, v, spec.style); return d < -0.5 ? -1 : (d + 0.011) / 0.011; })) {
     const h1 = hash(id * 3.9 + seed), h2 = hash(id * 7.3 + seed);
@@ -255,7 +257,12 @@ export const buildHair = (p: Person, spec: HairSpec): { hair: THREE.BufferGeomet
       return spine(t).add(new THREE.Vector3(Math.sin(a) * 0.0115, 0, Math.sin(2 * a) * 0.006).multiplyScalar(scale * (1 - 0.35 * t)));
     }, (t) => 0.0098 * scale * (1 - 0.4 * t), Math.round(300 * density), 46, 0.6, seed + b * 11, 0.002 * broad * scale, strands);
   }
+  return strands;
+};
 
+/** Eyebrows, moustache and beard as short centre lines; `share` thins them out for distant or low-detail heads. */
+export const growFace = (p: Person, spec: HairSpec, share = 1, brows = true): Strand[] => {
+  const seed = spec.seed ?? p.name.length * 3.7, { scale } = headShape(p, spec), density = Math.min(1, Math.max(0.2, spec.density ?? 1)) * share, broad = 1 / Math.sqrt(density);
   const facial: Strand[] = [];
   const small = (field: (u: number, v: number) => number, amount: number, length: number, width: number, flow: (q: THREE.Vector3) => THREE.Vector3, s: number, lift = 0.25) => {
     for (const { p: root, n, f, id } of scatter(p, amount, seed + s, field)) {
@@ -268,8 +275,11 @@ export const buildHair = (p: Person, spec: HairSpec): { hair: THREE.BufferGeomet
     }
   };
   const thin = p.years < 3 ? 0.3 : p.years < 13 ? 0.5 : p.gender === 'female' ? 0.7 : 1;
-  small(browField, Math.round(4600 * thin * density), 0.0075, 0.0005 * broad, (q) => new THREE.Vector3(Math.sign(q.x) * 1, 0.42 - 9 * Math.max(0, Math.abs(q.x) - 0.035), 0), 31, 0.18);
+  if (brows) small(browField, Math.round(4600 * thin * density), 0.0075, 0.0005 * broad, (q) => new THREE.Vector3(Math.sign(q.x) * 1, 0.42 - 9 * Math.max(0, Math.abs(q.x) - 0.035), 0), 31, 0.18);
   if (spec.moustache) small(moustacheField, Math.round(16000 * density), 0.0095, 0.00085 * broad, (q) => new THREE.Vector3(Math.sign(q.x) * 0.55, -1, 0), 57, 0.4);
   if (spec.beard) small(beardField, Math.round(30000 * density), 0.013, 0.00088 * broad, (q) => new THREE.Vector3(q.x * 4, -1, 0.15), 71, 0.45);
-  return { hair: ribbons(strands), brows: ribbons(facial) };
+  return facial;
 };
+
+/** Every strand is real geometry in rest space, rigid with the head bone: for plates closer than the 15,000-triangle figure is made for. */
+export const buildHair = (p: Person, spec: HairSpec) => ({ hair: ribbons(growHair(p, spec)), brows: ribbons(growFace(p, spec)) });

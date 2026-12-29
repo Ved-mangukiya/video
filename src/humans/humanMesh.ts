@@ -100,3 +100,16 @@ export const quadNormals = (pos: Float32Array, quads: ArrayLike<number>, out: Fl
 };
 
 export const weldedQuads = (g: UvGroup): Uint16Array => g.quads.map((c) => g.cornerVert[c]);
+
+/** Vertex at a place on the texture, for points such as the lips that have no bone. */
+const spots = new Map<string, number>();
+export const vertexAt = (u: number, v: number): number => {
+  const key = `${u},${v}`;
+  let best = spots.get(key);
+  if (best !== undefined) return best;
+  let gap = 9;
+  best = 0;
+  for (let i = 0; i < BODY.cornerVert.length; i++) { const d = Math.hypot(BODY.cornerUv[i * 2] - u, BODY.cornerUv[i * 2 + 1] - v); if (d < gap) { gap = d; best = BODY.cornerVert[i]; } }
+  spots.set(key, best);
+  return best;
+};

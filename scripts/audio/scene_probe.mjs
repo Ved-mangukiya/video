@@ -14,7 +14,7 @@ import esbuild from 'esbuild';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** Painting only: replaced by a stub that answers any import. */
-const PAINT = /(suratTextures|surfaces|scans|proceduralPBR|AgedMaterial|humans\/materials|humans\/hair|SceneAudio)(\.tsx?)?$/;
+const PAINT = /(suratTextures|surfaces|scans|proceduralPBR|AgedMaterial|humans\/materials|SceneAudio)(\.tsx?)?$/;
 /** Recorded with their world position, not descended into. */
 const LEAF = /^(Human|Newborn|Tree|Curtain|CeilingFan|WallClock|AmbientBird|MirrorSurface|.*(Ambulance|Rickshaw|Scooter|Sedan|Bike|Motorcycle|Bus|Truck).*)$/;
 /** Not worth recording: plain shapes and light rigs. */
@@ -60,16 +60,16 @@ const FIBER = `
   module.exports = Object.assign(Object.create(new Proxy({}, { get: (t, k) => (typeof k === 'symbol' ? undefined : 'nothing') })),
     { useThree: (f) => (f ? f(G.three) : G.three), useFrame: () => {}, ThreeCanvas: 'fragment', Canvas: 'fragment', extend: () => {}, __esModule: true });`;
 
-const stubs = {
+const stubs = (keep) => ({
   name: 'probe-stubs',
   setup(b) {
     const as = (filter, name) => b.onResolve({ filter }, () => ({ path: name, namespace: 'probe' }));
     as(/^react(\/jsx(-dev)?-runtime)?$/, 'react'); as(/^remotion$/, 'remotion');
     as(/^(@react-three\/|@remotion\/|gsap|postprocessing)/, 'fiber');
-    b.onResolve({ filter: /^\./ }, (a) => (PAINT.test(a.path) ? { path: 'any', namespace: 'probe' } : undefined));
+    b.onResolve({ filter: /^\./ }, (a) => (PAINT.test(a.path) && !keep?.test(a.path) ? { path: 'any', namespace: 'probe' } : undefined));
     b.onLoad({ filter: /.*/, namespace: 'probe' }, (a) => ({ contents: { react: REACT, remotion: REMOTION, any: ANY, fiber: FIBER }[a.path], loader: 'js', resolveDir: ROOT }));
   },
-};
+});
 
 const canvasStub = () => {
   const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 1 : any), set: () => true, apply: () => any });
@@ -78,8 +78,8 @@ const canvasStub = () => {
 };
 
 let loaded;
-/** Bundles the given exports for Node. Without an argument: the whole film, for the sound cues. */
-export const load = async (entry) => {
+/** Bundles the given exports for Node. Without an argument: the whole film, for the sound cues. `keep`: painting files that are needed after all. */
+export const load = async (entry, keep) => {
   if (loaded) return loaded;
   const out = await esbuild.build({
     stdin: {
@@ -89,7 +89,7 @@ export const load = async (entry) => {
         export { heartPhase } from './src/lifeInMotion/stages/hospital/equipment';`,
       resolveDir: ROOT, loader: 'ts',
     },
-    bundle: true, write: false, format: 'cjs', platform: 'node', keepNames: true, jsx: 'automatic', logLevel: 'silent', plugins: [stubs],
+    bundle: true, write: false, format: 'cjs', platform: 'node', keepNames: true, jsx: 'automatic', logLevel: 'silent', plugins: [stubs(keep)],
   });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-probe-'));
   const file = path.join(dir, 'scene.cjs');

@@ -25,6 +25,8 @@ export interface ClothSpec {
   shape?: number;
   floor?: number;
   preroll?: number;
+  /** Solid blocks such as a seat: cloth inside is moved out through the top or the front. */
+  blocks?: Array<{ x: number; top: number; bottom: number; front: number; back: number }>;
   /** Cloth may not swing behind this z (a wall behind a curtain). */
   minZ?: number;
 }
@@ -135,6 +137,9 @@ class Segment {
         }
       }
       if (spec.floor !== undefined && x[o + 1] < spec.floor) x[o + 1] = spec.floor;
+      for (const b of spec.blocks ?? []) if (Math.abs(x[o]) < b.x && x[o + 1] < b.top && x[o + 1] > b.bottom && x[o + 2] < b.front && x[o + 2] > b.back) {
+        if (b.top - x[o + 1] < b.front - x[o + 2]) x[o + 1] = b.top; else x[o + 2] = b.front;
+      }
       if (spec.minZ !== undefined && x[o + 2] < spec.minZ) x[o + 2] = spec.minZ;
     }
   }
@@ -172,13 +177,17 @@ export class ClothRunner {
   }
 }
 
-/** Structural, shear and bend edges for a rows x cols grid; `loop` joins the last column to the first. */
-export const gridEdges = (rows: number, cols: number, loop: boolean, bend = 0.25) => {
+/** A slit between a column and the next one, from this row down. */
+export interface Slit { col: number; row: number }
+/** Structural, shear and bend edges for a rows x cols grid; `loop` joins the last column to the first. No edge crosses a slit. */
+export const gridEdges = (rows: number, cols: number, loop: boolean, bend = 0.25, slits: Slit[] = []) => {
   const edges: number[] = [];
   const stiffness: number[] = [];
   const id = (r: number, c: number) => r * cols + (loop ? (c + cols) % cols : c);
   const add = (r0: number, c0: number, r1: number, c1: number, s: number) => {
     if (r1 >= rows || c0 < 0 || (!loop && (c1 >= cols || c1 < 0))) return;
+    const from = Math.min(c0, c1), to = Math.max(c0, c1);
+    for (const s1 of slits) if (Math.max(r0, r1) >= s1.row) for (let c = from; c < to; c++) if ((c + cols) % cols === s1.col) return;
     edges.push(id(r0, c0), id(r1, c1)); stiffness.push(s);
   };
   for (let r = 0; r < rows; r++)

@@ -1,20 +1,21 @@
 import React from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Human } from '../../humans/Human';
-import { WARDROBE } from '../../humans/wardrobe';
+import { ARCHETYPES } from '../../characters/archetypes';
+import { HumanFigure } from '../../characters/HumanFigure';
 import { Ambulance } from '../../surat/vehicles';
 import { setGlassRain, setRoomMood } from '../../surat/world/openings';
 import { ENV_PRESETS } from '../../surat/world/worldConfig';
 import { Outdoors, RoomInside, SKY, type RoomLook, type SkyLook } from '../../world/Atmosphere';
 import { WallClock } from '../../world/Interior';
+import { ImportedProps } from '../../world/importedModels';
 import type { SignLocale } from '../signage';
 import { lensMmToFovDeg } from '../worldConstants';
 import { ContactShadows } from './hospital/clinicKit';
 import { CorridorShell } from './hospital/corridorShell';
 import { DripStand, EmergencyGurney, Furnishings, FURNITURE_SHADOWS, PatientMonitor } from './hospital/equipment';
 import { HospitalExterior } from './hospital/exterior';
-import { AMBULANCE_AT, BENCH, DRIP_STANDS, FATHER, FLOOR, GURNEY, hospitalCamera, LOBBY_HALF, MONITOR, NURSE_SPEED, nurseAt, WING, Z } from './hospital/layout';
+import { AMBULANCE_AT, BENCH, DRIP_STANDS, FATHER, FLOOR, GURNEY, HOSPITAL_PROPS, hospitalCamera, LOBBY_HALF, MONITOR, NURSE_SPEED, nurseAt, WING, Z } from './hospital/layout';
 import { DustMotes, TensionLights } from './hospital/tensionLight';
 import { WingDoors } from './hospital/wingDoors';
 
@@ -46,6 +47,7 @@ export const Stage01Hospital: React.FC<{ time: number; locale?: SignLocale }> = 
       <Ambulance position={[AMBULANCE_AT.x, 0, AMBULANCE_AT.z]} rotationY={AMBULANCE_AT.yaw} timeSeconds={time} sirenActive dustAmount={0.12} wetness={water.wetness} spillIntensity={0.55} interiorDomeOn={false} signage={AMBULANCE_SIGN[locale]} />
       <RoomInside look={INSIDE}>
         <CorridorShell time={time} locale={locale} />
+        <ImportedProps name="HospitalProps" places={HOSPITAL_PROPS} />
         <Furnishings />
         <EmergencyGurney position={GURNEY.at} rotationY={GURNEY.yaw} />
         {DRIP_STANDS.map((p, i) => <DripStand key={i} position={p} rotationY={i ? 0.4 : Math.PI - 0.3} />)}
@@ -55,9 +57,9 @@ export const Stage01Hospital: React.FC<{ time: number; locale?: SignLocale }> = 
         <WallClock at={[2.95, 2.55, Z.lobbyBack + 0.03]} hour={4.62} time={time} r={0.16} />
         <ContactShadows y={FLOOR + 0.0025} spots={[...FURNITURE_SHADOWS, { x: LOBBY_HALF - 0.24, z: -6.5, w: 0.8, d: 2.8, strength: 0.5 }]} />
         <group position={[nurse[0], 0, nurse[2]]}><ContactShadows y={FLOOR + 0.003} spots={[{ x: 0, z: 0, w: 0.8, d: 0.8, strength: 0.5 }]} /></group>
-        <Human name="Nurse" who="nurse" outfit={WARDROBE.nurse} action="walk" speed={NURSE_SPEED} position={nurse} rotationY={Math.PI} time={time} phase={0.5} />
-        {/* Leaning on his knees, hands together, looking up at the far doors now and then. */}
-        <Human name="WaitingFather" who="father" outfit={WARDROBE.father} action="sit" seat={BENCH.seat} position={FATHER} rotationY={Math.PI / 2} time={time} phase={1.8} stoop={0.42} handL={[0.07, 0.6, 0.46]} handR={[-0.07, 0.585, 0.47]} gripL={0.75} gripR={0.9} look={[0.12, 0.34 * Math.max(0, Math.sin(time * 0.52 - 0.6)) ** 2, 0]} />
+        <HumanFigure name="Nurse" as={ARCHETYPES.Nurse} detail={1} action="clipboard-walk" speed={NURSE_SPEED} position={nurse} rotationY={Math.PI} time={time} phase={0.5} />
+        {/* Elbows on the knees, hands clasped, looking up at the far doors now and then. */}
+        <HumanFigure name="WaitingFather" as={ARCHETYPES.Father} detail={0} action="bench-wait" seat={BENCH.seat} cushion={0.008} position={FATHER} rotationY={Math.PI / 2} time={time} phase={1.8} look={[0, 0.1, 0]} />
         <DustMotes time={time} count={dust.count} maxOpacity={dust.maxOpacity} />
       </RoomInside>
     </group>

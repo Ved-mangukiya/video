@@ -3,6 +3,7 @@ import { AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig } 
 import { CinemaSplineCamera } from '../lifeInMotion/cameraRigs';
 import { Protagonist3D, ProtagonistAge } from '../lifeInMotion/characterSystem';
 import { HospitalCamera, Stage01Hospital } from '../lifeInMotion/stages/Stage01Hospital';
+import { HOSPITAL_MODELS } from '../lifeInMotion/stages/hospital/layout';
 import {
   Stage02InfancyHome,
   Stage03Childhood,
@@ -64,7 +65,7 @@ export const Stage01HospitalFilm: React.FC<{ locale?: SignLocale; portrait?: boo
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#A3ABAB' }}>
-      <CinemaCanvas fov={lensMmToFovDeg(35, portrait)}>
+      <CinemaCanvas fov={lensMmToFovDeg(35, portrait)} models={HOSPITAL_MODELS}>
         <HospitalCamera time={t} portrait={portrait} />
         <Stage01Hospital time={t} locale={locale} />
       </CinemaCanvas>
@@ -165,7 +166,7 @@ const StageRunner: React.FC<{
   const p = frame / Math.max(1, durationInFrames - 1);
   return (
     <AbsoluteFill>
-      <CinemaCanvas fov={lensMmToFovDeg(meta.lensMm)}>
+      <CinemaCanvas fov={lensMmToFovDeg(meta.lensMm)} models={SceneComponent === Stage01Hospital ? HOSPITAL_MODELS : undefined}>
         {SceneComponent === Stage01Hospital ? <HospitalCamera time={12 * p} /> : <CinemaSplineCamera progress={p} time={t} keyframes={keyframes} />}
         <SceneComponent time={t} locale={locale} />
       </CinemaCanvas>

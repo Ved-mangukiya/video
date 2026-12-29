@@ -141,9 +141,8 @@ def shape(base, targets, gender, years, muscle, weight, height_param, details):
     return verts
 
 
-def main(data, out):
+def read_mesh(data):
     base, uvs, faces = load_obj(os.path.join(data, '3dobjs', 'base.obj'))
-    targets = Targets(os.path.join(data, 'targets'))
     rig = json.load(open(os.path.join(data, 'rigs', 'default.mhskel'), encoding='utf-8'))
     weights = json.load(open(os.path.join(data, 'rigs', 'default_weights.mhw'), encoding='utf-8'))['weights']
 
@@ -173,6 +172,19 @@ def main(data, out):
         'eyes': faces['helper-l-eye'] + faces['helper-r-eye'],
         'lashes': [f for g, fs in faces.items() if g and 'eyelashes' in g for f in fs],
     }
+    return base, uvs, faces, rig, influence, parents, groups
+
+
+def vertex_order(data):
+    """The points kept in humanData.json, in its order; build_clothes.py binds garments to them."""
+    base, _, _, _, _, _, groups = read_mesh(data)
+    return base, list(dict.fromkeys(v for fs in groups.values() for f in fs for v, _ in f))
+
+
+def main(data, out):
+    base, uvs, faces, rig, influence, parents, groups = read_mesh(data)
+    targets = Targets(os.path.join(data, 'targets'))
+    bone_index = {b: i for i, b in enumerate(BONES)}
 
     remap, order = {}, []
     out_groups = {}

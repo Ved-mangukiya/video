@@ -21,7 +21,7 @@ export const WARDROBE = {
   arjunTeen: {
     top: { sleeve: 1.9, hem: 'hip', collar: 'band', ease: 0.017, look: { color: '#5b6b78', weave: 'wool', folds: 1.25 } },
     bottom: { length: 'full', fit: 0.96, look: { color: '#2c3648', weave: 'denim' } },
-    headphones: true, feet: 'shoes', shoeLook: { color: '#d8d4ca' }, hair: { style: 'short' }, hairColor: BLACK, tone: '#a17a5c', stubble: 0.12,
+    headphones: true, feet: 'shoes', trainers: true, shoeLook: { color: '#d8d4ca' }, hair: { style: 'short' }, hairColor: BLACK, tone: '#a17a5c', stubble: 0.12,
   },
   arjunYoung: {
     top: { sleeve: 1.93, hem: 'waist', collar: 'shirt', ease: 0.012, look: { color: '#c3d0da', accent: '#7f97ab', pattern: 'stripe', placket: true, folds: 1 } },
@@ -29,12 +29,12 @@ export const WARDROBE = {
     feet: 'shoes', hair: { style: 'short' }, hairColor: BLACK, tone: '#a17a5c', stubble: 0.28,
   },
   arjunFamily: {
-    top: { sleeve: 1.9, hem: 'knee', collar: 'band', ease: 0.014, flare: 0.05, look: { color: '#5f6b4e', accent: '#c9b27a', pattern: 'border', placket: true } },
+    top: { sleeve: 1.9, hem: 'knee', slit: 0.24, collar: 'band', ease: 0.014, flare: 0.05, look: { color: '#5f6b4e', accent: '#c9b27a', pattern: 'border', placket: true } },
     bottom: { length: 'full', fit: 0.98, look: { color: '#e4dcc9' } },
     feet: 'sandals', hair: { style: 'short', moustache: true }, hairColor: SOFT_BLACK, tone: '#9c7658', stubble: 0.35, spectacles: true,
   },
   arjunOld: {
-    top: { sleeve: 1.9, hem: 'knee', collar: 'band', ease: 0.015, flare: 0.05, look: { color: '#e9e2d2', placket: true } },
+    top: { sleeve: 1.9, hem: 'knee', slit: 0.24, collar: 'band', ease: 0.015, flare: 0.05, look: { color: '#e9e2d2', placket: true } },
     over: { sleeve: -1, hem: 'hip', collar: 'band', ease: 0.026, flare: 0.045, look: { color: '#5b4a3a', weave: 'wool', placket: true, folds: 0.5 } },
     bottom: { length: 'full', fit: 1.05, look: { color: '#ece6d8' } },
     sashes: [{ style: 'shoulder', side: 1, width: 0.145, drop: 0.55, offset: 0.044, look: { color: '#9b7f5c', accent: '#5a2f22', pattern: 'check', weave: 'wool' } }],
@@ -47,34 +47,45 @@ export const WARDROBE = {
     feet: 'sandals', hair: { style: 'bun' }, hairColor: BLACK, tone: '#ad886c', bindi: true,
   },
   wife: {
-    top: { sleeve: 1.45, hem: 'knee', collar: 'none', ease: 0.012, flare: 0.09, look: { color: '#2f6070', accent: '#d8c08a', pattern: 'print' } },
+    top: { sleeve: 1.45, hem: 'knee', slit: 0.24, collar: 'none', ease: 0.012, flare: 0.09, look: { color: '#2f6070', accent: '#d8c08a', pattern: 'print' } },
     bottom: { length: 'full', fit: 0.92, look: { color: '#e6dcc6' } },
     sashes: [{ style: 'shoulder', side: 1, width: 0.16, drop: 0.7, offset: 0.024, look: { color: '#d9c9a4', accent: '#2f6070', weave: 'silk' } }],
     feet: 'sandals', hair: { style: 'braid' }, hairColor: BLACK, tone: '#ad886b', bindi: true,
   },
   daughter: {
-    top: { sleeve: 0.55, hem: 'knee', collar: 'none', ease: 0.012, flare: 0.16, look: { color: '#c79a3f', accent: '#8a3b2c', pattern: 'print' } },
+    top: { sleeve: 0.55, hem: 'knee', slit: 0.16, collar: 'none', ease: 0.012, flare: 0.16, look: { color: '#c79a3f', accent: '#8a3b2c', pattern: 'print' } },
     bottom: { length: 'full', fit: 0.9, look: { color: '#e9e2d3' } },
     feet: 'sandals', hair: { style: 'ponytail' }, hairColor: BLACK, tone: '#ad886a',
   },
   father: {
     top: { sleeve: 1.35, hem: 'hip', collar: 'shirt', ease: 0.014, look: { color: '#7d8a86', accent: '#46525a', pattern: 'check', placket: true, folds: 1.15 } },
     bottom: { length: 'full', fit: 1.03, look: { color: '#3a3733' } },
-    feet: 'shoes', hair: { style: 'short', moustache: true }, hairColor: BLACK, tone: '#916c50', stubble: 0.45,
+    feet: 'shoes', hair: { style: 'short', moustache: true }, hairColor: BLACK, tone: '#916c50', stubble: 0.45, watch: true,
   },
   nurse: {
     top: { sleeve: 0.8, hem: 'thigh', collar: 'vneck', ease: 0.014, flare: 0.03, look: { color: '#5f8f92', folds: 0.9 } },
     bottom: { length: 'full', fit: 1.02, look: { color: '#5a898c' } },
-    feet: 'shoes', shoeLook: { color: '#e8e6e0' }, hair: { style: 'bun' }, hairColor: BLACK, tone: '#9c7759', badge: true,
+    feet: 'shoes', trainers: true, shoeLook: { color: '#e8e6e0' }, hair: { style: 'bun' }, hairColor: BLACK, tone: '#9c7759', badge: true, watch: true, pocketPen: true,
   },
   doctor: {
     top: { sleeve: 1.93, hem: 'waist', collar: 'shirt', look: { color: '#aebfce', placket: true } },
-    over: { sleeve: 1.88, hem: 'knee', collar: 'none', ease: 0.024, flare: 0.05, look: { color: '#eff0ec', placket: true, folds: 0.8 } },
+    jacket: { color: '#e9ebe7', shirt: '#9db2c6', tie: '#3c4a63', button: '#cfd1cc' },
     bottom: { length: 'full', look: { color: '#2f3238', weave: 'wool' } },
-    feet: 'shoes', hair: { style: 'receding' }, hairColor: GREY, tone: '#9c785b', spectacles: true, badge: true,
+    feet: 'shoes', hair: { style: 'receding' }, hairColor: GREY, tone: '#9c785b', spectacles: true, badge: true, stethoscope: true, pocketPen: true, watch: true,
+  },
+  youth: {
+    top: { sleeve: 0.75, hem: 'hip', collar: 'none', ease: 0.013, look: { color: '#4f6a5c', folds: 1 } },
+    bottom: { length: 'full', fit: 0.98, look: { color: '#36455a', weave: 'denim' } }, backpack: '#5b4a3c',
+    feet: 'shoes', trainers: true, shoeLook: { color: '#cfc8b8', weave: 'denim' }, hair: { style: 'short', seed: 31 }, hairColor: BLACK, tone: '#9c7052', stubble: 0.2, watch: true,
+  },
+  senior: {
+    top: { sleeve: 1.9, hem: 'knee', slit: 0.24, collar: 'band', ease: 0.015, flare: 0.05, look: { color: '#cbb994', placket: true } },
+    bottom: { length: 'full', fit: 1.08, look: { color: '#e8e1d0' } },
+    sashes: [{ style: 'shoulder', side: -1, width: 0.16, drop: 0.55, offset: 0.03, look: { color: '#6b3a34', accent: '#c7a86c', pattern: 'check', weave: 'wool' } }],
+    feet: 'sandals', hair: { style: 'crop', beard: true, moustache: true, seed: 6 }, hairColor: '#b9b5ae', tone: '#80583e', stubble: 0.2,
   },
   chaiElder: {
-    top: { sleeve: 1.88, hem: 'knee', collar: 'band', flare: 0.05, look: { color: '#8b8f78', placket: true } },
+    top: { sleeve: 1.88, hem: 'knee', slit: 0.24, collar: 'band', flare: 0.05, look: { color: '#8b8f78', placket: true } },
     bottom: { length: 'full', fit: 1.08, look: { color: '#ddd5c4' } },
     feet: 'sandals', hair: { density: 0.5, style: 'receding', moustache: true }, hairColor: GREY, tone: '#846147', stubble: 0.3,
   },
@@ -95,7 +106,7 @@ export const WARDROBE = {
     feet: 'sandals', hair: { density: 0.5, style: 'bun' }, hairColor: SOFT_BLACK, tone: '#916d51', bindi: true,
   },
   walkerEast: {
-    top: { sleeve: 1.5, hem: 'knee', collar: 'none', flare: 0.09, look: { color: '#a8475a', accent: '#ead9b8', pattern: 'print' } },
+    top: { sleeve: 1.5, hem: 'knee', slit: 0.24, collar: 'none', flare: 0.09, look: { color: '#a8475a', accent: '#ead9b8', pattern: 'print' } },
     bottom: { length: 'full', fit: 0.9, look: { color: '#ece3d0' } },
     sashes: [{ style: 'shoulder', side: -1, width: 0.15, drop: 0.7, offset: 0.024, look: { color: '#ecdcb9', accent: '#a8475a' } }],
     feet: 'sandals', hair: { density: 0.5, style: 'braid' }, hairColor: BLACK, tone: '#a68164',

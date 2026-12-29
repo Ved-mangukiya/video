@@ -5,7 +5,7 @@ import { LensCamera, RenderStats, SafeZones } from '../../../surat/world/WorldQA
 import { CinemaCanvas } from '../../../world/CinemaCanvas';
 import { lensMmToFovDeg } from '../../worldConstants';
 import { Stage01Hospital } from '../Stage01Hospital';
-import type { V3 } from './layout';
+import { HOSPITAL_MODELS, type V3 } from './layout';
 
 interface HospitalShot { file: string; portrait: boolean; locale: LocaleCode; eye: V3; at: V3; lens: number; frame: number }
 const CORRIDOR: Pick<HospitalShot, 'portrait' | 'locale' | 'eye' | 'at' | 'lens'> = { portrait: true, locale: 'hi', eye: [-0.15, 1.28, -9.8], at: [0, 1.45, -28], lens: 40 };
@@ -24,7 +24,7 @@ export const HospitalWorldQA: React.FC<{ portrait?: boolean; guides?: boolean }>
   const f = useCurrentFrame(), { fps } = useVideoConfig(), shots = HOSPITAL_SHOTS.filter((s) => s.portrait === portrait), shot = shots[Math.min(shots.length - 1, f)], fov = lensMmToFovDeg(shot.lens, portrait);
   return (
     <AbsoluteFill style={{ backgroundColor: '#A3ABAB' }}>
-      <CinemaCanvas fov={fov}>
+      <CinemaCanvas fov={fov} models={HOSPITAL_MODELS}>
         <LensCamera position={shot.eye} lookAt={shot.at} fov={fov} />
         <Stage01Hospital time={shot.frame / fps} locale={shot.locale} />
         <RenderStats label={shot.file} />

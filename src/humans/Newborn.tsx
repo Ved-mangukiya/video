@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { BODY, BONE, getPerson, SKIN_INDEX, SKIN_WEIGHT, triangulate, weldedQuads, quadNormals } from './humanMesh';
+import { BODY, BONE, getPerson, SKIN_INDEX, triangulate, weldedQuads, quadNormals } from './humanMesh';
 import { solvePose, skin } from './pose';
-import { buildHair } from './hair';
-import { clothMaterial, hairMaterial, skinMaterial } from './materials';
+import { headShape } from './hair';
+import { buildHairCards } from './hairCards';
+import { simplify } from './simplify';
+import { clothMaterial, hairCardMaterial, skinMaterial } from './materials';
 
 const noise = (x: number, y: number) => Math.sin(x * 1.7 + Math.sin(y * 2.3) * 1.3) * 0.5 + Math.sin(y * 3.1 + x * 0.9) * 0.3 + Math.sin(x * 4.3 - y * 1.9) * 0.2;
 
@@ -14,21 +16,18 @@ export const Newborn: React.FC<{ position: [number, number, number]; rotationY?:
     const pose = solvePose(p, { action: 'lie', time: 0.4 });
     const pos = skin(p, pose, p.rest, new Float32Array(p.rest.length));
     const nor = quadNormals(pos, weldedQuads(BODY), new Float32Array(pos.length));
-    const keep: number[] = [];
-    for (let q = 0; q < BODY.quads.length; q += 4) {
-      const f = [0, 1, 2, 3].map((j) => BODY.quads[q + j]);
-      if (f.every((c) => { const v = BODY.cornerVert[c]; let w = 0; for (let j = 0; j < 4; j++) if (SKIN_INDEX[v * 4 + j] >= BONE.neck03 && SKIN_INDEX[v * 4 + j] < BONE['clavicle.L']) w += SKIN_WEIGHT[v * 4 + j]; return w > 60 || SKIN_INDEX[v * 4] >= BONE['eye.L'] && pos[v * 3 + 1] > pose.joint[BONE.neck03].y; })) keep.push(...f);
-    }
+    const FACE = new Set(['neck03', 'head', 'jaw', 'eye.L', 'eye.R', 'orbicularis03.L', 'orbicularis03.R'].map((b) => BONE[b])), keep: number[] = [];
+    for (let q = 0; q < BODY.quads.length; q += 4) { const f = [0, 1, 2, 3].map((j) => BODY.quads[q + j]); if (f.every((c) => FACE.has(SKIN_INDEX[BODY.cornerVert[c] * 4]))) keep.push(...f); }
     const head = new THREE.BufferGeometry();
     const P = new Float32Array(BODY.cornerVert.length * 3), N = new Float32Array(P.length);
     BODY.cornerVert.forEach((v, i) => { for (let k = 0; k < 3; k++) { P[i * 3 + k] = pos[v * 3 + k]; N[i * 3 + k] = nor[v * 3 + k]; } });
     head.setAttribute('position', new THREE.BufferAttribute(P, 3));
     head.setAttribute('normal', new THREE.BufferAttribute(N, 3));
     head.setAttribute('uv', new THREE.BufferAttribute(BODY.cornerUv, 2));
-    head.setIndex(new THREE.BufferAttribute(triangulate(keep), 1));
+    head.setIndex(new THREE.BufferAttribute(simplify({ pos: p.rest, tris: triangulate(keep), cornerVert: BODY.cornerVert, cornerUv: BODY.cornerUv, target: 4200 }), 1));
 
     // Blanket: a soft tapered cocoon with a hood lip around the face and diagonal wrap folds.
-    const rows = 72, body = 60, cols = 72;
+    const rows = 48, body = 40, cols = 48;
     const cloth: number[] = [], fold: number[] = [], idx: number[] = [];
     for (let r = 0; r <= rows; r++) {
       const t = Math.min(1, r / body);
@@ -56,13 +55,14 @@ export const Newborn: React.FC<{ position: [number, number, number]; rotationY?:
     wrap.setAttribute('aRestN', wrap.getAttribute('normal'));
     wrap.setAttribute('aFold', new THREE.Float32BufferAttribute(fold, 3));
     const hairSpec = { style: 'baby' as const };
-    const strands = buildHair(p, hairSpec);
+    const hair = buildHairCards(p, hairSpec, { shell: 700, locks: 220, steps: 3, face: 0, round: 6 }), { centre } = headShape(p, hairSpec);
+    hair.setAttribute('aRest', hair.getAttribute('position'));
     const skull = pose.joint[BONE.head];
     const o = new THREE.Vector3().fromArray(p.heads, BONE.head * 3).applyQuaternion(pose.rot[BONE.head]);
     return {
-      head, wrap, strands, skull, hairAt: skull.clone().sub(o), hairQ: pose.rot[BONE.head],
+      head, wrap, strands: hair, skull, hairAt: skull.clone().sub(o), hairQ: pose.rot[BONE.head],
       skin: skinMaterial({ tone: '#c08f72', years: 0, female: false, hair: hairSpec, hairColor: '#2a1d16' }),
-      hair: hairMaterial('#2a1d16'),
+      hair: hairCardMaterial('#2a1d16', centre, new THREE.Vector3(0.1, 0.93, -0.36).normalize()),
       cloth: clothMaterial({ color: '#ded3bd', accent: '#a9b7a6', folds: 0.9, weave: 'wool' }),
     };
   }, []);
@@ -76,8 +76,7 @@ export const Newborn: React.FC<{ position: [number, number, number]; rotationY?:
           <group position={[-built.skull.x, -built.skull.y, -built.skull.z]}>
             <mesh geometry={built.head} material={built.skin} castShadow receiveShadow />
             <group position={built.hairAt} quaternion={built.hairQ}>
-              <mesh geometry={built.strands.hair} material={built.hair} />
-              <mesh geometry={built.strands.brows} material={built.hair} />
+              <mesh geometry={built.strands} material={built.hair} />
             </group>
           </group>
         </group>

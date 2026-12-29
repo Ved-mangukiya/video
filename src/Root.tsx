@@ -14,6 +14,7 @@ import { SuratStreet3D } from './compositions/SuratStreet3D';
 import { WrapperScene3D } from './compositions/WrapperScene3D';
 import { VehiclesQA, type VehiclesQAProps } from './surat/vehicles/VehiclesQA';
 import { HospitalWorldQA } from './lifeInMotion/stages/hospital/HospitalQA';
+import { CharacterQA } from './characters/CharacterQA';
 import { StreetWorldQA } from './surat/world/WorldQA';
 import { StudioConfig, VideoCompositionProps } from './types';
 
@@ -108,6 +109,23 @@ export const RemotionRoot: React.FC = () => {
         fps={fps}
         width={1920}
         height={1080}
+      />
+      <Composition
+        id="CharacterQA-Landscape"
+        component={CharacterQA}
+        durationInFrames={60}
+        fps={fps}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="CharacterQA-Portrait"
+        component={CharacterQA}
+        defaultProps={{ portrait: true }}
+        durationInFrames={10}
+        fps={fps}
+        width={1080}
+        height={1920}
       />
       <Composition
         id="CharacterLineup-Landscape"
