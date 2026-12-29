@@ -16,5 +16,6 @@ if [ -n "$mix" ]; then
   sound=(-ss "$(awk "BEGIN{print $first/30}")" -i "public/audio/$mix.m4a"); map=(-map 0:v -map 1:a -c:a aac -b:a 256k -shortest)
 fi
 cat $(ls "$frames"/element-*.jpeg | sort -t- -k3 -V) | ffmpeg -v error -y -f image2pipe -framerate 30 -c:v mjpeg -i - ${sound[@]+"${sound[@]}"} ${map[@]+"${map[@]}"} \
-  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" -c:v libx264 -crf 18 -movflags +faststart "$out"
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2:in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p" \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:v libx264 -crf 18 -movflags +faststart "$out"
 ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of compact "$out"; echo "$out"

@@ -144,9 +144,11 @@ async function main() {
     serveUrl,
     codec: 'h264',
     pixelFormat: 'yuv420p',
+    colorSpace: 'bt709', // Without it the file is full range with no colour tags, and players show it with shifted contrast.
     crf: 18,
     scale: Number(args.scale ?? 1),
     muted: args.muted === 'true',
+    enforceAudioTrack: args.muted !== 'true', // A silent part gets a silent track; parts with and without one cannot be joined.
     outputLocation,
     inputProps,
     frameRange,

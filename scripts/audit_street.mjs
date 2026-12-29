@@ -1,8 +1,9 @@
 /**
  * Street check without a renderer: node scripts/audit_street.mjs
  * Runs the real scene in Node, frame by frame, and fails when anything touches, floats or sinks,
- * when a material is out of its physical range, or when a sign is missing in one language.
+ * when a material is out of its physical range, when a sign is missing in one language, or when cartoon shading is used.
  */
+import { readdirSync, readFileSync } from 'node:fs';
 import { load, probeComposition } from './audio/scene_probe.mjs';
 
 const kit = await load(`export { RemotionRoot } from './src/Root'; export { auditStreet, footError } from './src/surat/world/collisionAudit';
@@ -46,6 +47,8 @@ const plots = [...kit.HERO_PLOTS, ...kit.PLOTS], alike = plots.flatMap((a, i) =>
   const along = a.face === 'E' || a.face === 'W', reach = Math.abs(along ? a.z - b.z : a.x - b.x) - (a.width + b.width) / 2, line = Math.abs(along ? a.x - b.x : a.z - b.z);
   return reach < 3 && line < 4 && (a.floors === b.floors || (a.wall === b.wall && a.tint === b.tint) || (a.bays === b.bays && a.balcony === b.balcony));
 }).map((b) => `${a.id} / ${b.id}: ${[a.floors === b.floors && 'same height', a.wall === b.wall && a.tint === b.tint && 'same wall', a.bays === b.bays && a.balcony === b.balcony && 'same front'].filter(Boolean).join(', ')}`));
+/** The film looks photographed: no cartoon shading and no drawn outlines anywhere. */
+const cartoon = readdirSync('src', { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && /toonMaterial|OutlineEffect|OutlinePass|<Outlines?\b/i.test(readFileSync(`src/${f}`, 'utf8')));
 const signs = Object.values(kit.SIGNS), untranslated = signs.filter((s) => { const [en] = kit.signLines(s, 'en'), [hi] = kit.signLines(s, 'hi'); return !en || !hi || !/[\u0900-\u0AFF]/.test(hi); }).map((s) => s.id);
 
 const mm = (v) => `${(v * 1000).toFixed(1)} mm`, show = (f) => `  ${f.pair}: ${mm(f.gap)} (needs ${mm(f.need)}) at ${f.time.toFixed(2)} s`;
@@ -56,6 +59,7 @@ const bad = [
   ...(run.grounding.worst > 0.012 ? [`  wheel of ${run.grounding.at} is ${mm(run.grounding.worst)} off the ground`] : []),
   ...(loop.grounding.worst > 0.012 ? [`  wheel of ${loop.grounding.at} is ${mm(loop.grounding.worst)} off the ground (24 s loop)`] : []),
   ...(feet > 0.004 ? [`  feet of ${who} are ${mm(feet)} off the footpath`] : []),
+  ...cartoon.map((f) => `  src/${f} uses cartoon shading or outlines`),
   ...twins.map((t) => `  ${t} look the same`), ...alike.map((t) => `  neighbours ${t}`),
   ...props.filter((p) => Math.abs(p.floor) > 0.012).map((p) => `  ${p.id} stands ${mm(p.floor)} off the footpath`),
 ];
