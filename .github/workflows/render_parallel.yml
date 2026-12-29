@@ -119,10 +119,53 @@ jobs:
           node src/config/validateConfig.test.mjs
           node scripts/render_chunk.mjs --check-only --config "$CONFIG_PATH" --locale "$LOCALE"
 
-  render:
-    name: Render Slice ${{ matrix.worker }}/20
+  media:
+    name: Fetch surfaces and models, build the sound
     needs: guard
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install FFmpeg and npm packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm ci --no-audit --no-fund
+
+      # None of this is in Git. It is made once, so all 20 parts show the same surfaces and play the same sound.
+      - name: Fetch surfaces, models and skin pictures
+        run: |
+          for try in 1 2 3; do python3 -I scripts/textures/fetch_cc0.py && exit 0; sleep 20; done
+          echo "::error::The surfaces and models could not be fetched (scripts/textures/fetch_cc0.py)."; exit 1
+
+      - name: Build the sound
+        run: |
+          set -o pipefail
+          bash scripts/audio/build_all.sh | tee build_sound.log
+          grep -qE '^([0-9]+)/\1 recordings verified' build_sound.log || echo "::warning::Some recordings could not be fetched. Sounds made by code take their place."
+
+      - name: Share them with the workers
+        uses: actions/upload-artifact@v4
+        with:
+          name: media
+          path: |
+            public/cc0
+            public/audio
+          if-no-files-found: error
+          retention-days: 1
+
+  render:
+    name: Render Slice ${{ matrix.worker }}/20
+    needs: [guard, media]
+    runs-on: ubuntu-latest
+    outputs:
+      frames: ${{ steps.part.outputs.frames }}
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -147,7 +190,15 @@ jobs:
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
 
+      - name: Get the surfaces, models and sound
+        uses: actions/download-artifact@v4
+        with:
+          name: media
+          path: public
+
+      # Stops when a surface, a model or a sound is missing.
       - name: Render chunk ${{ matrix.worker }} of 20
+        id: part
         env:
           WORKER: ${{ matrix.worker }}
           COMPOSITION: ${{ inputs.composition || 'WrapperScene3D-Portrait' }}
@@ -222,4 +273,22 @@ jobs:
         with:
           name: final-${{ inputs.composition || 'WrapperScene3D-Portrait' }}-${{ inputs.locale || 'hi' }}
           path: renders/*.mp4
+          if-no-files-found: error
           retention-days: 7
+
+      # After the upload, so a film that fails can still be looked at.
+      - name: Check length, colours and sound
+        env:
+          OUT_FILE: renders/${{ inputs.composition || 'WrapperScene3D-Portrait' }}_${{ inputs.locale || 'hi' }}.mp4
+          FRAMES: ${{ needs.render.outputs.frames }}
+          COMPOSITION: ${{ inputs.composition || 'WrapperScene3D-Portrait' }}
+          AUDIO_FILE: ${{ inputs.audio_path }}
+          FRAME_RANGE: ${{ inputs.frame_range }}
+        run: |
+          SOUND=(--expect-audio)
+          # These demos have no sound of their own, and a few frames of a film may be silent on purpose.
+          if [ -z "$AUDIO_FILE" ]; then
+            case "$COMPOSITION" in WrapperScene3D-*|PropsShowcase3D-*|DiagnosticTimeline2D-*|FontStress-*|CharacterLineup-*) SOUND=() ;; esac
+            if [ -n "$FRAME_RANGE" ]; then SOUND=(); fi
+          fi
+          node scripts/qa_verify.mjs "$OUT_FILE" --frames "$FRAMES" "${SOUND[@]}"

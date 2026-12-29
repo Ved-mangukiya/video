@@ -9,7 +9,7 @@
  *   --size 1080x1920    exact size (without it: any 9:16 or 16:9 size, with a warning when it is not full size)
  *   --fps 30            frame rate
  *   --codec h264        video codec
- *   --expect-audio      fail when there is no sound track
+ *   --expect-audio      fail when there is no sound track, or only silence in it
  *   --max-black-sec .7  longest run of black or white frames; a dip to black between scenes takes 0.55 s
  */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -78,6 +78,11 @@ if (audio) {
   check('sample rate', audio.sample_rate === '48000', audio.sample_rate, '48000');
   const drift = Math.abs(Number(audio.duration ?? probe.format.duration) - decoded / fps);
   check('sound length', drift <= 0.05, `${drift.toFixed(3)} s off the picture`, 'at most 0.05 s');
+  // A film rendered without its sound files still has a track, with nothing in it.
+  const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', target, '-map', '0:a:0', '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' }).stderr)?.[1] ?? -Infinity);
+  if (peak > -60) check('sound level', true, `loudest point ${peak} dB`, 'above -60 dB');
+  else if (args.includes('--expect-audio')) check('sound level', false, `loudest point ${peak} dB, silence`, 'above -60 dB');
+  else warn('sound level', `loudest point ${peak} dB, silence`, 'above -60 dB, unless the film is still silent');
 } else if (args.includes('--expect-audio')) check('sound', false, 'none', 'a sound track');
 else warn('sound', 'none', 'a sound track, unless the film is still silent');
 

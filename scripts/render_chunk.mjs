@@ -60,6 +60,24 @@ function prepareTextures() {
   throw new Error('Could not download the photographed surfaces, so this part would not match the others.');
 }
 
+/**
+ * The sound is not in Git either, and a film without it still renders. In the cloud that stops the render.
+ * Everything scripts/audio/build_all.sh makes: one mix per composition, one bed per scene, the short sounds of the paper moves.
+ * As in scripts/audio/render_beds.py, the first and last scene of the long mix have no bed: the films use "hospital" and "old-age".
+ */
+export function missingSounds() {
+  const sheet = readJson(path.join(ROOT, 'AUDIO/scene_cues.json')), cues = fs.readFileSync(path.join(ROOT, 'src/paperWorld/paperCues.ts'), 'utf8');
+  const short = [...cues.matchAll(/ids: \[([^\]]+)\]/g)].flatMap((m) => m[1].match(/[A-Z]{3}_[A-Z]{2}_\d{3}/g) ?? []);
+  return [...Object.keys(sheet.mixes), ...Object.keys(sheet.scenes).filter((s) => s !== '01-birth-hospital' && s !== '08-old-age').map((s) => `beds/${s}`), ...new Set(short.map((id) => `sfx/${id}`))].filter((f) => !fs.existsSync(path.join(ROOT, 'public/audio', `${f}.m4a`)));
+}
+function checkSound() {
+  const lost = missingSounds();
+  if (!lost.length) return;
+  const text = `${lost.length} sound files are missing from public/audio (${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ' ...' : ''}), so the film would be partly or fully silent. Run: bash scripts/audio/build_all.sh`;
+  if (process.env.GITHUB_ACTIONS) throw new Error(text);
+  console.warn(text);
+}
+
 const readProps = (value) => {
   if (!value) return {};
   try { return JSON.parse(value.trim().startsWith('{') ? value : fs.readFileSync(path.resolve(value), 'utf8')); } catch (e) { throw new Error(`--props: ${e.message}. Give JSON, or a file that holds JSON.`); }
@@ -103,6 +121,7 @@ async function main() {
 
   fs.mkdirSync(outDir, { recursive: true });
   prepareTextures();
+  if (args.muted !== 'true') checkSound();
 
   const entryPoint = path.resolve('src/index.ts');
   console.log(`[Worker ${worker}/${totalWorkers}] Bundling ${entryPoint}...`);
@@ -120,9 +139,14 @@ async function main() {
   const composition = await selectComposition({ serveUrl, id: compositionId, inputProps, chromiumOptions, timeoutInMilliseconds, binariesDirectory });
 
   const totalFrames = durationOverrideSec
-    ? Math.round(durationOverrideSec * composition.fps)
+    ? Math.min(composition.durationInFrames, Math.round(durationOverrideSec * composition.fps))
     : composition.durationInFrames;
   const frameRange = framesFor({ totalFrames, range: args['frame-range'], worker, totalWorkers });
+  if (process.env.GITHUB_OUTPUT) {
+    // The join compares the finished film with this number, so a missing part cannot pass unseen.
+    const [first, last] = framesFor({ totalFrames, range: args['frame-range'], worker: 0, totalWorkers: 1 });
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `frames=${last - first + 1}\n`);
+  }
   if (!frameRange) {
     console.log(`[Worker ${worker}] No frames assigned (total=${totalFrames}, range=${args['frame-range'] ?? 'all'}). Skipping.`);
     return;

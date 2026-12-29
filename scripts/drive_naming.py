@@ -114,9 +114,16 @@ def organize_drive(drive_root: str, date_str: str, locale: str = "hi", dry_run: 
     assets_dir = os.path.join(out_root, "assets_3d")
 
     entries: list[dict] = []
+    taken: set[str] = set()
 
     def _collect(src: str, dst_dir: str, dst_name: str, kind: str) -> None:
+        stem, ext = os.path.splitext(dst_name)
+        n = 2
+        while os.path.join(dst_dir, dst_name) in taken:     # two pictures with one name: number them, or the second would replace the first
+            dst_name = f"{stem}_{n}{ext}"
+            n += 1
         dst = os.path.join(dst_dir, dst_name)
+        taken.add(dst)
         size_mb = round(os.path.getsize(src) / 1e6, 3)
         if not dry_run:
             os.makedirs(dst_dir, exist_ok=True)
