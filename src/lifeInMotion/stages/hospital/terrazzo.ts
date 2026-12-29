@@ -45,5 +45,12 @@ export const terrazzoMaterial = () => {
   }, false);
   const spec = SPEC['hospital-terrazzo-tile'];
   made = new THREE.MeshPhysicalMaterial({ map, roughnessMap, normalMap, roughness: 1, metalness: spec.metalness, ior: spec.ior, clearcoat: spec.clearcoat, clearcoatRoughness: spec.clearcoatRoughness, color: '#ffffff' });
+  // Years of feet and trolleys have dulled the polish down the middle of the corridor.
+  made.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vWalk;').replace('#include <project_vertex>', '#include <project_vertex>\n vWalk = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying vec3 vWalk;').replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      { float worn = exp( - pow( vWalk.x / 0.62, 2.0 ) ) * ( 0.75 + 0.25 * sin( vWalk.z * 1.7 + 1.3 * sin( vWalk.x * 5.0 ) ) ); roughnessFactor += 0.055 * worn; diffuseColor.rgb *= 1.0 - 0.05 * worn; }`);
+  };
+  made.customProgramCacheKey = () => 'hospital-terrazzo';
   return made;
 };

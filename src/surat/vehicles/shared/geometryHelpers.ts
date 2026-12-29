@@ -47,10 +47,36 @@ export const bar = (a: V3, b: V3, r: number, ring = 10, r2 = r): THREE.BufferGeo
 /** Lathe about +Y; poles are kept off the axis so no normal collapses to zero. */
 export const lathe = (profile: Pt[], seg = 32, start = 0, length = Math.PI * 2): THREE.BufferGeometry =>
   new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(Math.max(0.0015, x), y)), few(seg, isFar() ? 8 : 16), start, length);
+/** Cuboid with one strip along every edge; the normals run on from face to face, so a small edge still looks round. 44 triangles. */
+const chamfered = (w: number, h: number, d: number, r: number): THREE.BufferGeometry => {
+  const q = Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4), half = [w / 2, h / 2, d / 2], pos: number[] = [], nor: number[] = [], uv: number[] = [], index: number[] = [];
+  // Three vertices at each corner, one for every face that meets there.
+  const id = (sx: number, sy: number, sz: number, axis: number) => ((sx > 0 ? 4 : 0) + (sy > 0 ? 2 : 0) + (sz > 0 ? 1 : 0)) * 3 + axis;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) for (let axis = 0; axis < 3; axis++) {
+    const s = [sx, sy, sz];
+    s.forEach((e, a) => { pos.push(e * (half[a] - (a === axis ? 0 : q))); nor.push(a === axis ? e : 0); });
+    uv.push(...[0, 1, 2].filter((a) => a !== axis).map((a) => (s[a] + 1) / 2));
+  }
+  const tri = (a: number, b: number, c: number) => {
+    // Wound so that the face looks away from the middle.
+    const P = (i: number) => new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), A = P(a), n = P(b).sub(A).cross(P(c).sub(A));
+    index.push(a, ...(n.dot(A.add(P(b)).add(P(c))) > 0 ? [b, c] : [c, b]));
+  };
+  const quad = (a: number, b: number, c: number, e: number) => { tri(a, b, c); tri(a, c, e); };
+  for (let axis = 0; axis < 3; axis++) {
+    const [u, v] = [0, 1, 2].filter((a) => a !== axis), at = (e: number, su: number, sv: number, own: number) => { const s = [0, 0, 0]; s[axis] = e; s[u] = su; s[v] = sv; return id(s[0], s[1], s[2], own); };
+    for (const e of [-1, 1]) quad(at(e, -1, -1, axis), at(e, 1, -1, axis), at(e, 1, 1, axis), at(e, -1, 1, axis));
+    // The four long edges that run along this axis join the two other faces.
+    for (const su of [-1, 1]) for (const sv of [-1, 1]) quad(at(-1, su, sv, u), at(1, su, sv, u), at(1, su, sv, v), at(-1, su, sv, v));
+  }
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) tri(id(sx, sy, sz, 0), id(sx, sy, sz, 1), id(sx, sy, sz, 2));
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)).setIndex(index);
+};
 /** Rounded cuboid, lightly tessellated. */
 export const pad = (w: number, h: number, d: number, r = 0.01, fine = 2): THREE.BufferGeometry => {
   if (isFar()) return new THREE.BoxGeometry(w, h, d);
   const n = few(fine, 1);
+  if (Q < 0.9 && n === 1 && r <= 0.013) return chamfered(w, h, d, r);
   const q = Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4), k = 2 * n + 1;
   const g = new THREE.BoxGeometry(w, h, d, k, k, k), p = g.getAttribute('position') as THREE.BufferAttribute, nor = g.getAttribute('normal') as THREE.BufferAttribute;
   const half = [w / 2, h / 2, d / 2], c = new THREE.Vector3(), v = new THREE.Vector3();

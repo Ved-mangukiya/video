@@ -227,7 +227,7 @@ export const Stage06YoungAdulthood: React.FC<{ time: number }> = ({ time }) => {
   const card = plain('#e6e0d2', 0.9);
   return (
     <group name="Stage06_YoungAdulthood">
-      <HomeRoom time={time} wall="#c3bdb0" curtain="#d9d2c2" look={SKY.lateAfternoon} sunColor="#ffd9a6" sunDir={[-0.42, 0.55, -0.74]} floor="planks" floorTint="#e3d6c4" wind={0.8} fan={false} />
+      <HomeRoom time={time} wall="#c3bdb0" curtain="#d9d2c2" look={SKY.goldenHour} sunColor="#ffd9a6" sunDir={[-0.42, 0.55, -0.74]} floor="planks" floorTint="#e3d6c4" wind={0.8} fan={false} />
       <group position={[0, 0, -1.75]} rotation={[0, 0.3, 0]}>
         <Chair at={[0, 0, -0.04]} cushion="#3b3f42" wood="darkwood" />
         <Protagonist3D age="young-adulthood" position={[0, 0, 0]} pose="study" seat={0.475} desk={0.745} time={time} look={[0.02, 0.05, 0]} />
@@ -262,7 +262,7 @@ const Meal: React.FC<{ at: V3; ry?: number }> = ({ at, ry = 0 }) => (
 /** STAGE 07, FAMILY LIFE: evening meal. */
 export const Stage07FamilyLife: React.FC<{ time: number }> = ({ time }) => (
   <group name="Stage07_FamilyLife">
-    <HomeRoom time={time} wall="#d3b78c" curtain="#c98f5a" look={SKY.lateAfternoon} sunColor="#ffcf92" sunPower={7.5} sunDir={[0.46, 0.46, -0.76]} wind={0.8} />
+    <HomeRoom time={time} wall="#d3b78c" curtain="#c98f5a" look={SKY.goldenHour} sunColor="#ffcf92" sunPower={7.5} sunDir={[0.46, 0.46, -0.76]} wind={0.8} />
     <Table at={[-0.05, 0, -1.05]} size={[1.6, 0.75, 0.9]}>
       <mesh position={[0, 0.002, 0]} receiveShadow><boxGeometry args={[1.3, 0.003, 0.34]} /><primitive object={fabric('#8a3b2c')} attach="material" /></mesh>
       <Meal at={[-0.52, 0, 0.0]} ry={-Math.PI / 2} /><Meal at={[0.05, 0, -0.24]} ry={Math.PI} /><Meal at={[0.52, 0, 0]} ry={Math.PI / 2} />
@@ -284,7 +284,7 @@ export const Stage08OldAge: React.FC<{ time: number }> = ({ time }) => {
   const ry = 1.3, speed = 0.16, wood = timber('darkwood'), a = timber('darkwood', true), seat = fabric('#6f4a34');
   return (
     <group name="Stage08_OldAge">
-      <HomeRoom time={time} wall="#c6ac82" curtain="#dcc9a3" look={SKY.lateAfternoon} sunColor="#ffc27c" sunPower={8} sunDir={[0.5, 0.36, -0.78]} wind={0.7} floorTint="#e6d9c3" ambient={0.85} />
+      <HomeRoom time={time} wall="#c6ac82" curtain="#dcc9a3" look={SKY.goldenHour} sunColor="#ffc27c" sunPower={8} sunDir={[0.5, 0.36, -0.78]} wind={0.7} floorTint="#e6d9c3" ambient={0.85} />
       {/* His armchair */}
       <group position={[-1.75, 0, -1.55]} rotation={[0, 0.7, 0]}>
         <Grounding size={[1.3, 1.3]} strength={0.7} />

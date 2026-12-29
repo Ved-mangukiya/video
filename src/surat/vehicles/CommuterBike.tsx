@@ -158,7 +158,7 @@ export const CommuterBike: React.FC<CommuterBikeProps> = (props) => {
         <Parts kit={main} pal={pal} />
         {hero && <NumberPlate prefix={platePrefix} number={plateNumber} commercial={false} at={[PLATE]} />}
         <Wheel spec={wheel} position={[0, R, ZR]} angle={roll} pal={pal} hero={hero} />
-        <Steer name="Steering" pivot={[0, 0.72, 0.44]} rake={0.436} angle={THREE.MathUtils.clamp(steer || (kickstandDeployed && !props.distanceMeters ? 0.2 : 0), -0.62, 0.62)}>
+        <Steer name="Steering" pivot={[0, 0.72, 0.44]} rake={0.436} angle={THREE.MathUtils.clamp(steer || (kickstandDeployed && !props.distanceMeters ? 0.2 : 0), -0.56, 0.56)}>
           <Parts kit={front} pal={pal} />
           <group userData={{ isAccessory: true }}><Parts kit={glass} pal={pal} /></group>
           <Wheel spec={wheel} position={[0, R, ZF]} angle={roll} pal={pal} hero={hero} />

@@ -307,6 +307,11 @@ export const makeTop = (p: Person, o: TopOptions): Garment => {
       if (o.hem !== 'waist') hang = skirtFrom(p, d, loop, hemHeight(p, o.hem), o.flare ?? 0.02, ease + 0.006, o.slit ? [1, -1].map((x) => ({ x, z: 0, height: o.slit! })) : []);
       else extrude(d, loop, 1, (_c, _r, q) => [q[0] * 0.96, q[1] + 0.004, q[2] * 0.96], 'copy');
     } else if (Math.abs(x) < 0.05 * k) {
+      // The cut runs along the cells of the body mesh, a step in, a step out. Even it out, so that the edge is one line.
+      if (o.collar !== 'shirt' && o.collar !== 'band') for (let n = 0; n < 8; n++) for (const w of [0.5, -0.51]) {
+        const was = loop.map((v) => d.pos.slice(v * 3, v * 3 + 3));
+        loop.forEach((v, i) => { const l = was[(i + loop.length - 1) % loop.length], r = was[(i + 1) % loop.length]; for (let a = 0; a < 3; a++) d.pos[v * 3 + a] += w * ((l[a] + r[a]) / 2 - was[i][a]); });
+      }
       for (const v of loop) d.pos[v * 3 + 1] = neckCut - 0.004 * k - slope * d.pos[v * 3 + 2];
       if (o.collar === 'shirt' || o.collar === 'band') {
         const c0: P3 = [0, 0, loop.reduce((s, v) => s + d.pos[v * 3 + 2], 0) / loop.length];
@@ -378,10 +383,11 @@ export const makeTrousers = (p: Person, o: TrouserOptions, shod = false): Garmen
     for (const v of loop) for (let a = 0; a < 3; a++) m[a] += d.pos[v * 3 + a] / loop.length;
     if (Math.abs(x) < 0.03) for (const v of loop) d.pos[v * 3 + 1] = top;
     else for (const v of loop) d.pos[v * 3 + 1] = m[1];
+    // The waistband folds in. A leg ends in one plain row that hangs straight down: a turned-in edge would show through in ragged strips.
+    if (Math.abs(x) < 0.03) { extrude(d, loop, 1, (_c, _r, q) => [q[0] + (m[0] - q[0]) * 0.07, q[1], q[2] + (m[2] - q[2]) * 0.07], 'copy'); continue; }
     // Long trousers break over the instep and reach lower at the heel.
-    let rim = loop;
-    if (o.length === 'full' && Math.abs(x) >= 0.03) { const g = extrude(d, loop, 1, (_c, _r, q) => { const f = Math.min(1, Math.max(-1, (q[2] - m[2]) / (0.05 * k))); if (shod) return [q[0] + (q[0] - m[0]) * 0.05, q[1] + 0.004 * k, q[2] + (q[2] - m[2]) * 0.05]; return [q[0], q[1] - (0.0145 - 0.0125 * f) * k, q[2] + 0.003 * Math.max(0, f) * k]; }, 'copy'); rim = Array.from(g.ids.subarray(loop.length)); }
-    extrude(d, rim, 1, (_c, _r, q) => [q[0] + (m[0] - q[0]) * 0.07, q[1] + (Math.abs(x) < 0.03 ? 0 : 0.006), q[2] + (m[2] - q[2]) * 0.07], 'copy');
+    const reach = o.length !== 'full' ? () => 0.01 : shod ? () => 0.012 : (z: number) => 0.0145 - 0.0125 * z;
+    extrude(d, loop, 1, (_c, _r, q) => { const f = Math.min(1, Math.max(-1, (q[2] - m[2]) / (0.05 * k))); return [q[0] + (q[0] - m[0]) * 0.02, q[1] - reach(f) * k, q[2] + (q[2] - m[2]) * 0.02]; }, 'copy');
   }
   // Cloth hangs from the shin: a turning foot pushes the hem, it does not drag it along.
   for (let i = 0; i < d.index.length; i++) { const b = BONES[d.index[i]]; if (/^(foot|toe)/.test(b)) d.index[i] = BONE['lowerleg02.' + b.slice(-1)]; }
@@ -612,6 +618,16 @@ export const makeReadyShoes = (p: Person, kind: 'dressShoes' | 'sneakers'): Garm
     for (let j = 0; j < 4; j++) { d.index[v * 4 + j] = SKIN_INDEX[best * 4 + j]; d.weight[v * 4 + j] = SKIN_WEIGHT[best * 4 + j]; }
     // The lowest point of the sole stands on the ground.
     if (y < ankle) d.pos[v * 3 + 1] = -SOLE + ((y - low) / (ankle - low)) * (ankle + SOLE);
+  }
+  // The scanned trainers are soft and dented. In plain leather those dents read as crushed paper, so the upper is smoothed without shrinking it.
+  if (kind === 'sneakers') {
+    const pos = Float32Array.from(d.pos), near = neighbours(d.quads, n), edge = new Uint8Array(n);
+    for (const loop of boundaryLoops(d.quads)) for (const v of loop) edge[v] = 1;
+    const upper = (v: number) => (!edge[v] && (d.zone?.[v] ?? ZONE.cloth) === ZONE.cloth && pos[v * 3 + 1] > 0.012 ? 1 : 0);
+    for (let i = 0; i < 26; i++) { relax(pos, near, 1, (v) => 0.6 * upper(v)); relax(pos, near, 1, (v) => -0.62 * upper(v)); }
+    d.pos = Array.from(pos);
+    // The light and dark of the photograph belongs to its laces, which are too fine for this mesh.
+    if (d.shade) d.shade = d.shade.map((c, v) => (upper(v) ? 0.96 : c));
   }
   return finish(d);
 };

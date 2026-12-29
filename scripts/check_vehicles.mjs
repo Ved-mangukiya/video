@@ -1,6 +1,7 @@
 /**
  * Measures the five vehicles without a browser, in a few seconds: size, lowest point, broken geometry, draw calls,
  * and whether any fixed part passes through a tyre at full lock. Also checks that throwing the caches away leaves nothing behind.
+ * Stands, stretcher ramp, rolling direction and the weight of the far versions are checked as well.
  *   node scripts/check_vehicles.mjs [--parts]     --parts names the box of each offending part (slower)
  */
 import { load } from './audio/scene_probe.mjs';
@@ -46,20 +47,40 @@ const PLAN = { AutoRickshaw: [2.635, 1.3, 1.7], CommuterScooter: [1.833, 0.697, 
 /** Published car widths leave out the mirrors. */
 const CAR = new Set(['CompactSedan', 'Ambulance']);
 let bad = 0;
+const weight = {};
 const fail = (what) => { bad += 1; console.log(`  FAIL ${what}`); };
 for (const [name, plan] of Object.entries(PLAN)) for (const detail of ['hero', 'far']) {
-  for (const steer of [0, -0.5, -0.25, 0.25, 0.5]) {
+  for (const steer of [0, -0.62, -0.35, 0.35, 0.62]) {
     G.memo = new Map(); G.path = ''; G.hook = 0;
     const root = build({ $el: true, type: V[name], props: { detail, steer, locale: 'en', timeSeconds: 0, parked: false, lean: 0, stand: 'none' } }), a = auditVehicle(byPart ? split(root) : root);
     if (steer === 0) {
+      (weight[name] ??= {})[detail] = a.triangles;
       const got = [a.size[2], CAR.has(name) ? a.shellWidth : a.size[0], a.size[1]];
       console.log(`${name} ${detail}: ${got.map((q, i) => `${q.toFixed(3)} (${((q / plan[i] - 1) * 100).toFixed(1)}%)`).join(' x ')} m, ${a.triangles} triangles, ${a.calls} draw calls, lowest ${(a.min[1] * 1000).toFixed(1)} mm`);
       if (!byPart && got.some((q, i) => Math.abs(q / plan[i] - 1) > 0.03)) fail('size is more than 3% off');
       if (a.badNumbers || a.slivers) fail(`${a.badNumbers} broken vertices, ${a.slivers} slivers`);
-      if (Math.abs(a.min[1]) > 0.006) fail('does not stand on the ground');
+      if (Math.abs(a.min[1]) > 0.0015) fail('does not stand on the ground');
     }
     if (a.wheelClash !== 'none') fail(`steer ${steer}: ${a.wheelClash}`);
   }
+}
+for (const [name, w] of Object.entries(weight)) { const drop = 1 - w.far / w.hero; console.log(`${name}: far version has ${(drop * 100).toFixed(1)}% fewer triangles`); if (drop < 0.7) fail('far version must drop at least 70%'); }
+
+/** Lowest point of a posed vehicle, accessories included, in millimetres. */
+const lowest = (name, props, only) => {
+  G.memo = new Map(); G.path = ''; G.hook = 0;
+  const root = build({ $el: true, type: V[name], props: { detail: 'hero', steer: 0, locale: 'en', timeSeconds: 0, showContactShadow: false, ...props } }), v = new THREE.Vector3(); let y = Infinity;
+  root.updateWorldMatrix(true, true);
+  root.traverseVisible((o) => { if (!o.isMesh) return; let w = o, hit = !only, out = false; while (w) { if (w.name === only) hit = true; if (w.userData.excludeFromBounds) out = true; w = w.parent; } if (!hit || out) return; const p = o.geometry.getAttribute('position'); for (let i = 0; i < p.count; i++) y = Math.min(y, v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).y); });
+  return y * 1000;
+};
+const rest = (what, mm) => { console.log(`${what}: lowest ${mm.toFixed(2)} mm`); if (!(Math.abs(mm) <= 1.5)) fail(`${what} is off the ground plane`); };
+if (!byPart) {
+  rest('Motorcycle on its side stand', lowest('CommuterBike', { kickstandDeployed: true }));
+  rest('Scooter on its side stand', lowest('CommuterScooter', { kickstandDeployed: true }));
+  rest('Scooter on its centre stand', lowest('CommuterScooter', { kickstandDeployed: false, centerStandDeployed: true }));
+  rest('Ambulance ramp let down', lowest('Ambulance', { rampDeployPhase: 1 }, 'Stretcher_Ramp'));
+  const turn = V.rollAngle?.(undefined, 1, 0.3); if (turn !== undefined && !(turn > 0)) fail('wheels roll backwards');
 }
 const before = V.vehicleCacheSize(); V.disposeAllVehicleCaches(); const after = V.vehicleCacheSize();
 console.log(`Shared caches: ${JSON.stringify(before)} before clearing, ${JSON.stringify(after)} after`);

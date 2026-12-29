@@ -28,7 +28,7 @@ export const FIXED: Box[] = [
   ...TREES.map((t, i): Box => ({ id: `Tree${i}`, group: 'fixed', x: t.x, z: t.z, w: 0.5, d: 0.5, yaw: 0 })),
   ...[...PSC_POLES, ...LAMP_POLES].map((p): Box => ({ id: p.id, group: 'fixed', x: p.x, z: p.z, w: 0.34, d: 0.34, yaw: 0 })),
   ...BOLLARDS.map(([x, z], i): Box => ({ id: `Bollard${i}`, group: 'fixed', x, z, w: 0.2, d: 0.2, yaw: 0 })),
-  { id: 'Dustbin', group: 'fixed', x: DUSTBIN[0], z: DUSTBIN[1], w: 0.5, d: 0.42, yaw: 0 },
+  { id: 'Dustbin', group: 'fixed', x: DUSTBIN[0], z: DUSTBIN[1], w: 0.5, d: 0.88, yaw: 0 },
   ...[-0.65, 0.65].map((o): Box => ({ id: `RoadSignPost${o}`, group: 'fixed', x: ROAD_SIGN[0] + o, z: ROAD_SIGN[1], w: 0.14, d: 0.14, yaw: 0 })),
   { id: 'TransformerYard', group: 'fixed', x: TRANSFORMER_YARD.x, z: TRANSFORMER_YARD.z, w: TRANSFORMER_YARD.w, d: TRANSFORMER_YARD.d, yaw: 0 },
   { id: 'TeaStall', group: 'prop', x: TEA_STALL.x, z: TEA_STALL.z, w: 0.78, d: 1.7, yaw: 0 },

@@ -144,10 +144,10 @@ const row = (face: Facing, line: number, rows: Row[], o: { depth?: number; setba
 const L = FOOTPATH_OUTER_X, CROSS_N = CROSS_Z - CROSS_HALF_WIDTH - 3.2, CROSS_S = CROSS_Z + CROSS_HALF_WIDTH + 3.2;
 export const HERO_PLOTS: Plot[] = [
   { id: 'KshetrapalHeritage', x: -L, z: 1.2, face: 'E', width: 11.4, depth: 8, floors: 3, floorH: 3.5, wall: 'plaster-cream', tint: '#ffffff', hero: true, balcony: 'grill', bays: 3, seed: 1 },
-  { id: 'TapiChaiArcade', x: -L, z: -9.15, face: 'E', width: 9.3, depth: 8, floors: 3, floorH: 3.35, wall: 'plaster-ochre', tint: '#ffffff', hero: true, balcony: 'grill', bays: 3, seed: 3, shops: ['chai', 'cloth'] },
+  { id: 'TapiChaiArcade', x: -L, z: -9.15, face: 'E', width: 9.3, depth: 8, floors: 4, floorH: 3.35, wall: 'plaster-ochre', tint: '#ffffff', hero: true, balcony: 'cage', bays: 3, seed: 3, shops: ['chai', 'cloth'] },
   { id: 'WestModern', x: -L, z: -20.9, face: 'E', width: 7.4, depth: 8.4, floors: 5, floorH: 3.25, wall: 'plaster-sage', tint: '#ffffff', hero: true, balcony: 'grill', bays: 2, seed: 1, shops: ['kirana', 'books'] },
   { id: 'EastBoutique', x: L, z: 1.5, face: 'W', width: 13.2, depth: 8.4, floors: 4, floorH: 3.25, wall: 'raw-concrete', tint: '#e6d6bf', hero: true, balcony: 'grill', bays: 4, seed: 4, shops: ['sweets', 'medical', 'hardware'] },
-  { id: 'EastResidence', x: L, z: -11.85, face: 'W', width: 13.5, depth: 8.4, floors: 3, floorH: 3.25, wall: 'plaster-sandstone', tint: '#ffffff', hero: true, balcony: 'grill', bays: 4, seed: 2, shops: ['cloth', 'footwear', 'tailor'] },
+  { id: 'EastResidence', x: L, z: -11.85, face: 'W', width: 13.5, depth: 8.4, floors: 3, floorH: 3.25, wall: 'plaster-sandstone', tint: '#ffffff', hero: true, balcony: 'glass', bays: 4, seed: 2, shops: ['cloth', 'footwear', 'tailor'] },
 ];
 export const PLOTS: Plot[] = [
   // Main street beyond the crossing.
@@ -171,7 +171,7 @@ export const PLOTS: Plot[] = [
   ], { salt: 13 }),
   ...row('W', L, [
     ['EastBack1', 14.8, 13.2, 3, 'plaster-cream', 'cage', ['kirana', 'books', 'footwear']],
-    ['EastBack2', 27.5, 11.9, 5, 'plaster-sandstone', 'grill', ['cloth', 'sweets', 'tailor']],
+    ['EastBack2', 27.5, 11.9, 5, 'plaster-sandstone', 'glass', ['cloth', 'sweets', 'tailor']],
     ['EastBack3', 40.2, 13.2, 4, 'raw-concrete', 'grill', ['medical', 'hardware', 'kirana']],
   ], { salt: 14 }),
   // The street ends at a T-junction behind the camera.
@@ -327,7 +327,7 @@ export const LANE_PARKED: Parked[] = [
   { id: 'GaliBike', kind: 'bike', x: 19.4, z: -19.3, yaw: Math.PI / 2 + 0.05, body: '#6a1f1c', plate: 'BK 5570', far: true },
 ];
 export const BOLLARDS: Array<[number, number]> = [[-6.4, -26.4], [-5.5, -25.0], [6.4, -26.4], [5.5, -25.0], [-6.4, -37.6], [6.4, -37.6]];
-export const DUSTBIN: [number, number] = [-5.2, -11.6];
+export const DUSTBIN: [number, number] = [-4.98, -11.2];
 export const ROAD_SIGN: [number, number] = [5.75, -13.2];
 /** Tea stall: middle of the counter. It is 1.65 long (along z) and 0.68 deep. */
 export const TEA_STALL = { x: -7.32, z: -6.7 } as const;

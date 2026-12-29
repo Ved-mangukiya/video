@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { box, Heap, rod, turned } from '../../../surat/streetKit';
-import { SIGNS, signTexture, type LocaleCode, type SignPlateConfig } from '../../../surat/world/localizedSignage';
+import { signTexture, type LocaleCode, type SignId } from '../../../surat/world/localizedSignage';
+import { useSign } from '../../../surat/world/signBoards';
 import { Crease } from '../../../world/Interior';
 import { MirrorSurface } from '../../../world/MirrorSurface';
 import { TUBE_FIXTURES_Z } from '../hospitalFlicker';
@@ -122,8 +123,8 @@ const buildFloor = () => {
   return joined([plane(LOBBY_HALF * 2, Z.lobbyFront + 0.1, Z.lobbyBack), plane((HALF + RECESS.depth) * 2, Z.lobbyBack, Z.end - 0.3)]);
 };
 
-const Plate: React.FC<{ sign: SignPlateConfig; locale: LocaleCode; at: V3; size: [number, number]; ry?: number; lit?: number }> = ({ sign, locale, at, size, ry = 0, lit = 0 }) => {
-  const map = signTexture(sign, locale, size[0] / size[1], size[0] > 1.1 ? 224 : 192);
+const Plate: React.FC<{ sign: SignId; locale: LocaleCode; at: V3; size: [number, number]; ry?: number; lit?: number }> = ({ sign, locale, at, size, ry = 0, lit = 0 }) => {
+  const map = signTexture(useSign(sign), locale, size[0] / size[1], size[0] > 1.1 ? 224 : 192);
   return (
     <group position={at} rotation={[0, ry, 0]}>
       <mesh castShadow><boxGeometry args={[size[0] + 0.02, size[1] + 0.02, 0.024]} /><meshStandardMaterial color="#8d9492" metalness={0.8} roughness={0.38} /></mesh>
@@ -149,14 +150,14 @@ export const CorridorShell: React.FC<{ time: number; locale: LocaleCode }> = ({ 
           <Crease at={[s * (LOBBY_HALF - 0.02), FLOOR + 0.004, (Z.lobbyFront + Z.lobbyBack) / 2]} rot={[-Math.PI / 2, 0, (s * Math.PI) / 2]} length={Z.lobbyFront - Z.lobbyBack} depth={0.4} strength={0.34} />
         </group>
       ))}
-      <Plate sign={SIGNS.hospital_reception_blade} locale={locale} at={[LOBBY_HALF - 0.08, 3.12, -6.3]} ry={-Math.PI / 2} size={[1.7, 0.3]} />
-      <Plate sign={SIGNS.hospital_ward_dir} locale={locale} at={[-1.25, 2.72, -8.85]} size={[1.3, 0.26]} />
+      <Plate sign="hospital_reception_blade" locale={locale} at={[LOBBY_HALF - 0.08, 3.12, -6.3]} ry={-Math.PI / 2} size={[1.7, 0.3]} />
+      <Plate sign="hospital_ward_dir" locale={locale} at={[-1.25, 2.72, -8.85]} size={[1.3, 0.26]} />
       {[-1.75, -0.75].map((x) => <mesh key={x} position={[x, 3.17, -8.85]}><cylinderGeometry args={[0.006, 0.006, 0.64, 8]} /><meshStandardMaterial color="#8d9492" metalness={0.9} roughness={0.35} /></mesh>)}
-      <Plate sign={SIGNS.hospital_waiting} locale={locale} at={[-HALF + 0.016, 2.0, -10.15]} ry={Math.PI / 2} size={[0.95, 0.25]} />
-      <Plate sign={SIGNS.hospital_silence} locale={locale} at={[HALF - 0.016, 2.02, -13.75]} ry={-Math.PI / 2} size={[1.0, 0.27]} />
-      <Plate sign={SIGNS.hospital_exit_blade} locale={locale} at={[1.15, 2.68, -20.75]} size={[0.56, 0.2]} lit={0.5} />
+      <Plate sign="hospital_waiting" locale={locale} at={[-HALF + 0.016, 2.0, -10.15]} ry={Math.PI / 2} size={[0.95, 0.25]} />
+      <Plate sign="hospital_silence" locale={locale} at={[HALF - 0.016, 2.02, -13.75]} ry={-Math.PI / 2} size={[1.0, 0.27]} />
+      <Plate sign="hospital_exit_blade" locale={locale} at={[1.15, 2.68, -20.75]} size={[0.56, 0.2]} lit={0.5} />
       {[0.95, 1.35].map((x) => <mesh key={x} position={[x, 2.99, -20.75]}><cylinderGeometry args={[0.005, 0.005, 0.42, 8]} /><meshStandardMaterial color="#8d9492" metalness={0.9} roughness={0.35} /></mesh>)}
-      <Plate sign={SIGNS.hospital_wing_door_plate} locale={locale} at={[0, FLOOR + WING.height + 0.36, Z.end + 0.04]} size={[1.44, 0.24]} />
+      <Plate sign="hospital_wing_door_plate" locale={locale} at={[0, FLOOR + WING.height + 0.36, Z.end + 0.04]} size={[1.44, 0.24]} />
     </group>
   );
 };

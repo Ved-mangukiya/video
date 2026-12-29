@@ -84,13 +84,22 @@ export const MirrorSurface: React.FC<{
             diffuseColor.rgb *= mix( 1.0, 0.42, gFilm ); diffuseColor.rgb *= mix( 1.0, 0.55, gWater );
           }`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          roughnessFactor = mix( roughnessFactor, 0.32, gFilm * 0.8 ); roughnessFactor = mix( roughnessFactor, 0.05, gWater );`)
+          if ( uMirrorA.w > 0.0 ) { // Dry tarmac 0.85-0.94, damp rim 0.18-0.34, middle of a puddle 0.04-0.12.
+            float grain = mn( vWorldM.xz * 9.0 ), dry = clamp( roughnessFactor, 0.85, 0.94 );
+            roughnessFactor = mix( dry, 0.18 + 0.16 * grain, smoothstep( 0.05, 0.75, gFilm ) ); roughnessFactor = mix( roughnessFactor, 0.04 + 0.08 * mn( vWorldM.xz * 1.3 + 5.0 ), gWater );
+          }`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           normal = normalize( mix( normal, normalize( vNormal ), gWater * 0.97 ) );`)
         .replace('#include <opaque_fragment>', `
           { vec3 V = normalize( cameraPosition - vWorldM );
             vec2 wob = vec2( 0.0 );
             if ( uMirrorB.x > 0.0 ) wob += smoothstep( 26.0, 7.0, distance( cameraPosition, vWorldM ) ) * ( ripple( vWorldM.xz, 3.1, 1.0 ) + 0.7 * ripple( vWorldM.xz, 4.7, 9.0 ) ) * uMirrorB.x * mix( 0.12, 1.0, gWater );
+            if ( gWater > 0.0 ) { // A breath of wind: three sizes of ripple that die away before they are smaller than a pixel.
+              float calm = smoothstep( 24.0, 5.0, distance( cameraPosition, vWorldM ) ); vec2 p = vWorldM.xz;
+              wob += gWater * calm * 0.16 * ( vec2( sin( p.x * 5.1 + p.y * 2.3 + uTimeM * 1.3 ), cos( p.y * 4.7 - p.x * 1.9 + uTimeM * 1.1 ) )
+                + 0.6 * vec2( mn( p * 11.0 + uTimeM * vec2( 0.7, 0.4 ) ) - 0.5, mn( p * 11.0 + 31.0 - uTimeM * vec2( 0.5, 0.6 ) ) - 0.5 )
+                + 0.5 * calm * vec2( mn( p * 27.0 + uTimeM * vec2( 1.3, 0.8 ) ) - 0.5, mn( p * 27.0 + 17.0 + uTimeM * vec2( -0.9, 1.2 ) ) - 0.5 ) );
+            }
             vec3 worldN = inverseTransformDirection( normal, viewMatrix );
             vec2 bumpy = worldN.xz * ( 1.0 - gWater );
             float ndv = clamp( V.y, 0.0, 1.0 );

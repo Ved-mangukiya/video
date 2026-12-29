@@ -10,7 +10,7 @@ const fbm = (x: number, y: number) => noise2(x, y) * 0.55 + noise2(x * 2.1, y * 
 const soft = (x: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bump = (u: number, v: number, cu: number, cv: number, ru: number, rv: number) => Math.exp(-(((u - cu) / ru) ** 2) - ((v - cv) / rv) ** 2);
 
-export interface SkinSpec { tone: string; years: number; female: boolean; hair: HairSpec; hairColor: string; stubble?: number }
+export interface SkinSpec { tone: string; years: number; female: boolean; hair: HairSpec; hairColor: string; stubble?: number; /** Worry, 0..1: damp forehead and temples, inner brows drawn down, creases between and above them. */ strain?: number }
 
 const SIZE = 1536;
 const HEAD = { u0: 0.6, u1: 1.0, v0: 0.14, v1: 0.83 };
@@ -122,6 +122,11 @@ export const skinTexture = (spec: SkinSpec): THREE.CanvasTexture => {
         r *= (1 + blush * 0.015) * (1 - socket * 0.2) * (1 - lip * 0.2);
         g *= (1 - blush * 0.07) * (1 - socket * 0.25) * (1 - lip * 0.36);
         b *= (1 - blush * 0.06) * (1 - socket * 0.2) * (1 - lip * 0.26);
+        if (spec.strain) {
+          const o = Math.abs(v - FACE_V), wave = 0.0012 * Math.sin(o * 90), line = (at: number, w: number) => Math.exp(-(((u - at - wave) / w) ** 2)) * (1 - soft(o, 0.022, 0.044));
+          const crease = spec.strain * Math.min(0.3, 0.24 * bump(u, o, 0.823, 0.0065, 0.007, 0.0011) + 0.13 * (line(0.79, 0.0009) + 0.8 * line(0.8, 0.0008)) + 0.1 * bump(u, o, 0.8245, 0.0105, 0.004, 0.005));
+          r *= 1 - crease * 0.8; g *= 1 - crease; b *= 1 - crease;
+        }
         const field = scalpField(u, v, spec.hair.style);
         const roots = field > -0.01 ? soft(field + (noise2(u * 700, v * 700) - 0.5) * 0.012, -0.002, 0.012) * (spec.hair.style === 'baby' ? 0.55 : 0.93) : 0;
         const beard = layers.beard[q], lipHair = layers.moustache[q];
@@ -180,10 +185,34 @@ const scatterLight = (shader: { fragmentShader: string }, wrap: string) => {
   );
 };
 
+/** Where skin shines: forehead, nose and chin are oilier than cheeks and jaw; worry adds fine beads of sweat. */
+const shineCache = new Map<string, THREE.CanvasTexture>();
+const shineTexture = (young: boolean, strain: number): THREE.CanvasTexture => {
+  const key = `${young}|${strain}`, hit = shineCache.get(key);
+  if (hit) return hit;
+  const n = 1024, c = document.createElement('canvas'); c.width = c.height = n;
+  const ctx = c.getContext('2d')!, im = ctx.createImageData(n, n), body = young ? 0.58 : 0.55;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n, v = 1 - (j + 0.5) / n, o = Math.abs(v - FACE_V);
+    let r = body + (noise2(u * 420, v * 420) - 0.5) * 0.05;
+    if (u > HEAD.u0 && o < 0.18) {
+      const cheek = bump(u, o, 0.885, 0.065, 0.045, 0.035), oily = Math.min(1, bump(u, o, 0.795, 0, 0.022, 0.045) + bump(u, o, 0.862, 0, 0.022, 0.011) + 0.7 * bump(u, o, 0.945, 0, 0.012, 0.016));
+      r += 0.06 * cheek - (young ? 0.09 : 0.15) * oily - 0.1 * bump(u, o, 0.85, 0.03, 0.006, 0.016);
+      const damp = strain * Math.min(1, bump(u, o, 0.795, 0, 0.026, 0.06) + 0.8 * bump(u, o, 0.83, 0.075, 0.03, 0.02) + 0.6 * bump(u, o, 0.893, 0, 0.007, 0.014));
+      r -= damp * (0.07 + 0.2 * soft(noise2(u * 1500, v * 1500), 0.7, 0.85));
+      if (lipField(u, v) > 0 && o < 0.024) r = 0.42;
+    }
+    const k = (j * n + i) * 4; im.data[k] = im.data[k + 2] = 0; im.data[k + 1] = Math.max(0.2, r) * 255; im.data[k + 3] = 255;
+  }
+  ctx.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; shineCache.set(key, t);
+  return t;
+};
+
 export const skinMaterial = (spec: SkinSpec): THREE.MeshPhysicalMaterial => {
   const m = new THREE.MeshPhysicalMaterial({
-    map: skinTexture(spec), roughness: spec.years < 13 ? 0.56 : 0.52, metalness: 0, bumpMap: poreTexture(), bumpScale: spec.years < 13 ? 0.25 : 0.6,
-    specularIntensity: 0.55, sheen: 0.12, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffd9c8'),
+    map: skinTexture(spec), roughness: 1, roughnessMap: shineTexture(spec.years < 13, spec.strain ?? 0), metalness: 0, bumpMap: poreTexture(), bumpScale: spec.years < 13 ? 0.25 : 0.6,
+    specularIntensity: 0.55, sheen: 0.2, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffd9c8'),
   });
   m.onBeforeCompile = (s) => scatterLight(s, 'vec3( 0.24, 0.13, 0.1 )');
   m.customProgramCacheKey = () => 'human-skin';

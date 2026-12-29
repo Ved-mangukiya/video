@@ -146,7 +146,7 @@ export const Tree: React.FC<{ position: [number, number, number]; time: number; 
   uniforms.uSway.value = time;
   uniforms.uGust.value = wind;
   const scene = useThree((s) => s.scene);
-  useFrame(() => { uniforms.uSkyFill.value = scene.environmentIntensity; }, -3);
+  useFrame(() => { uniforms.uSkyFill.value = (scene.userData.leafFill as number | undefined) ?? scene.environmentIntensity; }, -3);
   const [leaf, bloom] = useMemo(() => [spray(species), blossom()].map((map) => {
     // Thousands of overlapping cut-outs: a full PBR shader here cost more than the rest of the scene together.
     const m = new THREE.MeshLambertMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide });

@@ -49,14 +49,16 @@ export const kerbPath = ([sx, sz]: Corner): PathPoint[] => {
 
 /** One flat face per path step between two offsets from the kerb. `colour` may differ from stone to stone. */
 export const sweep = ([sx, sz]: Corner, path: PathPoint[], a: { d: number; y: (x: number, z: number) => number }, b: { d: number; y: (x: number, z: number) => number }, o: { tile?: number; colour?: (i: number, p: PathPoint) => THREE.Color } = {}) => {
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [], flip = sx * sz > 0;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [], joint: number[] = [], flip = sx * sz > 0;
   const at = (p: PathPoint, e: { d: number; y: (x: number, z: number) => number }) => { const x = p.x + p.nx * e.d, z = p.z + p.nz * e.d; return [x, e.y(x, z), z]; };
   for (let i = 0; i < path.length - 1; i++) {
     const k = pos.length / 3, quad = [at(path[i], a), at(path[i + 1], a), at(path[i], b), at(path[i + 1], b)], c = o.colour?.(i, path[i]);
     for (const q of quad) { pos.push(...q); uv.push(q[0] / (o.tile ?? 1), -q[2] / (o.tile ?? 1)); if (c) col.push(c.r, c.g, c.b); }
+    // Metres from the nearer end of the stone: seams between stones sit at zero.
+    const l = path[i + 1].s - path[i].s; joint.push(0, l, 0, l);
     idx.push(...(flip ? [k, k + 1, k + 2, k + 1, k + 3, k + 2] : [k, k + 2, k + 1, k + 1, k + 2, k + 3]));
   }
   const g = finish(pos, uv, idx);
-  if (col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  if (col.length) { g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('joint', new THREE.Float32BufferAttribute(joint, 1)); }
   return g;
 };

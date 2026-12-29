@@ -6,14 +6,17 @@ import { WARDROBE } from '../humans/wardrobe';
 import type { SignLocale } from '../lifeInMotion/signage';
 import { surface, weathered } from '../world/surfaces';
 import { ImportedProps, type ModelName } from '../world/importedModels';
-import { box, cable, crates, Heap, litter, rnd, shopBay, vegetableCart, waterDrum, waterPots, type HeapMat, type HeapMeshes, type ShopSpec, type V3 } from './streetKit';
+import { box, cable, crates, FAN, fanBlades, Heap, litter, rnd, shopBay, vegetableCart, waterDrum, waterPots, type HeapMat, type HeapMeshes, type ShopSpec, type V3 } from './streetKit';
 import { createShopSignTexture } from './suratTextures';
 import { onRoad } from './world/groundMesh';
 import { SPEC } from './world/materials';
-import { makeSignQuad, signAtlas } from './world/signSheet';
+import { makeSignQuad, signAtlas, type SignOverrides } from './world/signSheet';
 import { getFootpathElevation, getRoadElevation } from './world/worldLayout';
 
 const store = new Map<string, THREE.Material>();
+/** Time and speed of the wind for everything made of cloth on the street. */
+const breeze = { value: new THREE.Vector2() };
+export const setClothWind = (time: number, speedMps: number) => { breeze.value.set(time, speedMps); };
 /** One material per kind of surface; colour comes from the vertices. */
 const heapMaterial = (kind: HeapMat): THREE.Material => {
   let m = store.get(kind);
@@ -21,7 +24,16 @@ const heapMaterial = (kind: HeapMat): THREE.Material => {
   const base = { vertexColors: true, color: '#ffffff' };
   if (kind === 'metal') m = weathered(new THREE.MeshStandardMaterial({ ...base, metalness: 0.65, roughness: 0.5 }), { stain: 0.7, scale: 2.2 });
   else if (kind === 'gloss') m = weathered(new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35 }), { stain: 0.55, scale: 2.6, porosity: SPEC['plastic-molded-hdpe'].porosity });
-  else if (kind === 'cloth') m = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.95, side: THREE.DoubleSide }), { stain: 0.22, scale: 1.6, porosity: SPEC['fabric-cotton'].porosity });
+  else if (kind === 'cloth') {
+    const c = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.95, side: THREE.DoubleSide }), { stain: 0.22, scale: 1.6, porosity: SPEC['fabric-cotton'].porosity }), before = c.onBeforeCompile;
+    c.onBeforeCompile = (s, r) => {
+      before(s, r); s.uniforms.uBreeze = breeze;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float pin; uniform vec2 uBreeze;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float ph = position.x * 2.3 + position.z * 1.9; transformed += objectNormal * pin * uBreeze.y * ( 0.011 * sin( uBreeze.x * 2.3 + ph ) + 0.006 * sin( uBreeze.x * 5.1 + ph * 2.7 ) + 0.007 * sin( uBreeze.x * 0.7 + ph * 0.3 ) ); }`);
+    };
+    c.customProgramCacheKey = () => 'street-cloth';
+    m = c;
+  }
   else if (kind === 'leaf') m = new THREE.MeshStandardMaterial({ ...base, roughness: 0.62, side: THREE.DoubleSide });
   else if (kind === 'wood') {
     const w = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: SPEC['wood-weathered-teak'].roughness }), { stain: 0.45, scale: 1.8, porosity: SPEC['wood-weathered-teak'].porosity }), before = w.onBeforeCompile;
@@ -32,7 +44,11 @@ const heapMaterial = (kind: HeapMat): THREE.Material => {
     };
     w.customProgramCacheKey = () => 'street-wood';
     m = w;
-  } else if (kind === 'lamp') m = new THREE.MeshStandardMaterial({ ...base, emissive: '#ffe9c4', emissiveIntensity: 2.2 });
+  } else if (kind === 'lamp') { // Each lamp glows in its own colour.
+    m = new THREE.MeshStandardMaterial({ ...base, emissive: '#ffffff', emissiveIntensity: 2.2 });
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor;'); };
+    m.customProgramCacheKey = () => 'street-lamp';
+  }
   else if (kind === 'inside') {
     // A shop is lit by its own tube light, brighter up high; daylight fades from the opening to the back wall.
     const s = weathered(new THREE.MeshStandardMaterial({ ...base, roughness: 0.85, envMapIntensity: 0.2 }), { stain: 0.55, scale: 1.4, dry: true }), before = s.onBeforeCompile;
@@ -54,7 +70,7 @@ export const HeapView: React.FC<{ meshes: HeapMeshes }> = ({ meshes }) => (
 );
 
 /** Shops across a ground floor, facing local +Z. The storeys above belong to the building kit. */
-export const ShopRow: React.FC<{ width: number; floorH: number; depth: number; shops: ShopSpec[]; seed: number; locale: SignLocale; pier: string }> = ({ width, floorH, depth, shops, seed, locale, pier }) => {
+export const ShopRow: React.FC<{ time?: number; shopSigns?: SignOverrides; width: number; floorH: number; depth: number; shops: ShopSpec[]; seed: number; locale: SignLocale; pier: string }> = ({ time = 0, shopSigns, width, floorH, depth, shops, seed, locale, pier }) => {
   const bay = (width - 0.3) / shops.length, key = JSON.stringify([width, floorH, depth, shops, seed, pier]);
   const { meshes, signs } = useMemo(() => {
     const h = new Heap(), boards: THREE.BufferGeometry[] = [];
@@ -74,8 +90,13 @@ export const ShopRow: React.FC<{ width: number; floorH: number; depth: number; s
     return { meshes: h.build(), signs: mergeGeometries(boards) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ map: signAtlas(locale), roughness: 0.6 }), [locale]);
-  return <><HeapView meshes={meshes} /><mesh geometry={signs} material={material} receiveShadow /></>;
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ map: signAtlas(locale, shopSigns), roughness: 0.6 }), [locale, shopSigns]), blades = useMemo(fanBlades, []);
+  return (
+    <>
+      <HeapView meshes={meshes} /><mesh geometry={signs} material={material} receiveShadow />
+      {shops.map((k, i) => (k.shutter ?? 0) < 0.95 && <mesh key={i} geometry={blades} position={[-width / 2 + 0.15 + bay * (i + 0.5) + FAN[0], FAN[1], FAN[2]]} rotation={[0, seed * 5 + i + time * (5.2 + i * 0.7), 0]}><meshStandardMaterial color="#6a6558" roughness={0.6} /></mesh>)}
+    </>
+  );
 };
 
 const BILLS: Record<SignLocale, Array<[string, string]>> = {
@@ -145,8 +166,8 @@ export const StreetLife: React.FC<{ time: number; locale: SignLocale; wet?: bool
   const meshes = useMemo(() => {
     const h = new Heap(), at = (x: number, z: number): V3 => [x, getFootpathElevation(x, z), z];
     LOOSE_PROPS.forEach((p) => h.place(at(p.x, p.z), p.yaw, () => p.build(h)));
-    for (const [x, d] of [[-4.5, 1], [4.5, -1]] as Array<[number, 1 | -1]>) { litter(h, x, d, 12, -23.4, 800, d + 4, getRoadElevation); litter(h, x, d, -40.8, -58, 160, d + 9, getRoadElevation); }
-    for (const [x, d] of [[-8.5, 1], [8.5, -1], [-5.35, 1], [5.35, -1]] as Array<[number, 1 | -1]>) litter(h, x, d, 10, -24, 380, d + 11, getFootpathElevation);
+    for (const [x, d] of [[-4.5, 1], [4.5, -1]] as Array<[number, 1 | -1]>) { litter(h, x, d, 12, -23.4, 46, d + 4, getRoadElevation); litter(h, x, d, -40.8, -58, 12, d + 9, getRoadElevation); }
+    for (const [x, d] of [[-8.5, 1], [8.5, -1], [-5.35, 1], [5.35, -1]] as Array<[number, 1 | -1]>) litter(h, x, d, 10, -24, 17, d + 11, getFootpathElevation);
     return h.build();
   }, []);
   return (

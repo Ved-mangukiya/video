@@ -30,6 +30,9 @@ export const COUNTER = { x0: 2.25, x1: 3.55, z0: -4.8, z1: -7.8, height: 1.08, l
 export const AMBULANCE_AT = { x: 5.8, z: 5.8, yaw: -0.22, length: 4.6, width: 1.9 };
 export const COLUMNS: Array<[number, number]> = [[-4.75, 1.5], [4.75, 1.5]];
 export const BOLLARDS_AT: Array<[number, number]> = [[-5.5, 2.85], [-4.6, 2.85], [3.3, 2.85], [2.4, 2.85]];
+/** Lit name board over the porch: front face at `z`, middle at `y`. */
+export const SIGN_BOX = { w: 6.4, h: 1.4, y: 4.86, z: 4.72, depth: 0.2 } as const;
+export const STREET_LAMPS: Array<{ x: number; z: number; arm: -1 | 1 }> = [{ x: -7.4, z: 7.2, arm: 1 }, { x: 9.6, z: 8.4, arm: -1 }];
 /** 1 in 12 slope: 0.16 m of rise over 1.92 m. */
 /** Ready-made props (config/imported_models.json); `w` and `d` are the footprint before turning. */
 export const HOSPITAL_PROPS: Array<{ id: string; model: ModelName; x: number; y: number; z: number; yaw: number; w: number; d: number; lift?: number }> = [
@@ -44,7 +47,14 @@ export const BIN: V3 = [-3.45, FLOOR, -7.5];
 
 export const NURSE_SPEED = 1.32;
 /** The nurse sets off through the lobby, passes the waiting father at 1.9 m, stays ahead of the camera and is still short of the doors at the end. */
-export const nurseAt = (time: number): V3 => [0.42, FLOOR, -4.5 - NURSE_SPEED * time];
+export const nurseAt = (time: number): V3 => [0.42, FLOOR, -4.5 - NURSE_SPEED * nurseWalk(time)];
+/** Longer shots only: she stops 1.7 m before the doors and waits there with her chart. The stop falls where one foot passes the other, the moment of a step nearest to standing. */
+const NURSE_STOP = 16.469, NURSE_BRAKE = 0.7, NURSE_SETTLE = 0.55, NURSE_STANDS = NURSE_STOP + NURSE_BRAKE / 2 - 0.25;
+export const nurseWaits = (time: number) => time >= NURSE_STANDS;
+/** Her last step comes down and her weight evens out over half a second, 0..1. */
+export const nurseSettles = (time: number) => Math.min(1, Math.max(0, (time - NURSE_STANDS) / NURSE_SETTLE));
+/** Seconds of steady walking done so far; her steps follow this clock. */
+export const nurseWalk = (time: number) => { const x = Math.min(NURSE_BRAKE, time - NURSE_STOP + NURSE_BRAKE / 2); return x <= 0 ? time : NURSE_STOP - NURSE_BRAKE / 2 + x - (x * x) / (2 * NURSE_BRAKE); };
 
 /** Ground rectangles for the collision audit. */
 const rect = (id: string, group: Box['group'], x: number, z: number, w: number, d: number, yaw = 0): Box => ({ id, group, x, z, w, d, yaw });
@@ -54,6 +64,7 @@ export const HOSPITAL_BOXES: Box[] = [
   rect('CounterMain', 'prop', COUNTER.x0 + COUNTER.depth / 2, (COUNTER.split + COUNTER.z1) / 2, COUNTER.depth, COUNTER.split - COUNTER.z1), rect('Bin', 'prop', BIN[0], BIN[2], 0.28, 0.28),
   rect('Ambulance', 'parked', AMBULANCE_AT.x, AMBULANCE_AT.z, AMBULANCE_AT.width, AMBULANCE_AT.length, AMBULANCE_AT.yaw),
   ...COLUMNS.map(([x, z], i) => rect(`Column${i}`, 'fixed', x, z, 0.54, 0.54)), ...BOLLARDS_AT.map(([x, z], i) => rect(`Bollard${i}`, 'fixed', x, z, 0.18, 0.18)),
+  ...STREET_LAMPS.map(({ x, z }, i) => rect(`StreetLamp${i}`, 'fixed', x, z, 0.34, 0.34)),
   ...HOSPITAL_PROPS.filter((p) => !p.lift).map((p) => rect(p.id, 'prop', p.x, p.z, p.w, p.d, p.yaw)),
   // Corridor walls up to the handrails, and the pilasters.
   rect('WallWest', 'wall', -HALF - 0.15, (Z.lobbyBack + Z.end) / 2, 0.3, Z.lobbyBack - Z.end), rect('WallEast', 'wall', HALF + 0.15, (Z.lobbyBack + Z.end) / 2, 0.3, Z.lobbyBack - Z.end),
@@ -69,6 +80,16 @@ export const CAMERA_KEYS: CameraKey[] = [
   { t: 6.5, eye: [-0.05, 1.34, -4.1], at: [-0.25, 1.5, -20], lens: 40 },
   { t: 12, eye: [-0.12, 1.28, -12.9], at: [0, 1.42, -28], lens: 50 },
 ];
+/** Upright frames start square to the porch, looking higher, so the whole lit sign clears the phone's top bar. */
+export const CAMERA_KEYS_PORTRAIT: CameraKey[] = [{ t: 0, eye: [0.17, 1.15, 14.2], at: [0.32, 2.9, -1], lens: 35 }, { t: 3.5, eye: [0.05, 1.32, 4.9], at: [0.1, 1.85, -9], lens: 35 }, ...CAMERA_KEYS.slice(2)];
+/** Seconds of the walk itself. */
+export const HOSPITAL_WALK_SEC = CAMERA_KEYS[CAMERA_KEYS.length - 1].t;
+/** The path for a shot of `durationSec`. Past the walk the camera does not stop: it slows down and keeps creeping towards the doors. `lens` holds one focal length. */
+export const hospitalKeys = (portrait: boolean, durationSec = HOSPITAL_WALK_SEC, lens?: number): CameraKey[] => {
+  const walk = portrait ? CAMERA_KEYS_PORTRAIT : CAMERA_KEYS, end = walk[walk.length - 1], extra = durationSec - end.t;
+  const keys = extra > 0.05 ? [...walk, { t: durationSec, eye: [end.eye[0], end.eye[1], end.eye[2] - Math.min(4.2, 0.16 * extra)] as V3, at: end.at, lens: end.lens + Math.min(5, 0.2 * extra) }] : walk;
+  return lens ? keys.map((k) => ({ ...k, lens })) : keys;
+};
 /** Smooth pass through every key at its own time, starting and ending at rest (Hermite, no overshoot). */
 export const hospitalCamera = (time: number, keys: CameraKey[] = CAMERA_KEYS) => {
   const last = keys.length - 1, t = Math.min(keys[last].t, Math.max(0, time));

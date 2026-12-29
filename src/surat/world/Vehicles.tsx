@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { Human } from '../../humans/Human';
 import { WARDROBE } from '../../humans/wardrobe';
@@ -47,6 +48,29 @@ export const ParkedVehicles: React.FC<{ wetness: number }> = ({ wetness }) => (
 const DRIVER = { ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, sleeve: 1.2, look: { color: '#a68f5e', placket: true, folds: 1.1 } }, bottom: { ...WARDROBE.chaiFriend.bottom, look: { color: '#8d7a52' } }, hair: { style: 'short' as const, moustache: true, seed: 12, density: 0.4 }, tone: '#77543c' };
 const RIDER = { ...WARDROBE.walkerWest, satchel: undefined, top: { ...WARDROBE.walkerWest.top, look: { color: '#b7c1c4', accent: '#6b7f8a', pattern: 'stripe' as const, placket: true, folds: 1.2 } }, bottom: { length: 'full' as const, look: { color: '#2f3640' } }, hair: { style: 'short' as const, seed: 17, density: 0.4 }, tone: '#96704f' };
 
+/** Fine spray thrown up behind the back wheels on a wet road. */
+const TyreMist: React.FC<{ kind: VehicleKind; time: number; wetness: number; speed: number }> = ({ kind, time, wetness, speed }) => {
+  const v = VEHICLE_SIZE[kind];
+  const m = useMemo(() => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: { value: 0 }, uA: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `uniform float uT, uA; varying vec2 vUv;
+      float h( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+      float n( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h( i ), h( i + vec2( 1, 0 ) ), f.x ), mix( h( i + vec2( 0, 1 ) ), h( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+      void main() { // u runs back from the wheel, v up from the road.
+        float top = 0.25 + 0.75 * sqrt( vUv.x ), body = n( vec2( vUv.x * 5.0 - uT * 7.0, vUv.y * 4.0 + uT ) ) * 0.6 + n( vec2( vUv.x * 13.0 - uT * 11.0, vUv.y * 9.0 ) ) * 0.4;
+        float a = smoothstep( top, top * 0.2, vUv.y ) * smoothstep( 0.0, 0.08, vUv.x ) * smoothstep( 1.0, 0.25, vUv.x ) * ( 0.35 + 0.65 * body );
+        gl_FragColor = vec4( vec3( 0.62, 0.65, 0.67 ), a * uA );
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }), []);
+  m.uniforms.uT.value = time; m.uniforms.uA.value = 0.16 * Math.min(1, wetness / 0.6) * Math.min(1, speed / 5);
+  const long = 1.3, high = v.wheelR * 1.5;
+  // Two crossed-looking sheets per wheel line, trailing towards -Z.
+  return <group>{(v.track ? [-v.track, v.track] : [0]).flatMap((x) => [-0.05, 0.05].map((o) => <mesh key={`${x}${o}`} material={m} position={[x + o, high / 2 + 0.01, v.rear - v.wheelR * 0.5 - long / 2]} rotation={[0, Math.PI / 2 + o * 2.4, 0]} renderOrder={4}><planeGeometry args={[long, high]} /></mesh>))}</group>;
+};
+
 /** Moving traffic with people on board. Wheels turn by exactly the distance driven. */
 export const MovingTraffic: React.FC<{ time: number; wetness: number }> = ({ time, wetness }) => {
   const { x: cx, z: cz } = useThree((s) => s.camera).position;
@@ -57,6 +81,7 @@ export const MovingTraffic: React.FC<{ time: number; wetness: number }> = ({ tim
       return (
         <group key={m.id} name={m.id} position={[p.x, p.y, p.z]} rotation={[p.pitch, p.yaw, p.roll, 'YXZ']}>
           <Model kind={m.kind} body={m.body} plate={m.plate} wetness={wetness} range={Math.hypot(cx - p.x, cz - p.z)} detail={Math.hypot(cx - p.x, cz - p.z) < 9 ? 'hero' : 'far'} wheelAngle={p.wheelAngle} distanceMeters={p.s} steer={p.steer} lean={p.lean} lights={{ headlights: wetness > 0.3 }} timeSeconds={time} kickstandDeployed={false} />
+          {wetness > 0.3 && <TyreMist kind={m.kind} time={time + m.start} wetness={wetness} speed={m.speed} />}
           {m.kind === 'auto' && <Human name="Rider_AutoDriver" detail={1} who="man_broad" outfit={DRIVER} action="sit" seat={0.54} stoop={0.12} position={[0, 0, 0.16]} time={time} phase={0.9} look={[0.02, 0, 0]} handL={[0.235, 1.04, 0.36]} handR={[-0.235, 1.04, 0.36]} footL={[0.15, 0.24, 0.46]} footR={[-0.15, 0.24, 0.46]} breeze={[0, 0, -1.2]} />}
           {m.kind === 'scooter' && <group rotation={[0, 0, -p.lean]}><Human name="Rider_Scooter" detail={1} who="man_slim" outfit={RIDER} action="sit" seat={0.765} stoop={0.16} position={[0, 0, -0.16]} time={time} phase={2.4} look={[0.02, 0, 0]} handL={[0.27, 1.0, 0.42]} handR={[-0.27, 1.0, 0.42]} footL={[0.13, 0.3, 0.38]} footR={[-0.13, 0.3, 0.36]} breeze={[0, 0, -2.2]} /></group>}
         </group>

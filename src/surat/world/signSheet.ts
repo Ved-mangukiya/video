@@ -13,9 +13,11 @@ export const makeSignQuad = (kind: ShopKind, w: number, h: number) => {
   for (let k = 0; k < 4; k++) uv.setXY(k, 0.5 + (uv.getX(k) - 0.5) * span, 1 - (i + 0.985 - uv.getY(k) * 0.97) / KINDS.length);
   return g;
 };
+/** A client's own boards, by the ids in `localizedSignage.ts`. */
+export type SignOverrides = Partial<Record<string, SignPlateConfig>>;
 const atlases = new Map<string, THREE.CanvasTexture>();
 /** All shop boards on one sheet, so a whole street of signs is a single draw. */
-export const signAtlas = (locale: LocaleCode, shops: Partial<Record<string, SignPlateConfig>> = {}) => {
+export const signAtlas = (locale: LocaleCode, shops: SignOverrides = {}) => {
   const key = locale + JSON.stringify(shops);
   let t = atlases.get(key);
   if (t) return t;

@@ -26,6 +26,8 @@ export interface PoseInput {
   action: HumanAction;
   time: number;
   phase?: number;
+  /** Moments, in seconds, when a sound or a flicker makes a waiting person look up. Without them they look up on their own rhythm. */
+  cues?: readonly number[];
   /** Metres per second along +Z while walking; feet stay locked to the ground at this speed. */
   speed?: number;
   /** Forward stoop of the back in radians. */
@@ -57,6 +59,8 @@ export interface PoseInput {
   sole?: number;
   /** Cloth lying on the thighs, which hands and elbows rest on. */
   lap?: number;
+  /** The action this one takes over from, the moment it was left at, and how far the change has come, 0..1. */
+  settle?: { from: HumanAction; time: number; mix: number };
 }
 
 export const hash = (n: number) => fract(Math.sin(n * 127.1 + 11.7) * 43758.5453);
@@ -276,7 +280,10 @@ export const solvePose = (person: Person, input: PoseInput, hipY?: number): Solv
   // Eyes and head drift slowly between fixation points instead of swinging like a pendulum.
   const gaze = (seed: number, ahead = 0) => { const beat = (time + ahead) * 0.42 + phase * 3.1, n = Math.floor(beat); return mix(hash(n + seed) - 0.5, hash(n + 1 + seed) - 0.5, smooth((beat - n) * 3.2)); };
   // A worried man looks up at the doors every few seconds and drops his head again.
-  const glance = action === 'bench-wait' || action === 'anxious-pace' ? (t: number) => { const u = fract(t / 6.4 + phase * 0.17); return smooth(u / 0.07) * (1 - smooth((u - 0.27) / 0.12)); } : () => 0;
+  const glance = action === 'bench-wait' || action === 'anxious-pace' ? (t: number) => {
+    const lift = (u: number) => smooth(u / 0.45) * (1 - smooth((u - 1.7) / 0.8));
+    return input.cues ? input.cues.reduce((most, cue) => Math.max(most, lift(t - cue - 0.18)), 0) : lift(fract(t / 6.4 + phase * 0.17) * 6.4);
+  } : () => 0;
   const chart = action === 'clipboard-walk' ? smooth(Math.sin(time * 1.15 + phase) * 2 - 0.4) : 0;
   const look = input.look ?? [0, 0, 0], base = desk ? 0.34 : action === 'chai-sip' ? 0.05 : action === 'clipboard' ? 0.3 : action === 'bench-wait' ? 0.2 : action === 'anxious-pace' ? 0.14 : action === 'serene-rest' ? -0.08 : 0.02 + 0.3 * chart;
   const sip = action === 'chai-sip' ? (() => { const u = fract(time / 6.5 + phase * 0.21); return smooth(u * 7) * (1 - smooth((u - 0.36) * 6)); })() : 0;
@@ -519,6 +526,19 @@ export const solvePose = (person: Person, input: PoseInput, hipY?: number): Solv
     joint.forEach((j) => { j.y += drop; j.z += person.height / 2; });
   }
   pose.tail = BONES.map((_, i) => restTail[i].clone().sub(rest[i]).applyQuaternion(rot[i]).add(joint[i]));
+  return pose;
+};
+
+/** The pose at a moment, on its way out of an earlier action if there is one: a walk ends in a stance instead of jumping into it. */
+export const settlePose = (person: Person, input: PoseInput): SolvedPose => {
+  const pose = solvePose(person, input), s = input.settle;
+  if (!s || s.mix >= 1) return pose;
+  const old = solvePose(person, { ...input, action: s.from, time: s.time }), m = smooth(s.mix);
+  const turn = (q: THREE.Quaternion, from: THREE.Quaternion) => { const to = q.clone(); q.copy(from).slerp(to, m); };
+  pose.rot.forEach((q, i) => turn(q, old.rot[i]));
+  pose.joint.forEach((p, i) => p.lerpVectors(old.joint[i], p.clone(), m));
+  pose.tail.forEach((p, i) => p.lerpVectors(old.tail[i], p.clone(), m));
+  (Object.keys(pose.props) as PropName[]).forEach((k) => { const a = old.props[k], b = pose.props[k]; if (a && b) { b.p.lerpVectors(a.p, b.p.clone(), m); turn(b.q, a.q); } });
   return pose;
 };
 

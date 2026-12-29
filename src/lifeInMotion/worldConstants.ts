@@ -172,7 +172,7 @@ export function lensMmToFovDeg(lensMm: number, isPortrait = false): number {
 
 /** Shared metric road & footpath constants for Surat world continuity. */
 export const SURAT_STREET_METRICS = {
-  roadWidthM: 9.2,
+  roadWidthM: 9.4,
   footpathWidthM: 4.0,
   curbHeightM: 0.16,
   medianWidthM: 0.42,

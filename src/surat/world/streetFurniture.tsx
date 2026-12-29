@@ -1,11 +1,13 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { useRoadSign } from './signBoards';
 import type { SignLocale } from '../../lifeInMotion/signage';
 import { box, cable, Heap, rod, turned, type V3 } from '../streetKit';
 import { HeapView } from '../StreetLife';
 import { hashFloat01 } from './deterministicRng';
+import { merged } from './groundMesh';
 import { ROAD_SIGN_PRIMARY, roadSignTexture, type RoadDirectionalSignConfig } from './localizedSignage';
-import { BOLLARDS, DUSTBIN, getFootpathElevation, HV_ARM_Y, HV_OFFSETS, INSULATOR_H, LAMP_HEIGHT, LAMP_POLES, LV_ARM_Y, LV_OFFSETS, PSC_HEIGHT, PSC_POLES, sampleCatenary, TRANSFORMER_YARD, WIRE_ANCHORS, WIRE_SPANS } from './worldLayout';
+import { BOLLARDS, DUSTBIN, getFootpathElevation, HV_ARM_Y, HV_OFFSETS, INSULATOR_H, LAMP_HEIGHT, LAMP_POLES, LV_ARM_Y, LV_OFFSETS, PSC_HEIGHT, PSC_POLES, sampleCatenary, TRANSFORMER_YARD, WIRE_ANCHORS, WIRE_SPANS, type WindConfig } from './worldLayout';
 
 const GLAZE = '#5b3829';
 /** Brown glazed pin insulator: three sheds and a groove at the very top, where the wire is tied. */
@@ -27,10 +29,10 @@ const pscPole = (h: Heap, i: number) => {
   if (i % 2) h.add('matte', '#b0452f', box(0.24, 0.16, 0.005, [0, 2.5, 0.15]));
 };
 
-const lampPole = (h: Heap, arm: 1 | -1) => {
+const lampPole = (h: Heap, arm: 1 | -1, on: boolean) => {
   const H = LAMP_HEIGHT, c = '#7d8386', curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, H - 0.3, 0), new THREE.Vector3(arm * 0.12, H + 0.12, 0), new THREE.Vector3(arm * 0.7, H + 0.42, 0), new THREE.Vector3(arm * 1.5, H + 0.5, 0)]);
   h.add('metal', c, turned([[0.115, 0], [0.115, 0.55], [0.085, 0.66], [0.058, H], [0, H]], 14), new THREE.TubeGeometry(curve, 16, 0.031, 8), box(0.34, 0.025, 0.34, [0, 0.012, 0]), ...[0, 1, 2, 3].map((k) => new THREE.CylinderGeometry(0.016, 0.016, 0.06, 6).translate(k % 2 ? 0.13 : -0.13, 0.045, k > 1 ? 0.13 : -0.13)));
-  h.add('matte', '#3a3e40', box(0.1, 0.28, 0.012, [0, 0.95, 0.088])).add('metal', '#54595c', turned([[0, 0], [0.13, 0.01], [0.15, 0.05], [0.1, 0.1], [0, 0.115]], 14).scale(1.9, 1, 1).translate(arm * 1.72, H + 0.45, 0)).add('gloss', '#d9d4c2', new THREE.CylinderGeometry(0.115, 0.115, 0.012, 14).scale(1.8, 1, 1).translate(arm * 1.72, H + 0.448, 0));
+  h.add('matte', '#3a3e40', box(0.1, 0.28, 0.012, [0, 0.95, 0.088])).add('metal', '#54595c', turned([[0, 0], [0.13, 0.01], [0.15, 0.05], [0.1, 0.1], [0, 0.115]], 14).scale(1.9, 1, 1).translate(arm * 1.72, H + 0.45, 0)).add(on ? 'lamp' : 'gloss', on ? '#ffc98a' : '#d9d4c2', new THREE.CylinderGeometry(0.115, 0.115, 0.012, 14).scale(1.8, 1, 1).translate(arm * 1.72, H + 0.448, 0));
 };
 
 /** Fenced double-pole transformer: finned tank, bushings, conservator, gravel bed and a warning plate. */
@@ -57,25 +59,41 @@ const transformer = (h: Heap) => {
   });
 };
 
+/** Overhead lines swing by their middle while both ends stay tied. `uv.x` runs along each span. */
+const wireMaterial = () => {
+  const m = new THREE.MeshStandardMaterial({ color: '#232527', roughness: 0.88 }), sway = { value: new THREE.Vector2() };
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uSway = sway;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n uniform vec2 uSway;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      { float hang = sin( uv.x * 3.14159265 ), ph = position.y * 3.1; transformed.xz += vec2( 0.7, 0.45 ) * hang * uSway.y * ( 0.009 * sin( uSway.x * 1.5 + ph ) + 0.004 * sin( uSway.x * 3.9 + ph * 2.0 ) ); }`);
+  };
+  m.customProgramCacheKey = () => 'street-wires';
+  return { m, sway };
+};
+
 /** Every pole, insulator, wire, bollard and bin in the street, as one set of merged meshes. */
-export const StreetFurniture: React.FC = () => {
+export const StreetFurniture: React.FC<{ time?: number; wind?: WindConfig; /** Dusk and rain: warm 3000 K lamps are lit. */ lampsOn?: boolean }> = ({ time = 0, wind, lampsOn = false }) => {
+  const wires = useMemo(() => merged(WIRE_SPANS.map((s) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sampleCatenary(s.from.worldPos, s.to.worldPos, s.sag, 20)), 20, s.radius * 1.08, 3))), []);
+  const line = useMemo(wireMaterial, []);
+  line.sway.value.set(time, wind?.enabled ? wind.speedMps : 0);
   const meshes = useMemo(() => {
     const h = new Heap(), F = getFootpathElevation;
     PSC_POLES.forEach((p, i) => h.place([p.x, F(p.x, p.z), p.z], p.yaw, () => pscPole(h, i)));
-    LAMP_POLES.forEach((p) => h.place([p.x, F(p.x, p.z), p.z], 0, () => lampPole(h, p.arm)));
+    LAMP_POLES.forEach((p) => h.place([p.x, F(p.x, p.z), p.z], 0, () => lampPole(h, p.arm, lampsOn)));
     transformer(h);
     // Brackets on the walls, one end of each service drop.
     for (const a of WIRE_ANCHORS) if (a.kind === 'building-bracket') { const p = a.worldPos, s = Math.sign(p.x); h.add('metal', '#6c7174', box(0.18, 0.03, 0.05, [p.x + s * 0.08, p.y - 0.1, p.z]), box(0.02, 0.2, 0.09, [p.x + s * 0.15, p.y - 0.08, p.z])); insulator(h, [p.x, p.y - 0.085, p.z], 0.7); h.add('matte', '#26282a', cable([p.x, p.y, p.z], [p.x + s * 0.15, p.y - 0.75, p.z + 0.05], 0.1, 0.009, 8)); }
-    for (const s of WIRE_SPANS) h.add('matte', '#232527', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sampleCatenary(s.from.worldPos, s.to.worldPos, s.sag, 20)), 20, s.radius * 1.08, 3));
     BOLLARDS.forEach(([x, z]) => h.place([x, F(x, z), z], 0, () => h.add('matte', '#a59d8f', turned([[0.1, 0], [0.095, 0.7], [0.075, 0.78], [0, 0.8]], 14)).add('matte', '#b8973f', new THREE.CylinderGeometry(0.0985, 0.099, 0.12, 14).translate(0, 0.56, 0)).add('matte', '#33322f', new THREE.CylinderGeometry(0.099, 0.0995, 0.12, 14).translate(0, 0.44, 0))));
-    h.place([DUSTBIN[0], F(...DUSTBIN), DUSTBIN[1]], 0, () => h.add('metal', '#50695a', turned([[0, 0.06], [0.16, 0.06], [0.185, 0.78], [0.2, 0.79], [0.2, 0.82], [0.17, 0.81], [0.15, 0.1]], 20)).add('metal', '#5b6061', ...[-1, 1].flatMap((e) => [rod([e * 0.24, 0, 0], [e * 0.24, 0.95, 0], 0.016), rod([e * 0.24, 0.6, 0], [e * 0.18, 0.6, 0], 0.012)]), rod([-0.24, 0.95, 0], [0.24, 0.95, 0], 0.016)).add('matte', '#cfc8b6', new THREE.IcosahedronGeometry(0.07, 0).translate(0.03, 0.76, 0.02), box(0.12, 0.005, 0.09, [-0.05, 0.8, -0.03], [0.4, 0.3, 0.2])));
+    // Two bins on one frame: dry and wet waste.
+    ['#3a4d41', '#48545a'].forEach((paint, k) => h.place([DUSTBIN[0], F(...DUSTBIN), DUSTBIN[1] + (k - 0.5) * 0.46], 0, () => h.add('metal', paint, turned([[0, 0.06], [0.16, 0.06], [0.185, 0.78], [0.2, 0.79], [0.2, 0.82], [0.17, 0.81], [0.15, 0.1]], 20)).add('metal', '#5b6061', ...[-1, 1].flatMap((e) => [rod([e * 0.24, 0, 0], [e * 0.24, 0.95, 0], 0.016), rod([e * 0.24, 0.6, 0], [e * 0.18, 0.6, 0], 0.012)]), rod([-0.24, 0.95, 0], [0.24, 0.95, 0], 0.016)).add('matte', '#cfc8b6', new THREE.IcosahedronGeometry(0.07, 0).translate(0.03, 0.76, 0.02), box(0.12, 0.005, 0.09, [-0.05, 0.8, -0.03], [0.4, 0.3, 0.2]))));
     return h.build();
-  }, []);
-  return <group name="StreetFurniture"><HeapView meshes={meshes} /></group>;
+  }, [lampsOn]);
+  return <group name="StreetFurniture"><HeapView meshes={meshes} /><mesh geometry={wires} material={line.m} castShadow /></group>;
 };
 
 /** Authentic Green IRC Directional Road Sign */
-export const SuratRoadSign: React.FC<{ position: [number, number, number]; locale: SignLocale; config?: RoadDirectionalSignConfig }> = ({ position, locale, config }) => {
+export const SuratRoadSign: React.FC<{ position: [number, number, number]; locale: SignLocale; config?: RoadDirectionalSignConfig }> = ({ position, locale, config: own }) => {
+  const config = useRoadSign(own);
   const signTex = useMemo(() => roadSignTexture(config ?? ROAD_SIGN_PRIMARY, locale), [locale, config]);
   const frame = useMemo(() => new Heap().add('metal', '#74797c', ...[-0.65, 0.65].flatMap((x) => [rod([x, 0, 0], [x, 3.86, 0], 0.044, 12), box(0.14, 0.012, 0.14, [x, 0.006, 0]), ...[2.85, 3.25, 3.65].map((y) => box(0.11, 0.045, 0.13, [x, y, 0.02]))])).add('metal', '#8b9092', box(1.95, 1.14, 0.03, [0, 3.25, 0.07])).build(), []);
   return (

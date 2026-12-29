@@ -60,7 +60,7 @@ const pressed = (r0: number, r1: number, face: (r: number) => number, n: number,
 const X = (g: THREE.BufferGeometry) => g.rotateY(Math.PI / 2);
 
 const rolling = (s: WheelSpec, hero: boolean): VehicleKit => {
-  const k = newKit(), R = s.outerRadius, rb = s.rimDiameter / 2, hw = s.tireWidth / 2, seg = hero ? 80 : 90;
+  const k = newKit(), R = s.outerRadius, rb = s.rimDiameter / 2, hw = s.tireWidth / 2, seg = 80; // 16 sides from afar: a corner of the tyre rests on the road
   const about = (g: THREE.BufferGeometry) => g.rotateZ(-Math.PI / 2);
   k.add('tyre', about(lathe(hero ? tyreProfile(R, rb, hw, s.grooves) : [[rb, -hw * 0.75], [rb + (R - rb) * 0.55, -hw], [R - 0.004, -hw * 0.78], [R, -hw * 0.4], [R, hw * 0.4], [R - 0.004, hw * 0.78], [rb + (R - rb) * 0.55, hw], [rb, hw * 0.75]], seg)));
   const lip: Pt[] = [[rb + 0.004, hw * 0.74], [rb + 0.006, hw * 0.8], [rb - 0.002, hw * 0.82], [rb - 0.008, hw * 0.72], [rb - 0.012, hw * 0.4]];
@@ -136,9 +136,9 @@ const disc = (s: WheelSpec): THREE.BufferGeometry => {
 };
 
 /** Turns about +X. `side` is the vehicle side the outer face looks at. */
-export const Wheel: React.FC<{ spec: WheelSpec; position: V3; side?: 1 | -1; angle: number; steer?: number; pal: Palette; hero: boolean }> = ({ spec, position, side = 1, angle, steer = 0, pal, hero }) => {
-  const roll = useKit(`wheel:${JSON.stringify(spec)}`, () => { const k = rolling(spec, hero); if (hero && spec.rimStyle === 'alloy-5-twin' && spec.brakeType.startsWith('disc')) k.add('rotor', disc(spec)); return k; }, hero);
-  const fixed = useKit(`brake:${JSON.stringify(spec)}`, () => still(spec), hero);
+export const Wheel: React.FC<{ spec: WheelSpec; position: V3; side?: 1 | -1; angle: number; steer?: number; pal: Palette; hero: boolean; /** See useKit. Small, or a corner of the tyre no longer rests on the road. */ limit?: number }> = ({ spec, position, side = 1, angle, steer = 0, pal, hero, limit = 0.002 }) => {
+  const roll = useKit(`wheel:${JSON.stringify(spec)}`, () => { const k = rolling(spec, hero); if (hero && spec.rimStyle === 'alloy-5-twin' && spec.brakeType.startsWith('disc')) k.add('rotor', disc(spec)); return k; }, hero, limit);
+  const fixed = useKit(`brake:${JSON.stringify(spec)}`, () => still(spec), hero, limit);
   const face = side < 0 ? Math.PI : 0;
   return (
     <group name={`Wheel_${spec.id}`} position={position} rotation={[0, steer, 0]}>

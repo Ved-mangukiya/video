@@ -17,6 +17,7 @@ const CASES = [
   ['Youth', A.Youth, { action: 'stand' }], ['Youth', A.Youth, { action: 'walk', speed: 1.15 }], ['Senior', A.Senior, { action: 'chai-sip' }], ['Senior', A.Senior, { action: 'walk', speed: 1 }],
   ['Arjun 1', J.infancy, { action: 'crawl' }], ['Arjun 4', J['early-childhood'], { action: 'walk', speed: 0.52 }], ['Arjun 10', { ...J['school-years'], outfit: { ...J['school-years'].outfit, backpack: undefined } }, { action: 'study', seat: 0.405, desk: 0.69 }], ['Arjun 16', J.adolescence, { action: 'stand' }],
   ['Arjun 26', J['young-adulthood'], { action: 'study', seat: 0.475, desk: 0.745 }], ['Arjun 26 stamp', J['young-adulthood'], { action: 'study', tool: 'stamp', seat: 0.475, desk: 0.745 }], ['Arjun 41', J['family-life'], { action: 'conversation' }], ['Arjun 76', J['old-age'], { action: 'cane-walk', speed: 0.42 }],
+  ['Arjun 76', J['old-age'], { action: 'cane-walk', speed: 0.62 }], ['Arjun 76', J['old-age'], { action: 'cane-walk', speed: 0.78 }],
 ].filter((_, i) => i % parts === part - 1);
 
 const cloud = (P, N, use, cell = 0.03) => {
@@ -83,6 +84,16 @@ for (const [name, role, given] of CASES) {
   need(out.hand > -0.002, `hand ${mm(-out.hand)} mm into the clothes (${out.handAt})`); need(out.prop > -0.002, `hand ${mm(-out.prop)} mm into the ${out.held}`); need(out.clasp > -0.002, `clasped hands overlap ${mm(-out.clasp)} mm`); if (given.desk) need(out.seat > -0.002, `hand ${mm(-out.seat)} mm into the desk`);
   rows.push(`${label.padEnd(26)} tris ${f.map((x) => x.triangles.total).join('/')}  drift ${mm(out.drift)}  sink ${mm(out.sink)}  float ${mm(out.hover)}  layers ${mm(out.layer)}  hand-cloth ${mm(out.hand)}${out.held ? `  ${out.held} ${mm(out.prop)}` : ''}${out.clasp < 9 ? `  clasp ${mm(out.clasp)}` : ''}${given.desk ? `  desk ${mm(out.seat)}` : ''}`);
 }
+// Heights agreed for the film, and how many heads tall each body is (adults 6.8 to 8.2, the oldest from 6.5).
+const TALL = { Father: 1.76, Mother: 1.6, Nurse: 1.62, Doctor: 1.74, 'Arjun 26': 1.75, 'Arjun 41': 1.74, 'Arjun 76': 1.66 }, sizes = [];
+for (const [id, role] of [['Father', A.Father], ['Mother', A.Mother], ['Nurse', A.Nurse], ['Doctor', A.Doctor], ['Arjun 26', J['young-adulthood']], ['Arjun 41', J['family-life']], ['Arjun 76', J['old-age']]]) {
+  const person = k.getPerson(role.who), R = person.rest, tall = person.height * (role.scale ?? 1); let crown = -9, chin = 9;
+  for (let v = 0; v < R.length / 3; v++) { const b = BONES[SKIN_INDEX[v * 4]]; if (b === 'head' || b === 'jaw') { crown = Math.max(crown, R[v * 3 + 1]); if (b === 'jaw') chin = Math.min(chin, R[v * 3 + 1]); } }
+  const heads = person.height / (crown - chin); sizes.push(`${id} ${tall.toFixed(2)} m, ${heads.toFixed(1)} heads`);
+  if (Math.abs(tall - TALL[id]) > 0.01) bad.push(`${id} is ${tall.toFixed(2)} m tall, not ${TALL[id]}`); if (heads < (id === 'Arjun 76' ? 6.5 : 6.8) || heads > 8.2) // He has lost 8 cm of height with age, his head has not shrunk.
+    bad.push(`${id} is ${heads.toFixed(1)} heads tall`);
+}
+console.log(`Heights: ${sizes.join('; ')}`);
 console.log(`Character audit, millimetres, 14 moments each (negative = overlap)\n${rows.join('\n')}`);
 console.log(bad.length ? `FAILED (${bad.length})\n  ${bad.join('\n  ')}` : 'PASSED');
 process.exitCode = bad.length ? 1 : 0;

@@ -63,7 +63,7 @@ export const paintBoard = (x: CanvasRenderingContext2D, s: SignPlateConfig, loca
  * head-line and below for vowel signs. Fonts are bundled and loaded before any scene is drawn.
  */
 export const signTexture = (s: SignPlateConfig, locale: LocaleCode, aspect: number, height = 256): THREE.CanvasTexture => {
-  const key = [s.id, locale, aspect.toFixed(3), height, s.bgHex].join();
+  const key = [locale, aspect.toFixed(3), height, JSON.stringify(s)].join();
   let t = cache.get(key);
   if (t) return t;
   const c = document.createElement('canvas'), x = c.getContext('2d')!, H = height, W = Math.round(height * aspect);
@@ -77,7 +77,7 @@ export const signTexture = (s: SignPlateConfig, locale: LocaleCode, aspect: numb
 
 /** Green direction board: three places with arrows and distances. */
 export const roadSignTexture = (s: RoadDirectionalSignConfig, locale: LocaleCode): THREE.CanvasTexture => {
-  const key = `road,${s.id},${locale}`;
+  const key = `road,${JSON.stringify(s)},${locale}`;
   let t = cache.get(key);
   if (t) return t;
   const c = document.createElement('canvas'), x = c.getContext('2d')!, W = 1024, H = 590, arrows = s.arrowDir === 'fork' ? ['↑', '←', '→'] : Array(3).fill({ straight: '↑', left: '←', right: '→' }[s.arrowDir]);

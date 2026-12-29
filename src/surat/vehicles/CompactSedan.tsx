@@ -75,20 +75,20 @@ const fixtures = (s: Loft, antenna: 'short-whip' | 'shark-fin', phase: number) =
     k.add('reflector', at(lathe([[0.052, 0], [0.046, -0.02], [0.03, -0.036], [0.002, -0.042]], 22).rotateX(Math.PI / 2), [x * 0.65, 0.668, 1.872], [0, x * 0.3, 0]), at(lathe([[0.04, 0], [0.034, -0.018], [0.002, -0.03]], 20).rotateX(Math.PI / 2), [x * 0.745, 0.678, 1.79], [0, x * 0.7, 0]));
     k.add('screen', at(new THREE.SphereGeometry(0.031, hero ? 16 : 6, hero ? 10 : 4), [x * 0.65, 0.668, 1.862]));
     k.add('chrome', at(new THREE.TorusGeometry(0.05, 0.0045, 5, hero ? 24 : 8), [x * 0.65, 0.668, 1.876], [0, x * 0.3, 0]));
-    k.add('bulb', at(new THREE.SphereGeometry(0.009, 8, 6), [x * 0.745, 0.678, 1.784]));
+    if (hero) k.add('bulb', at(new THREE.SphereGeometry(0.009, 8, 6), [x * 0.745, 0.678, 1.784]));
     k.add('white', tube([[x * 0.53, 0.713, 1.905], [x * 0.64, 0.724, 1.872], [x * 0.745, 0.735, 1.79], [x * 0.79, 0.742, 1.7]], 0.006, { seg: 18, ring: 6 }));
     k.add(x > 0 ? 'amberL' : 'amberR', at(pad(0.03, 0.05, 0.09, 0.01, 1), [x * 0.785, 0.69, 1.69], [0, x * 0.2, 0]));
     // Tail light guides.
-    k.add('red', tube([[x * 0.52, 0.875, -1.915], [x * 0.66, 0.88, -1.88], [x * 0.755, 0.878, -1.79], [x * 0.755, 0.812, -1.795], [x * 0.66, 0.8, -1.89], [x * 0.52, 0.8, -1.925]], 0.008, { seg: 34, ring: 6 }));
+    if (hero) k.add('red', tube([[x * 0.52, 0.875, -1.915], [x * 0.66, 0.88, -1.88], [x * 0.755, 0.878, -1.79], [x * 0.755, 0.812, -1.795], [x * 0.66, 0.8, -1.89], [x * 0.52, 0.8, -1.925]], 0.008, { seg: 34, ring: 6 }));
     // Fog lamps in dark pods, bumper reflectors, flaps.
     k.add('abs', at(plateOf(outline([[-0.09, -0.05], [0.075, -0.06], [0.1, 0.03], [-0.05, 0.055]], 0.02), 0.03, 0.006, 5, 1), [x * 0.6, 0.36, 1.968], [0, x * 0.42, 0]));
-    k.add('reflector', at(lathe([[0.034, 0], [0.026, -0.014], [0.002, -0.02]], 18).rotateX(Math.PI / 2), [x * 0.6, 0.358, 1.99], [0, x * 0.42, 0])).add('lens', at(lathe([[0.036, 0], [0.026, 0.008], [0.002, 0.011]], 18).rotateX(Math.PI / 2), [x * 0.6, 0.358, 1.991], [0, x * 0.42, 0]));
+    if (hero) k.add('reflector', at(lathe([[0.034, 0], [0.026, -0.014], [0.002, -0.02]], 18).rotateX(Math.PI / 2), [x * 0.6, 0.358, 1.99], [0, x * 0.42, 0])).add('lens', at(lathe([[0.036, 0], [0.026, 0.008], [0.002, 0.011]], 18).rotateX(Math.PI / 2), [x * 0.6, 0.358, 1.991], [0, x * 0.42, 0]));
     k.add('red', at(pad(0.12, 0.024, 0.012, 0.005, 1), [x * 0.57, 0.42, -1.988], [0, -x * 0.28, 0]));
     k.add('rubber', at(pad(0.17, 0.17, 0.008, 0.003, 1), [x * 0.755, 0.2, -1.575], [-0.08, 0, 0]));
     // Pull handles over finger cups.
     for (const z of [0.05, -0.69]) {
       const w = s.sideX(z, 0.81);
-      k.add('dark', at(new THREE.SphereGeometry(1, 12, 8), [x * (w - 0.004), 0.81, z + 0.01], [0, 0, 0], [0.006, 0.024, 0.055]));
+      if (hero) k.add('dark', at(new THREE.SphereGeometry(1, 12, 8), [x * (w - 0.004), 0.81, z + 0.01], [0, 0, 0], [0.006, 0.024, 0.055]));
       k.add('paint', at(cushion(0.034, 0.02, 0.17, { crown: 0.003, r: 0.009, seg: [6, 14] }), [x * (w + 0.008), 0.818, z], [0, 0, -x * Math.PI / 2]));
     }
     // Rubbing strip along the doors, bright waist moulding under the glass.
@@ -124,7 +124,7 @@ const fixtures = (s: Loft, antenna: 'short-whip' | 'shark-fin', phase: number) =
   wiper(k, [-0.5, 0.972, 0.912], -0.95, 0.42, 0.56, -1.32, 1.25, phase); wiper(k, [0.08, 0.972, 0.915], -0.95, 0.38, 0.46, -1.38, 1.25, phase);
   // Roof gutters and aerial.
   const gutter: V3[] = []; for (let z = 0.36; z >= -1.0; z -= 0.14) { const p = s.point(z, 9.42); gutter.push([p.x, p.y + 0.001, z]); }
-  k.pair('rubber', tube(gutter, 0.006, { seg: 30, ring: 6 }));
+  if (hero) k.pair('rubber', tube(gutter, 0.006, { seg: 30, ring: 6 }));
   if (antenna === 'shark-fin') k.add('paint', at(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), [0, 1.462, -0.93], [0.12, 0, 0], [0.022, 0.05, 0.085]));
   else k.add('abs', at(lathe([[0.018, 0], [0.014, 0.014], [0.005, 0.02]], 14), [0, 1.462, -0.93]), bar([0, 1.475, -0.93], [0, 1.512, -1.06], 0.0028, 6));
   return k;

@@ -4,6 +4,7 @@ import { createLicensePlateTexture, getContactShadowTexture } from '../../suratT
 import type { BaseVehicleProps, V3 } from '../types';
 import { useCachedResource } from './disposal';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { compact, simplify } from '../../../humans/simplify';
 import { cutDepth, HARD, LAMPS, makeMaterial, type MatKey, type PaletteOptions } from './materials';
 import { at, frameOf, isFar, join, Kit, lathe, pad, withQuality, type Loft } from './geometryHelpers';
 
@@ -36,15 +37,45 @@ const pack = (built: Built): Built => {
   groups.forEach((gs, m) => out.push([m, mergeGeometries(gs, false)!]));
   return out;
 };
+/**
+ * Fewer triangles for the same shape: flat and gently curved places go first, and it stops before the shape would move by `limit` metres.
+ * Every vertex that stays keeps its own normal, colour and finish; places where those change are never joined, unless `loose`, for models seen from afar.
+ */
+const lighten = (g: THREE.BufferGeometry, limit: number, loose = false): THREE.BufferGeometry => {
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), rest = Object.keys(g.attributes).filter((k) => k !== 'position' && k !== 'normal').map((k) => g.getAttribute(k)), ids = new Map<string, number>(), pos: number[] = [], weld = new Uint32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const k = [p.getX(i), p.getY(i), p.getZ(i)].map((x) => Math.round(x * 5e4)).join(); let v = ids.get(k);
+    if (v === undefined) { v = pos.length / 3; ids.set(k, v); pos.push(p.getX(i), p.getY(i), p.getZ(i)); }
+    weld[i] = v;
+  }
+  const cornerGap = (a: number, b: number) => {
+    const same = n.getX(a) * n.getX(b) + n.getY(a) * n.getY(b) + n.getZ(a) * n.getZ(b);
+    if (same < (loose ? 0.3 : 0.8)) return 1;
+    for (const r of rest) for (let c = 0; c < r.itemSize; c++) if (Math.abs(r.getComponent(a, c) - r.getComponent(b, c)) > (r.itemSize === 2 ? 0.2 : 0.004)) return 1;
+    return 0.04 * (1 - same);
+  };
+  const all = g.index ? g.index.array : Uint32Array.from({ length: p.count }, (_, i) => i), tris: number[] = [];
+  for (let i = 0; i < all.length; i += 3) { const [a, b, c] = [all[i], all[i + 1], all[i + 2]]; if (weld[a] !== weld[b] && weld[b] !== weld[c] && weld[a] !== weld[c]) tris.push(a, b, c); }
+  const { ids: used, index } = compact(simplify({ pos, tris, cornerVert: weld, cornerGap, limit, target: 0 })), out = new THREE.BufferGeometry();
+  for (const k of Object.keys(g.attributes)) { const a = g.getAttribute(k), d = new Float32Array(used.length * a.itemSize); used.forEach((v, i) => { for (let c = 0; c < a.itemSize; c++) d[i * a.itemSize + c] = a.getComponent(v, c); }); out.setAttribute(k, new THREE.BufferAttribute(d, a.itemSize)); }
+  g.dispose();
+  return out.setIndex(new THREE.BufferAttribute(index, 1));
+};
 /** From across the road these need no texture of their own. */
 const FAR: Partial<Record<MatKey, MatKey>> = { tyre: 'rubber', red: 'signal', amberL: 'yellow', amberR: 'yellow', reverse: 'white', bulb: 'white', lens: 'silver', vinyl: 'abs', vinylLight: 'sage', dial: 'dark', rotor: 'steel', pvc: 'sage', canvas: 'rubber', worn: 'chassis', privacy: 'screen', beaconR: 'signal', beaconB: 'cobalt', beaconA: 'yellow', headliner: 'sage', hazard: 'yellow' };
-export const useKit = (id: string, build: (hero: boolean) => VehicleKit, hero = true): Built =>
+/** `limit`: how far the shape may move when it is made lighter, in metres. */
+export const useKit = (id: string, build: (hero: boolean) => VehicleKit, hero = true, limit = hero ? 0.002 : 0.008): Built =>
   useCachedResource(`geo:${id}:${hero}`, () => {
     const built = withQuality(hero ? 0.5 : 0.2, () => build(hero).build());
-    return pack(hero ? built : built.map(([m, g]) => [FAR[m] ?? m, g]));
+    return pack(hero ? built : built.map(([m, g]) => [FAR[m] ?? m, g])).map(([m, g]) => [m, lighten(g, limit, !hero)]);
   }, (b) => b.forEach(([, g]) => g.dispose()));
 export const useShell = <T extends Record<string, unknown>>(id: string, build: () => T, hero = true): T =>
-  useCachedResource(`shell:${id}:${hero}`, () => withQuality(hero ? 0.62 : 0.25, build), (b) => Object.values(b).forEach((g) => { if (g instanceof THREE.BufferGeometry) g.dispose(); }));
+  useCachedResource(`shell:${id}:${hero}`, () => {
+    const made: Record<string, unknown> = withQuality(hero ? 0.62 : 0.25, build);
+    // The lining is only seen through glass. From afar the body itself may be coarser too.
+    for (const k of hero ? ['inner'] : ['inner', 'shell']) if (made[k] instanceof THREE.BufferGeometry) made[k] = lighten((made[k] as THREE.BufferGeometry).clone(), hero ? 0.004 : 0.008, !hero);
+    return made as T;
+  }, (b) => Object.values(b).forEach((g) => { if (g instanceof THREE.BufferGeometry) g.dispose(); }));
 
 const CLEAR = new Set<MatKey>(['glass', 'privacy', 'pvc', 'lens', 'shellGlass', 'shellLens']);
 /** One mesh per material for a rigid group of parts. */

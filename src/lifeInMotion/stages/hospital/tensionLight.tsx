@@ -4,11 +4,11 @@ import { hashFloat01 } from '../../../surat/world/deterministicRng';
 import { computeTubeFlicker, FLICKER_FIXTURE, TUBE_FIXTURES_Z } from '../hospitalFlicker';
 import { CEILING, FLOOR, Z } from './layout';
 
-const TUBE = '#e8f0ed', POWER = [7.5, 4.6, 4.2, 3.6, 3], ceiling = (z: number) => (z > Z.lobbyBack ? CEILING.lobby : z > Z.drop ? CEILING.corridor : CEILING.low);
+const TUBE = '#e9f0f2', POWER = [7.5, 4.6, 4.2, 3.6, 3], ceiling = (z: number) => (z > Z.lobbyBack ? CEILING.lobby : z > Z.drop ? CEILING.corridor : CEILING.low);
 
 /** Faint light in the air under a fitting, added straight to the picture: never more than a twentieth of full white. */
 const shaftMaterial = () => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uPower: { value: 0.05 }, uColour: { value: new THREE.Color('#dce8e6') } },
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uPower: { value: 0.05 }, uColour: { value: new THREE.Color('#dbe6ea') } },
   vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vH; void main() { vec4 p = modelViewMatrix * vec4( position, 1.0 ); vN = normalMatrix * normal; vV = - p.xyz; vH = uv.y; gl_Position = projectionMatrix * p; }',
   fragmentShader: `uniform float uPower; uniform vec3 uColour; varying vec3 vN; varying vec3 vV; varying float vH;
     void main() { float edge = pow( abs( dot( normalize( vN ), normalize( vV ) ) ), 1.6 ); gl_FragColor = vec4( uColour * edge * smoothstep( 0.0, 0.85, vH ) * uPower, 1.0 ); }`,
@@ -34,13 +34,13 @@ export const TensionLights: React.FC<{ time: number }> = ({ time }) => {
                 {i === FLICKER_FIXTURE && [-0.53, 0.53].map((e) => <mesh key={e} position={[0, e, 0]} material={caps}><cylinderGeometry args={[0.0134, 0.0134, 0.09, 14]} /></mesh>)}
               </group>
             ))}
-            <pointLight position={[0, -0.3, 0]} intensity={POWER[i] * k} color="#e6efec" distance={8.5} decay={2} />
+            <pointLight position={[0, -0.3, 0]} intensity={POWER[i] * k} color="#e4edf2" distance={8.5} decay={2} />
             {i > 0 && i < 4 && <mesh geometry={shaftGeometry} material={shafts[i]} position={[0, -1.38, 0]} renderOrder={4} />}
           </group>
         );
       })}
       {/* Shadows under the father, the bench and the nurse come from the second fitting. */}
-      <spotLight position={[0.15, CEILING.corridor - 0.12, TUBE_FIXTURES_Z[1] + 0.1]} intensity={4.2} color="#e6efec" angle={1.12} penumbra={0.9} distance={8} decay={2} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-bias={-0.0006} shadow-radius={5} />
+      <spotLight position={[0.15, CEILING.corridor - 0.12, TUBE_FIXTURES_Z[1] + 0.1]} intensity={4.2} color="#e4edf2" angle={1.12} penumbra={0.9} distance={8} decay={2} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-bias={-0.0006} shadow-radius={5} />
     </group>
   );
 };

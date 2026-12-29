@@ -25,6 +25,8 @@ export interface Outfit {
   tone: string;
   iris?: string;
   stubble?: number;
+  /** Worry in the face, 0..1. */
+  strain?: number;
   bindi?: boolean;
   spectacles?: boolean;
   headphones?: boolean;
@@ -61,8 +63,10 @@ const common = () => (shared ??= { cloth: clothMaterial(), hard: hardMaterial(),
 export const Human: React.FC<HumanProps> = ({ who, outfit, position = [0, 0, 0], rotationY = 0, breeze = [0, 0, 0], name, detail, scale = 1, clay = false, castShadow = true, ...given }) => {
   const camera = useThree((s) => s.camera), person = getPerson(who), wide = outfit.wrap || (outfit.top.hem !== 'waist' && outfit.top.hem !== 'hip'), skirted = outfit.wrap ? 0.012 : wide ? 0.006 : 0;
   const per = (x?: number) => (x === undefined ? x : x / scale), wrist = (p?: [number, number, number]) => p?.map((x) => x / scale) as [number, number, number] | undefined;
-  // The figure is posed at its own size, so distances given in metres are divided by the scale.
-  const input: PoseInput = { armOut: wide || outfit.wrap ? 0.09 : 0.055, sole: outfit.feet === 'bare' ? 0 : SOLE, lap: skirted, ...given, speed: per(given.speed), seat: per(given.seat), desk: per(given.desk), cushion: per(given.cushion), handL: wrist(given.handL), handR: wrist(given.handR), footL: wrist(given.footL), footR: wrist(given.footR) };
+  // The figure is posed at its own size, so distances given in metres are divided by the scale. Heights of seats and desks
+  // count from the ground, but the figure itself starts on top of its soles.
+  const sole = outfit.feet === 'bare' ? 0 : SOLE, above = (y?: number) => (y === undefined ? y : y / scale - sole);
+  const input: PoseInput = { armOut: wide || outfit.wrap ? 0.09 : 0.055, sole, lap: skirted, ...given, speed: per(given.speed), seat: above(given.seat), desk: above(given.desk), cushion: per(given.cushion), handL: wrist(given.handL), handR: wrist(given.handR), footL: wrist(given.footL), footR: wrist(given.footR) };
   const lod = detail ?? lodAt(camera.position.distanceTo(new THREE.Vector3(...position))), held = heldBy(outfit, input), carry = held.join();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const figure = useMemo(() => buildFigure(person, outfit, lod, held), [person, outfit, lod, carry]);
@@ -70,11 +74,14 @@ export const Human: React.FC<HumanProps> = ({ who, outfit, position = [0, 0, 0],
   // The cloth depends on the action, not on the current frame.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const runners = useMemo(() => buildRunners(person, figure.cloth, input, breeze), [figure, simKey]);
+  const left = input.settle?.from;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const before = useMemo(() => (left ? buildRunners(person, figure.cloth, { ...input, action: left }, breeze) : null), [figure, simKey, left]);
   const own = useMemo(() => ({
-    skin: skinMaterial({ tone: outfit.tone, years: person.years, female: person.gender === 'female', hair: outfit.hair, hairColor: outfit.hairColor, stubble: outfit.stubble }), eye: eyeMaterial(outfit.iris ?? '#4a2c17', person.years),
+    skin: skinMaterial({ tone: outfit.tone, years: person.years, female: person.gender === 'female', hair: outfit.hair, hairColor: outfit.hairColor, stubble: outfit.stubble, strain: outfit.strain }), eye: eyeMaterial(outfit.iris ?? '#4a2c17', person.years),
     hair: hairCardMaterial(outfit.hairColor, figure.scalp.centre, figure.scalp.pole), lash: lashMaterial(person.gender === 'female' ? 0.95 : 0.7),
   }), [person, outfit, figure]);
-  poseFigure(figure, input, runners);
+  poseFigure(figure, input, runners, before);
   const m = common(), pace = paceOf(input), cs = Math.cos(rotationY), sn = Math.sin(rotationY), on = <T,>(x: T) => (clay ? m.clay : x);
   return (
     <group name={name ?? `Human_${who}`} position={[position[0] + (pace.x * cs + pace.z * sn) * scale, position[1] + (input.sole ?? 0) * scale, position[2] + (pace.z * cs - pace.x * sn) * scale]} rotation={[0, rotationY + pace.yaw, 0]} scale={scale} userData={{ triangles: figure.triangles, lod }}>

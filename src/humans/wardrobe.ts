@@ -63,7 +63,7 @@ export const WARDROBE = {
     feet: 'shoes', hair: { style: 'short', moustache: true }, hairColor: BLACK, tone: '#916c50', stubble: 0.45, watch: true,
   },
   nurse: {
-    top: { sleeve: 0.8, hem: 'thigh', collar: 'vneck', ease: 0.014, flare: 0.03, look: { color: '#5f8f92', folds: 0.9 } },
+    top: { sleeve: 0.8, hem: 'thigh', collar: 'vneck', ease: 0.012, flare: 0.008, look: { color: '#5f8f92', folds: 0.9 } },
     bottom: { length: 'full', fit: 1.02, look: { color: '#5a898c' } },
     feet: 'shoes', trainers: true, shoeLook: { color: '#e8e6e0' }, hair: { style: 'bun' }, hairColor: BLACK, tone: '#9c7759', badge: true, watch: true, pocketPen: true,
   },

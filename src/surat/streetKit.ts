@@ -10,6 +10,10 @@ export type V3 = [number, number, number];
 export type HeapMat = 'matte' | 'gloss' | 'metal' | 'cloth' | 'inside' | 'lamp' | 'leaf' | 'wood';
 export type HeapMeshes = Partial<Record<HeapMat, THREE.BufferGeometry>>;
 
+/** Three blades of a shop's ceiling fan, turning about their own middle; hung at `FAN` in the bay. */
+export const FAN: V3 = [0, 2.65, -0.8];
+export const fanBlades = () => mergeGeometries([0, 1, 2].map((i) => box(0.5, 0.008, 0.12, [0.32, 0, 0], [0.14, 0, 0]).rotateY(i * 2.094)))!;
+
 /** Repeatable random number in 0..1. */
 export const rnd = (a: number, b = 0, s = 7) => cell(Math.floor(a) & 255, Math.floor(b * 31 + a * 7) & 255, s);
 const pick = <T,>(list: readonly T[], a: number, b = 0): T => list[Math.min(list.length - 1, Math.floor(rnd(a, b, 3) * list.length))];
@@ -25,7 +29,11 @@ export class Heap {
       for (let i = 0; i < count; i++) c.toArray(col, i * 3);
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
       if (!g.getIndex()) g.setIndex(Array.from({ length: count }, (_, i) => i));
-      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k);
+      if (mat === 'cloth') { // 0 at the rail .. 1 at the free edge, for the wind.
+        const uv = g.getAttribute('uv'), hangs = g instanceof THREE.PlaneGeometry;
+        g.setAttribute('pin', new THREE.BufferAttribute(Float32Array.from({ length: count }, (_, i) => (hangs ? (1 - uv.getY(i)) ** 2 : 0)), 1));
+      }
+      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'pin'].includes(k)) g.deleteAttribute(k);
       if (!this.lists.has(mat)) this.lists.set(mat, []);
       this.lists.get(mat)!.push(g);
     }
@@ -155,7 +163,7 @@ export const shopBay = (h: Heap, spec: ShopSpec, w: number, depth: number, s: nu
     STOCK[spec.kind](h, inner, depth, s);
     h.add('lamp', '#fff1d6', rod([-0.55, 2.86, -depth * 0.55], [0.55, 2.86, -depth * 0.55], 0.018)).add('inside', '#d9d9d2', box(1.24, 0.03, 0.06, [0, 2.89, -depth * 0.55]));
     // Ceiling fan.
-    h.add('inside', '#6a6558', rod([0, 2.95, -0.8], [0, 2.66, -0.8], 0.012), turned([[0, 0], [0.09, 0.01], [0.1, 0.05], [0.04, 0.08]], 12, [0, 2.62, -0.8]), ...[0, 1, 2].map((i) => box(0.5, 0.008, 0.12, [0.32, 0, 0], [0.14, 0, 0]).rotateY(i * 2.094 + s).translate(0, 2.65, -0.8)));
+    h.add('inside', '#6a6558', rod([0, 2.95, -0.8], [0, 2.66, -0.8], 0.012), turned([[0, 0], [0.09, 0.01], [0.1, 0.05], [0.04, 0.08]], 12, [0, 2.62, -0.8]));
   }
   // Rolling shutter: guides, drum cover, corrugated curtain, bottom bar and lock lugs.
   const y0 = opening * (1 - shutter), slat = 0.082;

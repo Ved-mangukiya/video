@@ -9,6 +9,7 @@ import { simplify } from '../humans/simplify';
 import { ZONE } from '../humans/readyClothes';
 import { relax } from '../humans/surface';
 import { isWalking, outlineOf, type FootShape } from './gait';
+import { smooth } from './ikSolver';
 
 /** One layer of clothing. Layers are listed from the skin outwards and each one is kept off the ones below it. */
 export interface Shell { name: string; garment: Garment; look: ClothLook; simulate: boolean; /** Metres kept free above the layer below. */ gap: number }
@@ -17,7 +18,7 @@ const long = (t: TopOptions) => t.hem === 'thigh' || t.hem === 'knee' || t.hem =
 export const dress = (person: Person, o: Outfit, lod = 0): Shell[] => {
   const { waist, k } = landmarks(person), out: Shell[] = [], belt = o.top.hem === 'waist' && o.feet === 'shoes' && !o.wrap ? { beltY: waist + (0.012 - 0.032) * k } : {};
   const add = (name: string, garment: Garment, look: ClothLook, simulate = false, gap = 0.004) => out.push({ name, garment, look, simulate, gap });
-  if (o.feet === 'shoes') add('shoes', makeReadyShoes(person, o.trainers ? 'sneakers' : 'dressShoes'), { color: '#2a211c', weave: 'leather', folds: 0.12, ...o.shoeLook, zones: { [ZONE.sock]: { color: o.trainers ? '#d9d6cd' : '#2b2a29', weave: 'wool', folds: 0.1 }, [ZONE.sole]: { color: o.trainers ? '#c9c4b8' : '#15120f', weave: 'wool', folds: 0 } } });
+  if (o.feet === 'shoes') add('shoes', makeReadyShoes(person, o.trainers ? 'sneakers' : 'dressShoes'), { color: '#2a211c', weave: 'leather', folds: 0.12, ...o.shoeLook, zones: { [ZONE.sock]: { color: o.trainers ? '#d9d6cd' : '#2b2a29', weave: 'wool', folds: 0.1 }, [ZONE.sole]: { color: o.trainers ? '#8d8a80' : '#15120f', weave: 'wool', folds: 0 } } });
   if (o.feet === 'sandals') add('sandals', makeSandals(person), { color: '#5b3b22', weave: 'leather', folds: 0.1, soleY: -0.012, ...o.shoeLook });
   if (o.bottom) add('bottom', makeTrousers(person, o.bottom, o.feet === 'shoes'), { ...o.bottom.look, ...belt });
   // A suit jacket or short white coat brings its own shirt front, tie and cuffs.
@@ -28,7 +29,9 @@ export const dress = (person: Person, o: Outfit, lod = 0): Shell[] => {
   if (o.wrap) add('wrap', makeWrap(person, o.wrap.hem, o.wrap.flare), { ...o.wrap.look, hemY: 0.03 }, true);
   if (!tucked && !o.jacket) add('top', make(person, o.top), { ...o.top.look, ...trim }, long(o.top), 0.0045);
   if (o.tie) add('tie', makeTie(person), { color: o.tie, weave: 'silk', folds: 0.15 }, false, 0.003);
-  if (o.badge && !o.over) for (const s of [1, -1]) add('lanyard', makeStrip(person, [[s * 0.062, 0.012, 0.0055], [s * 0.06, -0.03, 0.0055], [s * 0.046, -0.085, 0.0055], [s * 0.028, -0.15, 0.0055], [s * 0.01, -0.21, 0.0055], [s * 0.003, -0.232, 0.0055]], 0.022), { color: '#2f6f73', folds: 0 }, false, 0.003);
+  // Without a coat over it the badge hangs on a cord that goes all the way around the neck.
+  if (o.badge && !o.over && !o.jacket) add('cord', makeCord(person, [[0.004, -0.232], [0.01, -0.21], [0.028, -0.15], [0.046, -0.085], [0.06, -0.035], [0.068, 0, 'over'], [0.042, 0, true], [0, -0.004, true], [-0.042, 0, true], [-0.068, 0, 'over'], [-0.06, -0.035], [-0.046, -0.085], [-0.028, -0.15], [-0.01, -0.21], [-0.004, -0.232]], 0.0032, 0.024), { color: '#2f6f73', weave: 'cotton', folds: 0 }, false, 0.0035);
+  if (o.badge && o.jacket) for (const s of [1, -1]) add('lanyard', makeStrip(person, [[s * 0.062, 0.012, 0.0055], [s * 0.06, -0.03, 0.0055], [s * 0.046, -0.085, 0.0055], [s * 0.028, -0.15, 0.0055], [s * 0.01, -0.21, 0.0055], [s * 0.003, -0.232, 0.0055]], 0.022), { color: '#2f6f73', folds: 0 }, false, 0.003);
   if (o.over) {
     add('over', makeTop(person, { ease: 0.021, ...o.over }), o.over.look, long(o.over), 0.009);
     // Notched lapels: collar leaf above, lapel below, laid on the front edge of the open coat.
@@ -127,7 +130,7 @@ export const buildWardrobe = (person: Person, shells: Shell[], budget: number): 
   });
   const full = parts.reduce((s, p) => s + p.tris.length / 3, 0);
   // The fold at a hem or cuff is kept: without it only the turned-in edge would be left, drawn as a ragged taper.
-  if (full > budget) for (const [i, p] of parts.entries()) p.tris = simplify({ pos: p.shell.garment.rest, tris: p.tris, target: Math.floor((p.tris.length / 3) * (budget / full)), weight: (v) => (rim[i][v] === 1 ? 14 : 1), even: (v) => (loose[i][v] ? 0.6 : 0.02) });
+  if (full > budget) for (const [i, p] of parts.entries()) p.tris = simplify({ pos: p.shell.garment.rest, tris: p.tris, target: Math.floor((p.tris.length / 3) * (budget / full)), weight: (v) => (rim[i][v] === (p.shell.name === 'bottom' ? 0 : 1) ? 14 : 1), even: (v) => (loose[i][v] ? 0.6 : 0.02) });
   const geo = new THREE.BufferGeometry(), index = new Uint32Array(parts.reduce((s, p) => s + p.tris.length, 0)), rest = new Float32Array(first * 3), restN = new Float32Array(first * 3), fold = new Float32Array(first * 3);
   let at = 0;
   for (const p of parts) { const g = p.shell.garment; for (const c of p.tris) index[at++] = c + p.first; rest.set(g.rest, p.first * 3); restN.set(quadNormals(g.rest, g.quads, new Float32Array(g.rest.length)), p.first * 3); fold.set(p.fold, p.first * 3); }
@@ -181,14 +184,18 @@ const CELL = 0.035, cellKey = (x: number, y: number, z: number) => (Math.floor(x
 const gridOf = (x: Float32Array) => { const m = new Map<number, number[]>(); for (let v = 0; v < x.length / 3; v++) { const k = cellKey(x[v * 3], x[v * 3 + 1], x[v * 3 + 2]), l = m.get(k); if (l) l.push(v); else m.set(k, [v]); } return m; };
 
 /** Poses every layer from the inside out and keeps each one clear of those below, then writes the merged mesh. */
-export const poseWardrobe = (person: Person, w: Wardrobe, pose: SolvedPose, input: PoseInput, runners: Array<ClothRunner | null>) => {
+export const poseWardrobe = (person: Person, w: Wardrobe, pose: SolvedPose, input: PoseInput, runners: Array<ClothRunner | null>, before: Array<ClothRunner | null> | null = null) => {
   const seat = seatOf(person, input), grids: Array<Map<number, number[]> | undefined> = [];
   w.parts.forEach((p, i) => {
     const g = p.shell.garment, x = p.posed, cord = p.shell.name === 'cord';
     skin(person, pose, g.rest, x, g.index, g.weight);
     if (!/^(sandals|shoes|socks|cord)$/.test(p.shell.name)) relax(x, g.near, 2, (v) => (g.border[v] ? 0 : 0.35));
     const run = runners[i];
-    if (run && g.hang) { const c = run.at(input.time), { cols, ids } = g.hang; ids.forEach((v, n) => { if (n >= cols) for (let a = 0; a < 3; a++) x[v * 3 + a] = c[n * 3 + a]; }); }
+    if (run && g.hang) {
+      // While one action takes over from another, the cloth goes along from where the first one left it.
+      const c = run.at(input.time), { cols, ids } = g.hang, s = input.settle, old = s && s.mix < 1 ? before?.[i]?.at(s.time) : null, m = old ? smooth(s!.mix) : 1;
+      ids.forEach((v, n) => { if (n >= cols) for (let a = 0; a < 3; a++) x[v * 3 + a] = old ? old[n * 3 + a] + (c[n * 3 + a] - old[n * 3 + a]) * m : c[n * 3 + a]; });
+    }
     // Cut edges of a waistcoat, coat, shawl or trouser leg run in one clean line.
     const trim = () => { for (let soft = 0; soft < 4; soft++) for (const w of [0.5, -0.51]) {
       const was = x.slice();

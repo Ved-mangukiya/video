@@ -14,8 +14,26 @@ const PAVER = 1.4;
 export const useGroundSurfaces = () => {
   const pavers = useMemo(() => getSuratPBR('paver-blocks', 1, 1, 512), []);
   const ground = useMemo(() => weathered(new THREE.MeshStandardMaterial({ color: '#8F877B', roughness: 0.96, ...surface('plaster', [60, 60]) }), { stain: 0.5, scale: 0.12 }), []);
-  const paving = useMemo(() => weathered(new THREE.MeshStandardMaterial({ map: pavers.map, color: '#f4e6d1', normalMap: pavers.normalMap, roughnessMap: pavers.roughnessMap, roughness: SPEC['paver-blocks'].roughness }), { stain: 0.45, scale: 0.35, porosity: SPEC['paver-blocks'].porosity }), [pavers]);
-  const curb = useMemo(() => weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, ...surface('plaster', [1, 1], 1.5) }), { stain: 0.75, scale: 0.8, porosity: SPEC['concrete-raw-rcc'].porosity }), []);
+  const paving = useMemo(() => weathered(new THREE.MeshStandardMaterial({ map: pavers.map, color: '#f4e6d1', normalMap: pavers.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: pavers.roughnessMap, roughness: SPEC['paver-blocks'].roughness }), { stain: 0.45, scale: 0.35, porosity: SPEC['paver-blocks'].porosity }), [pavers]);
+  const curb = useMemo(() => {
+    const m = weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, ...surface('plaster', [1, 1], 1.5) }), { stain: 0.75, scale: 0.8, porosity: SPEC['concrete-raw-rcc'].porosity }), before = m.onBeforeCompile;
+    m.onBeforeCompile = (s, r) => { // 6 mm mortar joints, chipped top edges, tyre scuffs and the dark line the gutter leaves.
+      before(s, r);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float joint; varying float vJoint;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vJoint = joint;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying float vJoint;').replace('#include <roughnessmap_fragment>', `{
+          float px = max( fwidth( vJoint ), 1e-4 ), seam = 1.0 - smoothstep( 0.003, 0.003 + px, abs( vJoint ) ); seam *= min( 1.0, 0.006 / px );
+          float chip = smoothstep( 0.62, 0.74, an( vAge * 21.0 ) + 0.25 * smoothstep( 0.03, 0.0, abs( vAge.y - 0.155 ) ) );
+          float scuff = smoothstep( 0.66, 0.8, an( vec3( vAge.x * 2.2 + vAge.z * 2.2, vAge.y * 34.0, 1.0 ) ) ) * smoothstep( 0.02, 0.06, vAge.y ) * smoothstep( 0.15, 0.1, vAge.y );
+          float splash = smoothstep( 0.075, 0.02, vAge.y + 0.03 * an( vAge * 9.0 ) );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.33, 0.31, 0.27 ), chip * 0.8 );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.022 ), scuff * 0.6 );
+          diffuseColor.rgb *= ( 1.0 - 0.55 * splash ) * ( 1.0 - 0.6 * seam );
+        }
+        #include <roughnessmap_fragment>`);
+    };
+    m.customProgramCacheKey = () => 'kerb-stones';
+    return m;
+  }, []);
   const lane = useMemo(() => weathered(new THREE.MeshStandardMaterial({ color: '#a59b8c', roughness: 0.95, normalScale: new THREE.Vector2(0.4, 0.4), ...surface('plaster', [1, 1], 0.7) }), { stain: 0.7, scale: 0.5, porosity: SPEC['concrete-raw-rcc'].porosity }), []);
   return { ground, paving, curb, lane };
 };

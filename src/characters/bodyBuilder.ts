@@ -4,7 +4,7 @@ import { landmarks, limb, neckSlope, type P3 } from '../humans/garments';
 import { headShape, scalpField } from '../humans/hair';
 import { buildHairCards, type HairBudget } from '../humans/hairCards';
 import { BODY, BONE, BONES, EYES, LASHES, quadNormals, SKIN_INDEX, SKIN_WEIGHT, triangulate, weldedQuads, type Person } from '../humans/humanMesh';
-import { legLength, solvePose, type PoseInput, type PropName, type SolvedPose } from '../humans/pose';
+import { legLength, settlePose, type PoseInput, type PropName, type SolvedPose } from '../humans/pose';
 import { compact, simplify } from '../humans/simplify';
 import { buildHardParts, poseHardParts, type HardParts } from './accessories';
 import { buildRunners, buildWardrobe, dress, poseWardrobe, seatOf, type Wardrobe } from './clothingShells';
@@ -152,14 +152,14 @@ export const buildFigure = (person: Person, outfit: Outfit, lod: Lod, held: Prop
 
 export type Runners = ReturnType<typeof buildRunners>;
 /** Moves a figure to a moment. Everything is worked out from the time, so frames can be drawn in any order. */
-export const poseFigure = (f: Figure, input: PoseInput, runners: Runners): SolvedPose => {
-  const pose = solvePose(f.person, { ...input, outline: f.cloth.outline }), rows = boneRows(f.person, pose), seat = seatOf(f.person, input);
+export const poseFigure = (f: Figure, input: PoseInput, runners: Runners, before: Runners | null = null): SolvedPose => {
+  const pose = settlePose(f.person, { ...input, outline: f.cloth.outline }), rows = boneRows(f.person, pose), seat = seatOf(f.person, input);
   poseSurface(f.body, rows); poseSurface(f.eyes, rows); if (f.lashes) poseSurface(f.lashes, rows);
   if (seat) { const p = f.body.geo.getAttribute('position').array as Float32Array; for (let i = 0; i < p.length; i += 3) if (p[i + 1] < seat.top + 0.001 && p[i + 1] > seat.top - 0.05 && p[i + 2] < seat.front) p[i + 1] = seat.top + 0.001; }
   const head = BONE.head * 12, P = f.hair.getAttribute('position') as THREE.BufferAttribute, N = f.hair.getAttribute('normal') as THREE.BufferAttribute, p = P.array as Float32Array, n = N.array as Float32Array, { p: a, n: b } = f.hairRest;
   for (let i = 0; i < a.length; i += 3) for (let r = 0; r < 3; r++) { const e = head + r * 4; p[i + r] = rows[e] * a[i] + rows[e + 1] * a[i + 1] + rows[e + 2] * a[i + 2] + rows[e + 3]; n[i + r] = rows[e] * b[i] + rows[e + 1] * b[i + 1] + rows[e + 2] * b[i + 2]; }
   P.needsUpdate = true; N.needsUpdate = true;
-  poseWardrobe(f.person, f.cloth, pose, input, runners);
+  poseWardrobe(f.person, f.cloth, pose, input, runners, before);
   for (const r of [f.hard.solid, f.hard.clear]) if (r) poseHardParts(f.person, r, pose);
   return pose;
 };

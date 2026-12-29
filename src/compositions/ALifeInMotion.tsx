@@ -23,6 +23,18 @@ import { Outdoors, SKY } from '../world/Atmosphere';
 import { CinemaCanvas } from '../world/CinemaCanvas';
 import { surface } from '../world/surfaces';
 
+/** Corner titles: Hindi, with Gujarati above it. The film has no English text. */
+const TITLES: Record<string, [hi: string, gu: string]> = {
+  '01-birth-hospital': ['जन्म', 'જન્મ · તાપી મેમોરિયલ હોસ્પિટલ, સુરત'],
+  '02-infancy-home': ['शैशव', 'શૈશવ · પહેલું ઘર'],
+  '03-early-childhood': ['बचपन', 'બાળપણ · ઘરનું આંગણું'],
+  '04-school-years': ['स्कूल के दिन', 'શાળાના દિવસો'],
+  '05-adolescence': ['किशोरावस्था', 'કિશોરાવસ્થા · ભણવાનો ઓરડો'],
+  '06-young-adulthood': ['युवावस्था', 'યુવાની · કામની શરૂઆત'],
+  '07-family-life': ['पारिवारिक जीवन', 'પારિવારિક જીવન'],
+  '08-old-age': ['वृद्धावस्था', 'વૃદ્ધાવસ્થા · સાંજનો પ્રકાશ'],
+};
+
 /** Subtle restrained corner stage title (never loud HUD clutter) */
 const SubtleStageCaption: React.FC<{ label: string; sub: string; durationInFrames: number }> = ({
   label,
@@ -44,15 +56,15 @@ const SubtleStageCaption: React.FC<{ label: string; sub: string; durationInFrame
         left: 64,
         opacity,
         pointerEvents: 'none',
-        fontFamily: 'Georgia, "Liberation Serif", serif',
+        fontFamily: '"Noto Sans Devanagari", "Noto Sans Gujarati", "Noto Sans", sans-serif',
         color: '#F2ECE0',
         textShadow: '0 2px 12px rgba(0,0,0,0.45)',
       }}
     >
-      <div style={{ fontSize: 13, letterSpacing: '0.24em', textTransform: 'uppercase', opacity: 0.78, fontFamily: 'system-ui, sans-serif' }}>
+      <div style={{ fontSize: 17, fontWeight: 600, opacity: 0.82, lineHeight: 1.5 }}>
         {sub}
       </div>
-      <div style={{ fontSize: 32, fontWeight: 600, marginTop: 4 }}>{label}</div>
+      <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.45 }}>{label}</div>
     </div>
   );
 };
@@ -70,7 +82,7 @@ export const Stage01HospitalFilm: React.FC<{ locale?: SignLocale; portrait?: boo
         <Stage01Hospital time={t} locale={locale} />
       </CinemaCanvas>
       <SceneAudio mix="hospital" />
-      <SubtleStageCaption label="I · Birth" sub="Tapi Memorial Hospital, Surat" durationInFrames={durationInFrames} />
+      <SubtleStageCaption label={TITLES['01-birth-hospital'][0]} sub={TITLES['01-birth-hospital'][1]} durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );
 };
@@ -96,7 +108,7 @@ export const Stage08OldAgeFilm: React.FC = () => {
         <Stage08OldAge time={t} />
       </CinemaCanvas>
       <SceneAudio mix="old-age" />
-      <SubtleStageCaption label="VIII · Old Age" sub="Evening Light · Surat" durationInFrames={durationInFrames} />
+      <SubtleStageCaption label={TITLES['08-old-age'][0]} sub={TITLES['08-old-age'][1]} durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );
 };
@@ -171,8 +183,8 @@ const StageRunner: React.FC<{
         <SceneComponent time={t} locale={locale} />
       </CinemaCanvas>
       <SubtleStageCaption
-        label={`${meta.stageNumber} · ${meta.title}`}
-        sub={`${meta.ageRange} — ${meta.location}`}
+        label={(TITLES[meta.id] ?? [meta.title])[0]}
+        sub={TITLES[meta.id]?.[1] ?? ''}
         durationInFrames={durationInFrames}
       />
     </AbsoluteFill>
@@ -230,7 +242,7 @@ export const CharacterLineup3D: React.FC = () => {
 };
 
 /** Rainy Wet-Road Surat Boulevard Proof (Cambered road, Fresnel puddles, gravity rain & birds) */
-export const SuratWetRain3D: React.FC<{ locale?: 'en' | 'hi' }> = ({ locale = 'en' }) => {
+export const SuratWetRain3D: React.FC<{ locale?: 'en' | 'hi' }> = ({ locale = 'hi' }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
@@ -252,7 +264,7 @@ export const SuratWetRain3D: React.FC<{ locale?: 'en' | 'hi' }> = ({ locale = 'e
         <AmbientBird position={[1.6, 5.7, -12.5 + t * 1.5]} rotationY={-0.35} mode="flying" time={t} phase={1.2} />
       </CinemaCanvas>
       <SceneAudio mix="street-rain" />
-      <SubtleStageCaption label="Monsoon Surat — Wet Road & Rain" sub="Ghod Dod Road, Surat" durationInFrames={durationInFrames} />
+      <SubtleStageCaption label="सूरत की बारिश" sub="સુરતનો વરસાદ · ઘોડદોડ રોડ" durationInFrames={durationInFrames} />
     </AbsoluteFill>
   );
 };

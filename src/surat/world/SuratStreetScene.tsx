@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { Human } from '../../humans/Human';
 import { WARDROBE } from '../../humans/wardrobe';
-import { StreetLife } from '../StreetLife';
+import { setClothWind, StreetLife } from '../StreetLife';
+import { Pigeons } from './pigeons';
 import { ChaiStall } from './chaiStall';
 import { Footpaths, GroundSkirt, useGroundSurfaces } from './footpath';
 import { StreetLighting } from './lighting';
@@ -34,9 +35,12 @@ export interface SuratEnvironmentProps {
 /** The whole Surat street: road and footpaths, town blocks on every side, traffic, trees, stalls and people. */
 export const SuratEnvironment: React.FC<SuratEnvironmentProps> = ({ time, isWet = false, worldConfig, ...p }) => {
   const world = { ...DEFAULT_WORLD, ...worldConfig }, physics = worldConfig?.physics ?? ENV_PRESETS[isWet ? 'street-rain' : 'street-dry'];
-  const locale = p.locale ?? worldConfig?.locale ?? 'en', wetness = isWet ? p.wetness ?? physics.water.wetness : 0, mood = p.mood ?? worldConfig?.moodOverride ?? (isWet ? 'overcast-rain' : 'afternoon'), wind = physics.wind;
+  const locale = p.locale ?? worldConfig?.locale ?? 'hi', wetness = isWet ? p.wetness ?? physics.water.wetness : 0, mood = p.mood ?? worldConfig?.moodOverride ?? (isWet ? 'overcast-rain' : 'afternoon'), wind = physics.wind;
   assertProfileConsistency(world.activeProfile, MATERIALS);
   const surfaces = useGroundSurfaces(), falling = isWet && physics.rain.enabled ? p.rainIntensity ?? physics.rain.intensity : 0;
+  setClothWind(time, wind.enabled ? wind.speedMps : 0);
+  // The cloth material is shared with indoor scenes, where the air is still.
+  useLayoutEffect(() => () => setClothWind(0, 0), []);
   setGlassRain(physics.rain.windowStreaks ? falling : 0, time);
   return (
     <group name="SuratFilmSet">
@@ -45,8 +49,9 @@ export const SuratEnvironment: React.FC<SuratEnvironmentProps> = ({ time, isWet 
       <GroundSkirt surfaces={surfaces} />
       <RoadMedian />
       <Footpaths surfaces={surfaces} />
-      <TownBlocks locale={locale} />
-      <StreetFurniture />
+      <TownBlocks locale={locale} time={time} signage={world.signage} />
+      <StreetFurniture time={time} wind={wind} lampsOn={mood !== 'afternoon'} />
+      <Pigeons time={time} />
       <SuratRoadSign position={on(...ROAD_SIGN)} locale={locale} config={world.signage.roadSign} />
       <StreetTrees time={time} wind={wind} />
       <ChaiStall time={time} wind={wind} />

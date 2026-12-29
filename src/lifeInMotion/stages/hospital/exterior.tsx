@@ -1,16 +1,19 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { useVideoConfig } from 'remotion';
 import { box, Heap, rod, turned } from '../../../surat/streetKit';
 import { HeapView } from '../../../surat/StreetLife';
 import { addFacade, FacadeView, newFacadeSet, wallBox } from '../../../surat/world/facadeKit';
 import { hashFloat01 } from '../../../surat/world/deterministicRng';
-import { paintBoard, SIGNS, signLines, type LocaleCode } from '../../../surat/world/localizedSignage';
+import { signLines, type LocaleCode, type SignPlateConfig } from '../../../surat/world/localizedSignage';
+import { useSign } from '../../../surat/world/signBoards';
 import { OPENING } from '../../../surat/world/openings';
 import type { Plot } from '../../../surat/world/worldLayout';
 import { MirrorSurface } from '../../../world/MirrorSurface';
 import { surface, weathered } from '../../../world/surfaces';
 import { Tree } from '../../../world/Tree';
 import { Clinic, clinicMaterial, ContactShadows, soft } from './clinicKit';
+import { HospitalSign } from './nightSign';
 import { AMBULANCE_AT, BOLLARDS_AT, COLUMNS, FLOOR, LOBBY_HALF, RAMP, Z, type V3 } from './layout';
 
 const GLASS_TOP = 3.65, WALL = '#d6d2c5', TRIM = '#b9b5aa', GRANITE = '#4a4c4c', STEEL = '#c8cece', CHARCOAL = '#2e3436';
@@ -78,9 +81,8 @@ const buildSite = () => {
   h.add('matte', '#cdc9bd', box(10.6, 0.3, depth, [0, y0 + 0.27, zc])).add('metal', '#9aa09e', box(10.7, 0.2, 0.05, [0, y0 + 0.14, Z.canopyFront + 0.02]), ...[-1, 1].map((s) => box(0.05, 0.2, depth, [s * 5.33, y0 + 0.14, zc])));
   for (const x of [-3.2, 0, 3.2]) for (const z of [0.6, 3.4]) h.add('metal', '#8a8f8d', new THREE.TorusGeometry(0.115, 0.014, 8, 28).rotateX(Math.PI / 2).translate(x, y0 + 0.078, z)).add('lamp', '#fff0d6', new THREE.CircleGeometry(0.105, 26).rotateX(Math.PI / 2).translate(x, y0 + 0.079, z));
   for (const [x, z] of COLUMNS) h.add('matte', '#c9c4b6', soft(0.48, y0 - top + 0.1, 0.48, [x, (y0 + top + 0.1) / 2, z], 0.03)).add('gloss', GRANITE, soft(0.54, 0.9, 0.54, [x, top + 0.45, z], 0.012)).add('metal', '#8d9391', box(0.545, 0.02, 0.545, [x, top + 0.905, z])).add('matte', '#a8a294', box(0.6, 0.12, 0.6, [x, y0 + 0.03, z]));
-  // Sign posts behind the name board and its lamps.
+  // Sign posts behind the name board.
   for (const x of [-2.8, 0, 2.8]) h.add('metal', '#6b6f6e', box(0.07, 1.5, 0.07, [x, y0 + 1.1, Z.canopyFront - 0.36]), rod([x, y0 + 1.6, Z.canopyFront - 0.4], [x, y0 + 0.44, Z.canopyFront - 1.2], 0.022, 7));
-  for (const x of [-2.4, -0.8, 0.8, 2.4]) h.add('metal', '#4a4f4f', rod([x, y0 + 1.93, Z.canopyFront - 0.3], [x, y0 + 2.12, Z.canopyFront + 0.05], 0.013, 7), rod([x, y0 + 2.12, Z.canopyFront + 0.05], [x, y0 + 2.06, Z.canopyFront + 0.32], 0.013, 7), new THREE.ConeGeometry(0.09, 0.15, 18, 1, true).rotateX(-0.45).translate(x, y0 + 2.0, Z.canopyFront + 0.34));
   // Bay hatching, worn, flat on the asphalt.
   const { x: ax, z: az, yaw } = AMBULANCE_AT;
   h.place([ax, 0, az], yaw, () => { const mark = (g: THREE.BufferGeometry) => h.add('matte', '#a88d4d', g); for (const s of [-1, 1]) { mark(box(0.1, 0.003, 6.2, [s * 1.45, 0.0025, 0])); mark(box(3, 0.003, 0.1, [0, 0.0025, s * 3.1])); } for (let k = 0; k < 4; k++) mark(box(0.09, 0.003, 0.9, [-0.95 + k * 0.62, 0.0025, 2.62], [0, 0.7, 0])); });
@@ -98,13 +100,6 @@ const buildSite = () => {
 };
 /** Clean painted metal ceiling of the porch. */
 const soffit = (h: Heap) => { const zc = (Z.canopyFront + Z.facade) / 2, depth = Z.canopyFront - Z.facade; h.add('gloss', '#cdd0ca', box(10.5, 0.04, depth - 0.1, [0, GLASS_TOP + 0.1, zc])); for (let i = 1; i < 18; i++) h.add('matte', '#7d827f', box(0.012, 0.004, depth - 0.12, [-5.25 + i * 0.583, GLASS_TOP + 0.079, zc])); };
-const BOARD = { w: 6.4, h: 1.4, words: 3.5 } as const;
-/** The name sits in the middle three and a half metres, so an upright frame shows all of it. */
-const fascia = (locale: LocaleCode) => {
-  const c = document.createElement('canvas'), H = 360; c.height = H; c.width = Math.round((H * BOARD.w) / BOARD.h);
-  paintBoard(c.getContext('2d')!, SIGNS.hospital_main_fascia, locale, c.width, H, (c.width * BOARD.words) / BOARD.w + H * 0.36, true);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-};
 const BEDS: Array<[number, number, number, number]> = [[-10.6, 5.2, 3.4, 5], [11.8, 2.6, 3.2, 4.6]];
 
 /** Aluminium curtain wall with sliding doors parted 1.75 m. */
@@ -133,8 +128,8 @@ const buildGlazing = () => {
 };
 
 /** Worn floor lettering without a background. */
-const stencil = (locale: LocaleCode) => {
-  const c = document.createElement('canvas'), x = c.getContext('2d')!, [a, b] = signLines(SIGNS.hospital_ambulance_floor, locale);
+const stencil = (locale: LocaleCode, sign: SignPlateConfig) => {
+  const c = document.createElement('canvas'), x = c.getContext('2d')!, [a, b] = signLines(sign, locale);
   c.width = 768; c.height = 256; x.fillStyle = '#cfc9ba'; x.textAlign = 'center'; x.font = '800 104px "Noto Sans","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif';
   x.fillText(a, 384, b ? 128 : 160); if (b) { x.font = '700 72px "Noto Sans Gujarati",sans-serif'; x.fillText(b, 384, 224); }
   x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 900; i++) { x.globalAlpha = hashFloat01(i, 3) * 0.8; x.fillRect(hashFloat01(i, 1) * 768, hashFloat01(i, 2) * 256, 2 + 12 * hashFloat01(i, 4) ** 3, 1 + 5 * hashFloat01(i, 5) ** 2); }
@@ -142,14 +137,14 @@ const stencil = (locale: LocaleCode) => {
 };
 
 export const HospitalExterior: React.FC<{ time: number; locale: LocaleCode; wetness: number; near: boolean }> = ({ time, locale, wetness, near }) => {
+  const { fps } = useVideoConfig(), frame = Math.round(time * fps);
   const block = useMemo(buildBlock, []), site = useMemo(buildSite, []), glazing = useMemo(buildGlazing, []);
   const around = useMemo(() => { const s = newFacadeSet(); NEIGHBOURS.forEach((p) => addFacade(s, p, { sides: [-1, 1] })); return s; }, []);
   const yard = useMemo(() => new THREE.PlaneGeometry(44, 30, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, 15), []);
   const asphalt = useMemo(() => new THREE.MeshStandardMaterial({ ...surface('asphalt', [13.75, 9.4], 1.1, 1024), color: '#a7a39c', roughness: 1, normalScale: new THREE.Vector2(0.6, 0.6) }), []);
   const earth = useMemo(() => weathered(new THREE.MeshStandardMaterial({ color: '#7d7264', roughness: 1 }), { stain: 0.5, scale: 0.2 }), []);
   const glass = useMemo(() => new THREE.MeshPhysicalMaterial({ color: '#b9c9c8', transparent: true, opacity: 0.16, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, ior: 1.52, envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false }), []);
-  const paint = useMemo(() => new THREE.MeshStandardMaterial({ map: stencil(locale), transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), [locale]);
-  const board = useMemo(() => fascia(locale), [locale]);
+  const floorSign = useSign('hospital_ambulance_floor'), paint = useMemo(() => new THREE.MeshStandardMaterial({ map: stencil(locale, floorSign), transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), [locale, floorSign]);
   const { x, z, yaw } = AMBULANCE_AT;
   return (
     <group name="HospitalExterior">
@@ -163,8 +158,7 @@ export const HospitalExterior: React.FC<{ time: number; locale: LocaleCode; wetn
         {Object.entries(glazing.meshes).map(([k, g]) => <mesh key={k} geometry={g} material={clinicMaterial(k as 'metal', false)} castShadow={k !== 'inside'} receiveShadow />)}
         <mesh geometry={glazing.glass} material={glass} renderOrder={3} />
       </group>
-      <mesh position={[0, GLASS_TOP + 1.18, Z.canopyFront - 0.3]} castShadow><boxGeometry args={[BOARD.w + 0.08, BOARD.h + 0.08, 0.07]} /><meshStandardMaterial color="#9aa09e" metalness={0.8} roughness={0.4} /></mesh>
-      <mesh position={[0, GLASS_TOP + 1.18, Z.canopyFront - 0.263]} receiveShadow><planeGeometry args={[BOARD.w, BOARD.h]} /><meshStandardMaterial map={board} roughness={0.62} /></mesh>
+      <HospitalSign frame={frame} fps={fps} locale={locale} />
       <group position={[x, 0, z]} rotation={[0, yaw, 0]}><mesh position={[0, 0.004, 3.75]} rotation={[-Math.PI / 2, 0, 0]} material={paint} receiveShadow><planeGeometry args={[2.7, 0.9]} /></mesh></group>
       <ContactShadows y={0.004} spots={[...BOLLARDS_AT.map(([bx, bz]) => ({ x: bx, z: bz, w: 0.5, d: 0.5, strength: 0.5 })), ...COLUMNS.map(([cx, cz]) => ({ x: cx, z: cz, w: 1.1, d: 1.1, y: FLOOR + 0.002, strength: 0.55 }))]} />
       <Tree species="neem" position={[-10.6, 0.17, 5]} time={time} seed={1} scale={1.05} rotationY={0.6} wind={1.15} />

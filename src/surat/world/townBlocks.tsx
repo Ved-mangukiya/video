@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import * as THREE from 'three';
 import type { SignLocale } from '../../lifeInMotion/signage';
 import { AgedMaterial } from '../../world/AgedMaterial';
@@ -9,7 +9,9 @@ import { hashFloat01 } from './deterministicRng';
 import { addFacade, FacadeView, newFacadeSet, WALL_COLOUR, type FacadeSet } from './facadeKit';
 import { SIGNS, signTexture } from './localizedSignage';
 import { OPENING } from './openings';
+import { SignBoards } from './signBoards';
 import { FACING_YAW, HERO_PLOTS, KIOSKS, PLINTH_Y, PLOTS, SHOP_DEPTH, type Plot } from './worldLayout';
+import type { SuratWorldConfig } from './worldConfig';
 
 /** What the detailed shops near the camera sell. Neighbouring shops never repeat. */
 export const HERO_SHOPS: Record<string, ShopSpec[]> = {
@@ -71,7 +73,9 @@ const addKiosks = (set: FacadeSet) => {
 };
 
 /** Whole blocks of houses and shops on every side of the camera, grouped so whatever is out of view is skipped. */
-export const TownBlocks: React.FC<{ locale: SignLocale }> = ({ locale }) => {
+export const TownBlocks: React.FC<{ locale: SignLocale; time?: number; signage?: SuratWorldConfig['signage'] }> = ({ locale, time = 0, signage: own }) => {
+  // Boards named in the film's config come first, then those of this street.
+  const boards = useContext(SignBoards), signage = useMemo((): SuratWorldConfig['signage'] => ({ ...own, shops: { ...own?.shops, ...boards }, heritageHouse: boards.heritage_house ?? own?.heritageHouse }), [own, boards]);
   const sets = useMemo(() => {
     const near = newFacadeSet(), north = newFacadeSet(), south = newFacadeSet(), southEast = newFacadeSet(), southEnd = newFacadeSet(), west = newFacadeSet(), east = newFacadeSet();
     for (const p of HERO_PLOTS) {
@@ -85,14 +89,14 @@ export const TownBlocks: React.FC<{ locale: SignLocale }> = ({ locale }) => {
     addKiosks(east);
     return { near, north, south, southEast, southEnd, west, east };
   }, []);
-  const name = useMemo(() => signTexture(SIGNS.heritage_house, locale, 1.9 / 0.46), [locale]);
+  const name = useMemo(() => signTexture(signage.heritageHouse ?? SIGNS.heritage_house, locale, 1.9 / 0.46), [locale, signage.heritageHouse]);
   const tiles = useMemo(() => getSuratPBR('mangalore-tiles', 6, 1, 256), []), house = hero('KshetrapalHeritage');
   return (
     <group name="TownBlocks">
-      {(Object.keys(sets) as Array<keyof typeof sets>).map((k) => <FacadeView key={k} name={`Town_${k}`} set={sets[k]} locale={locale} />)}
+      {(Object.keys(sets) as Array<keyof typeof sets>).map((k) => <FacadeView key={k} name={`Town_${k}`} set={sets[k]} locale={locale} shops={signage.shops} />)}
       {Object.entries(HERO_SHOPS).map(([id, shops]) => { const p = hero(id); return (
         <group key={id} name={`Building_${id}`} position={[p.x, PLINTH_Y, p.z]} rotation={[0, FACING_YAW[p.face], 0]}>
-          <ShopRow width={p.width} floorH={p.floorH} depth={SHOP_DEPTH} shops={shops} seed={p.seed + 11} locale={locale} pier={WALL_COLOUR[p.wall]} />
+          <ShopRow time={time} shopSigns={signage.shops} width={p.width} floorH={p.floorH} depth={SHOP_DEPTH} shops={shops} seed={p.seed + 11} locale={locale} pier={WALL_COLOUR[p.wall]} />
         </group>); })}
       <group name="Building_KshetrapalHeritage" position={[house.x, PLINTH_Y, house.z]} rotation={[0, FACING_YAW.E, 0]}>
         <mesh position={[0, 3.02, 0.72]} rotation={[0.36, 0, 0]} castShadow receiveShadow><boxGeometry args={[house.width - 0.2, 0.09, 1.5]} /><AgedMaterial map={tiles.map} normalMap={tiles.normalMap} roughnessMap={tiles.roughnessMap} roughness={0.86} /></mesh>

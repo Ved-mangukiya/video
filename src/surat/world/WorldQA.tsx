@@ -1,6 +1,7 @@
 import React, { useLayoutEffect } from 'react';
 import { addAfterEffect, useThree } from '@react-three/fiber';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
+import type { SuratMood } from './worldConfig';
 import * as THREE from 'three';
 import { lensMmToFovDeg } from '../../lifeInMotion/worldConstants';
 import { CinemaCanvas } from '../../world/CinemaCanvas';
@@ -9,7 +10,7 @@ import { SuratEnvironment } from './SuratStreetScene';
 import { STREET_MODELS } from './Vehicles';
 
 type P3 = [number, number, number];
-export interface QAShot { file: string; portrait: boolean; wet?: boolean; eye: P3; at: P3; lens: number; /** Film frame the street is at. */ frame: number }
+export interface QAShot { file: string; portrait: boolean; wet?: boolean; mood?: SuratMood; eye: P3; at: P3; lens: number; /** Film frame the street is at. */ frame: number }
 /** Fixed cameras that look at the street from every side; every one is rendered and looked at before release. */
 export const STREET_SHOTS: QAShot[] = [
   { file: 'portrait_start_f000', portrait: true, eye: [-0.8, 1.65, 5.5], at: [-2.2, 2.2, -16], lens: 35, frame: 0 },
@@ -31,6 +32,8 @@ export const STREET_SHOTS: QAShot[] = [
   { file: 'closeup_hatchback', portrait: false, eye: [0.7, 1.5, -13.2], at: [3.5, 0.75, -18.2], lens: 40, frame: 30 },
   { file: 'closeup_pole_insulator', portrait: false, eye: [-3.2, 6.2, -2.1], at: [-4.95, 7.15, -4.2], lens: 50, frame: 60 },
   { file: 'wet_puddle_closeup', portrait: false, wet: true, eye: [-3.5, 0.42, -3.2], at: [-3.8, 0, -10.5], lens: 50, frame: 60 },
+  // The three street skies, looking up over the roofs.
+  ...(['afternoon', 'golden-hour', 'overcast-rain'] as const).map((mood): QAShot => ({ file: `sky_${mood}`, portrait: false, mood, wet: mood === 'overcast-rain', eye: [0.4, 1.7, 2], at: [0.6, 5.4, -24], lens: 24, frame: 60 })),
 ];
 
 /** Fixed camera whose lens can change from frame to frame. */
@@ -77,13 +80,13 @@ export const SafeZones: React.FC = () => (
 );
 
 /** One shot per frame, so a single browser can render the whole set. */
-export const StreetWorldQA: React.FC<{ portrait?: boolean; locale?: LocaleCode; guides?: boolean; only?: string }> = ({ portrait = true, locale = 'en', guides = false, only }) => {
+export const StreetWorldQA: React.FC<{ portrait?: boolean; locale?: LocaleCode; guides?: boolean; only?: string }> = ({ portrait = true, locale = 'hi', guides = false, only }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig(), shots = STREET_SHOTS.filter((s) => s.portrait === portrait && (!only || only.split(',').some((o) => s.file.includes(o)))), shot = shots[Math.min(shots.length - 1, f)], time = shot.frame / fps;
   return (
     <AbsoluteFill style={{ backgroundColor: '#CFC2AE' }}>
       <CinemaCanvas key={shot.wet ? 'wet' : 'dry'} fov={lensMmToFovDeg(shot.lens, portrait)} models={STREET_MODELS}>
         <LensCamera position={shot.eye} lookAt={shot.at} fov={lensMmToFovDeg(shot.lens, portrait)} />
-        <SuratEnvironment time={time} locale={locale} isWet={shot.wet} />
+        <SuratEnvironment time={time} locale={locale} isWet={shot.wet} mood={shot.mood} />
         <RenderStats label={shot.file} />
       </CinemaCanvas>
       {guides && portrait && <SafeZones />}

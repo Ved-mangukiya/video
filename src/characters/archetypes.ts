@@ -22,10 +22,13 @@ export const ARCHETYPES: Record<Archetype, Role> = {
   Mother: { who: 'mother', outfit: WARDROBE.mother, stoop: 0 },
   Father: { who: 'father', outfit: WARDROBE.father, stoop: 0.03 },
   Nurse: { who: 'nurse', outfit: WARDROBE.nurse, stoop: 0 },
-  Doctor: { who: 'man_broad', outfit: WARDROBE.doctor, stoop: 0 },
+  Doctor: { who: 'man_broad', outfit: WARDROBE.doctor, stoop: 0, scale: 1.023 },
   Youth: { who: 'man_slim', outfit: WARDROBE.youth, stoop: 0 },
   Senior: { who: 'man_elder', outfit: WARDROBE.senior, stoop: 0.12 },
 };
+
+/** The father on the hospital night: damp forehead, drawn brows. */
+export const WORRIED_FATHER: Role = { ...ARCHETYPES.Father, outfit: { ...ARCHETYPES.Father.outfit, strain: 1 } };
 
 // Fitzpatrick III to VI, warm undertones, in sRGB.
 const TONES = ['#b18a6d', '#a37c60', '#976e52', '#875f45', '#75503a', '#61412e'];

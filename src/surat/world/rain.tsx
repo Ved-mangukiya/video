@@ -61,27 +61,52 @@ export const Rainfall: React.FC<{ time: number; intensity: number; wind: WindCon
   return <mesh name="Rainfall" geometry={geometry} material={look} frustumCulled={false} renderOrder={6} />;
 };
 
-/** Drops gather on an edge, let go one by one and speed up on the way down. */
-export const RoofDrips: React.FC<{ time: number }> = ({ time }) => {
-  const [geometry, look] = useMemo(() => {
+/** A line that drops fall from; `ground` is the height they land on, or a function of the place. */
+export interface DripEdge { from: [number, number, number]; to: [number, number, number]; ground: number | ((x: number, z: number) => number); /** Drops per metre. */ each: number }
+
+/** Drops gather on an edge, let go one by one, speed up on the way down and leave a ring where they land. */
+export const Drips: React.FC<{ time: number; edges: DripEdge[] }> = ({ time, edges }) => {
+  const [geometry, look, ringGeometry, ring] = useMemo(() => {
     const from: number[] = [];
-    const edge = (x: number, y: number, z0: number, z1: number, each: number, salt: number) => {
-      for (let i = 0, n = Math.round((z1 - z0) * each); i < n; i++) { const z = z0 + (z1 - z0) * hashFloat01(i, salt); from.push(x, y, z, getGroundElevation(x, z)); }
-    };
-    HERO_PLOTS.forEach((p, k) => {
-      const s = Math.sign(p.x), half = p.width / 2 - 0.5;
-      edge(s * (FOOTPATH_OUTER_X - 0.93), PLINTH_Y + p.floorH - 0.08, p.z - half, p.z + half, 1.6, 500 + k);
+    edges.forEach(({ from: a, to: b, ground, each }, k) => {
+      const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) * each));
+      for (let i = 0; i < n; i++) { const q = hashFloat01(i, 500 + k), at = a.map((v, c) => v + (b[c] - v) * q); from.push(at[0], at[1], at[2], typeof ground === 'number' ? ground : ground(at[0], at[2])); }
     });
-    edge(TEA_STALL.x + 0.86, 0.165 + 1.88, TEA_STALL.z - 1.2, TEA_STALL.z + 1.2, 5, 530);
-    const n = from.length / 4;
-    return [quads(seedsFor(n, 540), Float32Array.from(from)), material(/* glsl */ `
+    const n = from.length / 4, seeds = seedsFor(n, 540), places = Float32Array.from(from), wait = 'float drop = max( 0.1, aFrom.y - aFrom.w ), period = 0.9 + 2.2 * aSeed.x, t = mod( uTime + aSeed.y * period, period );';
+    return [quads(seeds, places), material(/* glsl */ `
       attribute vec4 aFrom;
       void main() {
-        float drop = max( 0.1, aFrom.y - aFrom.w ), period = 0.9 + 2.2 * aSeed.x, t = mod( uTime + aSeed.y * period, period );
+        ${wait}
         float y = aFrom.y - 4.9 * t * t, speed = max( 0.5, 9.8 * t );
         streak( vec3( aFrom.x, max( y, aFrom.w ), aFrom.z ), vec3( 0.0, - speed / 60.0, 0.0 ), 0.75 * step( aFrom.y - drop, y ) );
-      }`, { uWidth: { value: 0.007 } })] as const;
-  }, []);
-  look.uniforms.uTime.value = time;
-  return <mesh name="RoofDrips" geometry={geometry} material={look} frustumCulled={false} renderOrder={6} />;
+      }`, { uWidth: { value: 0.007 } }), quads(seeds, places), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, fog: false, uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color('#dfe6ea') } },
+      vertexShader: /* glsl */ `attribute vec4 aSeed, aFrom; uniform float uTime; varying vec2 vP; varying float vAge, vNear;
+        void main() {
+          ${wait}
+          // Second hit of the same drop may start before this ring has gone, so the age wraps with the period.
+          vAge = mod( t - sqrt( drop / 4.9 ), period ) / 0.55; vP = position.xy * 2.0;
+          float r = 0.03 + 0.13 * vAge; vec3 at = vec3( aFrom.x + vP.x * r, aFrom.w + 0.008, aFrom.z + vP.y * r );
+          vNear = smoothstep( 16.0, 6.0, distance( at, cameraPosition ) ); gl_Position = projectionMatrix * viewMatrix * vec4( vAge < 1.0 ? at : vec3( 0.0, -99.0, 0.0 ), 1.0 ); }`,
+      fragmentShader: /* glsl */ `uniform vec3 uColor; varying vec2 vP; varying float vAge, vNear;
+        void main() { float r = length( vP ), a = exp( - pow( ( r - 0.8 ) * 9.0, 2.0 ) ) + 0.6 * exp( - pow( ( r - 0.45 ) * 11.0, 2.0 ) );
+          gl_FragColor = vec4( uColor, a * ( 1.0 - vAge ) * ( 1.0 - vAge ) * 0.42 * vNear );
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` , side: THREE.DoubleSide })] as const;
+  }, [edges]);
+  look.uniforms.uTime.value = time; ring.uniforms.uTime.value = time;
+  return (
+    <group name="Drips">
+      <mesh geometry={geometry} material={look} frustumCulled={false} renderOrder={6} />
+      <mesh name="SplashRings" geometry={ringGeometry} material={ring} frustumCulled={false} renderOrder={5} />
+    </group>
+  );
 };
+
+const STREET_EDGES: DripEdge[] = [
+  ...HERO_PLOTS.map((p): DripEdge => { const x = Math.sign(p.x) * (FOOTPATH_OUTER_X - 0.93), y = PLINTH_Y + p.floorH - 0.08, half = p.width / 2 - 0.5; return { from: [x, y, p.z - half], to: [x, y, p.z + half], ground: getGroundElevation, each: 1.6 }; }),
+  { from: [TEA_STALL.x + 0.86, 0.165 + 1.88, TEA_STALL.z - 1.2], to: [TEA_STALL.x + 0.86, 0.165 + 1.88, TEA_STALL.z + 1.2], ground: getGroundElevation, each: 5 },
+];
+/** Awnings, balconies and the tea seller's tarpaulin drip on after a shower. */
+export const RoofDrips: React.FC<{ time: number }> = ({ time }) => <Drips time={time} edges={STREET_EDGES} />;

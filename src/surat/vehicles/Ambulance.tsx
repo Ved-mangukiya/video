@@ -11,6 +11,8 @@ import { useCachedResource } from './shared/disposal';
 import { Wheel } from './shared/Wheel';
 
 const R = 0.352, ZF = 1.525, ZR = -1.525, T = 0.83, HINGE = { y: 0.465, z: -2.365, len: 1.62 };
+/** The deck is thick: its lower edge touches the road before the middle of the tip does. */
+const RAMP_EDGE = 0.0053;
 const WHEEL: WheelSpec = { id: 'ambulance', outerRadius: R, tireWidth: 0.215, rimDiameter: 0.381, rimStyle: 'commercial-steel', brakeType: 'disc-ventilated', brakeRadius: 0.14, lugCount: 6, grooves: 3 };
 /** Rear brakes sit out of sight behind the deep steel wheels. */
 const REAR_WHEEL: WheelSpec = { ...WHEEL, id: 'ambulance-rear', brakeType: 'none' };
@@ -258,9 +260,9 @@ const spill = () => {
 export const Ambulance: React.FC<AmbulanceProps> = (props) => {
   const {
     position = [0, 0, 0], rotationY = 0, steer = 0, bodyColor = '#ecebe6', accentColor = '#8f3434', platePrefix = 'GJ 05', plateNumber = 'AM 2048', sirenActive = false, rampDeployPhase = 0, rearDoorsOpenPhase = 0,
-    signage = { locale: 'en' }, showBullBar = true, showSideSteps = true, interiorDomeOn = true, spillIntensity = 0.65, wiperPhase = 0, showContactShadow = true, lights, timeSeconds = 0, name = 'Ambulance',
+    signage = { locale: 'hi' }, showBullBar = true, showSideSteps = true, interiorDomeOn = true, spillIntensity = 0.65, wiperPhase = 0, showContactShadow = true, lights, timeSeconds = 0, name = 'Ambulance',
   } = props;
-  const { hero, dust, wet } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), ack = computeAckermannAngles(steer, ZF - ZR, T * 2);
+  const { hero, dust, wet } = settings(props), roll = rollAngle(props.wheelAngle, props.distanceMeters, R), ack = computeAckermannAngles(steer, ZF - ZR, T * 2, 0.48);
   const pulse = sirenActive ? computeLightbarPulse(timeSeconds) : { red: 0, blue: 0, amber: 0 };
   const pal = usePalette('ambulance', { body: bodyColor, accent: accentColor, coat: 0.9, coatRough: 0.12, dust, wet, zones: ZONES, belt: 0.95, dial: 'ambulance', spray: [[ZF, R, 0.4], [ZR, R, 0.4]], levels: { ...lampLevels(lights, timeSeconds), red: pulse.red * 1.7, blue: pulse.blue * 2.4, amber: pulse.amber * 1.6 } });
   const shells = useShell('ambulance', () => {
@@ -268,14 +270,16 @@ export const Ambulance: React.FC<AmbulanceProps> = (props) => {
     return { loft: s, shell: g, glass: part(g, (p) => p.y > 1.18 && p.z > -1.8 && p.y < 2.1, -0.004), inner: part(g, (p) => p.z < 1.86 && p.z > -2.34, -0.03, true), lens: part(g, (p) => p.z > 2.2 && p.y > 0.7 && p.y < 1.05, 0.001) };
   }, hero);
   const open = THREE.MathUtils.clamp(Math.max(rearDoorsOpenPhase, rampDeployPhase > 0 ? 1 : 0), 0, 1) * THREE.MathUtils.degToRad(105), shut = open < 0.01;
+  // The largest model by far, and never seen from closer than a few metres.
+  const limit = hero ? 0.005 : undefined;
   const main = useKit(`ambulance:${showSideSteps}:${shut}:${wiperPhase.toFixed(3)}`, (h) => {
     const k = exterior(shells.loft, { steps: showSideSteps, phase: wiperPhase })(h).absorb(roofAndTail(h));
     if (h) k.absorb(inside(h)).add('reflector', part(shells.shell, (p) => p.z > 2.2 && p.y > 0.7 && p.y < 1.03 && Math.abs(p.x) > 0.48, -0.05));
     // Shut doors never move, so they join the body.
     if (shut) for (const s of [1, -1] as const) k.absorb(leaf(s)(h), new THREE.Matrix4().makeTranslation(s * 0.876, 0, -2.375));
     return k;
-  }, hero);
-  const bar0 = useKit('ambulance-guard', guard, hero), left = useKit('ambulance-leaf-l', leaf(1), hero), right = useKit('ambulance-leaf-r', leaf(-1), hero), deck = useKit('ambulance-ramp', ramp, hero);
+  }, hero, limit);
+  const bar0 = useKit('ambulance-guard', guard, hero, limit), left = useKit('ambulance-leaf-l', leaf(1), hero, limit), right = useKit('ambulance-leaf-r', leaf(-1), hero, limit), deck = useKit('ambulance-ramp', ramp, hero, limit);
   const signs = useSigns({ mirrorHoodText: true, ...signage });
   const letters = useCachedResource(`amb-letters:${hero}`, () => {
     const s = shells.loft, y = (z: number, x: number) => { let lo = 5, hi = 9; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (s.point(z, m).x > x) lo = m; else hi = m; } return s.point(z, lo).y; };
@@ -284,12 +288,12 @@ export const Ambulance: React.FC<AmbulanceProps> = (props) => {
     return {
       fixed: [joinShells([flank(1), flank(-1), signs.panel(1, 1, [330, 480], [0, 1], (u, v) => [u * 1.02, y(roofZ(v), Math.abs(u) * 1.02) + 0.004, roofZ(v) + 0.004]), signs.panel(1, 1, [490, 660], [0, 1], (u, v) => { const z = 2.13 - v * 0.24; return [u * 1.16, y(z, Math.abs(u) * 1.16) + 0.004, z]; })])],
       // Each leaf carries its own half, clear of the seam.
-      left: [signs.panel(1, 1, [670, 840], [0, 0.5], (u, v) => [-0.44 - u * 0.78, 2.105 + v * 0.13, -0.026])],
-      right: [signs.panel(1, 1, [670, 840], [0.5, 1], (u, v) => [0.44 - u * 0.78, 2.105 + v * 0.13, -0.026])],
+      left: [joinShells([signs.panel(1, 1, [670, 840], [0, 0.5], (u, v) => [-0.44 - u * 0.78, 2.105 + v * 0.13, -0.026]), signs.panel(1, 1, [850, 980], [0, 1], (u, v) => [-0.41 - u * 0.62, 1.345 + v * 0.079, -0.026])])],
+      right: [joinShells([signs.panel(1, 1, [670, 840], [0.5, 1], (u, v) => [0.44 - u * 0.78, 2.105 + v * 0.13, -0.026]), signs.panel(1, 1, [850, 980], [0, 1], (u, v) => [0.41 - u * 0.62, 1.345 + v * 0.079, -0.026])])],
     };
   }, (l) => [...l.fixed, ...l.left, ...l.right].forEach((g) => g.dispose()));
   const pool = useCachedResource('amb-spill', spill, (t) => t.dispose());
-  const tip = computeRampHingeTransform(rampDeployPhase, HINGE.y, HINGE.len), showRamp = hero || rampDeployPhase > 0;
+  const tip = computeRampHingeTransform(rampDeployPhase, HINGE.y - RAMP_EDGE, HINGE.len), showRamp = hero || rampDeployPhase > 0;
   const signMesh = (gs: THREE.BufferGeometry[]) => gs.map((g) => <mesh key={g.uuid} geometry={g} material={signs.m} receiveShadow renderOrder={3} />);
   return (
     <group name={name} position={position} rotation={[0, rotationY, 0]}>
@@ -302,7 +306,7 @@ export const Ambulance: React.FC<AmbulanceProps> = (props) => {
         <group key={s} name={s > 0 ? 'Rear_Door_Left' : 'Rear_Door_Right'} position={[s * 0.876, 0, -2.375]} rotation={[0, s * open, 0]} userData={{ isAccessory: !shut }}>{!shut && <Parts kit={kit} pal={pal} />}{signMesh(g)}</group>
       ))}
       {showRamp && <group name="Stretcher_Ramp" position={[0, HINGE.y, HINGE.z + (rampDeployPhase > 0 ? 0 : 0.09)]} rotation={[tip.rotX, 0, 0]} userData={{ isAccessory: true }}><Parts kit={deck} pal={pal} /></group>}
-      {([[T, ZF, 1, ack.left], [-T, ZF, -1, ack.right], [T, ZR, 1, 0], [-T, ZR, -1, 0]] as Array<[number, number, 1 | -1, number]>).map(([x, z, s, a]) => <Wheel key={`${x}${z}`} spec={z > 0 ? WHEEL : REAR_WHEEL} position={[x, R, z]} side={s} angle={roll} steer={a} pal={pal} hero={hero} />)}
+      {([[T, ZF, 1, ack.left], [-T, ZF, -1, ack.right], [T, ZR, 1, 0], [-T, ZR, -1, 0]] as Array<[number, number, 1 | -1, number]>).map(([x, z, s, a]) => <Wheel key={`${x}${z}`} spec={z > 0 ? WHEEL : REAR_WHEEL} position={[x, R, z]} side={s} angle={roll} steer={a} pal={pal} hero={hero} limit={limit} />)}
       {hero && interiorDomeOn && <pointLight position={[0, 2.15, -0.9]} color="#fff0da" intensity={2.2} distance={3.2} decay={2} />}
       {sirenActive && ([['#ff2a22', pulse.red, 0.42], ['#2a6cff', pulse.blue, -0.42]] as const).map(([c, p, x]) => (
         <group key={c} userData={{ excludeFromBounds: true }}>
@@ -310,6 +314,7 @@ export const Ambulance: React.FC<AmbulanceProps> = (props) => {
           {wet > 0.1 && <mesh position={[x * 3.4, 0.007, 2.3]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}><planeGeometry args={[1.7, 4.6]} /><meshBasicMaterial map={pool} color={c} transparent opacity={0.5 * p * wet * spillIntensity} blending={THREE.AdditiveBlending} depthWrite={false} polygonOffset polygonOffsetFactor={-3} /></mesh>}
         </group>
       ))}
+      {sirenActive && wet > 0.1 && <mesh position={[0, 0.007, 3.1]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3} userData={{ excludeFromBounds: true }}><planeGeometry args={[0.8, 3]} /><meshBasicMaterial map={pool} color="#ffa026" transparent opacity={0.22 * pulse.amber * wet * spillIntensity} blending={THREE.AdditiveBlending} depthWrite={false} polygonOffset polygonOffsetFactor={-3} /></mesh>}
       {showContactShadow && <Contact size={[2.7, 5.8]} strength={1} tyres={[T, -T].flatMap((x) => [ZF, ZR].map((z) => [x, z, 0.48, 0.7] as [number, number, number, number]))} />}
     </group>
   );

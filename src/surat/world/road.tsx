@@ -4,6 +4,7 @@ import { MirrorSurface } from '../../world/MirrorSurface';
 import { surface, weathered } from '../../world/surfaces';
 import { box, Heap, type V3 } from '../streetKit';
 import { HeapView } from '../StreetLife';
+import { hashFloat01 } from './deterministicRng';
 import { CORNERS, grid, kerbPath, merged, onRoad, runs, steps } from './groundMesh';
 import { BREAKER, BREAKER_Z, CORNER_RADIUS, CROSS_HALF_WIDTH, CROSS_REACH_X, CROSS_Z, FOOTPATH_INNER_X, getBreakerHeight, getRoadElevation, MEDIANS, POTHOLES, ROAD_HALF_WIDTH_M, ROAD_NORTH_Z, ROAD_SOUTH_Z } from './worldLayout';
 
@@ -66,19 +67,47 @@ const buildPaint = () => {
   return merged(out);
 };
 
+/** Ten bitumen repairs: middle, width and length in metres. */
+const REPAIRS: Array<[number, number, number, number]> = [[-1.8, -6.5, 1.85, 2.4], [1.6, -15.2, 1.4, 3.1], [-2.4, -24.5, 2.1, 1.7], [0.9, -31, 1.6, 2.2], [-1.2, 8.5, 1.5, 3.4], [2.2, 14.4, 1.7, 2.1], [2.7, -8.6, 0.9, 1.3], [-3.1, 3.4, 1.0, 1.6], [2.4, -45.5, 1.5, 2.4], [-1.9, -54, 1.8, 2.0]];
+/** A roughly square patch with a hand-shovelled outline that follows the camber, and the bead of tar sealing it. */
+const ragged = (x: number, z: number, w: number, d: number, seed: number) => {
+  const n = 40, rings = [0, 0.35, 0.7, 1], pos: number[] = [], uv: number[] = [], idx: number[] = [], bp: number[] = [], bu: number[] = [], bi: number[] = [];
+  const edge = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), square = Math.pow(c ** 4 + s ** 4, -0.25), k = square * (1 + 0.09 * (hashFloat01(i, seed + 40) - 0.5) + 0.1 * Math.sin(a * 3 + seed) * 0.6);
+    return [(c * k * w) / 2, (s * k * d) / 2];
+  });
+  const put = (P: number[], U: number[], X: number, Z: number, lift: number) => { P.push(X, getRoadElevation(X, Z) + lift, Z); U.push(X / TILE, -Z / TILE); };
+  for (const r of rings) for (const [a, b] of edge) put(pos, uv, x + a * r, z + b * r, 0.003);
+  for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < n; i++) { const a = r * n + i, b = r * n + ((i + 1) % n); idx.push(a, b, a + n, b, b + n, a + n); }
+  for (const r of [-0.018, 0.018]) edge.forEach(([a, b], i) => { const l = Math.hypot(a, b), q = 1 + (r * (0.7 + 0.6 * hashFloat01(i, seed + 80))) / l; put(bp, bu, x + a * q, z + b * q, 0.0045); });
+  for (let i = 0; i < n; i++) { const a = i, b = (i + 1) % n; bi.push(a, b, a + n, b, b + n, a + n); }
+  const make = (P: number[], U: number[], I: number[]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I.flatMap((_, k) => (k % 3 ? [] : [I[k], I[k + 2], I[k + 1]]))); g.computeVertexNormals(); return g; };
+  return { tar: make(pos, uv, idx), bead: make(bp, bu, bi) };
+};
+
 /** Asphalt with a real camber, worn paint and a rubber-marked speed breaker. When wet it mirrors the street. */
 export const SuratRoad: React.FC<{ isWet?: boolean; time: number; wetness?: number; rain?: number }> = ({ isWet = false, time, wetness = 0.85, rain = 1 }) => {
   const geometry = useMemo(buildRoad, []);
   const material = useMemo(() => {
     const maps = surface('asphalt', [1, 1], 1.1, 1024);
     const m = new THREE.MeshStandardMaterial({ ...maps, roughness: 1, color: isWet ? '#85827d' : '#e0d8cb', normalScale: new THREE.Vector2(0.32, 0.32) });
-    return isWet ? m : weathered(m, { stain: 0.55, scale: 0.28, dust: '#b09a7c' });
+    if (isWet) return m;
+    const dry = weathered(m, { stain: 0.55, scale: 0.28, dust: '#b09a7c' }), before = dry.onBeforeCompile;
+    dry.onBeforeCompile = (s, r) => { // Tyres polish two bands in each lane; dust stays between them.
+      before(s, r);
+      s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        { float off = min( abs( abs( vAge.x ) - 1.33 ), abs( abs( vAge.x ) - 2.77 ) ), cross_ = smoothstep( 6.5, 5.0, abs( vAge.z - ${CROSS_Z.toFixed(1)} ) ), band = exp( - off * off / 0.045 ) * ( 1.0 - cross_ ) * ( 0.7 + 0.5 * an( vAge * vec3( 1.0, 1.0, 0.35 ) ) );
+          roughnessFactor *= 1.0 - 0.13 * band; diffuseColor.rgb *= 1.0 - 0.1 * band; }`);
+    };
+    dry.customProgramCacheKey = () => 'dry-road';
+    return dry;
   }, [isWet]);
-  const patch = useMemo(() => weathered(new THREE.MeshStandardMaterial({ ...surface('asphalt', [1, 1], 1, 1024), color: '#bdb6aa', roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), { stain: 0.5, scale: 0.9 }), []);
+  const patch = useMemo(() => weathered(new THREE.MeshStandardMaterial({ ...surface('asphalt', [1, 1], 1, 1024), color: '#8f8a82', roughness: 0.83, transparent: isWet, opacity: isWet ? 0.4 : 1, depthWrite: !isWet, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), { stain: 0.5, scale: 0.9 }), [isWet]);
   const white = useMemo(() => paint('#d6d1c4', 0.27), []);
   const hump = useMemo(() => weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }), { stain: 0.7, scale: 1.5 }), []);
   const lines = useMemo(buildPaint, []);
-  const patches = useMemo(() => merged(([[-1.8, -6.5, 1.85, 2.4], [1.6, -15.2, 1.4, 3.1], [-2.4, -24.5, 2.1, 1.7], [0.9, -31, 1.6, 2.2], [-1.2, 8.5, 1.5, 3.4], [2.2, 14.4, 1.7, 2.1]] as const).map(([x, z, w, d], i) => onRoad(x, z, w, d, 0.003, i % 2 ? -0.02 : 0.03, TILE))), []);
+  const repairs = useMemo(() => { const all = REPAIRS.map(([x, z, w, d], i) => ragged(x, z, w, d, i)); return { tar: merged(all.map((a) => a.tar)), bead: merged(all.map((a) => a.bead)) }; }, []);
+  const bead = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1b1b1c', roughness: isWet ? 0.25 : 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), [isWet]);
   const breaker = useMemo(() => merged(Array.from({ length: 10 }, (_, i) => {
     const x0 = -BREAKER.reach + i * 0.82, z = Array.from({ length: 13 }, (_, k) => BREAKER_Z + BREAKER.half * Math.cos((k / 12) * Math.PI) * 0.9999);
     const g = grid([x0, x0 + 0.41, x0 + 0.82], z, (x, q) => getRoadElevation(x, q) + getBreakerHeight(Math.sign(x) * Math.min(Math.abs(x), BREAKER.reach - 1e-4), q) - 0.001), c = new THREE.Color(i % 2 ? '#2a2a2a' : '#b8932d'), n = g.getAttribute('position').count;
@@ -102,7 +131,8 @@ export const SuratRoad: React.FC<{ isWet?: boolean; time: number; wetness?: numb
       {isWet
         ? <MirrorSurface geometry={geometry} material={material} height={0.014} time={time} look={{ f0: 0.03, strength: 1, blur: 2.7, puddles: wetness, rain, pools: true }} />
         : <mesh geometry={geometry} material={material} receiveShadow />}
-      {!isWet && <mesh geometry={patches} material={patch} receiveShadow />}
+      <mesh geometry={repairs.tar} material={patch} receiveShadow />
+      <mesh geometry={repairs.bead} material={bead} receiveShadow />
       <mesh geometry={lines} material={white} receiveShadow />
       <mesh geometry={breaker} material={hump} castShadow receiveShadow />
       <HeapView meshes={iron} />
