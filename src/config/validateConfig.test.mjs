@@ -97,9 +97,28 @@ const BAD = {
   'chapter title that does not exist': [(c) => { c.masterTimeline.stages[0].overlay.stageTitleKey = 'none'; }, /stageTitleKey/],
   'plate without a file': [(c) => { c.masterTimeline.stages[0].sceneType = 'blender-plate'; }, /platePath/],
   'sound cue without a file': [(c) => { c.masterTimeline.stages[0].sfxCues = [{ offsetSec: 1, sfxId: 'door_01', gainDb: 0, bus: 'sfx' }]; }, /sfxId = "door_01".*door_01\.wav/],
+  'logo shape that does not exist': [(c) => { c.branding.logoAspectHint = 'round'; }, /logoAspectHint = "round"/],
+  'banner fit that does not exist': [(c) => { c.branding.bannerFit = 'stretch'; }, /bannerFit = "stretch"/],
+  'logo text per language': [(c) => { c.branding.logoFallbackText = { hi: 'उ', gu: 'ઉ' }; }, /logoFallbackText/],
+  'yes or no in quotation marks': [(c) => { c.branding.hook.enabled = 'false'; }, /branding\.hook\.enabled = "false"/],
+  'stage switch in quotation marks': [(c) => { c.masterTimeline.stages[1].enabled = 'false'; }, /stages\[1\]\.enabled = "false"/],
+  'night on the street': [(c) => { c.masterTimeline.stages[1].lightingMood = 'night'; }, /stages\[1\]\.lightingMood = "night": has to be one of: day/],
+  'light of a room': [(c) => { c.masterTimeline.stages[4].lightingMood = 'golden'; }, /stages\[4\]\.lightingMood = "golden": would change nothing/],
+  'misspelled brand setting': [(c) => { c.branding.logoPath = 'client/logo.png'; }, /branding\.logoPath: is not a setting/],
+  'misspelled stage setting': [(c) => { c.masterTimeline.stages[1].duration = 5; }, /stages\[1\]\.duration: is not a setting/],
+  'misspelled part of the file': [(c) => { c.saveArea = {}; }, /saveArea: is not a setting/],
+  'chapter title that would stay hidden': [(c) => { delete c.masterTimeline.stages[1].overlay.showStageBadge; }, /stageTitleKey = "street": only shows/],
+  'chapter title without a name': [(c) => { delete c.masterTimeline.stages[1].overlay.stageTitleKey; }, /showStageBadge = true: needs/],
+  'cards without titles in the language of the film': [(c) => { c.branding.stageTitles = {}; c.masterTimeline.stages = [{ id: 'cards', sceneType: 'wrapper-3d', durationSec: 20 }]; }, /stages\[0\]\.sceneType = "wrapper-3d": shows the chapter titles/],
+  'Gujarati words in the Hindi text': [(c) => { c.branding.title.hi = c.branding.title.gu; }, /branding\.title\.hi = .*Gujarati letters/],
+  'Hindi words in the Gujarati text': [(c) => { c.branding.signboards['shop-tea'].text.gu = 'चाय घर'; }, /shop-tea\.text\.gu = .*Hindi letters/],
+  'board without words': [(c) => { delete c.branding.signboards['shop-tea'].text; }, /shop-tea\.text = null: is missing/],
+  'two lengths for the end card': [(c) => { c.timing.endCardSec = 8; }, /timing\.endCardSec = 8: differs/],
+  'sound layout that does not exist': [(c) => { c.audioTracks.surroundLayout = '5.1'; }, /surroundLayout = "5\.1"/],
   'nothing in the file': [(c) => { delete c.branding; }, /needs at least/],
 };
 for (const [name, [breakIt, message]] of Object.entries(BAD)) test(`rejected: ${name}`, () => { const c = copy(); breakIt(c); assert.throws(() => check(c), (e) => { assert.equal(e.name, 'StudioConfigError'); assert.match(e.message, message); return true; }); });
+test('a name that starts with "_" is a note', () => { const c = copy(); c._note = 'x'; c.branding._note = 'x'; c.masterTimeline.stages[0]._note = 'x'; check(c); });
 test('all problems are reported at once', () => { const c = copy(); c.timing.fps = 1; c.branding.logoImagePath = 'x.png'; c.branding.hook.subjectLandSec = 9; assert.throws(() => check(c), /has 3 problems/); });
 
 test('the sample rate is read from a WAV header', () => {

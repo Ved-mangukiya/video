@@ -249,6 +249,9 @@ export const WrapperScene3D: React.FC<VideoCompositionProps> = ({
         captions={captions}
         orientation={orientation}
         accentColor={config.project.theme.accentGold}
+        safeArea={config.safeArea[orientation]}
+        colors={config.branding.colors}
+        fonts={config.branding.fonts}
       />
 
       {/* 5-Second Signature End Card */}

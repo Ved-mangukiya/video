@@ -5,6 +5,7 @@ import { ModularHeader } from '../components/ModularHeader';
 import { SignatureEndCard } from '../components/SignatureEndCard';
 import { SubtitleOverlay } from '../components/SubtitleOverlay';
 import { VideoCompositionProps } from '../types';
+import { fontStack, useStudioFonts } from '../utils/loadFonts';
 
 export const DiagnosticTimeline2D: React.FC<VideoCompositionProps> = ({
   orientation,
@@ -25,6 +26,9 @@ export const DiagnosticTimeline2D: React.FC<VideoCompositionProps> = ({
   );
   const stageFrame = frame - currentIdx * framesPerStage;
   const stage = config.scenes[currentIdx];
+  const { colors, fonts } = config.branding, indic = locale !== 'en';
+  const label = [stage.tag, stage.metric].filter(Boolean).join(' · ');
+  useStudioFonts(fonts);
 
   const cardSpring = spring({
     frame: stageFrame,
@@ -39,7 +43,7 @@ export const DiagnosticTimeline2D: React.FC<VideoCompositionProps> = ({
     <AbsoluteFill
       style={{
         background: `linear-gradient(155deg, ${config.project.theme.bgPrimary} 0%, ${config.project.theme.bgSecondary} 100%)`,
-        fontFamily: "'Noto Sans', 'Plus Jakarta Sans', sans-serif",
+        fontFamily: fontStack(fonts, 'body'),
       }}
     >
       {/* Flat 2D Vector Grid Backdrop */}
@@ -69,13 +73,13 @@ export const DiagnosticTimeline2D: React.FC<VideoCompositionProps> = ({
               maxWidth: isPortrait ? 920 : 1140,
               padding: isPortrait ? '48px 40px' : '44px 52px',
               borderRadius: 22,
-              background: 'rgba(15, 29, 58, 0.9)',
+              background: colors.surfaceGlass,
               border: `2px solid ${stage.accent}`,
               transform: `translateY(${slideY}px)`,
               opacity: cardSpring,
             }}
           >
-            <div
+            {label && <div
               style={{
                 display: 'inline-block',
                 padding: '6px 14px',
@@ -84,18 +88,18 @@ export const DiagnosticTimeline2D: React.FC<VideoCompositionProps> = ({
                 color: stage.accent,
                 fontSize: 16,
                 fontWeight: 800,
-                letterSpacing: 1.6,
+                letterSpacing: indic ? 0 : 1.6,
                 marginBottom: 18,
               }}
             >
-              {stage.tag} · {stage.metric}
-            </div>
+              {label}
+            </div>}
             <div
               style={{
                 fontSize: isPortrait ? 52 : 56,
                 fontWeight: 900,
-                color: '#FFFFFF',
-                lineHeight: 1.12,
+                color: colors.textPrimary,
+                lineHeight: indic ? 1.45 : 1.12,
                 marginBottom: 16,
               }}
             >
@@ -104,7 +108,7 @@ export const DiagnosticTimeline2D: React.FC<VideoCompositionProps> = ({
             <div
               style={{
                 fontSize: isPortrait ? 28 : 26,
-                color: '#CBD5E1',
+                color: colors.textMuted,
                 lineHeight: 1.45,
               }}
             >
@@ -133,6 +137,9 @@ export const DiagnosticTimeline2D: React.FC<VideoCompositionProps> = ({
         captions={captions}
         orientation={orientation}
         accentColor={config.project.theme.accentGold}
+        safeArea={config.safeArea[orientation]}
+        colors={config.branding.colors}
+        fonts={config.branding.fonts}
       />
 
       {config.endCard.enabled && (

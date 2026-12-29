@@ -20,7 +20,7 @@
     "bannerImagePath": "",
     "title": "QA Replay Studio",
     "subtitle": { "en": "Automated Incident & Flow Diagnostics", "hi": "घटनाओं और प्रवाह की स्वचालित जाँच", "gu": "ઘટનાઓ અને પ્રવાહની સ્વચાલિત તપાસ" },
-    "badgeText": "BUILD v2.4",
+    "badgeText": { "en": "BUILD v2.4", "hi": "बिल्ड 2.4", "gu": "બિલ્ડ 2.4" },
     "colors": {
       "bgPrimary": "#071021",
       "bgSecondary": "#0F1D3A",

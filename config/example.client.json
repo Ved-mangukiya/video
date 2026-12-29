@@ -46,7 +46,7 @@
       "disclaimer": { "en": "Example copy for testing. This is not a real business.", "hi": "यह केवल परीक्षण के लिए उदाहरण है। यह कोई वास्तविक व्यवसाय नहीं है।", "gu": "આ માત્ર પરીક્ષણ માટેનું ઉદાહરણ છે. આ કોઈ વાસ્તવિક વ્યવસાય નથી." }
     },
     "signboards": {
-      "shop-tea": { "slotId": "shop_chai_arcade", "category": "shop", "scriptPreferenceEn": "latin", "scriptPreferenceHi": "bilingual-hi-gu", "text": { "en": "CHAI HOUSE", "hi": "चाय घर", "gu": "ચા ઘર" }, "subtext": { "en": "FRESH TEA & SNACKS", "hi": "ગરમ ચા અને નાસ્તો" }, "bgColorHex": "#3F2B21", "fgColorHex": "#EFE7D6" }
+      "shop-tea": { "slotId": "shop_chai_arcade", "category": "shop", "scriptPreferenceEn": "latin", "scriptPreferenceHi": "bilingual-hi-gu", "text": { "en": "CHAI HOUSE", "hi": "चाय घर", "gu": "ચા ઘર" }, "subtext": { "en": "FRESH TEA & SNACKS", "hi": "गरम चाय और नाश्ता", "gu": "ગરમ ચા અને નાસ્તો" }, "bgColorHex": "#3F2B21", "fgColorHex": "#EFE7D6" }
     },
     "stageTitles": {
       "birth": { "tag": "", "title": { "en": "The first paper", "hi": "पहला काग़ज़", "gu": "પહેલો કાગળ" }, "metric": "", "detail": { "en": "A birth certificate", "hi": "जन्म प्रमाण पत्र", "gu": "જન્મ પ્રમાણપત્ર" } },
@@ -83,5 +83,6 @@
       { "id": "evening-light", "sceneType": "life-stage-08", "durationSec": 38, "cameraPreset": "stage-default", "transition": { "type": "paper", "paper": "split-reveal", "durationSec": 2.4 }, "overlay": { "showStageBadge": true, "stageTitleKey": "evening" } }
     ]
   },
+  "paperForms": { "stageFormById": { "family-home": "property_deed", "evening-light": "pension_file" } },
   "locales": { "en": { "captions": [] }, "hi": { "captions": [] }, "gu": { "captions": [] } }
 }

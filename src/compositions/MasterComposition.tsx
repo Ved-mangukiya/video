@@ -13,7 +13,7 @@ import { SubtitleOverlay } from '../components/SubtitleOverlay';
 import { FRAME_SIZE } from '../config/defaults';
 import { localize } from '../config/localize';
 import { buildTimeline, defaultPlaylist, isBlend, type TimedStage, type Timeline } from '../config/timeline';
-import { assertSampleRate, audioPaths, isPlateSequence, platePicture, sfxFiles, validateStudioConfig } from '../config/validateConfig';
+import { assertSampleRate, audioPaths, isPlateSequence, platePicture, sfxFiles, STREET_MOODS, validateStudioConfig } from '../config/validateConfig';
 import { CAMERA_PRESET_IDS, CinemaSplineCamera, STAGE_PRESET_CAMERAS, type SplineCameraKeyframe } from '../lifeInMotion/cameraRigs';
 import { Stage02InfancyHome, Stage03Childhood, Stage04School, Stage05Adolescence, Stage06YoungAdulthood, Stage07FamilyLife, Stage08OldAge } from '../lifeInMotion/stages/LifeStages02To08';
 import { HospitalCamera, Stage01Hospital } from '../lifeInMotion/stages/Stage01Hospital';
@@ -116,8 +116,8 @@ const STREET: Record<'surat-street' | 'surat-wet-rain', Record<VideoOrientation,
     portrait: { path: track([1.1, 1.62, 10.4], [-1.3, 1.15, -8], [0.3, 1.5, -1.8], [-1.5, 1.1, -20]), fov: lensMmToFovDeg(35, true) },
   },
 };
-/** The street has three lights so far. The others fall back to the nearest one. */
-const STREET_LIGHT: Partial<Record<StageLightingMood, SuratMood>> = { day: 'afternoon', dawn: 'golden-hour', golden: 'golden-hour', dusk: 'golden-hour', 'rain-overcast': 'overcast-rain' };
+/** The street has three lights so far; each mood takes the nearest one. The config check refuses the moods that are not here. */
+const STREET_LIGHT: Partial<Record<StageLightingMood, SuratMood>> & Record<(typeof STREET_MOODS)[number], SuratMood> = { day: 'afternoon', dawn: 'golden-hour', golden: 'golden-hour', dusk: 'golden-hour', 'rain-overcast': 'overcast-rain' };
 
 interface SceneProps { stage: MasterStage; config: StudioConfig; locale: VideoLocale; orientation: VideoOrientation }
 
@@ -229,7 +229,8 @@ const stageMix = (stage: MasterStage, orientation: VideoOrientation): StageMix |
   const n = LIFE_SHOTS[type] ? Number(type.slice(-1)) - 1 : 0;
   if (!n) return null;
   // The last half second of a scene in the long mix already holds the next one.
-  const lengthSec = LIFE_STAGES[n].durationSec - 0.5;
+  // In a film the boy of stage 3 stops walking at 6.1 s (LifeStages02To08.tsx); in the long mix his steps go on.
+  const lengthSec = n === 2 ? 6.6 : LIFE_STAGES[n].durationSec - 0.5;
   return { ...whole('a-life-in-motion', lengthSec), startSec: LIFE_STAGES.slice(0, n).reduce((s, x) => s + x.durationSec, 0), bed: LIFE_STAGES[n].id };
 };
 /** Length of every bed file (BED_SEC in scripts/audio/render_beds.py) and the overlap of two copies. */
@@ -278,7 +279,8 @@ const MasterSound: React.FC<{ config: StudioConfig; locale: VideoLocale; orienta
       {timeline.stages.flatMap((s, i) => {
         const t = s.transition, durationSec = t.frames / fps;
         if (t.type !== 'paper' || !t.frames) return [];
-        return transitionCues(paperTransitionForStage(i, 'hi', durationSec, { stageId: s.stage.id, kind: t.paper }), Math.max(0, t.from) / fps, fps).map((q, k) => {
+        // On the first stage half of the move lies before the film, for the sound as for the picture.
+        return transitionCues(paperTransitionForStage(i, 'hi', durationSec, { stageId: s.stage.id, kind: t.paper }), t.from / fps, fps).filter((q) => q.frame >= 0).map((q, k) => {
           const file = sfxFiles(q.id).find((f) => present.has(f));
           return file ? <Sequence key={`paper-${s.stage.id}-${k}`} from={q.frame} durationInFrames={q.durationSec ? Math.max(1, Math.round(q.durationSec * fps)) : undefined} layout="none"><Html5Audio src={staticFile(file)} volume={(f) => gain(q.gainDb + a.sfxGainDb) * duck(f + q.frame)} /></Sequence> : null;
         });

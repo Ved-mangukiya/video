@@ -210,8 +210,8 @@ export const PropsShowcase3D: React.FC<VideoCompositionProps> = ({
         </EffectComposer>
       </ThreeCanvas>
 
-      {/* Subtle architectural title watermark (top-left) */}
-      <div
+      {/* Title of the test gallery (top-left). Off inside a film: it is in English and not from the config. */}
+      {config.branding.header.enabled && <div
         style={{
           position: 'absolute',
           top: isPortrait ? 48 : 34,
@@ -245,7 +245,7 @@ export const PropsShowcase3D: React.FC<VideoCompositionProps> = ({
         >
           12 Procedural PBR Hero Assets
         </span>
-      </div>
+      </div>}
 
       <ShaderOverlay preset="copper-luxe" grainOpacity={0.03} vignetteStrength={0.28} />
     </AbsoluteFill>

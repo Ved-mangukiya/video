@@ -35,8 +35,10 @@ row(7, 'pillars', plan.templePillars.length, 'at least 8', plan.templePillars.le
 row(7, 'camera to the nearest pillar (m)', +nearest(tilt, plan.templePillars.map((p) => ({ ...p, radius: 0.51 }))).toFixed(2), 'more than 0.3', nearest(tilt, plan.templePillars.map((p) => ({ ...p, radius: 0.51 }))) > 0.3);
 row(7, 'camera inside the hall', tilt.every(([x, y, z]) => Math.abs(x) < plan.HALL.halfWidth - 0.3 && z < plan.HALL.front - 0.3 && z > plan.HALL.back + 0.3 && y < plan.HALL.height - 0.3), true, tilt.every(([x, y, z]) => Math.abs(x) < plan.HALL.halfWidth - 0.3 && z < plan.HALL.front - 0.3 && z > plan.HALL.back + 0.3 && y < plan.HALL.height - 0.3));
 
-const at = process.argv.indexOf('--pictures'), folder = at < 0 ? null : process.argv[at + 1];
-if (folder && existsSync(folder)) for (const f of readdirSync(folder).filter((n) => /^Test0[567]-.*\.png$/.test(n)).sort()) {
+const at = process.argv.indexOf('--pictures'), folder = at < 0 ? null : process.argv[at + 1] ?? '', pictures = folder && existsSync(folder) ? readdirSync(folder).filter((n) => /^Test0[567]-.*\.png$/.test(n)).sort() : [];
+// A wrong folder must not look like good pictures.
+if (folder !== null) row('5 to 7', `pictures in ${folder || 'no folder'}`, pictures.length, 'at least 1', pictures.length > 0);
+for (const f of pictures) {
   const raw = spawnSync('ffmpeg', ['-v', 'error', '-i', path.join(folder, f), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 28 }).stdout, n = raw.length / 3, test = Number(f[5]);
   let burnt = 0, seen = 0;
   for (let i = 0; i < raw.length; i += 3) { if (raw[i] === 255 && raw[i + 1] === 255 && raw[i + 2] === 255) burnt++; if (0.2126 * raw[i] + 0.7152 * raw[i + 1] + 0.0722 * raw[i + 2] > 10) seen++; }

@@ -31,7 +31,18 @@ export const SCENE_TYPES: readonly MasterSceneType[] = [
   'wrapper-3d', 'props-showcase', 'diagnostic-2d', 'blender-plate', 'banner-interstitial', 'end-card',
 ];
 const TRANSITIONS: ReadonlyArray<StageTransitionConfig['type']> = ['cut', 'crossfade', 'luminance-wipe', 'whip-blur', 'dip-to-black', 'paper'];
-const MOODS = ['dawn', 'day', 'golden', 'dusk', 'night', 'rain-overcast', 'interior-warm', 'interior-clinical-tense'];
+/** Lights the two street scenes can show. Every other scene has one light of its own. */
+export const STREET_MOODS = ['day', 'dawn', 'golden', 'dusk', 'rain-overcast'] as const;
+/** What each part of the file may hold. The parts that always have defaults are read from those. */
+const KEYS = {
+  brandingExtra: ['logoAspectHint', 'logoPillBg', 'bannerFit'],
+  contact: ['id', 'kind', 'label', 'value'],
+  signboard: ['slotId', 'category', 'scriptPreferenceEn', 'scriptPreferenceHi', 'text', 'subtext', 'bgColorHex', 'fgColorHex'],
+  title: ['tag', 'title', 'metric', 'detail'],
+  stage: ['id', 'order', 'enabled', 'sceneType', 'durationSec', 'trimStartSec', 'cameraPreset', 'focalLengthMm', 'transition', 'overlay', 'lightingMood', 'signboardOverrides', 'sfxCues', 'platePath', 'imagePath'],
+  transition: ['type', 'durationSec', 'paper', 'overlap'],
+  overlay: ['showHeader', 'showHook', 'showCaptions', 'showStageBadge', 'stageTitleKey'],
+};
 const SLOTS: readonly FontSlot[] = ['body', 'serifForm', 'signageModern', 'signageCivic', 'displayRetro'];
 const LOCALES: readonly VideoLocale[] = ['hi', 'gu', 'en'];
 const MIN_USABLE_PX = 200, MAX_LAND_SEC = 1.5;
@@ -67,9 +78,15 @@ export const validateStudioConfig = (input: StudioConfigInput, { locale, strictA
     if (v === undefined || typeof v === 'string') return;
     if (!v || typeof v !== 'object') return say(key, v, 'has to be a text, or one text per language.');
     for (const [l, s] of Object.entries(v)) if (!LOCALES.includes(l as VideoLocale) || typeof s !== 'string') say(`${key}.${l}`, s, 'has to be a text under "hi", "gu" or "en".');
+    if (typeof v.hi === 'string' && /[\u0A81-\u0AFF]/.test(v.hi)) say(`${key}.hi`, v.hi, 'is written in Gujarati letters. Put the Hindi text here.');
+    if (typeof v.gu === 'string' && /[\u0904-\u0963\u0966-\u097F]/.test(v.gu)) say(`${key}.gu`, v.gu, 'is written in Hindi letters. Put the Gujarati text here.');
     // Forgotten and left out on purpose must not look the same.
     if ((v[locale] ?? (locale === 'gu' ? v.hi : undefined)) === undefined && Object.values(v).some(Boolean)) say(`${key}.${locale}`, null, `has no text for the ${locale} film. Add it, or write "" to hide the element.`);
   };
+  const yesNo = (key: string, v: unknown) => { if (v !== undefined && typeof v !== 'boolean') say(key, v, 'has to be true or false, without quotation marks.'); };
+  const choice = (key: string, v: unknown, list: readonly string[]) => { if (v !== undefined && !list.includes(v as string)) say(key, v, `has to be one of: ${list.join(', ')}.`); };
+  /** A misspelled name would change nothing in the film. Names that start with "_" are notes. */
+  const known = (key: string, v: unknown, names: readonly string[]) => { if (v && typeof v === 'object') for (const k of Object.keys(v)) if (!k.startsWith('_') && !names.includes(k)) issues.push(`${key ? `${key}.` : ''}${k}: is not a setting, so it would change nothing. Possible here: ${names.join(', ')}.`); };
   const file = (key: string, v: unknown) => {
     if (v === '') return;
     if (typeof v !== 'string') return say(key, v, 'has to be a path, or "" for none.');
@@ -78,15 +95,33 @@ export const validateStudioConfig = (input: StudioConfigInput, { locale, strictA
     if (strictAssets && fileExists && !fileExists(v)) say(key, v, `the file ${publicDir.replace(/\/$/, '')}/${v} does not exist. Copy it there, or write "" to hide it.`);
   };
 
+  // Names
+  const blank = resolveStudioConfig({} as StudioConfigInput), names = Object.keys;
+  known('', input, [...names(blank), 'paperForms']);
+  known('timing', c.timing, names(blank.timing));
+  known('branding', b, [...names(blank.branding), ...KEYS.brandingExtra]);
+  for (const k of ['header', 'colors', 'fonts', 'hook', 'cta', 'endCard'] as const) known(`branding.${k}`, b[k], names(blank.branding[k]));
+  known('safeArea', input.safeArea, names(blank.safeArea));
+  for (const o of ['portrait', 'landscape'] as const) known(`safeArea.${o}`, c.safeArea[o], names(blank.safeArea[o]));
+  known('audioTracks', c.audioTracks, names(blank.audioTracks));
+  known('masterTimeline', input.masterTimeline, names(blank.masterTimeline));
+
   // Timing
   number('timing.fps', c.timing.fps, (n) => Number.isInteger(n) && n >= 24 && n <= 60, 'a whole number from 24 to 60');
   seconds('timing.productionTargetSec', c.timing.productionTargetSec);
   seconds('timing.demoDurationSec', c.timing.demoDurationSec);
+  number('timing.localeBufferSec', c.timing.localeBufferSec, (n) => n >= 0, '0 or more seconds');
+  if (input.timing.endCardSec !== undefined && c.timing.endCardSec !== b.endCard.durationSec) say('timing.endCardSec', c.timing.endCardSec, `differs from branding.endCard.durationSec (${b.endCard.durationSec}), which the film uses. Write the same number in both, or remove this one.`);
 
   // Branding
   file('branding.logoImagePath', b.logoImagePath);
   file('branding.bannerImagePath', b.bannerImagePath);
   if (b.logoPillBg) color('branding.logoPillBg', b.logoPillBg);
+  if (typeof b.logoFallbackText !== 'string') say('branding.logoFallbackText', b.logoFallbackText, 'has to be one short text for both films, or "" for none.');
+  choice('branding.logoAspectHint', b.logoAspectHint, ['auto', 'square', 'wide', 'tall']);
+  choice('branding.bannerFit', b.bannerFit, ['cover', 'contain']);
+  for (const k of ['header', 'hook', 'cta', 'endCard'] as const) yesNo(`branding.${k}.enabled`, b[k].enabled);
+  for (const k of ['showLogo', 'showBanner'] as const) yesNo(`branding.endCard.${k}`, b.endCard[k]);
   for (const [k, v] of Object.entries(b.colors)) color(`branding.colors.${k}`, v);
   for (const k of ['title', 'subtitle', 'badgeText'] as const) text(`branding.${k}`, b[k]);
   seconds('branding.hook.durationSec', b.hook.durationSec);
@@ -95,13 +130,16 @@ export const validateStudioConfig = (input: StudioConfigInput, { locale, strictA
   for (const k of ['label', 'sublabel'] as const) text(`branding.cta.${k}`, b.cta[k]);
   seconds('branding.endCard.durationSec', b.endCard.durationSec);
   for (const k of ['eyebrow', 'brandName', 'tagline', 'ctaText', 'disclaimer'] as const) text(`branding.endCard.${k}`, b.endCard[k]);
-  b.endCard.contactFields.forEach((f, i) => { text(`branding.endCard.contactFields[${i}].label`, f.label); text(`branding.endCard.contactFields[${i}].value`, f.value); });
+  b.endCard.contactFields.forEach((f, i) => { known(`branding.endCard.contactFields[${i}]`, f, KEYS.contact); choice(`branding.endCard.contactFields[${i}].kind`, f.kind, ['phone', 'email', 'website', 'location', 'license', 'custom']); text(`branding.endCard.contactFields[${i}].label`, f.label); text(`branding.endCard.contactFields[${i}].value`, f.value); });
   for (const [id, s] of Object.entries(b.signboards)) {
+    known(`branding.signboards.${id}`, s, KEYS.signboard);
+    if (s.text === undefined) say(`branding.signboards.${id}.text`, null, 'is missing. A board needs its words.');
     text(`branding.signboards.${id}.text`, s.text);
     text(`branding.signboards.${id}.subtext`, s.subtext);
     if (s.bgColorHex) color(`branding.signboards.${id}.bgColorHex`, s.bgColorHex);
     if (s.fgColorHex) color(`branding.signboards.${id}.fgColorHex`, s.fgColorHex);
   }
+  for (const [id, t] of Object.entries(b.stageTitles)) known(`branding.stageTitles.${id}`, t, KEYS.title);
   for (const [id, t] of Object.entries(b.stageTitles)) for (const k of ['tag', 'title', 'metric', 'detail'] as const) text(`branding.stageTitles.${id}.${k}`, t[k]);
   if (c.endCard.enabled !== b.endCard.enabled || c.endCard.durationSec !== b.endCard.durationSec) say('endCard', c.endCard, 'differs from branding.endCard. Change both, or remove the top-level "endCard".');
 
@@ -131,17 +169,25 @@ export const validateStudioConfig = (input: StudioConfigInput, { locale, strictA
   // Stages
   const all = c.masterTimeline.stages, ids = new Set<string>();
   all.forEach((s, i) => {
-    const key = `masterTimeline.stages[${i}]`;
+    const key = `masterTimeline.stages[${i}]`, street = s.sceneType === 'surat-street' || s.sceneType === 'surat-wet-rain';
+    known(key, s, KEYS.stage);
+    known(`${key}.transition`, s.transition, KEYS.transition);
+    known(`${key}.overlay`, s.overlay, KEYS.overlay);
+    yesNo(`${key}.enabled`, s.enabled);
+    yesNo(`${key}.transition.overlap`, s.transition?.overlap);
+    for (const k of ['showHeader', 'showHook', 'showCaptions', 'showStageBadge'] as const) yesNo(`${key}.overlay.${k}`, s.overlay?.[k]);
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.id ?? '')) say(`${key}.id`, s.id ?? null, 'has to be small letters, digits and dashes, like "hospital-open".');
     else if (ids.has(s.id)) say(`${key}.id`, s.id, 'is used twice.');
     ids.add(s.id);
     if (!SCENE_TYPES.includes(s.sceneType)) say(`${key}.sceneType`, s.sceneType ?? null, `is not a scene. Choose one of: ${SCENE_TYPES.join(', ')}.`);
     seconds(`${key}.durationSec`, s.durationSec);
+    if (locale !== 'en' && s.enabled !== false && (s.sceneType === 'wrapper-3d' || s.sceneType === 'diagnostic-2d') && !names(b.stageTitles).length) say(`${key}.sceneType`, s.sceneType, 'shows the chapter titles on cards. Without branding.stageTitles those cards would not be in the language of the film.');
     if (s.order !== undefined) number(`${key}.order`, s.order, Number.isInteger, 'a whole number');
     if (s.trimStartSec !== undefined) number(`${key}.trimStartSec`, s.trimStartSec, (n) => n >= 0, '0 or more seconds');
     if (s.focalLengthMm !== undefined) number(`${key}.focalLengthMm`, s.focalLengthMm, (n) => n >= 18 && n <= 135, 'a lens from 18 to 135 mm');
     if (s.cameraPreset !== undefined && (typeof s.cameraPreset !== 'string' || !s.cameraPreset || (cameraPresets && s.cameraPreset !== 'stage-default' && !cameraPresets.includes(s.cameraPreset)))) say(`${key}.cameraPreset`, s.cameraPreset, `is not a camera move${cameraPresets ? `. Choose one of: stage-default, ${cameraPresets.join(', ')}` : ''}.`);
-    if (s.lightingMood !== undefined && !MOODS.includes(s.lightingMood)) say(`${key}.lightingMood`, s.lightingMood, `is not a light. Choose one of: ${MOODS.join(', ')}.`);
+    if (street) choice(`${key}.lightingMood`, s.lightingMood, STREET_MOODS);
+    else if (s.lightingMood !== undefined && !(s.sceneType === 'life-stage-01' && s.lightingMood === 'interior-clinical-tense')) say(`${key}.lightingMood`, s.lightingMood, `would change nothing: "${s.sceneType}" has one light of its own. Remove it. Only surat-street and surat-wet-rain can change theirs.`);
     const t = s.transition;
     if (t) {
       if (t.paper !== undefined && !(PAPER_TRANSITION_KINDS as readonly string[]).includes(t.paper)) say(`${key}.transition.paper`, t.paper, `is not a paper move. Choose one of: ${PAPER_TRANSITION_KINDS.join(', ')}.`);
@@ -151,6 +197,8 @@ export const validateStudioConfig = (input: StudioConfigInput, { locale, strictA
     }
     const title = s.overlay?.stageTitleKey;
     if (title && !b.stageTitles[title]) say(`${key}.overlay.stageTitleKey`, title, 'is not in branding.stageTitles.');
+    if (title && s.overlay?.showStageBadge === undefined) say(`${key}.overlay.stageTitleKey`, title, 'only shows with "showStageBadge": true beside it. Write false there to keep it off.');
+    if (!title && s.overlay?.showStageBadge === true) say(`${key}.overlay.showStageBadge`, true, 'needs a "stageTitleKey" that names one of branding.stageTitles.');
     for (const [slot, target] of Object.entries(s.signboardOverrides ?? {})) if (!b.signboards[target]) say(`${key}.signboardOverrides.${slot}`, target, 'is not in branding.signboards.');
     if (s.imagePath !== undefined) file(`${key}.imagePath`, s.imagePath);
     if (s.sceneType === 'blender-plate' && s.enabled !== false) {
@@ -162,6 +210,7 @@ export const validateStudioConfig = (input: StudioConfigInput, { locale, strictA
       const at = `${key}.sfxCues[${j}]`;
       number(`${at}.offsetSec`, q.offsetSec, (n) => n >= 0 && n < s.durationSec, 'inside the stage');
       number(`${at}.gainDb`, q.gainDb, (n) => n <= 12, 'at most 12 dB');
+      choice(`${at}.bus`, q.bus, ['sfx', 'ambience', 'tension']);
       if (!/^[\w-]+$/.test(q.sfxId ?? '')) say(`${at}.sfxId`, q.sfxId ?? null, 'has to be the name of a sound, without folder or ending.');
       else if (strictAssets && fileExists && !sfxFiles(q.sfxId).some(fileExists)) say(`${at}.sfxId`, q.sfxId, `needs ${publicDir}/${sfxFiles(q.sfxId)[0]} (or .m4a). Copy it there, or remove the cue.`);
     });
@@ -181,6 +230,7 @@ export const validateStudioConfig = (input: StudioConfigInput, { locale, strictA
   // Sound
   const a = c.audioTracks;
   if (!['sfx-only', 'sfx-plus-vo', 'mute'].includes(a.mode)) say('audioTracks.mode', a.mode, 'has to be "sfx-only", "sfx-plus-vo" or "mute".');
+  choice('audioTracks.surroundLayout', a.surroundLayout, ['stereo', '7.1']);
   if (a.sampleRateHz !== 48000) say('audioTracks.sampleRateHz', a.sampleRateHz, 'has to be 48000.');
   for (const k of ['sfxBedPath', 'tensionStemPath', 'musicBedPath'] as const) file(`audioTracks.${k}`, a[k]);
   for (const k of ['sfxGainDb', 'tensionGainDb', 'voGainDb', 'musicGainDb'] as const) number(`audioTracks.${k}`, a[k], (n) => n >= -96 && n <= 12, 'from -96 to 12 dB');

@@ -7,12 +7,14 @@ Every file is under the SIL Open Font License 1.1 (<https://openfontlicense.org>
 | Slot in `branding.fonts` | Families | Used for |
 |---|---|---|
 | `body` | Noto Sans, Noto Sans Devanagari, Noto Sans Gujarati | captions, header, small text |
-| `serifForm` | Noto Serif, Noto Serif Devanagari, Noto Serif Gujarati | headlines, government forms, certificates |
-| `signageModern` | Anek Gujarati | new shop fronts, road gantries |
-| `signageCivic` | Hind Vadodara | public signs, form fields, notices |
-| `displayRetro` | Shrikhand | painted shop banners |
+| `serifForm` | Noto Serif, Noto Serif Devanagari, Noto Serif Gujarati | headlines, and the print of the invented paper forms |
+| `signageModern` | Anek Gujarati | shop boards made for Blender |
+| `signageCivic` | Hind Vadodara | fields on the paper forms; hospital boards made for Blender |
+| `displayRetro` | Shrikhand | tea and sweet shop boards made for Blender |
 
-Load them with `useStudioFonts()` or `loadStudioFonts()` from `src/utils/loadFonts.ts`. The defaults are in `src/config/defaults.ts`; a config file may replace any slot.
+The boards for Blender come from `scripts/generate_signage_textures.py`. In Three.js every street and hospital sign uses the bold Noto Sans files.
+
+Load the fonts with `useStudioFonts()` or `loadStudioFonts()` from `src/utils/loadFonts.ts`. The defaults are in `src/config/defaults.ts`. A config file can change `body` and `serifForm` for the text over the picture. Signs and paper forms name their fonts in the code, so the config does not change those. The page `FontStress-Portrait` or `FontStress-Landscape` shows every family with difficult letters.
 
 **Names.** The three Noto Sans families are registered as `Studio Sans`, `Studio Sans Devanagari` and `Studio Sans Gujarati`. The plain names belong to the 3D signs, which register one bold file for weights 600 to 900 (`src/world/scans.ts`). Two faces under one name would make a shop sign depend on which file loaded first.
 
@@ -55,5 +57,7 @@ Load them with `useStudioFonts()` or `loadStudioFonts()` from `src/utils/loadFon
 | `OFL_AnekGujarati.txt` | `de62be758bba267e653a5f457dfebb4680957e2c343eb3e7de15aff4746bed05` | [link](https://raw.githubusercontent.com/google/fonts/main/ofl/anekgujarati/OFL.txt) |
 | `OFL_HindVadodara.txt` | `4b255eb44f613a8e426e195f0d0b7e10fcba1af7eb6047d9a7f4f3c449940e19` | [link](https://raw.githubusercontent.com/google/fonts/main/ofl/hindvadodara/OFL.txt) |
 | `OFL_Shrikhand.txt` | `325e890b8b26fe0a683c3ba24c506d902bdd7034d9c47bd7fa2bb72b5433b9c9` | [link](https://raw.githubusercontent.com/google/fonts/main/ofl/shrikhand/OFL.txt) |
+
+`NotoSansGujarati-Bold.ttf` is used twice: as weight 700 of `Studio Sans Gujarati`, and as `Noto Sans Gujarati` on the 3D signs.
 
 Check the files with `shasum -a 256 public/fonts/*`. The licence texts name their authors, two of them with a public contact address. They have to stay as they are, so a search for email addresses in this folder will find them.
