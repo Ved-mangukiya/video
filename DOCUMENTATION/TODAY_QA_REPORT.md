@@ -123,7 +123,7 @@ One builder makes every person, from Arjun as a baby to the passers-by. Measured
 | **Opening of the Hindi film, upright** | `renders/qa_slices/hospital_open_hi.mp4`: the first 4 seconds, 432 × 768, 15 pictures per second, with the hospital sound. Looked at picture by picture: the question can be read, the last letter of the name goes dark and comes back, the camera moves in and the doors slide open. **Nobody has watched it in motion or listened to it.** `opening_hi_2_per_second.jpg` shows the same as a strip |
 | A long 3D clip at full size, 10 to 15 seconds | **Not made.** One such frame takes 25 to 60 seconds here. This belongs to the 3-frame strip and the full run on Colab |
 
-The test film for the join uses the light scenes (hook, 2D, paper, captions), so that it could be made here in minutes. An earlier join test of its frames 60 to 179, which contain a 3D paper move, gave at least 47.8 dB.
+The test film for the join uses the light scenes (hook, 2D, paper, captions), so that it could be made here in minutes. An earlier join test of its frames 60 to 179, which contain a 3D paper move, gave at least 47.8 dB. The hospital was tested without any film compression: frame 118 of the opening, made in two separate browsers, gave two identical files.
 
 ## 6. Search for clocks and random numbers
 
