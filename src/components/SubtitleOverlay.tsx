@@ -1,81 +1,43 @@
-import React from 'react';
-import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import React, { useMemo } from 'react';
+import { useCurrentFrame, useVideoConfig } from 'remotion';
 import { parseVoiceLine } from '../../libraries/audio/voiceTags';
-import { CaptionLine, VideoOrientation } from '../types';
+import { DEFAULT_COLORS, DEFAULT_FONTS, DEFAULT_SAFE_AREA, FRAME_SIZE } from '../config/defaults';
+import type { BrandColors, CaptionLine, FontSlots, SafeAreaMargins, VideoOrientation } from '../types';
+import { fontStack, useStudioFonts } from '../utils/loadFonts';
 
 interface SubtitleOverlayProps {
   captions: CaptionLine[];
   orientation: VideoOrientation;
+  /** Colour of the word being spoken. */
   accentColor: string;
+  safeArea?: SafeAreaMargins;
+  colors?: BrandColors;
+  fonts?: FontSlots;
 }
 
-export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
-  captions,
-  orientation,
-  accentColor,
-}) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-
+/** Burned-in captions. Voice directions in [brackets] never reach the screen; the word being spoken is lit. */
+export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({ captions, orientation, accentColor, safeArea, colors = DEFAULT_COLORS, fonts = DEFAULT_FONTS }) => {
+  const t = useCurrentFrame() / useVideoConfig().fps, ready = useStudioFonts(fonts);
   const active = captions.find((c) => t >= c.startSec && t < c.endSec);
-  if (!active) return null;
+  const line = useMemo(() => {
+    const words = active ? parseVoiceLine(active.raw).cleanText.split(/\s+/).filter(Boolean) : [];
+    // Long words take longer to say. Every word gets a short lead of its own.
+    const ends: number[] = []; let sum = 0;
+    for (const w of words) ends.push((sum += [...w].length + 2));
+    return { words, ends: ends.map((e) => e / sum), long: words.join(' ').length > 90 };
+  }, [active]);
+  if (!active || !ready || !line.words.length) return null;
 
-  const parsed = parseVoiceLine(active.raw);
-  const words = parsed.cleanText.split(/\s+/).filter(Boolean);
-  const span = Math.max(0.2, active.endSec - active.startSec);
-  const progress = interpolate(t, [active.startSec, active.endSec], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const activeWordIdx = Math.min(words.length - 1, Math.floor(progress * words.length));
-  const isPortrait = orientation === 'portrait';
-
+  const progress = (t - active.startSec) / Math.max(0.2, active.endSec - active.startSec), now = line.ends.findIndex((e) => progress < e);
+  const portrait = orientation === 'portrait', safe = safeArea ?? DEFAULT_SAFE_AREA[orientation], indic = /[\u0900-\u0AFF]/.test(active.raw);
+  const size = (portrait ? 42 : 36) * (line.long ? 0.88 : 1), room = Math.min(portrait ? FRAME_SIZE.portrait.width - safe.leftPx - safe.rightPx : 1240, 1240) - 48;
+  // Roughly how wide the text is, so the backing can fit the evened-out lines. Marks take no width of their own.
+  const width = line.words.join(' ').replace(/\p{M}/gu, '').length * size * (indic ? 0.64 : 0.6), rows = Math.ceil(width / room), box = rows > 1 ? Math.min(room, (width / rows) * 1.12) + 48 : undefined;
   return (
-    <div
-      style={{
-        position: 'absolute',
-        bottom: isPortrait ? 130 : 48,
-        left: isPortrait ? 56 : 140,
-        right: isPortrait ? 56 : 140,
-        zIndex: 36,
-        display: 'flex',
-        justifyContent: 'center',
-        pointerEvents: 'none',
-      }}
-    >
-      <div
-        style={{
-          padding: isPortrait ? '16px 24px' : '14px 28px',
-          borderRadius: 16,
-          background: 'rgba(7, 16, 33, 0.86)',
-          border: `1px solid rgba(255, 255, 255, 0.14)`,
-          boxShadow: '0 12px 32px rgba(0, 0, 0, 0.45)',
-          textAlign: 'center',
-          lineHeight: 1.38,
-          fontSize: isPortrait ? 30 : 28,
-          fontWeight: 700,
-          fontFamily: "'Noto Sans', 'Noto Sans Devanagari', sans-serif",
-          maxWidth: isPortrait ? 940 : 1280,
-        }}
-      >
-        {words.map((word, idx) => {
-          const isActive = idx <= activeWordIdx;
-          const isCurrent = idx === activeWordIdx;
-          return (
-            <span
-              key={`${idx}-${word}`}
-              style={{
-                color: isCurrent ? accentColor : isActive ? '#FFFFFF' : '#94A3B8',
-                transition: 'none',
-                marginRight: 8,
-                display: 'inline-block',
-              }}
-            >
-              {word}
-            </span>
-          );
-        })}
+    <div style={{ position: 'absolute', zIndex: 36, bottom: safe.bottomPx, left: safe.leftPx, right: safe.rightPx, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+      <div style={{ boxSizing: 'border-box', maxWidth: box ?? '100%', padding: portrait ? '14px 24px 16px' : '10px 24px 12px', borderRadius: 6, background: colors.captionBg, color: colors.textPrimary, fontFamily: fontStack(fonts, 'body'), fontSize: size, fontWeight: 600, lineHeight: indic ? 1.5 : 1.34, textAlign: 'center', textWrap: 'balance' }}>
+        {/* Plain inline words with real spaces: the line breaks and joins letters as it would in running text. */}
+        {line.words.map((word, i) => <React.Fragment key={i}>{i > 0 && ' '}<span style={{ whiteSpace: 'nowrap', color: i === now ? accentColor : undefined, opacity: i > now && now >= 0 ? 0.66 : 1 }}>{word}</span></React.Fragment>)}
       </div>
     </div>
   );

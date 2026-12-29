@@ -11,44 +11,145 @@
       "textMuted": "#94A3B8"
     }
   },
-  "header": {
-    "enabled": true,
-    "logoText": "QRS",
+  "timing": { "fps": 30, "demoDurationSec": 12, "productionTargetSec": 240, "localeBufferSec": 20, "endCardSec": 5 },
+  "endCard": { "enabled": true, "durationSec": 5 },
+  "branding": {
     "logoImagePath": "",
+    "logoFallbackText": "QRS",
+    "logoAspectHint": "auto",
+    "bannerImagePath": "",
     "title": "QA Replay Studio",
-    "subtitle": "Automated Incident & Flow Diagnostics",
+    "subtitle": { "en": "Automated Incident & Flow Diagnostics", "hi": "घटनाओं और प्रवाह की स्वचालित जाँच", "gu": "ઘટનાઓ અને પ્રવાહની સ્વચાલિત તપાસ" },
     "badgeText": "BUILD v2.4",
-    "accentColor": "#D4AF37"
+    "colors": {
+      "bgPrimary": "#071021",
+      "bgSecondary": "#0F1D3A",
+      "surfaceGlass": "rgba(11, 22, 44, 0.72)",
+      "accentPrimary": "#D4AF37",
+      "accentSecondary": "#8FB4D9",
+      "textPrimary": "#F8FAFC",
+      "textMuted": "#B4C0D0",
+      "captionBg": "rgba(7, 16, 33, 0.86)",
+      "captionActiveWord": "#E7C65A"
+    },
+    "hook": {
+      "enabled": true,
+      "durationSec": 3.5,
+      "subjectLandSec": 1.1,
+      "eyebrow": "",
+      "headline": { "en": "Still chasing logs across 14 tabs?", "hi": "अब भी 14 टैब में लॉग ढूँढ़ रहे हैं?", "gu": "હજી પણ 14 ટૅબમાં લૉગ શોધો છો?" },
+      "subline": { "en": "Watch how one trace maps the entire lifecycle.", "hi": "देखिए, एक ट्रेस पूरा सफ़र कैसे दिखाता है।", "gu": "જુઓ, એક ટ્રેસ આખી સફર કેવી રીતે બતાવે છે." }
+    },
+    "cta": { "enabled": false, "label": "", "sublabel": "" },
+    "endCard": {
+      "enabled": true,
+      "durationSec": 5,
+      "showLogo": true,
+      "showBanner": false,
+      "eyebrow": "",
+      "brandName": "QA Replay Studio",
+      "tagline": { "en": "3D Telemetry & Diagnostic Pipeline", "hi": "3D टेलीमेट्री और जाँच प्रणाली", "gu": "3D ટેલિમેટ્રી અને તપાસ પ્રણાલી" },
+      "contactFields": [
+        { "id": "phone", "kind": "phone", "label": { "en": "Phone", "hi": "फ़ोन", "gu": "ફોન" }, "value": "+00 00000 00000" },
+        { "id": "email", "kind": "email", "label": { "en": "Email", "hi": "ईमेल", "gu": "ઈમેલ" }, "value": "telemetry@example.org" }
+      ],
+      "ctaText": "",
+      "disclaimer": ""
+    },
+    "signboards": {},
+    "stageTitles": {}
   },
-  "timing": {
-    "fps": 30,
-    "demoDurationSec": 12,
-    "productionTargetSec": 240,
-    "localeBufferSec": 20,
-    "endCardSec": 5
+  "safeArea": { "portrait": { "topPx": 250, "bottomPx": 400, "leftPx": 40, "rightPx": 160 }, "landscape": { "topPx": 48, "bottomPx": 64, "leftPx": 64, "rightPx": 64 } },
+  "audioTracks": {
+    "mode": "sfx-only",
+    "sfxBedPath": "",
+    "sfxGainDb": 0,
+    "tensionStemPath": "",
+    "tensionGainDb": 0,
+    "voPath": { "hi": "", "gu": "", "en": "" },
+    "voGainDb": 0,
+    "voSidechainDuckDb": -6,
+    "musicBedPath": "",
+    "musicGainDb": -12,
+    "surroundLayout": "stereo",
+    "sampleRateHz": 48000
   },
-  "fourthWallHook": {
-    "enabled": true,
-    "durationSec": 3.5,
-    "eyebrow": "WAIT — LOOK AT THE SCREEN",
-    "headline": "Still chasing logs across 14 tabs?",
-    "subline": "Watch how one trace maps the entire lifecycle."
-  },
-  "endCard": {
-    "enabled": true,
-    "durationSec": 5,
-    "label": "RENDERED BY QA REPLAY ENGINE",
-    "creatorName": "Lead Visualization Engineer",
-    "role": "3D Telemetry & Diagnostic Pipeline",
-    "phone": "+00 00000 00000",
-    "email": "telemetry@example.org",
-    "cta": "Modular Trace Config · Portrait & Landscape"
+  "masterTimeline": {
+    "stages": [
+      {
+        "id": "hospital-open",
+        "sceneType": "life-stage-01",
+        "durationSec": 12,
+        "cameraPreset": "stage-default",
+        "overlay": { "showHeader": true, "showHook": true, "showCaptions": false }
+      },
+      {
+        "id": "first-home",
+        "sceneType": "life-stage-02",
+        "durationSec": 30,
+        "cameraPreset": "stage-default",
+        "transition": { "type": "dip-to-black", "durationSec": 0.8 },
+        "overlay": { "showHeader": true, "showHook": false, "showCaptions": false }
+      },
+      {
+        "id": "courtyard",
+        "sceneType": "life-stage-03",
+        "durationSec": 30,
+        "cameraPreset": "stage-default",
+        "transition": { "type": "crossfade", "durationSec": 0.8 },
+        "overlay": { "showHeader": true, "showHook": false, "showCaptions": false }
+      },
+      {
+        "id": "classroom",
+        "sceneType": "life-stage-04",
+        "durationSec": 32,
+        "cameraPreset": "stage-default",
+        "transition": { "type": "crossfade", "durationSec": 0.8 },
+        "overlay": { "showHeader": true, "showHook": false, "showCaptions": false }
+      },
+      {
+        "id": "study-room",
+        "sceneType": "life-stage-05",
+        "durationSec": 32,
+        "cameraPreset": "stage-default",
+        "transition": { "type": "luminance-wipe", "durationSec": 0.8 },
+        "overlay": { "showHeader": true, "showHook": false, "showCaptions": false }
+      },
+      {
+        "id": "first-job",
+        "sceneType": "life-stage-06",
+        "durationSec": 34,
+        "cameraPreset": "stage-default",
+        "transition": { "type": "crossfade", "durationSec": 0.8 },
+        "overlay": { "showHeader": true, "showHook": false, "showCaptions": false }
+      },
+      {
+        "id": "family-home",
+        "sceneType": "life-stage-07",
+        "durationSec": 34,
+        "cameraPreset": "stage-default",
+        "transition": { "type": "whip-blur", "durationSec": 0.5 },
+        "overlay": { "showHeader": true, "showHook": false, "showCaptions": false }
+      },
+      {
+        "id": "evening-light",
+        "sceneType": "life-stage-08",
+        "durationSec": 36,
+        "cameraPreset": "stage-default",
+        "transition": { "type": "crossfade", "durationSec": 0.8 },
+        "overlay": { "showHeader": true, "showHook": false, "showCaptions": false }
+      }
+    ]
   },
   "locales": {
     "en": {
       "captions": [
         { "startSec": 0.0, "endSec": 3.5, "raw": "[curious] Wait — why are you still reading raw stack traces manually?" },
-        { "startSec": 3.5, "endSec": 7.0, "raw": "[confident] From initial boot event to production release, every state transition stays mapped in 3D space." },
+        {
+          "startSec": 3.5,
+          "endSec": 7.0,
+          "raw": "[confident] From initial boot event to production release, every state transition stays mapped in 3D space."
+        },
         { "startSec": 7.0, "endSec": 12.0, "raw": "[calm] Modular configuration, synced captions, and parallel cloud export." }
       ]
     },
@@ -57,6 +158,13 @@
         { "startSec": 0.0, "endSec": 3.5, "raw": "[curious] रुको — क्या आप अभी भी पुराने लॉग्स मैन्युअली पढ़ रहे हैं?" },
         { "startSec": 3.5, "endSec": 7.0, "raw": "[confident] पहले इवेंट से लेकर फाइनल रिलीज़ तक हर स्टेप अब 3D टाइमलाइन में साफ दिखता है।" },
         { "startSec": 7.0, "endSec": 12.0, "raw": "[calm] मॉड्यूलर हेडर, सिंक्ड सबटाइटल्स और तेज़ क्लाउड रेंडरिंग।" }
+      ]
+    },
+    "gu": {
+      "captions": [
+        { "startSec": 0.0, "endSec": 3.5, "raw": "[curious] ઊભા રહો — શું તમે હજી પણ જૂના લૉગ જાતે વાંચો છો?" },
+        { "startSec": 3.5, "endSec": 7.0, "raw": "[confident] પહેલી ઘટનાથી અંતિમ રિલીઝ સુધી દરેક પગલું હવે 3D ટાઇમલાઇનમાં સ્પષ્ટ દેખાય છે." },
+        { "startSec": 7.0, "endSec": 12.0, "raw": "[calm] મૉડ્યુલર હેડર, સમય સાથે ચાલતાં સબટાઇટલ અને ઝડપી ક્લાઉડ રેન્ડરિંગ." }
       ]
     }
   },

@@ -1,5 +1,9 @@
 name: Render Diagnostic Video (20x Parallel Matrix)
 
+# PUBLIC PLACEHOLDER TEST MATRIX ONLY. NO CLIENT ASSETS, NO 500 MB FINAL MP4s.
+# Logs, inputs and artifacts of this repository can be read by anyone. Client films are rendered on a local
+# machine, in a private repository, or on Colab with Google Drive.
+
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +15,10 @@ on:
         options:
           - WrapperScene3D-Portrait
           - WrapperScene3D-Landscape
+          - Master-Portrait
+          - Master-Landscape
+          - FontStress-Landscape
+          - FontStress-Portrait
           - SuratStreet3D-Portrait
           - SuratStreet3D-Landscape
           - SuratStreet3D-WetRain-Landscape
@@ -25,13 +33,14 @@ on:
       locale:
         description: 'Caption & Audio Locale'
         required: true
-        default: 'en'
+        default: 'hi'
         type: choice
         options:
-          - en
           - hi
+          - gu
+          - en
       config_path:
-        description: 'Modular JSON config path'
+        description: 'Config file that is committed here (never a client file)'
         required: false
         default: 'config/studio.config.json'
         type: string
@@ -45,10 +54,74 @@ on:
         required: false
         default: ''
         type: string
+      frame_range:
+        description: 'Optional frames to render, first-last (e.g. 0-269)'
+        required: false
+        default: ''
+        type: string
+      show_safe_area_guides:
+        description: 'Draw the safe-area guides over the picture (checking only)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
 
 jobs:
+  guard:
+    name: PUBLIC PLACEHOLDER TEST MATRIX ONLY - no client assets, no final MP4s
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Inputs reach the shell as variables, never as part of the script, so their text cannot run as a command.
+      - name: Refuse private inputs
+        env:
+          CONFIG_PATH: ${{ inputs.config_path || 'config/studio.config.json' }}
+          AUDIO_PATH: ${{ inputs.audio_path }}
+          DURATION_SEC: ${{ inputs.duration_sec }}
+          FRAME_RANGE: ${{ inputs.frame_range }}
+        run: |
+          stop() { echo "::error::$1 Client films are never rendered in this public repository."; exit 1; }
+          for value in "$CONFIG_PATH" "$AUDIO_PATH" "$DURATION_SEC" "$FRAME_RANGE"; do
+            # The value itself is not printed: this log is public.
+            if printf '%s' "$value" | grep -qiE 'drive_?token|gdrive|api[_-]?key|secret|password|bearer|drive\.google|https?:|AIza|@'; then stop "An input looks like a secret or a link."; fi
+          done
+          for file in "$CONFIG_PATH" "$AUDIO_PATH"; do
+            [ -z "$file" ] && continue
+            plain="$(realpath -m --relative-to=. -- "$file" | tr '[:upper:]' '[:lower:]')"
+            case "$plain" in
+              config/client/*|public/client/*|config/client|public/client) stop "An input points at a private client folder." ;;
+              ../*|/*) stop "An input points outside the repository." ;;
+            esac
+            git ls-files --error-unmatch -- "$file" >/dev/null 2>&1 || stop "An input names a file that is not committed here."
+          done
+          if [ -n "$DURATION_SEC" ] && ! printf '%s' "$DURATION_SEC" | grep -qE '^[0-9]+(\.[0-9]+)?$'; then stop "duration_sec has to be a number."; fi
+          if [ -n "$FRAME_RANGE" ] && ! printf '%s' "$FRAME_RANGE" | grep -qE '^[0-9]+-[0-9]+$'; then stop "frame_range has to look like 0-269."; fi
+          if [ -n "$(git ls-files -- config/client public/client)" ]; then stop "Client files have been committed."; fi
+          echo "Inputs are public placeholders."
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install npm packages
+        run: npm ci --no-audit --no-fund
+
+      - name: Check types, config rules and the chosen config
+        env:
+          CONFIG_PATH: ${{ inputs.config_path || 'config/studio.config.json' }}
+          LOCALE: ${{ inputs.locale || 'hi' }}
+        run: |
+          npx tsc --noEmit
+          node src/config/validateConfig.test.mjs
+          node scripts/render_chunk.mjs --check-only --config "$CONFIG_PATH" --locale "$LOCALE"
+
   render:
     name: Render Slice ${{ matrix.worker }}/20
+    needs: guard
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -75,19 +148,27 @@ jobs:
         run: npx remotion browser ensure
 
       - name: Render chunk ${{ matrix.worker }} of 20
+        env:
+          WORKER: ${{ matrix.worker }}
+          COMPOSITION: ${{ inputs.composition || 'WrapperScene3D-Portrait' }}
+          LOCALE: ${{ inputs.locale || 'hi' }}
+          CONFIG_PATH: ${{ inputs.config_path || 'config/studio.config.json' }}
+          DURATION_SEC: ${{ inputs.duration_sec }}
+          FRAME_RANGE: ${{ inputs.frame_range }}
+          GUIDES: ${{ inputs.show_safe_area_guides || false }}
         run: |
-          EXTRA_ARGS=""
-          if [ -n "${{ inputs.duration_sec }}" ]; then
-            EXTRA_ARGS="--duration-sec ${{ inputs.duration_sec }}"
-          fi
+          EXTRA_ARGS=()
+          if [ -n "$DURATION_SEC" ]; then EXTRA_ARGS+=(--duration-sec "$DURATION_SEC"); fi
+          if [ -n "$FRAME_RANGE" ]; then EXTRA_ARGS+=(--frame-range "$FRAME_RANGE"); fi
+          if [ "$GUIDES" = "true" ]; then EXTRA_ARGS+=(--show-safe-area-guides); fi
           node scripts/render_chunk.mjs \
-            --worker ${{ matrix.worker }} \
+            --worker "$WORKER" \
             --total-workers 20 \
-            --composition "${{ inputs.composition || 'WrapperScene3D-Portrait' }}" \
-            --locale "${{ inputs.locale || 'en' }}" \
-            --config "${{ inputs.config_path || 'config/studio.config.json' }}" \
+            --composition "$COMPOSITION" \
+            --locale "$LOCALE" \
+            --config "$CONFIG_PATH" \
             --gl swangle \
-            $EXTRA_ARGS
+            "${EXTRA_ARGS[@]}"
 
       - name: Upload chunk artifact
         if: hashFiles('cloud_chunks/chunk_*.mp4') != ''
@@ -117,12 +198,14 @@ jobs:
           merge-multiple: true
 
       - name: Concat video slices & optional audio mux
+        env:
+          OUT_NAME: ${{ inputs.composition || 'WrapperScene3D-Portrait' }}_${{ inputs.locale || 'hi' }}
+          AUDIO_FILE: ${{ inputs.audio_path }}
         run: |
           mkdir -p renders
           ls -1 all_chunks/chunk_*.mp4 | sort | sed "s/^/file '/; s/$/'/" > chunks.txt
           cat chunks.txt
-          OUT_FILE="renders/${{ inputs.composition || 'WrapperScene3D-Portrait' }}_${{ inputs.locale || 'en' }}.mp4"
-          AUDIO_FILE="${{ inputs.audio_path }}"
+          OUT_FILE="renders/${OUT_NAME}.mp4"
           if [ -n "$AUDIO_FILE" ] && [ -f "$AUDIO_FILE" ]; then
             ffmpeg -y -f concat -safe 0 -i chunks.txt -i "$AUDIO_FILE" \
               -c:v copy -c:a aac -b:a 320k -shortest -movflags +faststart "$OUT_FILE"
@@ -135,6 +218,6 @@ jobs:
       - name: Upload Final Video Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: final-${{ inputs.composition || 'WrapperScene3D-Portrait' }}-${{ inputs.locale || 'en' }}
+          name: final-${{ inputs.composition || 'WrapperScene3D-Portrait' }}-${{ inputs.locale || 'hi' }}
           path: renders/*.mp4
           retention-days: 7

@@ -6,8 +6,6 @@ chunks.txt
 .remotion/
 .cache/
 *.log
-.env
-.env.*
 __pycache__/
 *.pyc
 AUDIO/0[1-9]_*/**/*.wav
@@ -16,3 +14,17 @@ public/cc0/
 # Audio: downloaded recordings, mixes and stems are rebuilt with scripts/audio/build_all.sh
 AUDIO/00_CC0_CACHE/
 public/audio/
+
+# Private client files and heavy pictures or films: never in this public repository
+config/client/
+public/client/
+*.mp4
+*.mov
+*.exr
+*.blend1
+.env*
+LOCAL_PRIVATE_REFS/
+private_refs_optional/
+mcp_config.json
+*.blend
+*.abc

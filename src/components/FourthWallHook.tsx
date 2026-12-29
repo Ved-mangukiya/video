@@ -1,124 +1,33 @@
 import React from 'react';
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { StudioConfig, VideoOrientation } from '../types';
-
-interface FourthWallHookProps {
-  config: StudioConfig;
-  orientation: VideoOrientation;
-}
+import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import type { StudioConfig, VideoLocale, VideoOrientation } from '../types';
+import { clamp, FILM_SHADOW, fitSize, rise, useOverlay, whole } from '../utils/overlay';
 
 /**
- * 4th-Wall Break Viewer Hook:
- * Simulates a physical lens tap + glass ripple + direct viewer callout in the
- * opening frames before pulling the camera backward into the 3D scene.
+ * The opening line, spoken straight to the viewer. A fingertip lands on the glass; the words are written across
+ * the picture from that moment and stand complete at `subjectLandSec` (at most 1.5 s).
  */
-export const FourthWallHook: React.FC<FourthWallHookProps> = ({ config, orientation }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+export const FourthWallHook: React.FC<{ config: StudioConfig; orientation: VideoOrientation; locale?: VideoLocale; /** False when this film leaves its captions out. */ captions?: boolean }> = ({ config, orientation, locale, captions = true }) => {
+  const frame = useCurrentFrame(), { fps } = useVideoConfig(), o = useOverlay(config, orientation, locale), h = config.branding.hook;
+  const last = Math.round(h.durationSec * fps), eyebrow = o.t(h.eyebrow), headline = o.t(h.headline), subline = o.t(h.subline);
+  if (!h.enabled || frame >= last || !o.ready || !(eyebrow || headline || subline)) return null;
 
-  if (!config.fourthWallHook.enabled) return null;
-
-  const hookFrames = Math.round(config.fourthWallHook.durationSec * fps);
-  if (frame >= hookFrames) return null;
-
-  const pop = spring({
-    frame,
-    fps,
-    config: { damping: 12, stiffness: 150 },
-  });
-
-  const tapFrame = Math.round(0.45 * fps);
-  const rippleProgress = interpolate(frame, [tapFrame, tapFrame + fps * 0.9], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-
-  const exitProgress = interpolate(frame, [hookFrames - Math.round(0.45 * fps), hookFrames], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-
-  const cardScale = interpolate(pop, [0, 1], [1.35, 1]) * interpolate(exitProgress, [0, 1], [1, 0.72]);
-  const cardRotateX = interpolate(pop, [0, 1], [18, 2]);
-  const cardRotateY = interpolate(frame, [0, hookFrames], [-5, 5]);
-  const opacity = interpolate(exitProgress, [0, 1], [1, 0]);
-  const isPortrait = orientation === 'portrait';
-
+  // Captions keep their place at the bottom; the headline moves up to make room for three lines of them.
+  const lift = captions && config.locales[o.locale].captions.some((c) => c.startSec < h.durationSec) ? (o.portrait ? 246 : 184) : 0;
+  const land = Math.min(1.5, h.subjectLandSec) * fps, tap = land * 0.18;
+  const out = interpolate(frame, [last - 0.45 * fps, last], [1, 0], clamp);
+  // Written from left to right behind a soft edge. The mask is wider than the text, so no mark is cut.
+  const written = (from: number, to: number): React.CSSProperties => { const p = rise(frame, from, to) * 130; return p >= 129.9 ? {} : { maskImage: `linear-gradient(90deg, #000 ${p - 30}%, transparent ${p}%)`, WebkitMaskImage: `linear-gradient(90deg, #000 ${p - 30}%, transparent ${p}%)` }; };
+  const ring = rise(frame, tap, tap + fps * 1.1), size = o.portrait ? 460 : 400;
   return (
-    <AbsoluteFill
-      style={{
-        zIndex: 30,
-        alignItems: 'center',
-        justifyContent: 'center',
-        perspective: 1200,
-        opacity,
-        pointerEvents: 'none',
-      }}
-    >
-      {/* Glass Tap Ripple directly on viewer lens */}
-      {rippleProgress > 0 && rippleProgress < 1 && (
-        <div
-          style={{
-            position: 'absolute',
-            width: 140 + rippleProgress * (isPortrait ? 520 : 680),
-            height: 140 + rippleProgress * (isPortrait ? 520 : 680),
-            borderRadius: '50%',
-            border: `3px solid rgba(212, 175, 55, ${1 - rippleProgress})`,
-            boxShadow: `0 0 40px rgba(56, 189, 248, ${(1 - rippleProgress) * 0.5})`,
-          }}
-        />
-      )}
-
-      <div
-        style={{
-          width: isPortrait ? '84%' : '62%',
-          padding: isPortrait ? '42px 34px' : '38px 46px',
-          borderRadius: 24,
-          background: 'linear-gradient(155deg, rgba(13, 27, 56, 0.94), rgba(7, 16, 33, 0.96))',
-          border: `2px solid ${config.project.theme.accentGold}`,
-          boxShadow: '0 32px 90px rgba(0, 0, 0, 0.65), 0 0 48px rgba(212, 175, 55, 0.2)',
-          transform: `scale(${cardScale}) rotateX(${cardRotateX}deg) rotateY(${cardRotateY}deg)`,
-          textAlign: 'center',
-        }}
-      >
-        <div
-          style={{
-            display: 'inline-block',
-            padding: '6px 14px',
-            borderRadius: 999,
-            background: 'rgba(212, 175, 55, 0.16)',
-            border: `1px solid ${config.project.theme.accentGold}`,
-            color: config.project.theme.accentGold,
-            fontSize: isPortrait ? 15 : 14,
-            fontWeight: 800,
-            letterSpacing: 2,
-            marginBottom: 18,
-          }}
-        >
-          {config.fourthWallHook.eyebrow}
-        </div>
-        <div
-          style={{
-            color: '#FFFFFF',
-            fontSize: isPortrait ? 48 : 50,
-            fontWeight: 900,
-            lineHeight: 1.12,
-            letterSpacing: -0.8,
-            marginBottom: 16,
-          }}
-        >
-          {config.fourthWallHook.headline}
-        </div>
-        <div
-          style={{
-            color: '#CBD5E1',
-            fontSize: isPortrait ? 22 : 22,
-            fontWeight: 500,
-            lineHeight: 1.4,
-          }}
-        >
-          {config.fourthWallHook.subline}
-        </div>
+    <AbsoluteFill style={{ zIndex: 30, opacity: out, pointerEvents: 'none' }}>
+      {[0, 0.16].map((late) => { const r = Math.max(0, ring - late) / (1 - late); return r > 0 && r < 1 && (
+        <div key={late} style={{ position: 'absolute', left: o.portrait ? '46%' : '62%', top: o.portrait ? '38%' : '40%', width: size, height: size, margin: -size / 2, borderRadius: '50%', transform: `scale(${0.12 + r * 0.88})`, border: `${late ? 1.5 : 3}px solid ${o.colors.textPrimary}`, opacity: (1 - r) * 0.7 }} />
+      ); })}
+      <div style={{ position: 'absolute', left: o.safe.leftPx, right: o.portrait ? o.safe.rightPx : Math.max(o.safe.rightPx, 640), bottom: o.safe.bottomPx + lift, padding: '0 6px', color: o.colors.textPrimary, textShadow: FILM_SHADOW }}>
+        {eyebrow && <div style={{ fontFamily: o.sans, fontSize: o.portrait ? 32 : 26, fontWeight: 600, lineHeight: o.leading(1.3), marginBottom: 12, color: o.colors.accentPrimary, ...written(tap * 0.5, land * 0.75) }}>{eyebrow}</div>}
+        {headline && <div style={{ fontFamily: o.serif, fontSize: fitSize(headline, o.portrait ? 92 : 84, 42), fontWeight: 600, letterSpacing: o.locale === 'en' ? '-0.015em' : 0, lineHeight: o.locale === 'en' ? 1.12 : 1.46, textWrap: 'balance', /* The mask ends at the box, so the box has to hold tails and marks. */ padding: '0.1em 0 0.22em', margin: '-0.1em 0 -0.22em', ...written(tap, land) }}>{whole(headline)}</div>}
+        {subline && <div style={{ fontFamily: o.sans, fontSize: o.portrait ? 36 : 30, fontWeight: 450, lineHeight: o.leading(1.4), marginTop: headline ? (o.portrait ? 36 : 32) : 0, textWrap: 'balance', opacity: rise(frame, land * 0.7, land * 1.5) }}>{subline}</div>}
       </div>
     </AbsoluteFill>
   );

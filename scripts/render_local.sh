@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Renders part of a composition to MP4 with its sound, on machines where Remotion's own encoder does not start
 # (it needs macOS 15). Frames come from Remotion, the file from the installed ffmpeg.
-#   bash scripts/render_local.sh <composition> <first-last frame> [scale] [en|hi] [sound mix, e.g. street]
+#   bash scripts/render_local.sh <composition> <first-last frame> [scale] [hi|gu|en] [sound mix, e.g. street]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-comp=$1 range=$2 scale=${3:-0.5} locale=${4:-en} mix=${5:-}
+comp=$1 range=$2 scale=${3:-0.5} locale=${4:-hi} mix=${5:-}
 first=${range%-*}; name="${comp}_${locale}_${range}"; frames="renders/frames/$name"; out="renders/$name.mp4"
-[[ "$comp" =~ ^[A-Za-z0-9-]+$ && "$range" =~ ^[0-9]+-[0-9]+$ && "$locale" =~ ^(en|hi)$ ]] || { echo "Check the arguments: composition, 0-59, 0.5, en or hi"; exit 2; }
+[[ "$comp" =~ ^[A-Za-z0-9-]+$ && "$range" =~ ^[0-9]+-[0-9]+$ && "$locale" =~ ^(hi|gu|en)$ ]] || { echo "Check the arguments: composition, 0-59, 0.5, hi, gu or en"; exit 2; }
 mkdir -p "$frames"; rm -f "$frames"/element-*.jpeg
 npx remotion render "${ENTRY:-src/index.ts}" "$comp" "$frames" --sequence --image-format=jpeg --jpeg-quality=95 --frames="$range" --scale="$scale" \
   --concurrency="${JOBS:-2}" --gl=swangle --timeout=400000 --props="{\"locale\":\"$locale\"}" --muted

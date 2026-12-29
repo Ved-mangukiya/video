@@ -1,0 +1,87 @@
+{
+  "timing": { "fps": 30, "productionTargetSec": 150, "endCardSec": 5 },
+  "branding": {
+    "logoImagePath": "",
+    "logoFallbackText": "EA",
+    "logoAspectHint": "auto",
+    "bannerImagePath": "",
+    "title": { "en": "EXAMPLE ADVISORY STUDIO", "hi": "उदाहरण परामर्श केंद्र", "gu": "ઉદાહરણ સલાહ કેન્દ્ર" },
+    "subtitle": { "en": "Paperwork for every stage of life", "hi": "जीवन के हर पड़ाव के काग़ज़ात", "gu": "જીવનના દરેક પડાવના દસ્તાવેજો" },
+    "badgeText": "",
+    "colors": {
+      "bgPrimary": "#14312B",
+      "bgSecondary": "#0C211D",
+      "surfaceGlass": "rgba(12, 33, 29, 0.72)",
+      "accentPrimary": "#EDB945",
+      "accentSecondary": "#9CC4B2",
+      "textPrimary": "#F5F6EF",
+      "textMuted": "#C2D0C7",
+      "captionBg": "rgba(9, 24, 21, 0.84)",
+      "captionActiveWord": "#F3C65B"
+    },
+    "hook": {
+      "enabled": true,
+      "durationSec": 3.5,
+      "subjectLandSec": 1.1,
+      "eyebrow": "",
+      "headline": { "en": "Which form did they ask you for this time?", "hi": "इस बार आपसे कौन-सा फ़ॉर्म माँगा गया?", "gu": "આ વખતે તમારી પાસેથી કયું ફોર્મ માંગ્યું?" },
+      "subline": { "en": "Every stage of life starts with a paper.", "hi": "जीवन का हर पड़ाव एक काग़ज़ से शुरू होता है।", "gu": "જીવનનો દરેક પડાવ એક કાગળથી શરૂ થાય છે." }
+    },
+    "cta": { "enabled": false, "label": "", "sublabel": "" },
+    "endCard": {
+      "enabled": true,
+      "durationSec": 5,
+      "showLogo": true,
+      "showBanner": false,
+      "eyebrow": "",
+      "brandName": { "en": "Example Advisory Studio", "hi": "उदाहरण परामर्श केंद्र", "gu": "ઉદાહરણ સલાહ કેન્દ્ર" },
+      "tagline": { "en": "Bring the papers you have. We find the rest.", "hi": "जो काग़ज़ हैं, ले आइए। बाकी हम ढूँढ़ेंगे।", "gu": "જે કાગળો છે તે લઈ આવો. બાકીના અમે શોધીશું." },
+      "contactFields": [
+        { "id": "phone", "kind": "phone", "label": { "en": "Phone", "hi": "फ़ोन", "gu": "ફોન" }, "value": "+00 00000 00000" },
+        { "id": "email", "kind": "email", "label": { "en": "Email", "hi": "ईमेल", "gu": "ઈમેલ" }, "value": "hello@example.com" },
+        { "id": "website", "kind": "website", "label": { "en": "Website", "hi": "वेबसाइट", "gu": "વેબસાઇટ" }, "value": "www.example.com" },
+        { "id": "licence", "kind": "license", "label": { "en": "Registration", "hi": "पंजीकरण", "gu": "નોંધણી" }, "value": "REG-0000000" }
+      ],
+      "ctaText": { "en": "Come in with your questions", "hi": "अपने सवाल लेकर आइए", "gu": "તમારા સવાલો લઈને આવો" },
+      "disclaimer": { "en": "Example copy for testing. This is not a real business.", "hi": "यह केवल परीक्षण के लिए उदाहरण है। यह कोई वास्तविक व्यवसाय नहीं है।", "gu": "આ માત્ર પરીક્ષણ માટેનું ઉદાહરણ છે. આ કોઈ વાસ્તવિક વ્યવસાય નથી." }
+    },
+    "signboards": {
+      "shop-tea": { "slotId": "shop_chai_arcade", "category": "shop", "scriptPreferenceEn": "latin", "scriptPreferenceHi": "bilingual-hi-gu", "text": { "en": "CHAI HOUSE", "hi": "चाय घर", "gu": "ચા ઘર" }, "subtext": { "en": "FRESH TEA & SNACKS", "hi": "ગરમ ચા અને નાસ્તો" }, "bgColorHex": "#3F2B21", "fgColorHex": "#EFE7D6" }
+    },
+    "stageTitles": {
+      "birth": { "tag": "", "title": { "en": "The first paper", "hi": "पहला काग़ज़", "gu": "પહેલો કાગળ" }, "metric": "", "detail": { "en": "A birth certificate", "hi": "जन्म प्रमाण पत्र", "gu": "જન્મ પ્રમાણપત્ર" } },
+      "street": { "tag": "", "title": { "en": "Out into the city", "hi": "शहर की ओर", "gu": "શહેર તરફ" }, "metric": "", "detail": { "en": "Proof of address", "hi": "पते का प्रमाण", "gu": "સરનામાનો પુરાવો" } },
+      "school": { "tag": "", "title": { "en": "A place in class", "hi": "कक्षा में एक जगह", "gu": "વર્ગમાં એક જગ્યા" }, "metric": "", "detail": { "en": "School and scholarship forms", "hi": "स्कूल और छात्रवृत्ति फ़ॉर्म", "gu": "શાળા અને શિષ્યવૃત્તિનાં ફોર્મ" } },
+      "family": { "tag": "", "title": { "en": "A home of their own", "hi": "अपना घर", "gu": "પોતાનું ઘર" }, "metric": "", "detail": { "en": "Property and family records", "hi": "संपत्ति और परिवार के दस्तावेज़", "gu": "મિલકત અને પરિવારના દસ્તાવેજો" } },
+      "evening": { "tag": "", "title": { "en": "Everything in order", "hi": "सब कुछ व्यवस्थित", "gu": "બધું વ્યવસ્થિત" }, "metric": "", "detail": { "en": "Pension and nomination", "hi": "पेंशन और नामांकन", "gu": "પેન્શન અને નોમિનેશન" } }
+    }
+  },
+  "safeArea": {
+    "portrait": { "topPx": 250, "bottomPx": 400, "leftPx": 40, "rightPx": 160 },
+    "landscape": { "topPx": 48, "bottomPx": 64, "leftPx": 64, "rightPx": 64 }
+  },
+  "audioTracks": {
+    "mode": "sfx-only",
+    "sfxBedPath": "",
+    "sfxGainDb": 0,
+    "tensionStemPath": "",
+    "tensionGainDb": 0,
+    "voPath": { "hi": "", "gu": "", "en": "" },
+    "voGainDb": 0,
+    "voSidechainDuckDb": -6,
+    "musicBedPath": "",
+    "musicGainDb": -12,
+    "surroundLayout": "stereo",
+    "sampleRateHz": 48000
+  },
+  "masterTimeline": {
+    "stages": [
+      { "id": "hospital-open", "sceneType": "life-stage-01", "durationSec": 12, "cameraPreset": "stage-default", "lightingMood": "interior-clinical-tense", "overlay": { "showHeader": true, "showHook": true, "showStageBadge": true, "stageTitleKey": "birth" } },
+      { "id": "street-walk", "sceneType": "surat-street", "durationSec": 28, "cameraPreset": "stage-default", "lightingMood": "day", "transition": { "type": "paper", "paper": "page-curl", "durationSec": 2.4 }, "overlay": { "showStageBadge": true, "stageTitleKey": "street" } },
+      { "id": "school-desk", "sceneType": "life-stage-04", "durationSec": 36, "cameraPreset": "stage-default", "transition": { "type": "paper", "paper": "folder-open", "durationSec": 2.4 }, "overlay": { "showStageBadge": true, "stageTitleKey": "school" } },
+      { "id": "family-home", "sceneType": "life-stage-07", "durationSec": 36, "cameraPreset": "stage-default", "transition": { "type": "paper", "paper": "stamp-through", "durationSec": 2.4 }, "overlay": { "showStageBadge": true, "stageTitleKey": "family" } },
+      { "id": "evening-light", "sceneType": "life-stage-08", "durationSec": 38, "cameraPreset": "stage-default", "transition": { "type": "paper", "paper": "split-reveal", "durationSec": 2.4 }, "overlay": { "showStageBadge": true, "stageTitleKey": "evening" } }
+    ]
+  },
+  "locales": { "en": { "captions": [] }, "hi": { "captions": [] }, "gu": { "captions": [] } }
+}

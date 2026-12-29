@@ -1,10 +1,13 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CinemaCanvas } from '../world/CinemaCanvas';
+import { SafeAreaGuidesOverlay } from '../components/SafeAreaGuidesOverlay';
 import { CameraRig } from '../components/SceneEnvironment3D';
+import { DEFAULT_SAFE_AREA } from '../config/defaults';
 import { SceneAudio } from '../audio/SceneAudio';
 import { SuratEnvironment } from '../surat/SuratEnvironment';
 import { STREET_MODELS } from '../surat/world/Vehicles';
+import { DEFAULT_WORLD } from '../surat/world/worldConfig';
 import { VideoCompositionProps } from '../types';
 
 /**
@@ -40,8 +43,9 @@ export const SuratStreet3D: React.FC<VideoCompositionProps> = ({ orientation, lo
       <SceneAudio mix={isPortrait ? 'street-portrait' : 'street'} />
       <CinemaCanvas fov={isPortrait ? 48 : 38} models={STREET_MODELS}>
         <CameraRig position={[camX, camY, camZ]} lookAt={[lookX, lookY, lookZ]} />
-        <SuratEnvironment time={t} locale={locale} />
+        <SuratEnvironment time={t} locale={locale === 'gu' ? 'hi' : locale} />
       </CinemaCanvas>
+      {DEFAULT_WORLD.showQASafeZoneGuides && <SafeAreaGuidesOverlay safeArea={DEFAULT_SAFE_AREA[orientation]} orientation={orientation} />}
     </AbsoluteFill>
   );
 };

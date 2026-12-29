@@ -1,19 +1,51 @@
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
+import { loadConfigTools, readJson } from '../src/config/loadInNode.mjs';
 
-function parseArgs(argv) {
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** Options that may stand alone, without a value. */
+const FLAGS = new Set(['muted', 'show-safe-area-guides', 'check-only', 'help']);
+const HELP = `Renders one part of a composition.
+  --composition ID          e.g. Master-Portrait
+  --locale hi|gu|en         default hi
+  --config FILE (default config/studio.config.json)
+  --worker N                --total-workers N
+  --frame-range A-B         only these frames (counted from 0, both included), shared between the workers
+  --duration-sec S          cut the composition to this length
+  --props JSON|FILE         further props; --locale and --config win over the same names in it
+  --show-safe-area-guides   for checking only
+  --check-only              check config and files, report the length, render nothing
+  --scale N                 smaller picture for a quick look, e.g. 0.4
+  --binaries-directory DIR  another ffmpeg for Remotion, e.g. on a Mac older than macOS 15
+  --gl NAME  --concurrency N  --timeout MS  --muted  --out-dir DIR`;
+
+export function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
-    const key = argv[i];
-    if (key.startsWith('--')) {
-      args[key.slice(2)] = argv[i + 1];
-      i++;
-    }
+    if (!argv[i].startsWith('--')) continue;
+    const [key, joined] = argv[i].slice(2).split(/=(.*)/s), next = argv[i + 1];
+    if (joined !== undefined) args[key] = joined;
+    else if (FLAGS.has(key) && next !== 'true' && next !== 'false') args[key] = 'true';
+    else { args[key] = next; i++; }
   }
   return args;
+}
+
+/** Frames of one worker. The first and last frame are both included; null when there is nothing left to do. */
+export function framesFor({ totalFrames, range, worker, totalWorkers }) {
+  let first = 0, last = totalFrames - 1;
+  if (range) {
+    const m = /^(\d+)-(\d+)$/.exec(range);
+    if (!m || Number(m[1]) > Number(m[2])) throw new Error(`--frame-range ${range}: write it as first-last, for example 60-179.`);
+    [first, last] = [Number(m[1]), Number(m[2])];
+    if (last >= totalFrames) throw new Error(`--frame-range ${range}: the composition ends at frame ${totalFrames - 1}.`);
+  }
+  const chunk = Math.ceil((last - first + 1) / totalWorkers), start = first + worker * chunk;
+  return start > last ? null : [start, Math.min(last, start + chunk - 1)];
 }
 
 /**
@@ -28,19 +60,46 @@ function prepareTextures() {
   throw new Error('Could not download the photographed surfaces, so this part would not match the others.');
 }
 
+const readProps = (value) => {
+  if (!value) return {};
+  try { return JSON.parse(value.trim().startsWith('{') ? value : fs.readFileSync(path.resolve(value), 'utf8')); } catch (e) { throw new Error(`--props: ${e.message}. Give JSON, or a file that holds JSON.`); }
+};
+
+/** Sounds other than WAV are asked about with ffprobe, where there is one. */
+const sampleRateOf = (file) => { try { return Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=sample_rate', '-of', 'csv=p=0', file], { encoding: 'utf8' }).trim()); } catch { return null; } };
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.help) return console.log(HELP);
   const worker = Number(args.worker ?? 0);
   const totalWorkers = Math.max(1, Number(args['total-workers'] ?? 1));
   const compositionId = args.composition || 'WrapperScene3D-Portrait';
-  const locale = args.locale === 'hi' ? 'hi' : 'en';
-  const configPath = path.resolve(args.config || 'config/studio.config.json');
+  const extra = readProps(args.props);
+  const locale = args.locale ?? extra.locale ?? 'hi';
+  if (!['hi', 'gu', 'en'].includes(locale)) throw new Error(`--locale ${locale}: use hi, gu or en.`);
+  const configFile = path.resolve(args.config || extra.configPath || 'config/studio.config.json');
   const outDir = path.resolve(args['out-dir'] || 'cloud_chunks');
   const glBackend = args.gl || 'swangle';
-
-  const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
   const orientation = compositionId.toLowerCase().includes('landscape') ? 'landscape' : 'portrait';
   const durationOverrideSec = args['duration-sec'] ? Number(args['duration-sec']) : null;
+  const guides = args['show-safe-area-guides'] ? args['show-safe-area-guides'] === 'true' : Boolean(extra.showSafeAreaGuides);
+
+  // Everything a config can get wrong is found here, before a browser starts.
+  const { validateStudioConfig, audioPaths, wavSampleRate, StudioConfigError } = await loadConfigTools();
+  const raw = !args.config && extra.config ? extra.config : readJson(configFile), publicDir = path.join(ROOT, 'public');
+  const config = validateStudioConfig(raw, { locale, strictAssets: true, publicDir, fileExists: (p) => fs.statSync(path.join(publicDir, p), { throwIfNoEntry: false })?.isFile() ?? false });
+  for (const p of audioPaths(config, locale)) {
+    const file = path.join(publicDir, p), bytes = /\.wav$/i.test(p) ? fs.readFileSync(file) : null;
+    const hz = bytes ? wavSampleRate(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) : sampleRateOf(file);
+    if (hz !== 48000 && !(hz === null && !bytes)) throw new StudioConfigError([`Sound file ${p}: ${hz === null ? 'is not a readable WAV file' : `is ${hz} Hz`}. Export it again as 48000 Hz.`]);
+  }
+  const inputProps = { ...extra, orientation, locale, config };
+  if (compositionId.startsWith('Master-')) { inputProps.configPath = path.relative(ROOT, configFile); inputProps.showSafeAreaGuides = guides; }
+  if (guides) console.warn('\n*** SAFE AREA GUIDES ARE ON. This render is for checking only; do not deliver it. ***\n');
+  if (args['check-only']) {
+    const { masterFrames } = await loadConfigTools();
+    return console.log(`Config OK: ${path.relative(ROOT, configFile)}, ${config.masterTimeline.stages.length} stages, ${masterFrames(config)} frames at ${config.timing.fps} fps.`);
+  }
 
   fs.mkdirSync(outDir, { recursive: true });
   prepareTextures();
@@ -54,31 +113,27 @@ async function main() {
     },
   });
 
-  const inputProps = { orientation, locale, config };
-  const composition = await selectComposition({
-    serveUrl,
-    id: compositionId,
-    inputProps,
-  });
+  // The first frame builds people, textures and cloth; free runners need longer than the 30 s default.
+  const timeoutInMilliseconds = Number(args.timeout ?? 180000);
+  const chromiumOptions = { gl: glBackend };
+  const binariesDirectory = args['binaries-directory'] ? path.resolve(args['binaries-directory']) : null;
+  const composition = await selectComposition({ serveUrl, id: compositionId, inputProps, chromiumOptions, timeoutInMilliseconds, binariesDirectory });
 
   const totalFrames = durationOverrideSec
     ? Math.round(durationOverrideSec * composition.fps)
     : composition.durationInFrames;
-
-  const chunkSize = Math.ceil(totalFrames / totalWorkers);
-  const startFrame = worker * chunkSize;
-  const endFrame = Math.min(totalFrames - 1, startFrame + chunkSize - 1);
-
-  if (startFrame >= totalFrames) {
-    console.log(`[Worker ${worker}] No frames assigned (start=${startFrame} >= total=${totalFrames}). Skipping.`);
+  const frameRange = framesFor({ totalFrames, range: args['frame-range'], worker, totalWorkers });
+  if (!frameRange) {
+    console.log(`[Worker ${worker}] No frames assigned (total=${totalFrames}, range=${args['frame-range'] ?? 'all'}). Skipping.`);
     return;
   }
+  if (guides && !args['frame-range'] && frameRange[1] - frameRange[0] + 1 === totalFrames) console.warn('*** The whole film is being rendered WITH guides over it. ***');
 
   const padded = String(worker).padStart(2, '0');
   const outputLocation = path.join(outDir, `chunk_${padded}.mp4`);
 
   console.log(
-    `[Worker ${worker}] Rendering ${compositionId} (${locale}) frames ${startFrame}-${endFrame} of ${totalFrames} -> ${outputLocation}`
+    `[Worker ${worker}] Rendering ${compositionId} (${locale}) frames ${frameRange[0]}-${frameRange[1]} of ${totalFrames} -> ${outputLocation}`
   );
 
   await renderMedia({
@@ -90,15 +145,15 @@ async function main() {
     codec: 'h264',
     pixelFormat: 'yuv420p',
     crf: 18,
+    scale: Number(args.scale ?? 1),
+    muted: args.muted === 'true',
     outputLocation,
     inputProps,
-    frameRange: [startFrame, endFrame],
-    chromiumOptions: {
-      gl: glBackend,
-    },
-    concurrency: 2,
-    // The first frame builds people, textures and cloth; free runners need longer than the 30 s default.
-    timeoutInMilliseconds: 180000,
+    frameRange,
+    chromiumOptions,
+    concurrency: Number(args.concurrency ?? 2),
+    timeoutInMilliseconds,
+    binariesDirectory,
     onProgress: ({ progress }) => {
       const pct = Math.round(progress * 100);
       if (pct % 25 === 0) {
@@ -110,7 +165,7 @@ async function main() {
   console.log(`[Worker ${worker}] Done -> ${outputLocation}`);
 }
 
-main().catch((err) => {
-  console.error(err);
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((err) => {
+  console.error(err.name === 'StudioConfigError' ? err.message : err);
   process.exit(1);
 });
