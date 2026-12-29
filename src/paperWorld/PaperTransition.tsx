@@ -137,7 +137,7 @@ const PaperLayer: React.FC<{ config: PaperTransitionConfig; p: number; portrait:
         {kind === 'folder-open' && [-1, 1].map((s) => {
           const lead = s < 0 ? 0 : 0.012, a = folderOpen(span(q, lead, 0.95 + lead)), bw = GATE[0] / 2;
           // Each board swings on its outer edge, out towards the camera.
-          return <group key={s} position={[s * bw, 0, 0]} rotation={[0, s * a, 0]}><DocketBoard map={gate} size={[bw - 0.0003, GATE[1]]} part={s < 0 ? [0, 0.5] : [0.5, 1]} mirror={s > 0} eyeletX={[]} thick={0.0022} /></group>;
+          return <group key={s} position={[s * bw, 0, 0]} rotation={[0, s * a, 0]}><DocketBoard map={gate} size={[bw - 0.0001, GATE[1]]} part={s < 0 ? [0, 0.5] : [0.5, 1]} mirror={s > 0} eyeletX={[]} thick={0.0022} /></group>;
         })}
         {/* Behind the seam until the boards move, so no light shows between them. */}
         {kind === 'folder-open' && q <= 0 && <mesh position={[0, 0, -0.002]}><planeGeometry args={[0.006, GATE[1]]} /><meshBasicMaterial color="#140c06" /></mesh>}

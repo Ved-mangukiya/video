@@ -189,12 +189,13 @@ const eyelet = (h: Heap, x: number, y: number, z: number) => h.add('metal', BRAS
 export const DOCKET: [number, number] = [0.25, 0.355];
 /** One card board of a docket: lies in XY, face to +Z, hinge along its left edge at x = 0. */
 export const DocketBoard: React.FC<{ map: THREE.Texture; size?: [number, number]; /** Part of the picture on this board, for a cover in two halves. */ part?: [number, number]; mirror?: boolean; eyeletX?: number[]; thick?: number }> = ({ map, size = DOCKET, part = [0, 1], mirror = false, eyeletX = [], thick = 0.0016 }) => {
-  const [w, h] = size, s = mirror ? -1 : 1, face = useMemo(() => { const g = new THREE.PlaneGeometry(w - 0.0012, h - 0.0012), uv = g.getAttribute('uv') as THREE.BufferAttribute; for (let i = 0; i < 4; i++) uv.setX(i, lerp(part[0], part[1], uv.getX(i))); return g; }, [w, h, part[0], part[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [w, h] = size, s = mirror ? -1 : 1, half = part[1] - part[0] < 1; // On half a cover the picture reaches the opening, so a closed label reads whole.
+  const face = useMemo(() => { const g = new THREE.PlaneGeometry(w - (half ? 0.0006 : 0.0012), h - 0.0012), uv = g.getAttribute('uv') as THREE.BufferAttribute; for (let i = 0; i < 4; i++) uv.setX(i, lerp(part[0], part[1], uv.getX(i))); return g; }, [w, h, part[0], part[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   const back = blankSheet('buff', [0.2, 0.3], 5);
   return (
     <group position={[(s * w) / 2, 0, 0]}>
       <Built build={(q) => { q.add('matte', '#9a7142', soft(w, h, thick, [0, 0, 0], 0.0007)); for (const x of eyeletX) eyelet(q, x, 0, thick / 2 + 0.0005); }} />
-      <mesh geometry={face} position={[0, 0, thick / 2 + 0.00012]} material={flat('docket', map, 0.88)} receiveShadow />
+      <mesh geometry={face} position={[half ? s * 0.0003 : 0, 0, thick / 2 + 0.00012]} material={flat('docket', map, 0.88)} receiveShadow />
       <mesh position={[0, 0, -thick / 2 - 0.00012]} rotation={[0, Math.PI, 0]} material={flat('inner', back.map, 0.92)} receiveShadow><planeGeometry args={[w - 0.0012, h - 0.0012]} /></mesh>
     </group>
   );
