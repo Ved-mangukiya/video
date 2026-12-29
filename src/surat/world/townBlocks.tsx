@@ -73,17 +73,17 @@ const addKiosks = (set: FacadeSet) => {
 /** Whole blocks of houses and shops on every side of the camera, grouped so whatever is out of view is skipped. */
 export const TownBlocks: React.FC<{ locale: SignLocale }> = ({ locale }) => {
   const sets = useMemo(() => {
-    const near = newFacadeSet(), north = newFacadeSet(), south = newFacadeSet(), west = newFacadeSet(), east = newFacadeSet();
+    const near = newFacadeSet(), north = newFacadeSet(), south = newFacadeSet(), southEast = newFacadeSet(), southEnd = newFacadeSet(), west = newFacadeSet(), east = newFacadeSet();
     for (const p of HERO_PLOTS) {
       if (p.id === 'KshetrapalHeritage') { addFacade(near, p, { plainFront: true, sides: [-1, 1] }); heritageDetail(near, p); }
       else addFacade(near, p, { openGround: true, shutters: true, back: p.id === 'WestModern', sides: p.id === 'WestModern' ? [-1, 1] : p.id === 'EastResidence' ? [1] : p.id === 'EastBoutique' ? [-1] : [] });
     }
     for (const p of PLOTS) {
       const cross = Math.abs(p.x) > 12, back = /^CrossSW|^Gali/.test(p.id);
-      addFacade(p.z > 6 ? south : !cross ? north : p.x < 0 ? west : east, p, { back, sides: /WestMid|EastMid|CrossSW1|EastBack1|WestBack1|Gali1|Pol1/.test(p.id) ? [-1, 1] : [] });
+      addFacade(p.z > 45 ? southEnd : p.z > 6 ? (p.x < 0 ? south : southEast) : !cross ? north : p.x < 0 ? west : east, p, { far: true, back, sides: /WestMid|EastMid|CrossSW1|EastBack1|WestBack1|Gali1|Pol1/.test(p.id) ? [-1, 1] : [] });
     }
     addKiosks(east);
-    return { near, north, south, west, east };
+    return { near, north, south, southEast, southEnd, west, east };
   }, []);
   const name = useMemo(() => signTexture(SIGNS.heritage_house, locale, 1.9 / 0.46), [locale]);
   const tiles = useMemo(() => getSuratPBR('mangalore-tiles', 6, 1, 256), []), house = hero('KshetrapalHeritage');

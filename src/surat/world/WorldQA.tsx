@@ -6,6 +6,7 @@ import { lensMmToFovDeg } from '../../lifeInMotion/worldConstants';
 import { CinemaCanvas } from '../../world/CinemaCanvas';
 import type { LocaleCode } from './localizedSignage';
 import { SuratEnvironment } from './SuratStreetScene';
+import { STREET_MODELS } from './Vehicles';
 
 type P3 = [number, number, number];
 export interface QAShot { file: string; portrait: boolean; wet?: boolean; eye: P3; at: P3; lens: number; /** Film frame the street is at. */ frame: number }
@@ -25,6 +26,9 @@ export const STREET_SHOTS: QAShot[] = [
   { file: 'worldqa_look_left', portrait: false, eye: [0.5, 1.7, -15.5], at: [-28, 2.2, -15.5], lens: 28, frame: 30 },
   { file: 'worldqa_look_right', portrait: false, eye: [-0.5, 1.7, -20.5], at: [28, 2.2, -20.5], lens: 28, frame: 30 },
   { file: 'worldqa_look_behind', portrait: false, eye: [0, 1.75, -10], at: [0, 2.4, 28], lens: 28, frame: 90 },
+  { file: 'crossroad_traffic', portrait: false, eye: [-1.6, 1.7, -21], at: [1.2, 1.3, -36], lens: 35, frame: 225 },
+  { file: 'imported_far_side', portrait: false, eye: [0.4, 1.7, -41], at: [2.2, 1.0, -56], lens: 35, frame: 30 },
+  { file: 'closeup_hatchback', portrait: false, eye: [0.7, 1.5, -13.2], at: [3.5, 0.75, -18.2], lens: 40, frame: 30 },
   { file: 'closeup_pole_insulator', portrait: false, eye: [-3.2, 6.2, -2.1], at: [-4.95, 7.15, -4.2], lens: 50, frame: 60 },
   { file: 'wet_puddle_closeup', portrait: false, wet: true, eye: [-3.5, 0.42, -3.2], at: [-3.8, 0, -10.5], lens: 50, frame: 60 },
 ];
@@ -53,10 +57,10 @@ export const RenderStats: React.FC<{ label: string }> = ({ label }) => {
         if (!m.isMesh || (m.frustumCulled && !view.intersectsObject(m))) return;
         const g = m.geometry, n = ((g.index?.count ?? g.getAttribute('position').count) / 3) * ((m as THREE.InstancedMesh).count ?? (g as THREE.InstancedBufferGeometry).instanceCount ?? 1), calls = Array.isArray(m.material) ? g.groups.length : 1;
         let name = '', p: THREE.Object3D | null = m;
-        while (p && p.parent && p.parent !== scene) { if (p.name && !/^(SuratFilmSet|Stage01_Hospital_World|MovingTraffic|ParkedVehicles|SuratStreetLife|StreetTrees)$/.test(p.name)) name = p.name; p = p.parent; }
+        while (p && p.parent && p.parent !== scene) { if (p.name && !/^(SuratFilmSet|Stage01_Hospital_World|MovingTraffic|ParkedVehicles|SuratStreetLife|StreetTrees|TownBlocks)$/.test(p.name)) name = p.name; p = p.parent; }
         const e = by.get(name) ?? [0, 0]; e[0] += calls; e[1] += n; by.set(name, e); sum[0] += calls; sum[1] += n;
       });
-      const top = [...by].sort((a, b) => b[1][1] - a[1][1]).slice(0, 16).map(([k, [c, t]]) => `${k || 'other'} ${c}/${Math.round(t / 1000)}k`).join(', ');
+      const top = [...by].sort((a, b) => b[1][1] - a[1][1]).slice(0, 30).map(([k, [c, t]]) => `${k || 'other'} ${c}/${Math.round(t / 1000)}k`).join(', ');
       return `view: calls ${sum[0]} triangles ${Math.round(sum[1])} | ${top}`;
     };
     return addAfterEffect(() => { const r = gl.info.render; if (r.calls) { const line = `[world-qa] ${label} all passes: calls ${r.calls} triangles ${r.triangles} | ${inView()}`; if (line !== last) { last = line; console.log(line); } } gl.info.reset(); });
@@ -74,10 +78,10 @@ export const SafeZones: React.FC = () => (
 
 /** One shot per frame, so a single browser can render the whole set. */
 export const StreetWorldQA: React.FC<{ portrait?: boolean; locale?: LocaleCode; guides?: boolean; only?: string }> = ({ portrait = true, locale = 'en', guides = false, only }) => {
-  const f = useCurrentFrame(), { fps } = useVideoConfig(), shots = STREET_SHOTS.filter((s) => s.portrait === portrait && (!only || s.file.includes(only))), shot = shots[Math.min(shots.length - 1, f)], time = shot.frame / fps;
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), shots = STREET_SHOTS.filter((s) => s.portrait === portrait && (!only || only.split(',').some((o) => s.file.includes(o)))), shot = shots[Math.min(shots.length - 1, f)], time = shot.frame / fps;
   return (
     <AbsoluteFill style={{ backgroundColor: '#CFC2AE' }}>
-      <CinemaCanvas key={shot.wet ? 'wet' : 'dry'} fov={lensMmToFovDeg(shot.lens, portrait)}>
+      <CinemaCanvas key={shot.wet ? 'wet' : 'dry'} fov={lensMmToFovDeg(shot.lens, portrait)} models={STREET_MODELS}>
         <LensCamera position={shot.eye} lookAt={shot.at} fov={lensMmToFovDeg(shot.lens, portrait)} />
         <SuratEnvironment time={time} locale={locale} isWet={shot.wet} />
         <RenderStats label={shot.file} />

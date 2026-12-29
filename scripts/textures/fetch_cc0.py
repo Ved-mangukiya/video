@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Download the CC0 surface scans listed in config/cc0_textures.json into public/cc0/ (gitignored).
+"""Download the CC0 surface scans (config/cc0_textures.json) and ready-made models (config/imported_models.json)
+into public/cc0/ (gitignored).
 
   python3 -I scripts/textures/fetch_cc0.py          download what is missing and check every file
   python3 -I scripts/textures/fetch_cc0.py --check  only check, no network
@@ -7,13 +8,14 @@
 
 Python standard library only. Scenes fall back to generated textures when the files are absent.
 """
-import concurrent.futures, hashlib, io, json, pathlib, sys, urllib.request, zipfile
+import concurrent.futures, hashlib, io, json, pathlib, sys, urllib.request, zipfile, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LIST = ROOT / "config" / "cc0_textures.json"
 OUT = ROOT / "public" / "cc0"
 MAPS = {"color": "_Color.jpg", "normal": "_NormalGL.jpg", "rough": "_Roughness.jpg", "ao": "_AmbientOcclusion.jpg"}
 LIMIT = 40_000_000
+MODELS = ROOT / "config" / "imported_models.json"
 
 
 def digest(path):
@@ -53,11 +55,67 @@ def fetch(name, item, resolution, pin):
     return name, "downloaded", found
 
 
+def model_path(name, file):
+    path = (OUT / "models" / name / file).resolve()
+    if not path.is_relative_to((OUT / "models" / name).resolve()):
+        raise ValueError(f"{file} would leave its folder")
+    return path
+
+
+def model_complete(name, item):
+    return all(model_path(name, f).is_file() and digest(model_path(name, f)) == i["sha256"] for f, i in item["files"].items())
+
+
+def fetch_model(name, item):
+    if model_complete(name, item):
+        return name, "ok"
+    for file, info in item["files"].items():
+        path = model_path(name, file)
+        if path.is_file() and digest(path) == info["sha256"]:
+            continue
+        if not info["url"].startswith("https://"):
+            raise ValueError("only https addresses are allowed")
+        with urllib.request.urlopen(urllib.request.Request(info["url"], headers={"User-Agent": "Mozilla/5.0"}), timeout=120) as r:
+            raw = r.read(LIMIT + 1)
+        if hashlib.sha256(raw).hexdigest() != info["sha256"]:
+            raise ValueError(f"{file} does not match its recorded checksum")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    return name, "downloaded"
+
+
+def skin_ok(name, item):
+    path = OUT / "skins" / name
+    return path.is_file() and digest(path) == item["sha256"]
+
+
+def fetch_skin(archive, name, item):
+    """One picture out of the large MakeHuman archive: only its own bytes are asked for."""
+    if skin_ok(name, item):
+        return name, "ok"
+    head = {"User-Agent": "cc0-asset-fetch/1.0", "Range": f"bytes={item['start']}-{item['start'] + item['length'] - 1}"}
+    with urllib.request.urlopen(urllib.request.Request(archive, headers=head), timeout=120) as r:
+        if r.status != 206:
+            raise ValueError("the server did not send a part of the archive")
+        raw = r.read(LIMIT)
+    if item["deflated"]:
+        raw = zlib.decompressobj(-15).decompress(raw, LIMIT)
+    if hashlib.sha256(raw).hexdigest() != item["sha256"]:
+        raise ValueError("does not match its recorded checksum")
+    (OUT / "skins").mkdir(parents=True, exist_ok=True)
+    (OUT / "skins" / name).write_bytes(raw)
+    return name, "downloaded"
+
+
 def main():
     pin, check = "--pin" in sys.argv, "--check" in sys.argv
     spec = json.loads(LIST.read_text())
+    imported = json.loads(MODELS.read_text())
+    models, skins = imported["models"], imported["skins"]
     if check:
         bad = [n for n, i in spec["textures"].items() if not complete(n, i)]
+        bad += [f"model {n}" for n, i in models.items() if not model_complete(n, i)]
+        bad += [f"skin {n}" for n, i in skins["files"].items() if not skin_ok(n, i)]
         print("all present" if not bad else "missing or changed: " + ", ".join(bad))
         return 1 if bad else 0
     failed = 0
@@ -70,6 +128,15 @@ def main():
                     spec["textures"][name]["sha256"] = sums
                 print(f"{name:12} {state}")
             except Exception as error:  # report every failure, keep going
+                failed += 1
+                print(f"{jobs[job]:12} FAILED: {error}")
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        jobs = {pool.submit(fetch_model, n, i): n for n, i in models.items()}
+        jobs |= {pool.submit(fetch_skin, skins["archive"], n, i): n for n, i in skins["files"].items()}
+        for job in concurrent.futures.as_completed(jobs):
+            try:
+                print("{:12} {}".format(*job.result()))
+            except Exception as error:
                 failed += 1
                 print(f"{jobs[job]:12} FAILED: {error}")
     if pin:

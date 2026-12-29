@@ -1,4 +1,5 @@
 import type { Box } from '../../../surat/world/collisionAudit';
+import type { ModelName } from '../../../world/importedModels';
 import { VEHICLE_SIZE } from '../../../surat/world/worldLayout';
 
 /** All hospital measurements in metres: +X east, +Y up, -Z into the building. */
@@ -30,12 +31,20 @@ export const AMBULANCE_AT = { x: 5.8, z: 5.8, yaw: -0.22, length: 4.6, width: 1.
 export const COLUMNS: Array<[number, number]> = [[-4.75, 1.5], [4.75, 1.5]];
 export const BOLLARDS_AT: Array<[number, number]> = [[-5.5, 2.85], [-4.6, 2.85], [3.3, 2.85], [2.4, 2.85]];
 /** 1 in 12 slope: 0.16 m of rise over 1.92 m. */
+/** Ready-made props (config/imported_models.json); `w` and `d` are the footprint before turning. */
+export const HOSPITAL_PROPS: Array<{ id: string; model: ModelName; x: number; y: number; z: number; yaw: number; w: number; d: number; lift?: number }> = [
+  { id: 'WheelchairLobby', model: 'wheelchair', x: -3.2, y: FLOOR, z: -4.3, yaw: 1.35, w: 0.83, d: 1.1 },
+  { id: 'WheelchairWard', model: 'wheelchair', x: 1.62, y: FLOOR, z: -20.6, yaw: 0.06, w: 0.83, d: 1.1 },
+  { id: 'FloorSign', model: 'floorSign', x: 1.75, y: FLOOR, z: -2.35, yaw: 0.35, w: 0.3, d: 0.36 },
+  { id: 'CounterPlant', model: 'pottedPlant', x: 2.62, y: FLOOR + COUNTER.height, z: -7.45, yaw: 0.4, w: 0.17, d: 0.17, lift: COUNTER.height },
+];
+export const HOSPITAL_MODELS = Array.from(new Set(HOSPITAL_PROPS.map((p) => p.model)));
 export const RAMP = { x0: -4.2, x1: -1.8, z0: Z.kerb, z1: Z.kerb + FLOOR * 12 } as const;
 export const BIN: V3 = [-3.45, FLOOR, -7.5];
 
-export const NURSE_SPEED = 0.8;
-/** The nurse walks away from the camera the whole time and is still short of the doors when the shot ends. */
-export const nurseAt = (time: number): V3 => [0.42, FLOOR, -13.2 - NURSE_SPEED * time];
+export const NURSE_SPEED = 1.32;
+/** The nurse sets off through the lobby, passes the waiting father at 1.9 m, stays ahead of the camera and is still short of the doors at the end. */
+export const nurseAt = (time: number): V3 => [0.42, FLOOR, -4.5 - NURSE_SPEED * time];
 
 /** Ground rectangles for the collision audit. */
 const rect = (id: string, group: Box['group'], x: number, z: number, w: number, d: number, yaw = 0): Box => ({ id, group, x, z, w, d, yaw });
@@ -45,6 +54,7 @@ export const HOSPITAL_BOXES: Box[] = [
   rect('CounterMain', 'prop', COUNTER.x0 + COUNTER.depth / 2, (COUNTER.split + COUNTER.z1) / 2, COUNTER.depth, COUNTER.split - COUNTER.z1), rect('Bin', 'prop', BIN[0], BIN[2], 0.28, 0.28),
   rect('Ambulance', 'parked', AMBULANCE_AT.x, AMBULANCE_AT.z, AMBULANCE_AT.width, AMBULANCE_AT.length, AMBULANCE_AT.yaw),
   ...COLUMNS.map(([x, z], i) => rect(`Column${i}`, 'fixed', x, z, 0.54, 0.54)), ...BOLLARDS_AT.map(([x, z], i) => rect(`Bollard${i}`, 'fixed', x, z, 0.18, 0.18)),
+  ...HOSPITAL_PROPS.filter((p) => !p.lift).map((p) => rect(p.id, 'prop', p.x, p.z, p.w, p.d, p.yaw)),
   // Corridor walls up to the handrails, and the pilasters.
   rect('WallWest', 'wall', -HALF - 0.15, (Z.lobbyBack + Z.end) / 2, 0.3, Z.lobbyBack - Z.end), rect('WallEast', 'wall', HALF + 0.15, (Z.lobbyBack + Z.end) / 2, 0.3, Z.lobbyBack - Z.end),
   ...PILASTERS_Z.flatMap((z) => [-1, 1].map((s) => rect(`Pilaster${z}${s}`, 'wall', s * (HALF - 0.08), z, 0.16, 0.28))), rect('WingDoors', 'wall', 0, Z.end, 3, 0.3),

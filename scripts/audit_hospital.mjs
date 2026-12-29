@@ -18,6 +18,8 @@ for (let f = 0; f < frames; f++) {
   if (Math.abs(n[1] - L.FLOOR) > 0.001) bad.push(`nurse stands at ${n[1]} at ${t}`);
   for (let i = 0; i < 5; i++) { const k = kit.computeTubeFlicker(t, i); if (i !== 2 && k !== 1) bad.push(`fitting ${i} flickers at ${t}`); if (k < 0.28 || k > 1.0001) bad.push(`fitting ${i} out of range at ${t}`); }
 }
+let pass = 9; for (let f = 0; f < frames; f++) { const n = at(scene.objects.Nurse, f / 30), w = father.track[0].slice(1); pass = Math.min(pass, Math.hypot(n[0] - w[0], n[2] - w[2])); }
+if (pass < 0.75) bad.push(`nurse passes the father at ${pass.toFixed(2)} m (needs 0.75 m)`);
 const still = L.HOSPITAL_BOXES.filter((b) => b.group !== 'wall');
 still.forEach((a, i) => still.slice(i + 1).forEach((b) => { const g = gap(a, b); worst.set(`${a.id} / ${b.id}`, { key: `${a.id} / ${b.id}`, g, need: 0.03, t: 0 }); }));
 const all = [...worst.values()].sort((a, b) => a.g - a.need - (b.g - b.need));
@@ -26,7 +28,7 @@ const gurney = L.HOSPITAL_BOXES.find((b) => b.id === 'Gurney'), aisle = L.HALF -
 if (aisle < 0.7) bad.push(`aisle beside the gurney is only ${aisle.toFixed(2)} m`);
 let turn = 0; for (let i = 2; i < scene.camera.length; i++) { const v = (k) => Math.hypot(...[1, 2, 3].map((j) => scene.camera[k][j] - scene.camera[k - 1][j])) * 30; turn = Math.max(turn, Math.abs(v(i) - v(i - 1)) * 30); }
 if (turn > 6) bad.push(`camera jerks: ${turn.toFixed(1)} m/s2`);
-console.log(`Hospital audit: ${frames} frames. Aisle beside the gurney ${aisle.toFixed(2)} m. Hardest camera speed change ${turn.toFixed(1)} m/s2.`);
+console.log(`Hospital audit: ${frames} frames. Aisle beside the gurney ${aisle.toFixed(2)} m. Nurse passes the father at ${pass.toFixed(2)} m. Hardest camera speed change ${turn.toFixed(1)} m/s2.`);
 console.log(`Closest: ${all.slice(0, 8).map((x) => `${x.key} ${(x.g * 1000).toFixed(0)} mm`).join('; ')}`);
 console.log(bad.length ? `FAILED (${bad.length})\n  ${bad.slice(0, 20).join('\n  ')}` : 'PASSED');
 process.exitCode = bad.length ? 1 : 0;

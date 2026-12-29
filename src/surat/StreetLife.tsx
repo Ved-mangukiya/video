@@ -5,6 +5,7 @@ import { Human } from '../humans/Human';
 import { WARDROBE } from '../humans/wardrobe';
 import type { SignLocale } from '../lifeInMotion/signage';
 import { surface, weathered } from '../world/surfaces';
+import { ImportedProps, type ModelName } from '../world/importedModels';
 import { box, cable, crates, Heap, litter, rnd, shopBay, vegetableCart, waterDrum, waterPots, type HeapMat, type HeapMeshes, type ShopSpec, type V3 } from './streetKit';
 import { createShopSignTexture } from './suratTextures';
 import { onRoad } from './world/groundMesh';
@@ -116,9 +117,31 @@ export const LOOSE_PROPS: Array<{ id: string; x: number; z: number; yaw: number;
   { id: 'WaterPots', x: -8.15, z: -4.2, yaw: Math.PI / 2, build: (h) => waterPots(h) },
 ];
 
+/** Scanned and ready-made props on the footpaths: model, place, turn, stack height and footprint. The collision audit reads them too. */
+export const READY_PROPS: Array<{ id: string; model: ModelName; x: number; z: number; yaw: number; w: number; d: number; up?: number; tilt?: number }> = [
+  { id: 'FoodCartWest', model: 'foodCart', x: -5.95, z: -46.2, yaw: Math.PI / 2, w: 1.3, d: 1.25 },
+  { id: 'ChairTea1', model: 'monobloc', x: -7.95, z: -2.95, yaw: 1.9, w: 0.64, d: 0.63 },
+  { id: 'ChairTea2', model: 'monobloc', x: -8.05, z: -9.1, yaw: 1.35, w: 0.64, d: 0.63 },
+  { id: 'ChairEast', model: 'monobloc', x: 8.0, z: -12.5, yaw: -1.7, w: 0.64, d: 0.63 },
+  { id: 'BenchEast', model: 'woodBench', x: 8.0, z: 3.9, yaw: -Math.PI / 2, w: 1.17, d: 0.5 },
+  { id: 'CrateReady1', model: 'crate', x: 7.85, z: -16.2, yaw: -1.5, w: 0.51, d: 0.41 },
+  { id: 'CrateReady2', model: 'crate', x: 7.84, z: -16.22, yaw: -1.62, w: 0.51, d: 0.41, up: 0.243 },
+  { id: 'CementEast', model: 'cementBag', x: 8.1, z: -17.0, yaw: 0.1, w: 0.46, d: 0.7 },
+  { id: 'CementEast2', model: 'cementBag', x: 8.08, z: -16.97, yaw: 0.24, w: 0.46, d: 0.7, up: 0.165 },
+  { id: 'PlantWest', model: 'clayPlanter', x: -8.3, z: -1.7, yaw: 0, w: 0.27, d: 0.27 },
+  { id: 'PlantEast', model: 'clayPlanter', x: 8.3, z: -1.9, yaw: 0.6, w: 0.27, d: 0.27 },
+  { id: 'GasCylinder', model: 'lpgCylinder', x: -7.75, z: -5.45, yaw: 0.4, w: 0.41, d: 0.41 },
+  { id: 'OldTyre', model: 'tyre', x: -8.1, z: -21.6, yaw: 0.3, w: 0.6, d: 0.6 },
+  { id: 'OldTyre2', model: 'tyre', x: -8.08, z: -21.63, yaw: 1.2, w: 0.6, d: 0.6, up: 0.16 },
+  { id: 'TrashBag', model: 'trashBag', x: -5.45, z: -12.2, yaw: 0.8, w: 0.53, d: 0.46 },
+  { id: 'Jerrycan', model: 'jerrycan', x: -8.25, z: -5.55, yaw: 1.3, w: 0.27, d: 0.34 },
+];
+export const STREET_PROPS = Array.from(new Set(READY_PROPS.map((p) => p.model)));
+
 /** Everything loose on the footpaths: cart, crates, drums, leaves, dirt, posters and more people. */
 export const StreetLife: React.FC<{ time: number; locale: SignLocale; wet?: boolean }> = ({ time, locale, wet = false }) => {
   const grime = useGrime(), F = getFootpathElevation, on = (x: number, z: number): V3 => [x, F(x, z), z];
+  const ready = useMemo(() => READY_PROPS.map((p) => ({ ...p, y: getFootpathElevation(p.x, p.z) + (p.up ?? 0), lift: p.up })), []);
   const meshes = useMemo(() => {
     const h = new Heap(), at = (x: number, z: number): V3 => [x, getFootpathElevation(x, z), z];
     LOOSE_PROPS.forEach((p) => h.place(at(p.x, p.z), p.yaw, () => p.build(h)));
@@ -129,15 +152,16 @@ export const StreetLife: React.FC<{ time: number; locale: SignLocale; wet?: bool
   return (
     <group name="SuratStreetLife">
       <HeapView meshes={meshes} />
+      <ImportedProps name="ReadyProps" places={ready} wetness={wet ? 0.8 : 0} />
       {!wet && <mesh geometry={grime.geometry} material={grime.m} receiveShadow />}
       <Bills at={[-10.6, 1.85, -17.17]} ry={0} locale={locale} seed={1} />
       <Bills at={[10.8, 1.9, -18.62]} ry={Math.PI} locale={locale} seed={4} />
       {/* Vegetable seller, a customer, two friends by the shops, a shopkeeper and a schoolgirl walking home */}
-      <Human name="NPC_VegetableSeller" who="man_slim" outfit={{ ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, look: { color: '#7d8f86', placket: true } }, hair: { style: 'short', moustache: true, seed: 5 }, tone: '#6f4e38' }} action="wait" position={on(6.5, -9.0)} rotationY={-1.45} time={time} phase={1.1} />
-      <Human name="NPC_CartCustomer" who="woman_mid" outfit={{ ...WARDROBE.autoPassenger, top: { ...WARDROBE.autoPassenger.top, look: { color: '#6d2840', folds: 0.5 } }, wrap: { ...WARDROBE.autoPassenger.wrap, look: { color: '#5d7f8f', accent: '#6d2840', pattern: 'border', pleats: true } }, sashes: [{ style: 'pallu', width: 0.29, drop: 0.72, offset: 0.036, look: { color: '#5d7f8f', accent: '#6d2840' } }], hair: { style: 'bun', seed: 9 }, tone: '#7f5a42' }} action="conversation" position={on(5.35, -7.55)} rotationY={2.75} time={time} phase={2.7} />
-      <Human name="NPC_Shopkeeper" who="man_broad" outfit={{ ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, look: { color: '#b9b3a4', placket: true } }, hair: { style: 'receding', moustache: true, seed: 3, density: 0.4 }, tone: '#8b674c' }} action="stand" position={on(8.05, -14.6)} rotationY={-1.3} time={time} phase={3.3} />
-      <Human name="NPC_WalkerFar" who="woman_young" outfit={{ ...WARDROBE.walkerEast, top: { ...WARDROBE.walkerEast.top, look: { color: '#3f6f63', accent: '#e6d3a6', pattern: 'print' } }, hair: { style: 'ponytail', seed: 2, density: 0.4 }, tone: '#936a4c' }} action="walk" speed={0.85} position={on(-6.3, -25.6 + time * 0.85)} time={time} phase={0.4} breeze={[0.3, 0, 0.2]} />
-      <Human name="NPC_ManFar" who="man_elder" outfit={{ ...WARDROBE.walkerWest, top: { ...WARDROBE.walkerWest.top, look: { color: '#8a7a5c', placket: true, folds: 1.1 } }, satchel: undefined, hair: { style: 'receding', moustache: true, seed: 8, density: 0.4 }, hairColor: '#6a6560' }} action="walk" speed={0.8} position={on(6.9, -16.4 - time * 0.8)} rotationY={Math.PI} time={time} phase={1.9} />
+      <Human name="NPC_VegetableSeller" detail={1} who="man_slim" outfit={{ ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, look: { color: '#7d8f86', placket: true } }, hair: { style: 'short', moustache: true, seed: 5 }, tone: '#6f4e38' }} action="wait" position={on(6.5, -9.0)} rotationY={-1.45} time={time} phase={1.1} />
+      <Human name="NPC_CartCustomer" detail={1} who="woman_mid" outfit={{ ...WARDROBE.autoPassenger, top: { ...WARDROBE.autoPassenger.top, look: { color: '#6d2840', folds: 0.5 } }, wrap: { ...WARDROBE.autoPassenger.wrap, look: { color: '#5d7f8f', accent: '#6d2840', pattern: 'border', pleats: true } }, sashes: [{ style: 'pallu', width: 0.29, drop: 0.72, offset: 0.036, look: { color: '#5d7f8f', accent: '#6d2840' } }], hair: { style: 'bun', seed: 9 }, tone: '#7f5a42' }} action="conversation" position={on(5.35, -7.55)} rotationY={2.75} time={time} phase={2.7} />
+      <Human name="NPC_Shopkeeper" detail={2} who="man_broad" outfit={{ ...WARDROBE.chaiFriend, top: { ...WARDROBE.chaiFriend.top, look: { color: '#b9b3a4', placket: true } }, hair: { style: 'receding', moustache: true, seed: 3, density: 0.4 }, tone: '#8b674c' }} action="stand" position={on(8.05, -14.6)} rotationY={-1.3} time={time} phase={3.3} />
+      <Human name="NPC_WalkerFar" detail={2} who="woman_young" outfit={{ ...WARDROBE.walkerEast, top: { ...WARDROBE.walkerEast.top, look: { color: '#3f6f63', accent: '#e6d3a6', pattern: 'print' } }, hair: { style: 'ponytail', seed: 2, density: 0.4 }, tone: '#936a4c' }} action="walk" speed={0.85} position={on(-6.3, -25.6 + time * 0.85)} time={time} phase={0.4} breeze={[0.3, 0, 0.2]} />
+      <Human name="NPC_ManFar" detail={2} who="man_elder" outfit={{ ...WARDROBE.walkerWest, top: { ...WARDROBE.walkerWest.top, look: { color: '#8a7a5c', placket: true, folds: 1.1 } }, satchel: undefined, hair: { style: 'receding', moustache: true, seed: 8, density: 0.4 }, hairColor: '#6a6560' }} action="walk" speed={0.8} position={on(6.9, -16.4 - time * 0.8)} rotationY={Math.PI} time={time} phase={1.9} />
     </group>
   );
 };

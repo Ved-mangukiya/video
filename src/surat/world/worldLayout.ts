@@ -283,13 +283,23 @@ export function sampleCatenary(p0: THREE.Vector3, p1: THREE.Vector3, sagM: numbe
 }
 
 // ---- Things standing in the street ---------------------------------------------------------------
-export type VehicleKind = 'auto' | 'scooter' | 'bike' | 'sedan';
+export type VehicleKind = 'auto' | 'scooter' | 'bike' | 'sedan' | 'hatchback' | 'boxyHatch' | 'compactHatch' | 'saloon' | 'ambassador' | 'coach' | 'cargo' | 'autoGreen' | 'covered';
 /** Overall length, width with mirrors, height, wheelbase and half track, for footprints and wheel contact. */
 export const VEHICLE_SIZE: Record<VehicleKind, { l: number; w: number; h: number; front: number; rear: number; track: number; wheelR: number }> = {
   auto: { l: 2.635, w: 1.34, h: 1.7, front: 1, rear: -1, track: 0.58, wheelR: 0.21 },
   scooter: { l: 1.833, w: 0.74, h: 1.2, front: 0.63, rear: -0.63, track: 0, wheelR: 0.217 },
   bike: { l: 2.0, w: 0.76, h: 1.1, front: 0.618, rear: -0.618, track: 0, wheelR: 0.308 },
   sedan: { l: 3.995, w: 1.86, h: 1.515, front: 1.225, rear: -1.225, track: 0.74, wheelR: 0.31 },
+  // Ready-made models (config/imported_models.json): true sizes, axles measured on the mesh.
+  hatchback: { l: 3.85, w: 1.95, h: 1.5, front: 1.093, rear: -1.301, track: 0.74, wheelR: 0.31 },
+  boxyHatch: { l: 3.5, w: 1.68, h: 1.4, front: 1.036, rear: -1.078, track: 0.68, wheelR: 0.29 },
+  compactHatch: { l: 3.6, w: 1.86, h: 1.48, front: 1.066, rear: -1.21, track: 0.7, wheelR: 0.285 },
+  saloon: { l: 4.3, w: 1.88, h: 1.47, front: 1.324, rear: -1.187, track: 0.76, wheelR: 0.315 },
+  ambassador: { l: 4.3, w: 1.8, h: 1.6, front: 1.41, rear: -1.127, track: 0.7, wheelR: 0.33 },
+  coach: { l: 8.6, w: 2.75, h: 3.35, front: 2.2, rear: -1.84, track: 1.0, wheelR: 0.48 },
+  cargo: { l: 3.05, w: 1.5, h: 1.85, front: 1.15, rear: -0.85, track: 0.6, wheelR: 0.22 },
+  autoGreen: { l: 2.65, w: 1.32, h: 1.76, front: 1.05, rear: -0.95, track: 0.55, wheelR: 0.21 },
+  covered: { l: 4.38, w: 1.79, h: 1.41, front: 1.3, rear: -1.3, track: 0.7, wheelR: 0.3 },
 };
 export interface Parked { id: string; kind: VehicleKind; x: number; z: number; yaw: number; body?: string; plate?: string; far?: boolean }
 export const PARKED: Parked[] = [
@@ -299,12 +309,15 @@ export const PARKED: Parked[] = [
   { id: 'BikeWest2', kind: 'bike', x: -3.7, z: -10.95, yaw: 0.63, body: '#23262b', plate: 'BK 7316', far: true },
   { id: 'ScooterEast', kind: 'scooter', x: 3.74, z: -9.0, yaw: -2.55, body: '#75413B', plate: 'SC 5528' },
   { id: 'BikeEast', kind: 'bike', x: 3.74, z: -10.5, yaw: -2.52, body: '#2b4a70', plate: 'BK 1140' },
-  { id: 'SedanEast', kind: 'sedan', x: 3.6, z: -18.2, yaw: 0, body: '#9DA1A4' },
-  { id: 'SedanWest', kind: 'sedan', x: -3.6, z: -19.6, yaw: Math.PI, body: '#5e1c1a', plate: 'CD 3390', far: true },
-  { id: 'AutoEast', kind: 'auto', x: 3.82, z: -44.6, yaw: -0.04, plate: 'BT 2093', far: true },
-  { id: 'AutoWestFar', kind: 'auto', x: -3.82, z: -47, yaw: Math.PI + 0.03, plate: 'AT 6057', far: true },
+  { id: 'SedanEast', kind: 'hatchback', x: 3.55, z: -18.2, yaw: 0, body: '#868c92', plate: 'CK 2086' },
+  { id: 'SedanWest', kind: 'compactHatch', x: -3.6, z: -19.6, yaw: Math.PI, body: '#7d1a1c', plate: 'CD 3390' },
+  { id: 'AutoEast', kind: 'autoGreen', x: 3.82, z: -44.6, yaw: -0.04 },
+  { id: 'CargoEast', kind: 'cargo', x: 3.74, z: -49.4, yaw: 0.02 },
+  { id: 'CoveredCar', kind: 'covered', x: 3.6, z: -55.2, yaw: 0.01 },
+  { id: 'BoxyWestFar', kind: 'boxyHatch', x: -3.62, z: -54.6, yaw: Math.PI, body: '#dcd8cb', plate: 'AB 1928' },
+  { id: 'AutoWestFar', kind: 'autoGreen', x: -3.82, z: -47, yaw: Math.PI + 0.03 },
   { id: 'ScooterWestFar', kind: 'scooter', x: -3.72, z: -50, yaw: 0.55, body: '#c9c4b4', plate: 'SC 8204', far: true },
-  { id: 'SedanBack', kind: 'sedan', x: 3.6, z: 14.4, yaw: 0, body: '#d6d4cc', plate: 'CB 6112', far: true },
+  { id: 'SedanBack', kind: 'saloon', x: 3.6, z: 14.4, yaw: 0, body: '#d9d8d2', plate: 'CB 6112' },
   { id: 'ScooterBack', kind: 'scooter', x: -3.72, z: 20.6, yaw: 0.5, body: '#38506a', plate: 'SC 2207', far: true },
 ];
 /** Scooters tucked against walls in the lanes, off the road. */

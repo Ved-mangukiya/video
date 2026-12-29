@@ -2,6 +2,7 @@ import { cancelRender, continueRender, delayRender, getStaticFiles, staticFile }
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import list from '../../config/cc0_textures.json';
+import { skins } from '../../config/imported_models.json';
 
 /**
  * Photographed CC0 surfaces (scripts/textures/fetch_cc0.py puts them in public/cc0).
@@ -22,7 +23,8 @@ const loadAll = () => loading ??= (async () => {
   const fonts = [['Noto Sans', 'NotoSans'], ['Noto Sans Devanagari', 'NotoSansDevanagari'], ['Noto Sans Gujarati', 'NotoSansGujarati']]
     .filter(([, file]) => present.has(`fonts/${file}-Bold.ttf`))
     .map(async ([family, file]) => { document.fonts.add(await new FontFace(family, `url(${staticFile(`fonts/${file}-Bold.ttf`)})`, { weight: '600 900' }).load()); });
-  await Promise.all([...fonts, ...wanted.map(async (k) => {
+  const faces = Object.keys(skins.files).filter((f) => present.has(`cc0/skins/${f}`)).map(async (f) => { const im = new Image(); im.src = staticFile(`cc0/skins/${f}`); await im.decode(); images.set(`skins/${f}`, im); });
+  await Promise.all([...fonts, ...faces, ...wanted.map(async (k) => {
     const im = new Image();
     im.src = staticFile(`cc0/${k}.jpg`);
     await im.decode();
@@ -44,6 +46,9 @@ export const useScans = (): boolean => {
   useEffect(() => { if (ready) continueRender(handle); }, [ready, handle]);
   return ready;
 };
+
+/** Photographed skin (MakeHuman, CC0) in the layout of the MakeHuman body, or null when it has not been downloaded. */
+export const skinPhoto = (name: string) => images.get(`skins/${name}.png`) ?? null;
 
 export const hasScan = (name: ScanName) => (['color', 'normal', 'rough'] as Slot[]).every((s) => images.has(`${name}/${s}`));
 

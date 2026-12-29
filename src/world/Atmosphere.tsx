@@ -84,7 +84,8 @@ const usePmrem = (build: () => THREE.Scene, key: unknown, intensity: number) => 
   }, [gl, key]);
   scene.environment = target.texture;
   scene.environmentIntensity = intensity;
-  useLayoutEffect(() => () => { scene.environment = null; target.dispose(); }, [scene, target]);
+  // The next look may already be in place when this one is cleaned up.
+  useLayoutEffect(() => () => { if (scene.environment === target.texture) scene.environment = null; target.dispose(); }, [scene, target]);
 };
 
 /** Backdrop and haze belong to the scene itself; attaching them inside a <group> does nothing. */

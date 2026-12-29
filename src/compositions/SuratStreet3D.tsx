@@ -4,6 +4,7 @@ import { CinemaCanvas } from '../world/CinemaCanvas';
 import { CameraRig } from '../components/SceneEnvironment3D';
 import { SceneAudio } from '../audio/SceneAudio';
 import { SuratEnvironment } from '../surat/SuratEnvironment';
+import { STREET_MODELS } from '../surat/world/Vehicles';
 import { VideoCompositionProps } from '../types';
 
 /**
@@ -37,7 +38,7 @@ export const SuratStreet3D: React.FC<VideoCompositionProps> = ({ orientation, lo
   return (
     <AbsoluteFill style={{ backgroundColor: '#CFC2AE' }}>
       <SceneAudio mix={isPortrait ? 'street-portrait' : 'street'} />
-      <CinemaCanvas fov={isPortrait ? 48 : 38}>
+      <CinemaCanvas fov={isPortrait ? 48 : 38} models={STREET_MODELS}>
         <CameraRig position={[camX, camY, camZ]} lookAt={[lookX, lookY, lookZ]} />
         <SuratEnvironment time={t} locale={locale} />
       </CinemaCanvas>

@@ -61,13 +61,13 @@ const blossom = () => {
   return bloomTex;
 };
 
-const build = (seed: number, leafy: number, species: TreeSpecies = 'neem') => {
+const build = (seed: number, leafy: number, species: TreeSpecies = 'neem', far = false) => {
   const wide = species === 'gulmohar';
   const rnd = stream(seed);
   const pos: number[] = [], uv: number[] = [], idx: number[] = [], leaves: THREE.Matrix4[] = [];
   const up = new THREE.Vector3(0, 1, 0);
   const limb = (from: THREE.Vector3, dir: THREE.Vector3, len: number, r0: number, r1: number, level: number) => {
-    const sides = level === 0 ? 14 : level < 3 ? 8 : 5, segs = level === 0 ? 9 : 5;
+    const sides = far ? [9, 6, 4, 3, 3][level] : level === 0 ? 14 : level < 3 ? 8 : 5, segs = level === 0 ? 9 : 5, solid = !far || level < 4;
     const p = from.clone(), d = dir.clone().normalize(), base = pos.length / 3;
     const path: THREE.Vector3[] = [];
     const bend = new THREE.Vector3(rnd() - 0.5, rnd() - 0.35, rnd() - 0.5).multiplyScalar(level === 0 ? 0.1 : 0.34);
@@ -78,7 +78,7 @@ const build = (seed: number, leafy: number, species: TreeSpecies = 'neem') => {
         const a = (j / sides) * Math.PI * 2, lump = 1 + (level < 2 ? 0.1 * Math.sin(a * 3 + t * 5 + seed) : 0);
         const q = p.clone().addScaledVector(side, Math.cos(a) * r * lump).addScaledVector(other, Math.sin(a) * r * lump);
         pos.push(q.x, q.y, q.z); uv.push((j / sides) * Math.max(1, Math.round(r0 * 10)), (t * len) / 0.7);
-        if (i < segs && j < sides) { const k = base + i * (sides + 1) + j; idx.push(k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1); }
+        if (solid && i < segs && j < sides) { const k = base + i * (sides + 1) + j; idx.push(k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1); }
       }
       path.push(p.clone());
       p.addScaledVector(d, len / segs);
@@ -137,9 +137,9 @@ export type TreeSpecies = 'neem' | 'gulmohar';
 const SWAY = `vec3 transformed = position;
           { float ph = dot( instanceMatrix[ 3 ].xyz, vec3( 1.7, 2.3, 1.1 ) ), g = uGust * ( 0.75 + 0.25 * sin( uSway * 0.7 + instanceMatrix[ 3 ].x * 0.6 ) ); transformed.y += position.x * g * ( 0.05 * sin( uSway * 1.7 + ph ) + 0.025 * sin( uSway * 4.3 + ph * 2.0 ) ); }`;
 /** Neem tree grown from a seed: tapering limbs, hanging leaf sprays, light through the leaves, gentle sway. */
-export const Tree: React.FC<{ position: [number, number, number]; time: number; seed?: number; scale?: number; rotationY?: number; leafy?: number; species?: TreeSpecies; /** 1 is a light breeze of 2.4 m/s. */ wind?: number }> = ({ position, time, seed = 1, scale = 1, rotationY = 0, leafy = 1, species = 'neem', wind = 1 }) => {
-  const key = `${species}-${seed}-${leafy}`;
-  const tree = useMemo(() => { let t = cache.get(key); if (!t) { t = build(seed, leafy, species); cache.set(key, t); } return t; }, [key, seed, leafy, species]);
+export const Tree: React.FC<{ position: [number, number, number]; time: number; seed?: number; scale?: number; rotationY?: number; leafy?: number; species?: TreeSpecies; /** 1 is a light breeze of 2.4 m/s. */ wind?: number ; /** Seen from across the street: same crown, thinner set of twigs. */ far?: boolean }> = ({ position, time, seed = 1, scale = 1, rotationY = 0, leafy = 1, species = 'neem', wind = 1, far = false }) => {
+  const key = `${species}-${seed}-${leafy}${far ? '-far' : ''}`;
+  const tree = useMemo(() => { let t = cache.get(key); if (!t) { t = build(seed, leafy, species, far); cache.set(key, t); } return t; }, [key, seed, leafy, species, far]);
   const bark = useMemo(() => getSuratPBR('tree-bark', 1, 1, 256), []);
   const mesh = useRef<THREE.InstancedMesh>(null), petals = useRef<THREE.InstancedMesh>(null);
   const uniforms = useMemo(() => ({ uSway: { value: 0 }, uGust: { value: 1 }, uCrown: { value: tree.crown }, uSkyFill: { value: 1 } }), [tree]);

@@ -182,12 +182,12 @@ const acUnit = (h: Heap, p: V3, s: number) => h.place(p, 0, () => {
   h.add('metal', '#5b5f60', ...[-0.3, 0.3].flatMap((x) => [box(0.035, 0.035, 0.42, [x, -0.3, 0.2]), rod([x, -0.55, 0.01], [x, -0.31, 0.36], 0.012)]));
   h.add('matte', '#cfc9b8', cable([0.4, -0.12, 0.2], [0.62, -0.75 - 0.3 * rnd(s, 1), 0.02], 0.12, 0.022)).add('matte', '#2c2d2f', cable([0.4, -0.05, 0.2], [0.56, 0.6, 0.02], -0.04, 0.009));
 });
-export const pot = (h: Heap, p: V3, s: number, k = 1) => h.place(p, rnd(s, 3) * 6, () => {
-  h.add('matte', pick(['#a5512f', '#96482b', '#b8b2a4', '#7d8a90'], s, 1), turned([[0.02, 0], [0.095, 0], [0.13, 0.2], [0.145, 0.205], [0.145, 0.235], [0.125, 0.235], [0.118, 0.2]], 14)).add('matte', '#4a382a', new THREE.CircleGeometry(0.118, 12).rotateX(-Math.PI / 2).translate(0, 0.205, 0));
-  const tall = 0.25 + 0.35 * rnd(s, 5), n = 34;
+export const pot = (h: Heap, p: V3, s: number, k = 1, far = false) => h.place(p, rnd(s, 3) * 6, () => {
+  h.add('matte', pick(['#a5512f', '#96482b', '#b8b2a4', '#7d8a90'], s, 1), turned([[0.02, 0], [0.095, 0], [0.13, 0.2], [0.145, 0.205], [0.145, 0.235], [0.125, 0.235], [0.118, 0.2]], far ? 7 : 14)).add('matte', '#4a382a', new THREE.CircleGeometry(0.118, far ? 7 : 12).rotateX(-Math.PI / 2).translate(0, 0.205, 0));
+  const tall = 0.25 + 0.35 * rnd(s, 5), n = far ? 12 : 34;
   for (let i = 0; i < n; i++) {
-    const a = i * 2.4, up = 0.4 + 0.6 * rnd(i, s), out = 0.08 + 0.2 * rnd(i + 3, s), w = 0.028 + 0.03 * rnd(i, 2);
-    h.add('leaf', pick(['#4d6e32', '#5f7f3a', '#3c5c2d', '#738f45'], i, s), sheet(2, 4, (u, v) => { const r = 0.03 + out * v, y = 0.2 + tall * up * v - 0.35 * out * v * v, side = (u - 0.5) * w * Math.sin(Math.min(1, v * 1.05 + 0.08) * Math.PI) * 2; return [Math.cos(a) * r - Math.sin(a) * side, y + Math.abs(u - 0.5) * 0.02, Math.sin(a) * r + Math.cos(a) * side]; }));
+    const a = i * 2.4, up = 0.4 + 0.6 * rnd(i, s), out = 0.08 + 0.2 * rnd(i + 3, s), w = (0.028 + 0.03 * rnd(i, 2)) * (far ? 1.7 : 1);
+    h.add('leaf', pick(['#4d6e32', '#5f7f3a', '#3c5c2d', '#738f45'], i, s), sheet(far ? 1 : 2, far ? 3 : 4, (u, v) => { const r = 0.03 + out * v, y = 0.2 + tall * up * v - 0.35 * out * v * v, side = (u - 0.5) * w * Math.sin(Math.min(1, v * 1.05 + 0.08) * Math.PI) * 2; return [Math.cos(a) * r - Math.sin(a) * side, y + Math.abs(u - 0.5) * 0.02, Math.sin(a) * r + Math.cos(a) * side]; }));
   }
 }, k);
 

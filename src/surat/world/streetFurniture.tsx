@@ -9,7 +9,7 @@ import { BOLLARDS, DUSTBIN, getFootpathElevation, HV_ARM_Y, HV_OFFSETS, INSULATO
 
 const GLAZE = '#5b3829';
 /** Brown glazed pin insulator: three sheds and a groove at the very top, where the wire is tied. */
-const insulator = (h: Heap, p: V3, k = 1) => h.add('metal', '#80858a', rod([p[0], p[1] - 0.05, p[2]], [p[0], p[1] + 0.02, p[2]], 0.011, 6)).add('gloss', GLAZE, turned([[0, 0], [0.03, 0], [0.055, 0.018], [0.034, 0.034], [0.05, 0.052], [0.03, 0.068], [0.04, 0.084], [0.024, 0.1], [0.029, 0.112], [0.019, 0.122], [0.026, 0.132], [0.012, 0.142], [0, 0.143]].map(([r, y]) => [r * k, y * k] as [number, number]), 16, p)).add('metal', '#b7a58a', new THREE.TorusGeometry(0.022 * k, 0.0045, 5, 14).rotateX(Math.PI / 2).translate(p[0], p[1] + 0.122 * k, p[2]));
+const insulator = (h: Heap, p: V3, k = 1) => h.add('metal', '#80858a', rod([p[0], p[1] - 0.05, p[2]], [p[0], p[1] + 0.02, p[2]], 0.011, 6)).add('gloss', GLAZE, turned([[0, 0], [0.03, 0], [0.055, 0.018], [0.034, 0.034], [0.05, 0.052], [0.03, 0.068], [0.04, 0.084], [0.024, 0.1], [0.029, 0.112], [0.019, 0.122], [0.026, 0.132], [0.012, 0.142], [0, 0.143]].map(([r, y]) => [r * k, y * k] as [number, number]), 10, p)).add('metal', '#b7a58a', new THREE.TorusGeometry(0.022 * k, 0.0045, 3, 8).rotateX(Math.PI / 2).translate(p[0], p[1] + 0.122 * k, p[2]));
 
 /** Pre-stressed concrete pole with steel cross-arms, stays, ties, a coil of spare cable and a meter box. */
 const pscPole = (h: Heap, i: number) => {
@@ -21,7 +21,7 @@ const pscPole = (h: Heap, i: number) => {
     h.add('metal', '#6c7174', box(w, 0.075, 0.008, [0, y, 0.12]), box(w, 0.008, 0.06, [0, y + 0.0375, 0.09]), box(0.2, 0.02, 0.26, [0, y, 0]), ...[-1, 1].map((e) => rod([e * w * 0.36, y - 0.01, 0.115], [0, y - 0.42, 0.105], 0.012, 5)));
     for (const x of xs) h.add('metal', '#6c7174', box(0.05, 0.012, 0.14, [x, y + 0.044, 0.05])), insulator(h, [x, y + 0.05, 0], y === HV_ARM_Y ? INSULATOR_H / 0.13 : 0.7);
   }
-  for (let k = 0; k < 5; k++) h.add('matte', '#1f2123', new THREE.TorusGeometry(0.16 + 0.025 * k, 0.009, 5, 22).rotateX(0.2 * k).translate(0.08, 5.35 + 0.03 * k, 0.17));
+  for (let k = 0; k < 5; k++) h.add('matte', '#1f2123', new THREE.TorusGeometry(0.16 + 0.025 * k, 0.009, 3, 18).rotateX(0.2 * k).translate(0.08, 5.35 + 0.03 * k, 0.17));
   h.add('matte', '#56605f', box(0.36, 0.52, 0.2, [0, 1.62, 0.24])).add('metal', '#7a7f80', box(0.39, 0.03, 0.23, [0, 1.9, 0.24]), box(0.03, 0.62, 0.02, [0.1, 1.62, 0.135])).add('matte', '#c5a32c', box(0.13, 0.11, 0.006, [0, 1.7, 0.344])).add('matte', '#2a2c2e', cable([0.1, 1.9, 0.2], [0.1, 5.3, 0.14], -0.01, 0.012, 10));
   h.add('matte', '#8f887a', turned([[0, 0], [0.34, 0], [0.32, 0.07], [0.2, 0.09]], 4, [0, -0.015, 0]).rotateY(Math.PI / 4)).add('metal', '#8d6b3a', rod([0.2, 0, -0.12], [0.13, 2.4, -0.06], 0.006, 4));
   if (i % 2) h.add('matte', '#b0452f', box(0.24, 0.16, 0.005, [0, 2.5, 0.15]));
@@ -66,7 +66,7 @@ export const StreetFurniture: React.FC = () => {
     transformer(h);
     // Brackets on the walls, one end of each service drop.
     for (const a of WIRE_ANCHORS) if (a.kind === 'building-bracket') { const p = a.worldPos, s = Math.sign(p.x); h.add('metal', '#6c7174', box(0.18, 0.03, 0.05, [p.x + s * 0.08, p.y - 0.1, p.z]), box(0.02, 0.2, 0.09, [p.x + s * 0.15, p.y - 0.08, p.z])); insulator(h, [p.x, p.y - 0.085, p.z], 0.7); h.add('matte', '#26282a', cable([p.x, p.y, p.z], [p.x + s * 0.15, p.y - 0.75, p.z + 0.05], 0.1, 0.009, 8)); }
-    for (const s of WIRE_SPANS) h.add('matte', '#232527', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sampleCatenary(s.from.worldPos, s.to.worldPos, s.sag, 24)), 28, s.radius, 5));
+    for (const s of WIRE_SPANS) h.add('matte', '#232527', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sampleCatenary(s.from.worldPos, s.to.worldPos, s.sag, 20)), 20, s.radius * 1.08, 3));
     BOLLARDS.forEach(([x, z]) => h.place([x, F(x, z), z], 0, () => h.add('matte', '#a59d8f', turned([[0.1, 0], [0.095, 0.7], [0.075, 0.78], [0, 0.8]], 14)).add('matte', '#b8973f', new THREE.CylinderGeometry(0.0985, 0.099, 0.12, 14).translate(0, 0.56, 0)).add('matte', '#33322f', new THREE.CylinderGeometry(0.099, 0.0995, 0.12, 14).translate(0, 0.44, 0))));
     h.place([DUSTBIN[0], F(...DUSTBIN), DUSTBIN[1]], 0, () => h.add('metal', '#50695a', turned([[0, 0.06], [0.16, 0.06], [0.185, 0.78], [0.2, 0.79], [0.2, 0.82], [0.17, 0.81], [0.15, 0.1]], 20)).add('metal', '#5b6061', ...[-1, 1].flatMap((e) => [rod([e * 0.24, 0, 0], [e * 0.24, 0.95, 0], 0.016), rod([e * 0.24, 0.6, 0], [e * 0.18, 0.6, 0], 0.012)]), rod([-0.24, 0.95, 0], [0.24, 0.95, 0], 0.016)).add('matte', '#cfc8b6', new THREE.IcosahedronGeometry(0.07, 0).translate(0.03, 0.76, 0.02), box(0.12, 0.005, 0.09, [-0.05, 0.8, -0.03], [0.4, 0.3, 0.2])));
     return h.build();

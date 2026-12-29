@@ -23,7 +23,8 @@ const lane = (m: Omit<Mover, 'to'> & { dir: [number, number] }): Mover => ({ ...
 export const MOVERS: Mover[] = [
   lane({ id: 'MovingAuto', kind: 'auto', from: [-1.5, 36], dir: [0, -1], speed: 5.4, start: 28, plate: 'AX 7093' }),
   lane({ id: 'MovingScooter', kind: 'scooter', from: [1.68, -96], dir: [0, 1], speed: 6.2, start: 52, body: '#8c2f28', plate: 'SC 3368' }),
-  lane({ id: 'MovingSedan', kind: 'sedan', from: [-57.6, -33.9], dir: [1, 0], speed: 4.8, start: 41.6, body: '#c9c6bc', plate: 'CB 4471' }),
+  lane({ id: 'MovingSedan', kind: 'ambassador', from: [-57.6, -33.9], dir: [1, 0], speed: 4.8, start: 41.6, plate: 'CB 4471' }),
+  lane({ id: 'MovingCoach', kind: 'coach', from: [57.6, -30.0], dir: [-1, 0], speed: 4.8, start: 8, plate: 'CH 7710' }),
 ];
 const mod = (a: number, b: number) => ((a % b) + b) % b;
 

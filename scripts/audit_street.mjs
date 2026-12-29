@@ -6,7 +6,7 @@
 import { load, probeComposition } from './audio/scene_probe.mjs';
 
 const kit = await load(`export { RemotionRoot } from './src/Root'; export { auditStreet, footError } from './src/surat/world/collisionAudit';
-  export { auditMaterials } from './src/surat/world/materials'; export { LOOSE_PROPS } from './src/surat/StreetLife'; export { Heap } from './src/surat/streetKit'; export { getFootpathElevation } from './src/surat/world/worldLayout';
+  export { auditMaterials } from './src/surat/world/materials'; export { LOOSE_PROPS, READY_PROPS } from './src/surat/StreetLife'; export { Heap } from './src/surat/streetKit'; export { getFootpathElevation } from './src/surat/world/worldLayout';
   export { SIGNS, signLines } from './src/surat/world/localizedSignage'; export * as THREE from 'three';`);
 const { THREE } = kit;
 
@@ -18,6 +18,8 @@ const props = kit.LOOSE_PROPS.map((p) => {
   const c = Math.cos(p.yaw), s = Math.sin(p.yaw), mx = (box.min.x + box.max.x) / 2, mz = (box.min.z + box.max.z) / 2;
   return { id: p.id, group: 'prop', x: p.x + mx * c + mz * s, z: p.z - mx * s + mz * c, w: box.max.x - box.min.x, d: box.max.z - box.min.z, yaw: p.yaw, floor: box.min.y };
 });
+// Imported props carry their measured footprint; stacked ones stand on the lowest of the pile.
+for (const p of kit.READY_PROPS) if (!p.up) props.push({ id: p.id, group: 'prop', x: p.x, z: p.z, w: p.w, d: p.d, yaw: p.yaw, floor: 0 });
 
 const FPS = 30, [scene] = await probeComposition('SuratStreet3D-Landscape', 1), [rain] = await probeComposition('SuratStreet3D-WetRain-Landscape', 1);
 const people = Object.entries(scene.objects).filter(([id, o]) => o.component === 'Human' && !/^Rider/.test(id));

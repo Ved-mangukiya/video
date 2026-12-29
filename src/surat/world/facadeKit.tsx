@@ -32,7 +32,7 @@ export const wallBox = (w: number, h: number, d: number, p: V3, colour: string, 
 };
 
 /** Writes one building into the set. Local frame: the front wall is at z = 0 and looks along +Z. */
-export const addFacade = (set: FacadeSet, plot: Plot, o: { /** Ground floor is a separate detailed model. */ openGround?: boolean; back?: boolean; sides?: Array<-1 | 1>; plainFront?: boolean; shutters?: boolean } = {}) => {
+export const addFacade = (set: FacadeSet, plot: Plot, o: { /** Ground floor is a separate detailed model. */ openGround?: boolean; /** Across the street from the lens or further: small plants are drawn simply. */ far?: boolean; back?: boolean; sides?: Array<-1 | 1>; plainFront?: boolean; shutters?: boolean } = {}) => {
   const { solid: h, walls, openings, parts, signs } = set, { width: w, depth, floors, floorH, seed: s, bays } = plot, yaw = FACING_YAW[plot.face], H = floors * floorH, r = (i: number, k = 0) => hashFloat01(s * 31 + i, 400 + k);
   const base = new THREE.Matrix4().makeRotationY(yaw).setPosition(plot.x, PLINTH_Y, plot.z), local = new THREE.Matrix4(), wall = `#${new THREE.Color(WALL_COLOUR[plot.wall]).multiply(new THREE.Color(plot.tint)).getHexString()}`;
   const trim = `#${new THREE.Color(wall).lerp(new THREE.Color('#ddd4c2'), 0.45).getHexString()}`, dark = `#${new THREE.Color(wall).multiplyScalar(0.62).getHexString()}`, frame = FRAMES[Math.floor(r(1) * FRAMES.length)];
@@ -84,7 +84,7 @@ export const addFacade = (set: FacadeSet, plot: Plot, o: { /** Ground floor is a
         const cw = 0.4 + 0.35 * r(i + k, 18), len = 0.5 + 0.45 * r(i + k, 19), x0 = x - bw / 2 + 0.5 + ((bw - 1.4) * k) / 4;
         h.add('cloth', CLOTHS[Math.floor(r(i + k, 21) * CLOTHS.length)], sheet(4, 4, (u, v) => { const over = v < 0.25; return [x0 + (u - 0.5) * cw, y + 1.07 - (over ? (0.25 - v) * len * 0.9 : (v - 0.25) * len * 1.3), d - 0.04 + (over ? -0.04 : 0.035) + 0.016 * Math.sin(u * 13 + k * 2) * Math.min(1, v * 2)]; }));
       }
-      if (r(i, 22) > 0.55) pot(h, [x + (r(i, 23) - 0.5) * (bw - 0.8), y + 0.07, d - 0.24], i + s, 0.9);
+      if (r(i, 22) > 0.55) pot(h, [x + (r(i, 23) - 0.5) * (bw - 0.8), y + 0.07, d - 0.24], i + s, 0.9, o.far);
     }
     if (o.back) for (let f = 0; f < floors; f++) for (let b = 0; b < bays; b++) if (r(f * 9 + b, 30) > 0.24) window(-w / 2 + 0.25 + ((w - 0.5) / bays) * (b + 0.5), f * floorH + 1.65, 1.05, 1.25, 700 + f * 40 + b, { hood: true, back: depth });
     for (const e of o.sides ?? []) for (let f = 0; f < floors; f++) for (const q of [0.3, 0.7]) if (r(f * 5 + q * 10, 31 + e) > 0.3) {
@@ -131,19 +131,21 @@ export const addFacade = (set: FacadeSet, plot: Plot, o: { /** Ground floor is a
   });
 };
 
+/** An upright bar as two crossed strips: seen from the street it cannot be told from a square one, at a third of the triangles. */
+const bar = (x: number, y: number, h: number, w: number) => [0, Math.PI / 2].map((a) => new THREE.PlaneGeometry(w, h).rotateY(a + Math.PI / 4).translate(x, y, 0));
 const PARTS: Record<FacadePart, () => THREE.BufferGeometry> = {
   // Panels are one metre wide and high, standing on y = 0.
-  rail: () => merged([box(1, 0.035, 0.035, [0, 0.98, 0]), box(1, 0.02, 0.02, [0, 0.08, 0]), ...Array.from({ length: 8 }, (_, i) => box(0.013, 0.9, 0.013, [-0.4375 + i * 0.125, 0.53, 0]))]),
-  cage: () => merged([...[0.01, 0.34, 0.66, 0.99].map((y) => box(1, 0.01, 0.022, [0, y, 0])), ...Array.from({ length: 9 }, (_, i) => box(0.012, 1, 0.012, [-0.444 + i * 0.111, 0.5, 0]))]),
-  ac: () => merged([box(0.84, 0.58, 0.3), box(0.86, 0.03, 0.34, [0, -0.32, 0.02]), new THREE.TorusGeometry(0.21, 0.012, 5, 20).translate(-0.12, 0, 0.152), new THREE.TorusGeometry(0.12, 0.008, 4, 16).translate(-0.12, 0, 0.152), box(0.44, 0.012, 0.012, [-0.12, 0, 0.152]), box(0.012, 0.44, 0.012, [-0.12, 0, 0.152])]),
-  tank: () => merged([turned([[0, 0.55], [0.58, 0.55], [0.6, 0.6], [0.58, 0.72], [0.6, 0.92], [0.58, 1.12], [0.6, 1.32], [0.56, 1.5], [0.22, 1.66], [0.2, 1.74], [0, 1.75]], 16), ...[-0.4, 0.4].flatMap((a) => [-0.4, 0.4].map((b) => box(0.12, 0.56, 0.12, [a, 0.28, b]))), box(1.15, 0.08, 1.15, [0, 0.52, 0])].map((g) => { const x = g.toNonIndexed(); return x; })),
+  rail: () => merged([box(1, 0.035, 0.035, [0, 0.98, 0]), box(1, 0.02, 0.02, [0, 0.08, 0]), ...Array.from({ length: 8 }, (_, i) => bar(-0.4375 + i * 0.125, 0.53, 0.9, 0.018)).flat()]),
+  cage: () => merged([...[0.01, 0.34, 0.66, 0.99].map((y) => box(1, 0.01, 0.022, [0, y, 0])), ...Array.from({ length: 9 }, (_, i) => bar(-0.444 + i * 0.111, 0.5, 1, 0.017)).flat()]),
+  ac: () => merged([box(0.84, 0.58, 0.3), box(0.86, 0.03, 0.34, [0, -0.32, 0.02]), new THREE.TorusGeometry(0.21, 0.012, 3, 14).translate(-0.12, 0, 0.152), new THREE.TorusGeometry(0.12, 0.008, 3, 10).translate(-0.12, 0, 0.152), box(0.44, 0.012, 0.012, [-0.12, 0, 0.152]), box(0.012, 0.44, 0.012, [-0.12, 0, 0.152])]),
+  tank: () => merged([turned([[0, 0.55], [0.58, 0.55], [0.6, 0.6], [0.58, 0.72], [0.6, 0.92], [0.58, 1.12], [0.6, 1.32], [0.56, 1.5], [0.22, 1.66], [0.2, 1.74], [0, 1.75]], 11), ...[-0.4, 0.4].flatMap((a) => [-0.4, 0.4].map((b) => box(0.12, 0.56, 0.12, [a, 0.28, b]))), box(1.15, 0.08, 1.15, [0, 0.52, 0])].map((g) => { const x = g.toNonIndexed(); return x; })),
 };
 const partGeometry = new Map<FacadePart, THREE.BufferGeometry>();
 const shape = (p: FacadePart) => { let g = partGeometry.get(p); if (!g) { g = PARTS[p](); partGeometry.set(p, g); } return g; };
 
 const useFacadeMaterials = (locale: SignLocale) => useMemo(() => ({
   wall: weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, ...surface('plaster', [1, 1], 1.3) }), { stain: 0.62, scale: 0.42 }),
-  rail: weathered(new THREE.MeshStandardMaterial({ metalness: 0.4, roughness: 0.55 }), { stain: 0.6, scale: 2 }),
+  rail: weathered(new THREE.MeshStandardMaterial({ metalness: 0.4, roughness: 0.55, side: THREE.DoubleSide }), { stain: 0.6, scale: 2 }),
   plastic: weathered(new THREE.MeshStandardMaterial({ roughness: 0.6 }), { stain: 0.6, scale: 1.6 }),
   sign: weathered(new THREE.MeshStandardMaterial({ map: signAtlas(locale), roughness: 0.62 }), { stain: 0.35, scale: 1.2 }),
 }), [locale]);
