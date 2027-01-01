@@ -70,7 +70,8 @@ There is no voice-over yet. When the approved Hindi and Gujarati scripts arrive,
 ## 5. Parallel Cloud Rendering (tests only)
 
 - Workflow: `.github/workflows/render_parallel.yml`, started by hand. The repository is public, so it is for placeholder tests only: no client assets, no final films.
-- It splits any composition across `20` parallel `ubuntu-latest` workers (`scripts/render_chunk.mjs --worker 0..19 --total-workers 20 --gl swangle`), then joins the zero-padded `chunk_00.mp4..chunk_19.mp4` with FFmpeg (picture `-c:v copy`, sound from the mix, `-movflags +faststart`).
+- The input `workers` (20, 30, 40 or 50) sets the number of parts. A free GitHub plan runs only 20 jobs at the same time (Pro 40, Team 60); the others wait in line.
+- One `media` job fetches models and people, builds the sound and makes the Remotion bundle once. Each worker then renders its frames from it (`scripts/render_chunk.mjs --serve-url bundle --worker N --total-workers COUNT --gl swangle`), and the last job joins the zero-padded `chunk_00.mp4`, `chunk_01.mp4`, ... with FFmpeg (picture `-c:v copy`, sound from the mix, `-movflags +faststart`).
 - Final films are rendered on Colab and stored on Google Drive: [`colab/README.md`](colab/README.md).
 
 ---

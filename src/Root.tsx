@@ -18,6 +18,7 @@ import { CharacterQA } from './characters/CharacterQA';
 import { paperShotCount, PaperTransitionDemo, PaperWorldQA } from './paperWorld/PaperQA';
 import { StreetWorldQA } from './surat/world/WorldQA';
 import { calculateMasterMetadata, MasterComposition, type MasterProps } from './compositions/MasterComposition';
+import { MODEL_SHELF_FRAMES, ModelShelf } from './compositions/ModelShelf';
 import { CAMERA_PRESET_FRAMES, CameraPresetQA } from './compositions/CameraPresetQA';
 import { AcceptanceScene } from './compositions/acceptance/AcceptanceScenes';
 import { FONT_STRESS_FRAMES, FontStress } from './compositions/FontStress';
@@ -227,6 +228,7 @@ export const RemotionRoot: React.FC = () => {
       {/* The client films. Length, languages, branding and stages come from one JSON file. */}
       <Composition id="Master-Portrait" component={MasterComposition} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ ...master, orientation: 'portrait' as const }} calculateMetadata={calculateMasterMetadata} />
       <Composition id="Master-Landscape" component={MasterComposition} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ ...master, orientation: 'landscape' as const }} calculateMetadata={calculateMasterMetadata} />
+      <Composition id="ModelShelf-Landscape" component={ModelShelf} durationInFrames={MODEL_SHELF_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="FontStress-Landscape" component={FontStress} durationInFrames={FONT_STRESS_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="FontStress-Portrait" component={FontStress} durationInFrames={FONT_STRESS_FRAMES} fps={30} width={1080} height={1920} />
 

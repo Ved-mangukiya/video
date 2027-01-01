@@ -1,8 +1,10 @@
-name: Render Diagnostic Video (20x Parallel Matrix)
+name: Render Test Film (20 to 50 Parallel Jobs)
 
 # PUBLIC PLACEHOLDER TEST MATRIX ONLY. NO CLIENT ASSETS, NO 500 MB FINAL MP4s.
 # Logs, inputs and artifacts of this repository can be read by anyone. Client films are rendered on a local
 # machine, in a private repository, or on Colab with Google Drive.
+# How many jobs really run at the same time is set by the GitHub plan of the owner: 20 on the free plan, 40 on Pro,
+# 60 on Team. The others wait in line and start when one is finished.
 
 on:
   workflow_dispatch:
@@ -26,6 +28,7 @@ on:
           - Stage01-Hospital-Landscape
           - Stage08-OldAge-Landscape
           - CharacterLineup-Landscape
+          - ModelShelf-Landscape
           - PropsShowcase3D-Portrait
           - PropsShowcase3D-Landscape
           - DiagnosticTimeline2D-Portrait
@@ -39,6 +42,21 @@ on:
           - hi
           - gu
           - en
+      workers:
+        description: 'Parallel jobs (the free GitHub plan runs 20 at the same time, the others wait)'
+        required: true
+        default: '20'
+        type: choice
+        options:
+          - '20'
+          - '30'
+          - '40'
+          - '50'
+      scale:
+        description: 'Picture size, 0.1 to 2 (0.5 is half size and quicker, 2 is 4K)'
+        required: false
+        default: '1'
+        type: string
       config_path:
         description: 'Config file that is committed here (never a client file)'
         required: false
@@ -68,12 +86,17 @@ on:
 permissions:
   contents: read
 
+# ubuntu-24.04 and not ubuntu-latest: the names of the system packages change with the release.
 jobs:
   guard:
     name: PUBLIC PLACEHOLDER TEST MATRIX ONLY - no client assets, no final MP4s
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    outputs:
+      workers: ${{ steps.plan.outputs.workers }}
+      count: ${{ steps.plan.outputs.count }}
+      silent: ${{ steps.plan.outputs.silent }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       # Inputs reach the shell as variables, never as part of the script, so their text cannot run as a command.
       - name: Refuse private inputs
@@ -82,9 +105,11 @@ jobs:
           AUDIO_PATH: ${{ inputs.audio_path }}
           DURATION_SEC: ${{ inputs.duration_sec }}
           FRAME_RANGE: ${{ inputs.frame_range }}
+          WORKERS: ${{ inputs.workers || '20' }}
+          SCALE: ${{ inputs.scale || '1' }}
         run: |
           stop() { echo "::error::$1 Client films are never rendered in this public repository."; exit 1; }
-          for value in "$CONFIG_PATH" "$AUDIO_PATH" "$DURATION_SEC" "$FRAME_RANGE"; do
+          for value in "$CONFIG_PATH" "$AUDIO_PATH" "$DURATION_SEC" "$FRAME_RANGE" "$WORKERS" "$SCALE"; do
             # The value itself is not printed: this log is public.
             if printf '%s' "$value" | grep -qiE 'drive_?token|gdrive|api[_-]?key|secret|password|bearer|drive\.google|https?:|AIza|@'; then stop "An input looks like a secret or a link."; fi
           done
@@ -97,12 +122,47 @@ jobs:
             esac
             git ls-files --error-unmatch -- "$file" >/dev/null 2>&1 || stop "An input names a file that is not committed here."
           done
-          if [ -n "$DURATION_SEC" ] && ! printf '%s' "$DURATION_SEC" | grep -qE '^[0-9]+(\.[0-9]+)?$'; then stop "duration_sec has to be a number."; fi
-          if [ -n "$FRAME_RANGE" ] && ! printf '%s' "$FRAME_RANGE" | grep -qE '^[0-9]+-[0-9]+$'; then stop "frame_range has to look like 0-269."; fi
+          # [[ =~ ]] looks at the whole value; grep would be content with one good line out of several.
+          if [ -n "$DURATION_SEC" ] && ! [[ "$DURATION_SEC" =~ ^[0-9]{1,5}(\.[0-9]{1,4})?$ ]]; then stop "duration_sec has to be a number."; fi
+          if [ -n "$FRAME_RANGE" ] && ! [[ "$FRAME_RANGE" =~ ^[0-9]{1,7}-[0-9]{1,7}$ ]]; then stop "frame_range has to look like 0-269."; fi
+          [[ "$WORKERS" =~ ^(20|30|40|50)$ ]] || stop "workers has to be 20, 30, 40 or 50."
+          [[ "$SCALE" =~ ^[0-9](\.[0-9]{1,4})?$ ]] && awk -v s="$SCALE" 'BEGIN { exit !(s >= 0.1 && s <= 2) }' || stop "scale has to be a number from 0.1 to 2."
           if [ -n "$(git ls-files -- config/client public/client)" ]; then stop "Client files have been committed."; fi
           echo "Inputs are public placeholders."
 
-      - uses: actions/setup-node@v4
+      # There are never more parts than frames, where the inputs already tell the number of frames.
+      - name: Plan the parts
+        id: plan
+        env:
+          CONFIG_PATH: ${{ inputs.config_path || 'config/studio.config.json' }}
+          COMPOSITION: ${{ inputs.composition || 'WrapperScene3D-Portrait' }}
+          DURATION_SEC: ${{ inputs.duration_sec }}
+          FRAME_RANGE: ${{ inputs.frame_range }}
+          WORKERS: ${{ inputs.workers || '20' }}
+        run: |
+          count="$WORKERS"
+          if [ -n "$FRAME_RANGE" ]; then
+            frames=$(( 10#${FRAME_RANGE#*-} - 10#${FRAME_RANGE%-*} + 1 ))
+            if [ "$frames" -lt 1 ]; then echo "::error::frame_range has to start with the smaller number."; exit 1; fi
+            if [ "$frames" -lt "$count" ]; then count="$frames"; fi
+          fi
+          if [ -n "$DURATION_SEC" ]; then
+            fps="$(jq -r '.timing.fps // 30' "$CONFIG_PATH")"
+            frames="$(awk -v s="$DURATION_SEC" -v f="$fps" 'BEGIN { n = int(s * f + 0.5); print (n < 1 ? 1 : n) }')"
+            if [ "$frames" -lt "$count" ]; then count="$frames"; fi
+          fi
+          # These have no sound of their own: none is built for them, and the last check does not ask for any.
+          case "$COMPOSITION" in
+            WrapperScene3D-*|PropsShowcase3D-*|DiagnosticTimeline2D-*|FontStress-*|CharacterLineup-*|ModelShelf-*) silent=true ;;
+            *) silent=false ;;
+          esac
+          {
+            echo "workers=$(seq 0 $((count - 1)) | jq -cs .)"
+            echo "count=$count"
+            echo "silent=$silent"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: 'npm'
@@ -119,15 +179,17 @@ jobs:
           node src/config/validateConfig.test.mjs
           node scripts/render_chunk.mjs --check-only --config "$CONFIG_PATH" --locale "$LOCALE"
 
+  # Everything that is the same for all parts is made once, here: surfaces, models, people, sound and the Remotion bundle.
+  # None of it is in Git. So all parts show the same surfaces and play the same sound.
   media:
-    name: Fetch surfaces and models, build the sound
+    name: Fetch surfaces, models and people, build sound and bundle
     needs: guard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: 'npm'
@@ -135,114 +197,214 @@ jobs:
       - name: Install FFmpeg and npm packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg
           npm ci --no-audit --no-fund
 
-      # None of this is in Git. It is made once, so all 20 parts show the same surfaces and play the same sound.
-      - name: Fetch surfaces, models and skin pictures
+      # The next run starts from these files. The fetch scripts still run: they take only what is missing.
+      # Surfaces and models are checked against their checksums, so an older cache may be used for them.
+      - name: Get surfaces and models from the last run
+        id: surfaces
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            public/cc0/*
+            !public/cc0/rocketbox
+          key: cc0-${{ hashFiles('config/cc0_textures.json', 'config/cc0_lights.json', 'config/imported_models.json', 'scripts/textures/fetch_cc0.py') }}
+          restore-keys: cc0-
+
+      - name: Get people from the last run
+        id: people
+        uses: actions/cache/restore@v6
+        with:
+          path: public/cc0/rocketbox
+          key: rocketbox-${{ hashFiles('config/rocketbox_people.json', 'scripts/humans/fetch_rocketbox.py') }}
+
+      - name: Fetch surfaces, models, skin pictures and people
         run: |
-          for try in 1 2 3; do python3 -I scripts/textures/fetch_cc0.py && exit 0; sleep 20; done
-          echo "::error::The surfaces and models could not be fetched (scripts/textures/fetch_cc0.py)."; exit 1
+          fetch() {
+            for try in 1 2 3; do python3 -I "$1" && return 0; sleep 20; done
+            echo "::error::Not everything could be fetched ($1)."; return 1
+          }
+          fetch scripts/textures/fetch_cc0.py
+          fetch scripts/humans/fetch_rocketbox.py
+
+      - name: Keep surfaces and models for the next run
+        if: steps.surfaces.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            public/cc0/*
+            !public/cc0/rocketbox
+          key: ${{ steps.surfaces.outputs.cache-primary-key }}
+
+      - name: Keep people for the next run
+        if: steps.people.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: public/cc0/rocketbox
+          key: ${{ steps.people.outputs.cache-primary-key }}
+
+      # The sound is timed from the scene code, so any change in src/ builds it again.
+      - name: Get the sound from the last run
+        id: sound
+        if: needs.guard.outputs.silent != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: public/audio
+          key: sound-${{ hashFiles('src/**', 'config/*.json', 'AUDIO/**', 'scripts/audio/**', 'scripts/*.py', 'package-lock.json') }}
 
       - name: Build the sound
+        id: build_sound
+        if: needs.guard.outputs.silent != 'true' && steps.sound.outputs.cache-hit != 'true'
         run: |
           set -o pipefail
           bash scripts/audio/build_all.sh | tee build_sound.log
-          grep -qE '^([0-9]+)/\1 recordings verified' build_sound.log || echo "::warning::Some recordings could not be fetched. Sounds made by code take their place."
+          if grep -qE '^([0-9]+)/\1 recordings verified' build_sound.log; then echo "complete=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Some recordings could not be fetched. Sounds made by code take their place."; fi
 
-      - name: Share them with the workers
-        uses: actions/upload-artifact@v4
+      - name: Keep the sound for the next run
+        if: steps.build_sound.outputs.complete == 'true'
+        uses: actions/cache/save@v6
         with:
-          name: media
-          path: |
-            public/cc0
-            public/audio
+          path: public/audio
+          key: ${{ steps.sound.outputs.cache-primary-key }}
+
+      # The bundle has its own copy of public/. Stops here when a file the config names, or a sound, is missing from it.
+      - name: Build and check the bundle
+        env:
+          CONFIG_PATH: ${{ inputs.config_path || 'config/studio.config.json' }}
+          LOCALE: ${{ inputs.locale || 'hi' }}
+          SILENT: ${{ needs.guard.outputs.silent }}
+        run: |
+          npx remotion bundle src/index.ts --out-dir bundle
+          node scripts/render_chunk.mjs --check-only --serve-url bundle --config "$CONFIG_PATH" --locale "$LOCALE" --muted "$SILENT"
+          du -sh bundle
+
+      - name: Share the bundle with the workers
+        uses: actions/upload-artifact@v7
+        with:
+          name: bundle
+          path: bundle
           if-no-files-found: error
+          compression-level: 0
           retention-days: 1
 
+      # Downloaded once here, so the workers do not all ask for it at the same moment.
+      - name: Get the Remotion browser from the last run
+        id: browser
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules/.remotion
+          key: remotion-browser-${{ hashFiles('package-lock.json') }}
+
+      - name: Ensure Remotion browser
+        if: steps.browser.outputs.cache-hit != 'true'
+        run: npx remotion browser ensure
+
+      - name: Keep the Remotion browser
+        if: steps.browser.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.remotion
+          key: ${{ steps.browser.outputs.cache-primary-key }}
+
+  # No max-parallel: GitHub starts as many jobs as the plan allows and keeps the others in line.
   render:
-    name: Render Slice ${{ matrix.worker }}/20
+    name: Render Slice ${{ matrix.worker }} of ${{ needs.guard.outputs.count }}
     needs: [guard, media]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       frames: ${{ steps.part.outputs.frames }}
     strategy:
       fail-fast: false
-      max-parallel: 20
       matrix:
-        worker: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        worker: ${{ fromJSON(needs.guard.outputs.workers) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: 'npm'
 
+      # Remotion brings its own ffmpeg.
       - name: Install headless rendering deps & fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core fonts-lohit-deva libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+          sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-lohit-deva libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
 
       - name: Install npm packages
         run: npm ci --no-audit --no-fund
 
+      - name: Get the Remotion browser
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules/.remotion
+          key: remotion-browser-${{ hashFiles('package-lock.json') }}
+
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
 
-      - name: Get the surfaces, models and sound
-        uses: actions/download-artifact@v4
+      - name: Get the bundle
+        uses: actions/download-artifact@v8
         with:
-          name: media
-          path: public
+          name: bundle
+          path: bundle
 
-      # Stops when a surface, a model or a sound is missing.
-      - name: Render chunk ${{ matrix.worker }} of 20
+      # Stops when a sound is missing. A part without frames ends well and makes no file.
+      - name: Render chunk ${{ matrix.worker }} of ${{ needs.guard.outputs.count }}
         id: part
         env:
           WORKER: ${{ matrix.worker }}
+          TOTAL_WORKERS: ${{ needs.guard.outputs.count }}
+          SILENT: ${{ needs.guard.outputs.silent }}
           COMPOSITION: ${{ inputs.composition || 'WrapperScene3D-Portrait' }}
           LOCALE: ${{ inputs.locale || 'hi' }}
           CONFIG_PATH: ${{ inputs.config_path || 'config/studio.config.json' }}
           DURATION_SEC: ${{ inputs.duration_sec }}
           FRAME_RANGE: ${{ inputs.frame_range }}
+          SCALE: ${{ inputs.scale || '1' }}
           GUIDES: ${{ inputs.show_safe_area_guides || false }}
         run: |
           EXTRA_ARGS=()
           if [ -n "$DURATION_SEC" ]; then EXTRA_ARGS+=(--duration-sec "$DURATION_SEC"); fi
           if [ -n "$FRAME_RANGE" ]; then EXTRA_ARGS+=(--frame-range "$FRAME_RANGE"); fi
           if [ "$GUIDES" = "true" ]; then EXTRA_ARGS+=(--show-safe-area-guides); fi
+          if [ "$SILENT" = "true" ]; then EXTRA_ARGS+=(--muted); fi
           node scripts/render_chunk.mjs \
+            --serve-url bundle \
             --worker "$WORKER" \
-            --total-workers 20 \
+            --total-workers "$TOTAL_WORKERS" \
             --composition "$COMPOSITION" \
             --locale "$LOCALE" \
             --config "$CONFIG_PATH" \
+            --scale "$SCALE" \
             --gl swangle \
             "${EXTRA_ARGS[@]}"
 
       - name: Upload chunk artifact
         if: hashFiles('cloud_chunks/chunk_*.mp4') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: slice-${{ matrix.worker }}
           path: cloud_chunks/chunk_*.mp4
+          compression-level: 0
           retention-days: 1
 
   stitch:
     name: Stitch & Verify Final MP4
-    needs: render
-    runs-on: ubuntu-latest
+    needs: [guard, render]
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Install FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg
 
-      - name: Download 20 rendered slices
-        uses: actions/download-artifact@v4
+      - name: Download the rendered slices
+        uses: actions/download-artifact@v8
         with:
           pattern: slice-*
           path: all_chunks
@@ -269,7 +431,7 @@ jobs:
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT_FILE"
 
       - name: Upload Final Video Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: final-${{ inputs.composition || 'WrapperScene3D-Portrait' }}-${{ inputs.locale || 'hi' }}
           path: renders/*.mp4
@@ -281,14 +443,14 @@ jobs:
         env:
           OUT_FILE: renders/${{ inputs.composition || 'WrapperScene3D-Portrait' }}_${{ inputs.locale || 'hi' }}.mp4
           FRAMES: ${{ needs.render.outputs.frames }}
-          COMPOSITION: ${{ inputs.composition || 'WrapperScene3D-Portrait' }}
           AUDIO_FILE: ${{ inputs.audio_path }}
           FRAME_RANGE: ${{ inputs.frame_range }}
+          SILENT: ${{ needs.guard.outputs.silent }}
         run: |
           SOUND=(--expect-audio)
           # These demos have no sound of their own, and a few frames of a film may be silent on purpose.
           if [ -z "$AUDIO_FILE" ]; then
-            case "$COMPOSITION" in WrapperScene3D-*|PropsShowcase3D-*|DiagnosticTimeline2D-*|FontStress-*|CharacterLineup-*) SOUND=() ;; esac
+            if [ "$SILENT" = "true" ]; then SOUND=(); fi
             if [ -n "$FRAME_RANGE" ]; then SOUND=(); fi
           fi
           node scripts/qa_verify.mjs "$OUT_FILE" --frames "$FRAMES" "${SOUND[@]}"

@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import list from '../../config/imported_models.json';
 import { simplify } from '../humans/simplify';
+import { realMaterial } from './realMaterial';
 
 /**
  * Ready-made CC0 models (config/imported_models.json, fetched by scripts/textures/fetch_cc0.py into public/cc0/models).
@@ -29,7 +30,7 @@ export interface ImportedModel {
   nose: number; tail: number;
 }
 const models = new Map<ModelName, ImportedModel>();
-const pending = new Map<ModelName, Promise<void>>();
+const pending = new Map<ModelName, Promise<void>>(), scenes = new Map<ModelName, THREE.Group>();
 
 const pick = (g: THREE.BufferGeometry, index: number[]) => {
   // Only the vertices in use are copied, so moving a part never drags the rest along.
@@ -102,7 +103,7 @@ const loadModel = (name: ModelName) => {
   if (!p) {
     p = (async () => {
       const files = Object.keys(ENTRY[name].files), main = files.find((f) => /\.(glb|gltf)$/.test(f))!, gltf = await new GLTFLoader().loadAsync(staticFile(`cc0/models/${name}/${main}`));
-      models.set(name, prepare(name, gltf.scene));
+      models.set(name, prepare(name, gltf.scene)); scenes.set(name, gltf.scene);
     })();
     pending.set(name, p);
   }
@@ -123,6 +124,29 @@ export const useModels = (names: readonly ModelName[]): boolean => {
   return ready;
 };
 export const modelOf = (name: ModelName) => models.get(name) ?? null;
+
+const real = new Map<string, THREE.Material>();
+/** Any model with all its own materials (glass, lamp, metal), at its true size, standing on y = 0, with the fine grain a close lens sees. Vehicles have their own component below. */
+export const ImportedProp: React.FC<{ model: ModelName; name?: string; height?: number }> = ({ model, name, height }) => {
+  const scene = scenes.get(model), size = ENTRY[model].size;
+  const made = useMemo(() => {
+    if (!scene) return null;
+    const body = scene.clone(true), box = new THREE.Box3().setFromObject(scene), was = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+    const own = size ? [size[1] / was.x, size[2] / was.y, size[0] / was.z] : [1, 1, 1], k = height ? height / (was.y * own[1]) : 1, unit = own[1] * k;
+    const surface = PEOPLE.test(model) ? 'person' : 'thing';
+    const better = (m: THREE.Material) => {
+      if (!(m instanceof THREE.MeshStandardMaterial)) return m;
+      const key = `${model}|${m.uuid}|${unit.toFixed(3)}`; let r = real.get(key);
+      if (!r) { r = realMaterial(m, surface, { unit }); real.set(key, r); }
+      return r;
+    };
+    body.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(better) : better(o.material as THREE.Material); } });
+    return { body, at: [-mid.x, -box.min.y, -mid.z] as const, scale: own.map((v) => v * k) as [number, number, number] };
+  }, [scene, size, model, height]);
+  return made && <group name={name ?? model} scale={made.scale}><group position={[...made.at]}><primitive object={made.body} /></group></group>;
+};
+/** Models that are people: bare skin is treated as skin, the rest as cloth. */
+const PEOPLE = /^(person|newborn|graduate|teaSeller|weddingCouple)/;
 
 const plain = new Map<ModelName, THREE.BufferGeometry>();
 /** The same model with about a third of its triangles, for places more than a road's width away. */

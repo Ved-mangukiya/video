@@ -21,6 +21,8 @@ const HELP = `Renders one part of a composition.
   --check-only              check config and files, report the length, render nothing
   --scale N                 smaller picture for a quick look, e.g. 0.4
   --binaries-directory DIR  another ffmpeg for Remotion, e.g. on a Mac older than macOS 15
+  --serve-url DIR           use a finished bundle (npx remotion bundle src/index.ts --out-dir DIR) and the files in DIR/public;
+                            nothing is fetched or bundled; with --check-only the sound files in it are checked too
   --gl NAME  --concurrency N  --timeout MS  --muted  --out-dir DIR`;
 
 export function parseArgs(argv) {
@@ -44,20 +46,22 @@ export function framesFor({ totalFrames, range, worker, totalWorkers }) {
     [first, last] = [Number(m[1]), Number(m[2])];
     if (last >= totalFrames) throw new Error(`--frame-range ${range}: the composition ends at frame ${totalFrames - 1}.`);
   }
-  const chunk = Math.ceil((last - first + 1) / totalWorkers), start = first + worker * chunk;
-  return start > last ? null : [start, Math.min(last, start + chunk - 1)];
+  // Shared out evenly: no part is more than one frame longer than another.
+  const total = last - first + 1, each = Math.floor(total / totalWorkers), more = total % totalWorkers;
+  const start = first + worker * each + Math.min(worker, more), count = each + (worker < more ? 1 : 0);
+  return count ? [start, start + count - 1] : null;
 }
 
 /**
- * Photographed surfaces are not in Git. Every worker of a cloud render needs the same ones: a worker that fell back
+ * Photographed surfaces and ready-made people are not in Git. Every worker of a cloud render needs the same ones: a worker that fell back
  * to generated textures would show as a jump in the finished film, so there a failed download stops the render.
  */
 function prepareTextures() {
-  const run = (...extra) => spawnSync('python3', ['-I', 'scripts/textures/fetch_cc0.py', ...extra], { stdio: 'inherit' }).status === 0;
-  const cloud = Boolean(process.env.GITHUB_ACTIONS);
-  if (!cloud) { if (!run('--check')) console.warn('Photographed surfaces are missing or incomplete. Run: python3 -I scripts/textures/fetch_cc0.py'); return; }
-  for (let i = 0; i < 3; i++) if (run()) return;
-  throw new Error('Could not download the photographed surfaces, so this part would not match the others.');
+  for (const script of ['scripts/textures/fetch_cc0.py', 'scripts/humans/fetch_rocketbox.py']) {
+    const run = (...extra) => spawnSync('python3', ['-I', script, ...extra], { stdio: 'inherit' }).status === 0;
+    if (!process.env.GITHUB_ACTIONS) { if (!run('--check')) console.warn(`Surfaces, models or people are missing or incomplete. Run: python3 -I ${script}`); continue; }
+    if (![1, 2, 3].some(() => run())) throw new Error(`${script} could not download everything, so this part would not match the others.`);
+  }
 }
 
 /**
@@ -65,15 +69,15 @@ function prepareTextures() {
  * Everything scripts/audio/build_all.sh makes: one mix per composition, one bed per scene, the short sounds of the paper moves.
  * As in scripts/audio/render_beds.py, the first and last scene of the long mix have no bed: the films use "hospital" and "old-age".
  */
-export function missingSounds() {
+export function missingSounds(publicDir = path.join(ROOT, 'public')) {
   const sheet = readJson(path.join(ROOT, 'AUDIO/scene_cues.json')), cues = fs.readFileSync(path.join(ROOT, 'src/paperWorld/paperCues.ts'), 'utf8');
   const short = [...cues.matchAll(/ids: \[([^\]]+)\]/g)].flatMap((m) => m[1].match(/[A-Z]{3}_[A-Z]{2}_\d{3}/g) ?? []);
-  return [...Object.keys(sheet.mixes), ...Object.keys(sheet.scenes).filter((s) => s !== '01-birth-hospital' && s !== '08-old-age').map((s) => `beds/${s}`), ...new Set(short.map((id) => `sfx/${id}`))].filter((f) => !fs.existsSync(path.join(ROOT, 'public/audio', `${f}.m4a`)));
+  return [...Object.keys(sheet.mixes), ...Object.keys(sheet.scenes).filter((s) => s !== '01-birth-hospital' && s !== '08-old-age').map((s) => `beds/${s}`), ...new Set(short.map((id) => `sfx/${id}`))].filter((f) => !fs.existsSync(path.join(publicDir, 'audio', `${f}.m4a`)));
 }
-function checkSound() {
-  const lost = missingSounds();
+function checkSound(publicDir) {
+  const lost = missingSounds(publicDir);
   if (!lost.length) return;
-  const text = `${lost.length} sound files are missing from public/audio (${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ' ...' : ''}), so the film would be partly or fully silent. Run: bash scripts/audio/build_all.sh`;
+  const text = `${lost.length} sound files are missing from ${path.relative(ROOT, path.join(publicDir, 'audio'))} (${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ' ...' : ''}), so the film would be partly or fully silent. Run: bash scripts/audio/build_all.sh`;
   if (process.env.GITHUB_ACTIONS) throw new Error(text);
   console.warn(text);
 }
@@ -102,9 +106,13 @@ async function main() {
   const durationOverrideSec = args['duration-sec'] ? Number(args['duration-sec']) : null;
   const guides = args['show-safe-area-guides'] ? args['show-safe-area-guides'] === 'true' : Boolean(extra.showSafeAreaGuides);
 
+  // A finished bundle holds its own copy of public/, so its files are the ones that are checked and shown.
+  const ready = args['serve-url'] ? path.resolve(args['serve-url']) : null;
+  if (ready && !fs.existsSync(path.join(ready, 'index.html'))) throw new Error(`--serve-url ${args['serve-url']}: no index.html there. Make it with: npx remotion bundle src/index.ts --out-dir ${args['serve-url']}`);
+
   // Everything a config can get wrong is found here, before a browser starts.
   const { validateStudioConfig, audioPaths, wavSampleRate, StudioConfigError } = await loadConfigTools();
-  const raw = !args.config && extra.config ? extra.config : readJson(configFile), publicDir = path.join(ROOT, 'public');
+  const raw = !args.config && extra.config ? extra.config : readJson(configFile), publicDir = path.join(ready ?? ROOT, 'public');
   const config = validateStudioConfig(raw, { locale, strictAssets: true, publicDir, fileExists: (p) => fs.statSync(path.join(publicDir, p), { throwIfNoEntry: false })?.isFile() ?? false });
   for (const p of audioPaths(config, locale)) {
     const file = path.join(publicDir, p), bytes = /\.wav$/i.test(p) ? fs.readFileSync(file) : null;
@@ -115,17 +123,18 @@ async function main() {
   if (compositionId.startsWith('Master-')) { inputProps.configPath = path.relative(ROOT, configFile); inputProps.showSafeAreaGuides = guides; }
   if (guides) console.warn('\n*** SAFE AREA GUIDES ARE ON. This render is for checking only; do not deliver it. ***\n');
   if (args['check-only']) {
+    if (ready && args.muted !== 'true') checkSound(publicDir);
     const { masterFrames } = await loadConfigTools();
     return console.log(`Config OK: ${path.relative(ROOT, configFile)}, ${config.masterTimeline.stages.length} stages, ${masterFrames(config)} frames at ${config.timing.fps} fps.`);
   }
 
   fs.mkdirSync(outDir, { recursive: true });
-  prepareTextures();
-  if (args.muted !== 'true') checkSound();
+  if (!ready) prepareTextures();
+  if (args.muted !== 'true') checkSound(publicDir);
 
   const entryPoint = path.resolve('src/index.ts');
-  console.log(`[Worker ${worker}/${totalWorkers}] Bundling ${entryPoint}...`);
-  const serveUrl = await bundle({
+  console.log(`[Worker ${worker}/${totalWorkers}] ${ready ? `Using the bundle in ${ready}` : `Bundling ${entryPoint}...`}`);
+  const serveUrl = ready ?? await bundle({
     entryPoint,
     onProgress: (p) => {
       if (p === 100) console.log(`[Worker ${worker}] Bundle ready.`);
@@ -153,7 +162,7 @@ async function main() {
   }
   if (guides && !args['frame-range'] && frameRange[1] - frameRange[0] + 1 === totalFrames) console.warn('*** The whole film is being rendered WITH guides over it. ***');
 
-  const padded = String(worker).padStart(2, '0');
+  const padded = String(worker).padStart(Math.max(2, String(totalWorkers - 1).length), '0');
   const outputLocation = path.join(outDir, `chunk_${padded}.mp4`);
 
   console.log(

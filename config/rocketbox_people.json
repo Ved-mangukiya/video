@@ -1,0 +1,373 @@
+{
+  "note": "Ready-made people with a skeleton and recorded movements. MIT licence: keep the copyright line below in the credits of the repository. Fetched by scripts/humans/fetch_rocketbox.py.",
+  "repository": "microsoft/Microsoft-Rocketbox",
+  "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+  "license": "MIT",
+  "copyright": "Copyright (c) Microsoft Corporation",
+  "people": {
+    "Male_Adult_10": {
+      "use": "college friend",
+      "files": {
+        "Assets/Avatars/Adults/Male_Adult_10/Export/Male_Adult_10_facial.fbx": "f23142bc3d9246171ff392c824f3f44e324c92fc",
+        "Assets/Avatars/Adults/Male_Adult_10/Textures/m024_body_color.tga": "b978eb0ff3fd3e6cebee133a7a2ff594b4e8eeaf",
+        "Assets/Avatars/Adults/Male_Adult_10/Textures/m024_body_normal.tga": "52e8d633f28ffeb69b48d4939b840c8d46cbdc0e",
+        "Assets/Avatars/Adults/Male_Adult_10/Textures/m024_body_specular.tga": "dbcc2c5fdfdca558e8c8615c7c7a112eb9e06808",
+        "Assets/Avatars/Adults/Male_Adult_10/Textures/m024_head_color.tga": "df934ee3e279fb844e8c8217d214d3d139587dab",
+        "Assets/Avatars/Adults/Male_Adult_10/Textures/m024_head_normal.tga": "09c52c5789540a1975bfa46ba8abe00d0dfbca63",
+        "Assets/Avatars/Adults/Male_Adult_10/Textures/m024_head_specular.tga": "bf4316afb77e8cf8f790414a06d47155fa6b82e8",
+        "Assets/Avatars/Adults/Male_Adult_10/Textures/m024_opacity_color.tga": "51ddd6bec6e6f3abb9a6ce2522d1416082a31474"
+      }
+    },
+    "Male_Adult_03": {
+      "use": "older doctor or guest",
+      "files": {
+        "Assets/Avatars/Adults/Male_Adult_03/Export/Male_Adult_03_facial.fbx": "0df7b40cedfe94c17e316d6c961143ba4d609f12",
+        "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_body_color.tga": "6c74391f617e383371c9cd77775ebbae16998f8e",
+        "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_body_normal.tga": "c1ae5c98e3d11d7266fff2e0cd693869da21e3a9",
+        "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_body_specular.tga": "3305e77aade42d20e17cbabeebf6a128c97b149c",
+        "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_head_color.tga": "bc8c4b56be8bef30ea204ea772451a03457a9d85",
+        "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_head_normal.tga": "01cbe98b0d29bfe9b5c8949800e199234014453f",
+        "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_head_specular.tga": "3bf7d8c4741a7b051d59bd1a23e61dfc2fc7db10",
+        "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_opacity_color.tga": "7a705836b26da41fbd46d5cf41835bcff82b1e0d"
+      }
+    },
+    "Male_Adult_08": {
+      "use": "guest or passer-by",
+      "files": {
+        "Assets/Avatars/Adults/Male_Adult_08/Export/Male_Adult_08_facial.fbx": "ca8c7532386a1a9585f3a42a4db89fda71d37cd3",
+        "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_body_color.tga": "c6162d348435623eb44fa0f2114dc9109a0e0a8d",
+        "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_body_normal.tga": "f2d9f6ea9e075fbd8dba9bbae1a01f57224d4765",
+        "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_body_specular.tga": "32e0fac7dd354d0aec2794fb3ccfa8854861d788",
+        "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_head_color.tga": "66e3ac3c72cfdbd661e36dd9fd98ac611f21a6e4",
+        "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_head_normal.tga": "02be43d9b025eee79fd53de048d335ccd97be6be",
+        "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_head_specular.tga": "0d7fbed1d18aa408a1fcd50fb2aa2babe4da40a1",
+        "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_opacity_color.tga": "e008b9abf4901a2f23f32cb9d1e2bc7ef5a60587"
+      }
+    },
+    "Male_Adult_15": {
+      "use": "man in a long white shirt, street",
+      "files": {
+        "Assets/Avatars/Adults/Male_Adult_15/Export/Male_Adult_15_facial.fbx": "768c9adf7c383c50effac3d8916cafc0feeba5d7",
+        "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_body_color.tga": "f7c95bfe928b5fc20a191921e1515596fb73caea",
+        "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_body_normal.tga": "12a74447f110d12babf71c36a6f611f50c4f4dee",
+        "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_body_specular.tga": "4239b492411f557ac22cfecb57ebacd34cde7ac5",
+        "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_head_color.tga": "08011be46ab1f8a76768d633378b8ba4cb326906",
+        "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_head_normal.tga": "bd56e123ba25d3ad0cb51c25bbd6dde530debae1",
+        "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_head_specular.tga": "09f8284e52deadf4a3a1dced49fa85ceda44a64e"
+      }
+    },
+    "Business_Male_06": {
+      "use": "father when young, or Dhruv as an adult",
+      "files": {
+        "Assets/Avatars/Professions/Business_Male_06/Export/Business_Male_06_facial.fbx": "420211164aff931640a2ff8a7a55f4e5d05e1b87",
+        "Assets/Avatars/Professions/Business_Male_06/Textures/m025_body_color.tga": "cec2659255236a8fc25232ba19073e313921a4c2",
+        "Assets/Avatars/Professions/Business_Male_06/Textures/m025_body_normal.tga": "8530628f74914ad941b2e696ff5815ecc6605fbb",
+        "Assets/Avatars/Professions/Business_Male_06/Textures/m025_body_specular.tga": "075e5ecadf79cb60369d63aac8d1b7c1e9cb8f93",
+        "Assets/Avatars/Professions/Business_Male_06/Textures/m025_head_color.tga": "90de47970d57dcb4ff2e8657656b52fb8cbd8217",
+        "Assets/Avatars/Professions/Business_Male_06/Textures/m025_head_normal.tga": "c88353acc675b9a5955157133bc16d2b4896c028",
+        "Assets/Avatars/Professions/Business_Male_06/Textures/m025_head_specular.tga": "8110aee1a6cc486576c912c292b7f211c02c0048"
+      }
+    },
+    "Business_Female_01": {
+      "use": "Dhara as an adult, office",
+      "files": {
+        "Assets/Avatars/Professions/Business_Female_01/Export/Business_Female_01_facial.fbx": "3bfeed6c33576bd4ffca433654bbcbb5154a7866",
+        "Assets/Avatars/Professions/Business_Female_01/Textures/f014_body_color.tga": "0af4f272bb58a0108eb5b67fca27a4529be9bc46",
+        "Assets/Avatars/Professions/Business_Female_01/Textures/f014_body_normal.tga": "d99cb1bdc7cd1f1db627bee00ff6557d8596d173",
+        "Assets/Avatars/Professions/Business_Female_01/Textures/f014_body_specular.tga": "e473d5077456d253ac988df3b9374b78a185e94d",
+        "Assets/Avatars/Professions/Business_Female_01/Textures/f014_head_color.tga": "e9c636056a5c8414347653757656f8af4b102b88",
+        "Assets/Avatars/Professions/Business_Female_01/Textures/f014_head_normal.tga": "9861572ab4b683b9bf6b025ce048385821338806",
+        "Assets/Avatars/Professions/Business_Female_01/Textures/f014_head_specular.tga": "ed2ac41bbeec3598f80d9e13b892d8479d70f39e",
+        "Assets/Avatars/Professions/Business_Female_01/Textures/f014_opacity_color.tga": "6b87a2b0f9e53a843a39112013ef9785e0110742"
+      }
+    },
+    "Female_Adult_09": {
+      "use": "woman, neighbour",
+      "files": {
+        "Assets/Avatars/Adults/Female_Adult_09/Export/Female_Adult_09_facial.fbx": "19278c9fb72766e1bd33cbfa1735621480b6eb52",
+        "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_body_color.tga": "a1f63096b3e712c07c6812315f74f4abb79c1fd9",
+        "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_body_normal.tga": "3a12915026c7939a4ad37616d9d9bbf4f8b40d20",
+        "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_body_specular.tga": "b104004ae06e36c4c6c160b3720ffc70f7f3b21f",
+        "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_head_color.tga": "946e89b15a23173457d17ae3a7e6627d3e5b2166",
+        "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_head_normal.tga": "ffce60e5e001b7532ef841fce106446feed5ffc9",
+        "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_head_specular.tga": "32a55874a3896f1fb639c1e76a8badb2e88d57d0",
+        "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_opacity_color.tga": "fef407c359ae03e257944ec1b530cdd1b1f921ea"
+      }
+    },
+    "Female_Adult_02": {
+      "use": "teacher",
+      "files": {
+        "Assets/Avatars/Adults/Female_Adult_02/Export/Female_Adult_02_facial.fbx": "8ddd0cbc2a3d706b8246bc2ca7fb7bf557d9d4ce",
+        "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_body_color.tga": "5eb8ee83281a7526544a80ddf9804507670eb049",
+        "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_body_normal.tga": "abf938f475ef06475fe8b9e4438c101a768bdfe1",
+        "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_body_specular.tga": "4180db9edd1ddf97e87f1f313edd8a6c30cdbf4b",
+        "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_head_color.tga": "8f59bb553f24d3581de68bcf4683695c014bcc0f",
+        "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_head_normal.tga": "87599b637b1816a17a02cadc0a74c944f1fe33ee",
+        "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_head_specular.tga": "8ee35bf04070d796e76a950747f2832085108bea",
+        "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_opacity_color.tga": "3d930c42ed476ab3f58548e5ee33e10ea9f02a27"
+      }
+    },
+    "Medical_Female_01": {
+      "use": "nurse",
+      "files": {
+        "Assets/Avatars/Professions/Medical_Female_01/Export/Medical_Female_01_facial.fbx": "f0944b421311ec0205c169928ea7a7ea2771ffcd",
+        "Assets/Avatars/Professions/Medical_Female_01/Textures/f152_body_color.tga": "6eda5f78c726625bad60516b742e524637ee3459",
+        "Assets/Avatars/Professions/Medical_Female_01/Textures/f152_body_normal.tga": "0b2fbae207bf23bea64132abdeef321f18b8ac13",
+        "Assets/Avatars/Professions/Medical_Female_01/Textures/f152_body_specular.tga": "cbda47bc495b55044ce18f3faf2ad5d1afeecfd1",
+        "Assets/Avatars/Professions/Medical_Female_01/Textures/f152_head_color.tga": "13a42d44b341c9f122230bfd16868d7e3dc619d9",
+        "Assets/Avatars/Professions/Medical_Female_01/Textures/f152_head_normal.tga": "781f6c1bb8bd3e5c4422a323ea0acb2c8afbef44",
+        "Assets/Avatars/Professions/Medical_Female_01/Textures/f152_head_specular.tga": "7fba3340dab1b0cb0962e480cc18a091ae61f5a2",
+        "Assets/Avatars/Professions/Medical_Female_01/Textures/f152_opacity_color.tga": "c2ad85f17b180e2a1da5a08c0b49130222b7af7a"
+      }
+    },
+    "Medical_Female_02": {
+      "use": "Dhara as a doctor",
+      "files": {
+        "Assets/Avatars/Professions/Medical_Female_02/Export/Medical_Female_02_facial.fbx": "47996afb6947f0b01ef0b6f5e5a802a0d26391be",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_body_color.tga": "c2440cb565374f0e9780a9f36b14e286d8b77f58",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_body_normal.tga": "d5d213541c7e7405b08caf2a1c4de0bb7f3f2c00",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_body_specular.tga": "0d70ef00771fb8389f15ada5034d919f31a101dd",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_head_color.tga": "6a51a9a4970b1c8fbc5829ed8e88ad9c394aa3cb",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_head_normal.tga": "c1cfd135a3866a36ecced60923435a61a450fbe9",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_head_specular.tga": "3eb3f1315b40da53a08fbd0dd7dc0be412e97c9f",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_opacity_color.tga": "e3d2d54055c606fac90d5c176a71377bd8d8bf60",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_stetoskop_color.tga": "9e5a7f7d898bdf8a1ec046dce5591664966ee0d9",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_stetoskop_normal.tga": "9aa25950dab804901f2440ef453b9fe52470169d",
+        "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_stetoskop_specular.tga": "821baba1446a5700ecaba3ec57775247bdcc7d2c"
+      }
+    },
+    "Medical_Male_01": {
+      "use": "hospital worker",
+      "files": {
+        "Assets/Avatars/Professions/Medical_Male_01/Export/Medical_Male_01_facial.fbx": "f5e09551e48991460bb288c56728cae40333a0f6",
+        "Assets/Avatars/Professions/Medical_Male_01/Textures/m152_body_color.tga": "aee1de062c7a59c96fa8528ef97b51ba574a742e",
+        "Assets/Avatars/Professions/Medical_Male_01/Textures/m152_body_normal.tga": "18458694edd9ae657b76450b1f66ba185c8e86bc",
+        "Assets/Avatars/Professions/Medical_Male_01/Textures/m152_body_specular.tga": "433955de06d36a05aaa2c2f707d5bed48c9ebc77",
+        "Assets/Avatars/Professions/Medical_Male_01/Textures/m152_head_color.tga": "7d53da68e92a39a224b5df11ab429f9cd1f32e72",
+        "Assets/Avatars/Professions/Medical_Male_01/Textures/m152_head_normal.tga": "fe749c47ce07ea1ada84519110e0f232ff30dd41",
+        "Assets/Avatars/Professions/Medical_Male_01/Textures/m152_head_specular.tga": "876fb04b709c95bfc1d4b501c316cb0569073b55",
+        "Assets/Avatars/Professions/Medical_Male_01/Textures/m152_opacity_color.tga": "85521bcee9b307ca431fdad86926e997ce7d3e0a"
+      }
+    },
+    "Medical_Male_02": {
+      "use": "ambulance man",
+      "files": {
+        "Assets/Avatars/Professions/Medical_Male_02/Export/Medical_Male_02_facial.fbx": "3f3167c00594ad5024c7088e9488f01a395f4ae5",
+        "Assets/Avatars/Professions/Medical_Male_02/Textures/m154_body_color_blue.tga": "19be527a4ef0b40fa6fa7cec3613d05b349247bc",
+        "Assets/Avatars/Professions/Medical_Male_02/Textures/m154_body_normal.tga": "e9b3f94cdbaf5a280cfbd62939c668ecd92d8a6f",
+        "Assets/Avatars/Professions/Medical_Male_02/Textures/m154_body_specular.tga": "c7bc28f7a58f815c83754019fa3b9dd833f2bd29",
+        "Assets/Avatars/Professions/Medical_Male_02/Textures/m154_head_color.tga": "5529918adebc20d594946fb078be05324e8a4468",
+        "Assets/Avatars/Professions/Medical_Male_02/Textures/m154_head_normal.tga": "9b5ebc412332a2b26cb7ea53fc0904701154a110",
+        "Assets/Avatars/Professions/Medical_Male_02/Textures/m154_head_specular.tga": "387d82f1436c57cdbaad0d085115ff51f75853cb",
+        "Assets/Avatars/Professions/Medical_Male_02/Textures/m154_opacity_color.tga": "5b304a95d22629e6d9abf3e6515a7e6b236708f6"
+      }
+    },
+    "Male_Child_01": {
+      "use": "school boy",
+      "files": {
+        "Assets/Avatars/Children/Male_Child_01/Export/Male_Child_01_facial.fbx": "d9f79aaf4cd610f14f6cea4c53b709614835fa8c",
+        "Assets/Avatars/Children/Male_Child_01/Textures/cm001_body_color.tga": "afee29cc2289eb1403cbe6e6a68c26b8d7618c31",
+        "Assets/Avatars/Children/Male_Child_01/Textures/cm001_body_normal.tga": "2961be0dd27769dc438a48a6f06bec06868c9ba5",
+        "Assets/Avatars/Children/Male_Child_01/Textures/cm001_body_specular.tga": "101e1a4af155faacd316992c38be3c2230d279b7",
+        "Assets/Avatars/Children/Male_Child_01/Textures/cm001_head_color.tga": "aa7d4cb1931eab13a6227562038b1ecb34110dbb",
+        "Assets/Avatars/Children/Male_Child_01/Textures/cm001_head_normal.tga": "9c72c998d9e4e7704ae15ac2dbfd38a9fdc6fbc2",
+        "Assets/Avatars/Children/Male_Child_01/Textures/cm001_head_specular.tga": "f075debd4149b867b642758d0fede3d155b3da10"
+      }
+    },
+    "Female_Child_01": {
+      "use": "school girl",
+      "files": {
+        "Assets/Avatars/Children/Female_Child_01/Export/Female_Child_01_facial.fbx": "bf41529c7b030639c2db20353eb3451669c253f1",
+        "Assets/Avatars/Children/Female_Child_01/Textures/cf001_body_color.tga": "ef91edfdcbc95ef6a26e5b3fa4b4f4f8388b0348",
+        "Assets/Avatars/Children/Female_Child_01/Textures/cf001_body_normal.tga": "96f031026568aa1f48383b16e0b58335254104f4",
+        "Assets/Avatars/Children/Female_Child_01/Textures/cf001_body_specular.tga": "0314af64a36bf9fc07910d608b90d43957854645",
+        "Assets/Avatars/Children/Female_Child_01/Textures/cf001_head_color.tga": "611ce1b19a1a12207b3ee1dc0a467e95af0e59c3",
+        "Assets/Avatars/Children/Female_Child_01/Textures/cf001_head_normal.tga": "ad8667341cdffcd78ad6f02468a869eefc09a283",
+        "Assets/Avatars/Children/Female_Child_01/Textures/cf001_head_specular.tga": "a45eb1562dd736c54d8a154a726d47193f118b0b"
+      }
+    },
+    "Wood_Male_01": {
+      "use": "bearded man in a denim shirt and cap, driver, worker or neighbour",
+      "files": {
+        "Assets/Avatars/Professions/Wood_Male_01/Export/Wood_Male_01_facial.fbx": "9cc5b0b244237deaee221e292d391dc29deae9cf",
+        "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_body_color.tga": "0af41e390f173cdf145acb21a84d49e78449f389",
+        "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_body_normal.tga": "73cce53e173f705fd09b76c2d09627d3d8359e6e",
+        "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_body_specular.tga": "cb4b6927439276a991bcda6cac932636f2ad09c5",
+        "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_head_color.tga": "6e878ffd5c130f72692e7173de09c1f60cfffb98",
+        "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_head_normal.tga": "9592499b18ab92e46cc7f35841d662dcb324bc08",
+        "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_head_specular.tga": "057df0fab6e4f07432b95a109ed140be2b82d128"
+      }
+    },
+    "Business_Male_05": {
+      "use": "man in a dark checked suit, office or guest",
+      "files": {
+        "Assets/Avatars/Professions/Business_Male_05/Export/Business_Male_05_facial.fbx": "6c0053269655ebe53164abea82e427a2ae1f2103",
+        "Assets/Avatars/Professions/Business_Male_05/Textures/m016_body_color.tga": "349b93755c48862d47b2fe6aba9094ea07693d51",
+        "Assets/Avatars/Professions/Business_Male_05/Textures/m016_body_normal.tga": "5caf2ed4dcb8cbfb427b82b0a458ceac68f5a24e",
+        "Assets/Avatars/Professions/Business_Male_05/Textures/m016_body_specular.tga": "05e1ca184bf17cd75ff61550845570484f687a3a",
+        "Assets/Avatars/Professions/Business_Male_05/Textures/m016_head_color.tga": "a9f6b6f4a36352089639dcd42c7e3b0fcea128ea",
+        "Assets/Avatars/Professions/Business_Male_05/Textures/m016_head_normal.tga": "f69fc7e74a5aab546b8ec8b52d3623c53fea0cd5",
+        "Assets/Avatars/Professions/Business_Male_05/Textures/m016_head_specular.tga": "4700a1707ea11d86eac3ad16b41f0453b0147b65"
+      }
+    },
+    "Male_Adult_07": {
+      "use": "father in middle age, jacket over a shirt",
+      "files": {
+        "Assets/Avatars/Adults/Male_Adult_07/Export/Male_Adult_07_facial.fbx": "85a95cfc17b5e390aaa33a3cdbbe6f1a8c6e0fa4",
+        "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_body_color.tga": "cc86e5dd5fd1247fc15b6965c7e95876ae4074ac",
+        "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_body_normal.tga": "24ad96a084439b9ef03170727d2fbf845a0a1c5c",
+        "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_body_specular.tga": "2ae13de2342cb50dc84e495cde9a2ba75499ad58",
+        "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_head_color.tga": "3a4039e40d02b39fe4de0321d597b3cea42d7556",
+        "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_head_normal.tga": "1448c90183f81d45beb1e973f0690f5d19a7a459",
+        "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_head_specular.tga": "1679def9ca25cad1c2196701fee08111ed5bdfc3",
+        "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_opacity_color.tga": "5885f9f683f682ab666290503b3503010fbab8aa"
+      }
+    },
+    "Male_Adult_14": {
+      "use": "older man, thin hair, plain grey shirt",
+      "files": {
+        "Assets/Avatars/Adults/Male_Adult_14/Export/Male_Adult_14_facial.fbx": "22740b37f0a6fe36c180dfae451dac4b2454ab3a",
+        "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_body_color.tga": "5c1fbd9f483d84ac97feec84a72773bb3b90762c",
+        "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_body_normal.tga": "b7a3ea9c4c3b90d63f116ee7595016f77ea97652",
+        "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_body_specular.tga": "05899b0b7465288fddeda3d566b11944c0317b93",
+        "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_head_color.tga": "d3a74ca56b46de52af2d1c8cb49c874f094785b6",
+        "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_head_normal.tga": "86e0bb61379344a5e870db3152241382ee161af5",
+        "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_head_specular.tga": "72b01964c9c2ea78d68b612d95bc88e139e95a16"
+      }
+    },
+    "Female_Adult_11": {
+      "use": "woman in a plain brown dress, dark hair in a bun",
+      "files": {
+        "Assets/Avatars/Adults/Female_Adult_11/Export/Female_Adult_11_facial.fbx": "3867c06567f059b41263911718d2a93ac3c876c6",
+        "Assets/Avatars/Adults/Female_Adult_11/Textures/f011_body_color.tga": "ecf3094eb13c47388c61cc9022eddfedc4004de7",
+        "Assets/Avatars/Adults/Female_Adult_11/Textures/f011_body_normal.tga": "6e9579ec792ff4b59a36643af5ce2a6211b10d1e",
+        "Assets/Avatars/Adults/Female_Adult_11/Textures/f011_body_specular.tga": "51bc712bc52299bb0e6dbe6254ed0962e5b18d27",
+        "Assets/Avatars/Adults/Female_Adult_11/Textures/f011_head_color.tga": "f0c90595950a7d7cd677e09960e28a4cec9c03b4",
+        "Assets/Avatars/Adults/Female_Adult_11/Textures/f011_head_normal.tga": "1fcb039bdc9226685f1b6c9d5d150cea556b787d",
+        "Assets/Avatars/Adults/Female_Adult_11/Textures/f011_head_specular.tga": "6a82b6de5b33fcea2a9bd6373ac5b209d75bfa52",
+        "Assets/Avatars/Adults/Female_Adult_11/Textures/f011_opacity_color.tga": "c2ad85f17b180e2a1da5a08c0b49130222b7af7a"
+      }
+    },
+    "Female_Child_02": {
+      "use": "girl in a long green dress and headscarf, school or street",
+      "files": {
+        "Assets/Avatars/Children/Female_Child_02/Export/Female_Child_02_facial.fbx": "17b03dc8e9906f3c9fb92fa49acb8ba2e43941f8",
+        "Assets/Avatars/Children/Female_Child_02/Textures/cf011_body_color.tga": "8764e6f4749f9c526c909f1130fd2e54b0fef888",
+        "Assets/Avatars/Children/Female_Child_02/Textures/cf011_body_normal.tga": "36bc2d7a93ded4b28ca92e27d79a8e954b914a53",
+        "Assets/Avatars/Children/Female_Child_02/Textures/cf011_body_specular.tga": "b10e8df194d92570667a60bae75f53dd96076aec",
+        "Assets/Avatars/Children/Female_Child_02/Textures/cf011_head_color.tga": "72953e211787f725ed047efafc8d195ae7f62dbd",
+        "Assets/Avatars/Children/Female_Child_02/Textures/cf011_head_normal.tga": "973d9960346690845577d9c40c02057d2ed16517",
+        "Assets/Avatars/Children/Female_Child_02/Textures/cf011_head_specular.tga": "fcd48efca9fd417c35f2401069994feb71dee20e"
+      }
+    }
+  },
+  "moves": {
+    "m_idle_nervous_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_idle_nervous_01.max.fbx",
+      "blob": "13c98fa7cfc752cb94e25f88919f1307f3337bc3"
+    },
+    "m_idle_waiting_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_idle_waiting_01.max.fbx",
+      "blob": "d12c10ccf80f0bc821dda6f829fa8939452324ce"
+    },
+    "m_sit_chair_idle_nervous_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_sit_chair_idle_nervous_01.max.fbx",
+      "blob": "2939ade88ffbbaf0feba427884e78c0ec37ad34e"
+    },
+    "m_sit_chair_idle_waiting_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_sit_chair_idle_waiting_01.max.fbx",
+      "blob": "0952c2d574374571ea9d461e9fbc69d3dec7b6d6"
+    },
+    "m_documents_take": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_documents_take.max.fbx",
+      "blob": "92e65d56b3be29a3c81c3563b0b065ff0f2709b3"
+    },
+    "m_documents_note": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_documents_note.max.fbx",
+      "blob": "09720c61ac1da9d1583d6e97f5dea89989198646"
+    },
+    "m_documents_idle": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_documents_idle.max.fbx",
+      "blob": "c2dcfbd1df63ac4f5920ca87e0fc98583859a4e1"
+    },
+    "f_documents_idle": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/f_documents_idle.max.fbx",
+      "blob": "bd64433d8aef7a73bc431a14896225d5b8751ae0"
+    },
+    "m_cheer_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_cheer_01.max.fbx",
+      "blob": "09d873e9b106d88889f2800a4b535865fc762393"
+    },
+    "m_claphands_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_claphands_01.max.fbx",
+      "blob": "8dfc26752487942f3e1c2198aec0b7f2cf2488b5"
+    },
+    "m_dancing_neutral": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_dancing_neutral.max.fbx",
+      "blob": "36b6210b72d435f61dd7d2811b808245dca2132e"
+    },
+    "m_gestic_laugh_low": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_gestic_laugh_low.max.fbx",
+      "blob": "3b1c9d4b63ccb37fcaf47dd05ae095d584effc75"
+    },
+    "m_gestic_thoughtful_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_gestic_thoughtful_01.max.fbx",
+      "blob": "fad0e1cd4a33acae9da33f00b160d7fbf272bd23"
+    },
+    "m_sit_table_gestic_thoughtful": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_sit_table_gestic_thoughtful.max.fbx",
+      "blob": "fd913cb96803a5b1b140493d0ed8cf1b5e62393a"
+    },
+    "m_idle_breathe_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_idle_breathe_01.max.fbx",
+      "blob": "735b406c2f19cf233f042bfe0424c2a15c053c95"
+    },
+    "f_idle_breathe_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/f_idle_breathe_01.max.fbx",
+      "blob": "64d93cc3d5c38dc107d4dad23da70855a64ddb10"
+    },
+    "f_gestic_talk_neutral_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/f_gestic_talk_neutral_01.max.fbx",
+      "blob": "89d5ac5626b800b33abc995725a0b5d915891e30"
+    },
+    "m_walk_neutral_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
+      "blob": "33955a38a7db608935477e7a0fd605dee5230c0c"
+    },
+    "m_walk_slow_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_xy/m_walk_slow_01.max.fbx",
+      "blob": "45e516056396f2be70a533689c45ce8b144209a4"
+    },
+    "f_walk_neutral_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
+      "blob": "c4e604bcbcf46b032533707f2b10a7c4d0b4811c"
+    },
+    "f_walk_fast_01": {
+      "file": "Assets/Animations/all_animations_max_motextr_xy/f_walk_fast_01.max.fbx",
+      "blob": "c540c1e98b0de244711a5baa7678458b388fe4fc"
+    },
+    "f_run_neutral": {
+      "file": "Assets/Animations/all_animations_max_motextr_xy/f_run_neutral.max.fbx",
+      "blob": "145d6aebb39825777af8fa483abd0ff44f3e3fb0"
+    }
+  },
+  "covers": {
+    "note": "A cross on a red ground is never shown (protected emblem). The place on the picture is painted over when it is saved: x, y, width, height, colour.",
+    "files": {
+      "Assets/Avatars/Professions/Medical_Female_02/Textures/f153_body_color.tga": [
+        1160,
+        22,
+        38,
+        42,
+        "0xd8dfe6"
+      ],
+      "Assets/Avatars/Professions/Medical_Male_01/Textures/m152_body_color.tga": [
+        1096,
+        1868,
+        36,
+        36,
+        "0xd8dfe6"
+      ]
+    }
+  }
+}

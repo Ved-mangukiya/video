@@ -1,0 +1,131 @@
+{
+  "note": "Photographed places (CC0) that light the ready-made models and stand behind them. Fetched by scripts/textures/fetch_cc0.py into public/cc0/lights. mean = average brightness, sun = direction of the brightest light in the picture.",
+  "lights": {
+    "hospitalWard": {
+      "page": "https://polyhaven.com/a/hospital_room_2",
+      "author": "Dimitrios Savva, Jarod Guest",
+      "license": "CC0-1.0",
+      "file": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/hospital_room_2_4k.hdr",
+        "sha256": "0b7c3c943826cfb43428eabffb20c5f82b380e0474b81a070786671f31cbe54e",
+        "bytes": 25051644
+      },
+      "mean": 0.371,
+      "sun": [
+        0.289,
+        0.898,
+        0.331
+      ],
+      "sunColour": [
+        0.906,
+        1.0,
+        0.99
+      ]
+    },
+    "schoolCourt": {
+      "page": "https://polyhaven.com/a/school_quad",
+      "author": "Dimitrios Savva, Jarod Guest",
+      "license": "CC0-1.0",
+      "file": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/school_quad_4k.hdr",
+        "sha256": "e6283c15638d2d90ee3960ec80643d4a6d281fdfee5af05568f45363c8f1e9b7",
+        "bytes": 27235042
+      },
+      "mean": 0.413,
+      "sun": [
+        0.811,
+        0.464,
+        0.358
+      ],
+      "sunColour": [
+        1.0,
+        0.991,
+        0.779
+      ]
+    },
+    "home": {
+      "page": "https://polyhaven.com/a/reading_room",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "file": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/reading_room_4k.hdr",
+        "sha256": "feadc340eb17d8e7db68aa12cd4e4ad328db6fefda2e649a42015fb2036b3912",
+        "bytes": 24841550
+      },
+      "mean": 0.421,
+      "sun": [
+        0.758,
+        0.203,
+        0.62
+      ],
+      "sunColour": [
+        0.656,
+        0.813,
+        1.0
+      ]
+    },
+    "garden": {
+      "page": "https://polyhaven.com/a/suburban_garden",
+      "author": "Dimitrios Savva, Jarod Guest",
+      "license": "CC0-1.0",
+      "file": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/suburban_garden_4k.hdr",
+        "sha256": "d25dfe8f98a0bdb32aa739a34edd05574c5dde78772a70069ffb19faefaaf162",
+        "bytes": 26470410
+      },
+      "mean": 0.123,
+      "sun": [
+        0.352,
+        0.9,
+        0.256
+      ],
+      "sunColour": [
+        0.902,
+        0.93,
+        1.0
+      ]
+    },
+    "bazaar": {
+      "page": "https://polyhaven.com/a/pretville_street",
+      "author": "Dimitrios Savva, Jarod Guest",
+      "license": "CC0-1.0",
+      "file": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/pretville_street_4k.hdr",
+        "sha256": "044bc4c7ccd63ce7e0c29ef7c45b8204eba43babccc24e738ee8134156dc64c3",
+        "bytes": 24247103
+      },
+      "mean": 0.186,
+      "sun": [
+        0.754,
+        0.363,
+        0.548
+      ],
+      "sunColour": [
+        1.0,
+        0.906,
+        0.783
+      ]
+    },
+    "studio": {
+      "page": "https://polyhaven.com/a/studio_small_08",
+      "author": "Sergej Majboroda",
+      "license": "CC0-1.0",
+      "file": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_08_1k.hdr",
+        "sha256": "f6a989f89432eb4eee3191364a9c1ceed195c4ec3544173a3c04fd96cb91d0ba",
+        "bytes": 1508872
+      },
+      "mean": 0.449,
+      "sun": [
+        0.553,
+        0.331,
+        0.765
+      ],
+      "sunColour": [
+        0.874,
+        0.868,
+        1.0
+      ]
+    }
+  }
+}

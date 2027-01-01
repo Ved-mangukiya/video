@@ -69,7 +69,7 @@ Listed in `config/imported_models.json` with page, author, address and SHA-256; 
 | `autoGreen` | [auto-rickshaw](https://mint.gg/free-3d-models/auto-rickshaw) | Mint (generated with Mint Modeler) | 1.9 MB |
 | `foodCart` | [indian-street-food-cart](https://mint.gg/free-3d-models/indian-street-food-cart) | Mint (generated with Mint Modeler) | 2.1 MB |
 | `monobloc` | [plastic_monobloc_chair_01](https://polyhaven.com/a/plastic_monobloc_chair_01) | Kuutti Siitonen | 2.0 MB |
-| `wheelchair` | [wheelchair_01](https://polyhaven.com/a/wheelchair_01) | Garreth Dean | 1.7 MB |
+| `wheelchair` | [wheelchair_01](https://polyhaven.com/a/wheelchair_01) | Garreth Dean | 7.0 MB |
 | `coveredCar` | [covered_car](https://polyhaven.com/a/covered_car) | MP | 2.3 MB |
 | `crate` | [plastic_crate_02](https://polyhaven.com/a/plastic_crate_02) | Fabi_G | 1.8 MB |
 | `cementBag` | [cement_bag](https://polyhaven.com/a/cement_bag) | PierreB3D | 1.4 MB |
@@ -78,11 +78,120 @@ Listed in `config/imported_models.json` with page, author, address and SHA-256; 
 | `tyre` | [old_tyre](https://polyhaven.com/a/old_tyre) | MP | 2.2 MB |
 | `pottedPlant` | [potted_plant_04](https://polyhaven.com/a/potted_plant_04) | James Ray Cock | 2.1 MB |
 | `trashBag` | [trashbag](https://polyhaven.com/a/trashbag) | Benny Weimer | 1.7 MB |
-| `woodBench` | [painted_wooden_bench](https://polyhaven.com/a/painted_wooden_bench) | Kirill Sannikov | 2.0 MB |
+| `woodBench` | [painted_wooden_bench](https://polyhaven.com/a/painted_wooden_bench) | Kirill Sannikov | 8.0 MB |
 | `jerrycan` | [plastic_jerrycan](https://polyhaven.com/a/plastic_jerrycan) | Ulan Cabanilla | 2.5 MB |
 | `floorSign` | [WetFloorSign_01](https://polyhaven.com/a/WetFloorSign_01) | Fran Calvente | 0.3 MB |
+| `personKurta` | [indian-man-in-kurta](https://mint.gg/free-3d-models/indian-man-in-kurta) | Mint (generated with Mint Modeler) | 1.4 MB |
+| `personSaree` | [indian-woman-in-saree](https://mint.gg/free-3d-models/indian-woman-in-saree) | Mint (generated with Mint Modeler) | 1.5 MB |
+| `personYoungMan` | [realistic-young-indian-man](https://mint.gg/free-3d-models/realistic-young-indian-man) | Mint (generated with Mint Modeler) | 1.4 MB |
+| `personYoungWoman` | [realistic-young-indian-woman](https://mint.gg/free-3d-models/realistic-young-indian-woman) | Mint (generated with Mint Modeler) | 1.6 MB |
+| `personSalwar` | [indian-woman-in-salwar-kameez](https://mint.gg/free-3d-models/indian-woman-in-salwar-kameez) | Mint (generated with Mint Modeler) | 1.5 MB |
+| `personSuit` | [indian-businessman-in-suit](https://mint.gg/free-3d-models/indian-businessman-in-suit) | Mint (generated with Mint Modeler) | 1.2 MB |
+| `personOldMan` | [indian-old-man-in-dhoti](https://mint.gg/free-3d-models/indian-old-man-in-dhoti) | Mint (generated with Mint Modeler) | 1.8 MB |
+| `personOldWoman` | [indian-old-woman-in-sari](https://mint.gg/free-3d-models/indian-old-woman-in-sari) | Mint (generated with Mint Modeler) | 2.1 MB |
+| `personBoy` | [indian-boy-character](https://mint.gg/free-3d-models/indian-boy-character) | Mint (generated with Mint Modeler) | 1.5 MB |
+| `personGirl` | [indian-girl-character](https://mint.gg/free-3d-models/indian-girl-character) | Mint (generated with Mint Modeler) | 1.3 MB |
+| `personGroom` | [indian-groom-in-sherwani](https://mint.gg/free-3d-models/indian-groom-in-sherwani) | Mint (generated with Mint Modeler) | 2.4 MB |
+| `personBride` | [indian-bride-in-red-lehenga](https://mint.gg/free-3d-models/indian-bride-in-red-lehenga) | Mint (generated with Mint Modeler) | 2.5 MB |
+| `weddingCouple` | [indian-wedding-couple](https://mint.gg/free-3d-models/indian-wedding-couple) | Mint (generated with Mint Modeler) | 2.5 MB |
+| `personNamasteMan` | [indian-man-in-namaste-pose](https://mint.gg/free-3d-models/indian-man-in-namaste-pose) | Mint (generated with Mint Modeler) | 1.6 MB |
+| `personNamasteWoman` | [indian-woman-in-namaste-pose](https://mint.gg/free-3d-models/indian-woman-in-namaste-pose) | Mint (generated with Mint Modeler) | 1.7 MB |
+| `personGuard` | [indian-security-guard](https://mint.gg/free-3d-models/indian-security-guard) | Mint (generated with Mint Modeler) | 1.2 MB |
+| `teaSeller` | [indian-tea-seller](https://mint.gg/free-3d-models/indian-tea-seller) | Mint (generated with Mint Modeler) | 2.5 MB |
+| `newborn` | [realistic-newborn-baby](https://mint.gg/free-3d-models/realistic-newborn-baby) | Mint (generated with Mint Modeler) | 1.5 MB |
+| `graduate` | [graduate-in-cap-and-gown](https://mint.gg/free-3d-models/graduate-in-cap-and-gown) | Mint (generated with Mint Modeler) | 1.1 MB |
+| `mandap` | [indian-wedding-mandap](https://mint.gg/free-3d-models/indian-wedding-mandap) | Mint (generated with Mint Modeler) | 3.5 MB |
+| `weddingStage` | [wedding-stage-decoration](https://mint.gg/free-3d-models/wedding-stage-decoration) | Mint (generated with Mint Modeler) | 2.5 MB |
+| `whiteHorse` | [white-horse](https://mint.gg/free-3d-models/white-horse) | Mint (generated with Mint Modeler) | 1.4 MB |
+| `gurney` | [hospital-gurney-stretcher](https://mint.gg/free-3d-models/hospital-gurney-stretcher) | Mint (generated with Mint Modeler) | 1.9 MB |
+| `hospitalBed` | [adjustable-hospital-bed](https://mint.gg/free-3d-models/adjustable-hospital-bed) | Mint (generated with Mint Modeler) | 1.8 MB |
+| `waitingChairs` | [hospital-waiting-room-chairs](https://mint.gg/free-3d-models/hospital-waiting-room-chairs) | Mint (generated with Mint Modeler) | 1.8 MB |
+| `ivPump` | [iv-infusion-pump](https://mint.gg/free-3d-models/iv-infusion-pump) | Mint (generated with Mint Modeler) | 1.4 MB |
+| `patientMonitor` | [hospital-patient-monitor](https://mint.gg/free-3d-models/hospital-patient-monitor) | Mint (generated with Mint Modeler) | 1.1 MB |
+| `privacyScreen` | [hospital-privacy-screen](https://mint.gg/free-3d-models/hospital-privacy-screen) | Mint (generated with Mint Modeler) | 1.5 MB |
+| `cradle` | [wooden-rocking-cradle](https://mint.gg/free-3d-models/wooden-rocking-cradle) | Mint (generated with Mint Modeler) | 1.2 MB |
+| `villageSchool` | [village-school-building](https://mint.gg/free-3d-models/village-school-building) | Mint (generated with Mint Modeler) | 2.3 MB |
+| `university` | [modern-university-building](https://mint.gg/free-3d-models/modern-university-building) | Mint (generated with Mint Modeler) | 1.8 MB |
+| `schoolBackpack` | [school-backpack](https://mint.gg/free-3d-models/school-backpack) | Mint (generated with Mint Modeler) | 2.5 MB |
+| `textbook` | [school-textbook](https://mint.gg/free-3d-models/school-textbook) | Mint (generated with Mint Modeler) | 1.2 MB |
+| `microscope` | [laboratory-microscope](https://mint.gg/free-3d-models/laboratory-microscope) | Mint (generated with Mint Modeler) | 1.7 MB |
+| `indianHouse` | [indian-house](https://mint.gg/free-3d-models/indian-house) | Mint (generated with Mint Modeler) | 2.3 MB |
+| `apartment` | [indian-apartment-building](https://mint.gg/free-3d-models/indian-apartment-building) | Mint (generated with Mint Modeler) | 2.4 MB |
+| `kirana` | [indian-kirana-grocery-shop](https://mint.gg/free-3d-models/indian-kirana-grocery-shop) | Mint (generated with Mint Modeler) | 1.8 MB |
+| `shopRow` | [indian-market-shop-row](https://mint.gg/free-3d-models/indian-market-shop-row) | Mint (generated with Mint Modeler) | 2.3 MB |
+| `teaStall` | [indian-tea-stall](https://mint.gg/free-3d-models/indian-tea-stall) | Mint (generated with Mint Modeler) | 2.4 MB |
+| `stateBus` | [indian-state-transport-bus](https://mint.gg/free-3d-models/indian-state-transport-bus) | Mint (generated with Mint Modeler) | 2.6 MB |
+| `ambulanceVan` | [white-ambulance](https://mint.gg/free-3d-models/white-ambulance) | Mint (generated with Mint Modeler) | 1.8 MB |
+| `piggyBank` | [pink-ceramic-piggy-bank](https://mint.gg/free-3d-models/pink-ceramic-piggy-bank) | Mint (generated with Mint Modeler) | 1.1 MB |
+| `gelPen` | [blue-gel-pen](https://mint.gg/free-3d-models/blue-gel-pen) | Mint (generated with Mint Modeler) | 1.4 MB |
+| `houseKeys` | [keychain-with-keys](https://mint.gg/free-3d-models/keychain-with-keys) | Mint (generated with Mint Modeler) | 2.0 MB |
+| `fpvDrone` | [cinewhoop-fpv-drone](https://mint.gg/free-3d-models/cinewhoop-fpv-drone) | Mint (generated with Mint Modeler) | 1.8 MB |
+| `schoolDesk` | [SchoolDesk_01](https://polyhaven.com/a/SchoolDesk_01) | Ethan Place | 4.1 MB |
+| `schoolChair` | [SchoolChair_01](https://polyhaven.com/a/SchoolChair_01) | Ethan Place | 6.0 MB |
+| `chalkboard` | [standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) | ParzivalCG | 24.9 MB |
+| `clipboard` | [clipboard](https://polyhaven.com/a/clipboard) | ProgrammerOnCoffee | 21.0 MB |
+| `medicalBox` | [medical_box](https://polyhaven.com/a/medical_box) | Ulan Cabanilla | 18.6 MB |
+| `ceilingFan` | [ceiling_fan](https://polyhaven.com/a/ceiling_fan) | Ulan Cabanilla | 5.2 MB |
+| `wallClock` | [wall_clock](https://polyhaven.com/a/wall_clock) | PierreB3D | 17.1 MB |
+| `diyaLantern` | [brass_diya_lantern](https://polyhaven.com/a/brass_diya_lantern) | Bhargav Kubal | 11.3 MB |
+| `brassPot` | [brass_pot_01](https://polyhaven.com/a/brass_pot_01) | Rico Cilliers | 14.0 MB |
+| `rollerShutter` | [rollershutter_door](https://polyhaven.com/a/rollershutter_door) | MP | 8.7 MB |
+| `deskLamp` | [desk_lamp_arm_01](https://polyhaven.com/a/desk_lamp_arm_01) | Yann Kervran, Kuutti Siitonen | 22.1 MB |
+| `notebook` | [binder_notebook](https://polyhaven.com/a/binder_notebook) | DaDrood | 14.2 MB |
+| `ironGate` | [large_iron_gate](https://polyhaven.com/a/large_iron_gate) | Josh Dean | 8.8 MB |
+| `suitcase` | [vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) | Maximilian Schuster | 46.8 MB |
+| `dayBed` | [vintage_day_bed](https://polyhaven.com/a/vintage_day_bed) | Aron Łyczek | 8.8 MB |
+| `paintedCabinet` | [painted_wooden_cabinet](https://polyhaven.com/a/painted_wooden_cabinet) | Kirill Sannikov | 19.7 MB |
+| `officeDesk` | [metal_office_desk](https://polyhaven.com/a/metal_office_desk) | Ulan Cabanilla | 11.3 MB |
+| `streetLamp` | [street_lamp_01](https://polyhaven.com/a/street_lamp_01) | Josh Dean | 5.9 MB |
+| `alarmClock` | [alarm_clock_01](https://polyhaven.com/a/alarm_clock_01) | Yann Kervran, James Ray Cock | 14.9 MB |
+| `photoFrame` | [fancy_picture_frame_01](https://polyhaven.com/a/fancy_picture_frame_01) | Rob Tuytel, Rico Cilliers | 9.1 MB |
+| `diningTable` | [dining_table](https://polyhaven.com/a/dining_table) | Aron Łyczek | 9.0 MB |
+| `diningChair` | [dining_chair_02](https://polyhaven.com/a/dining_chair_02) | James Ray Cock | 6.9 MB |
+| `woodenSofa` | [painted_wooden_sofa](https://polyhaven.com/a/painted_wooden_sofa) | Kirill Sannikov | 7.1 MB |
+| `leatherSofa` | [sofa_03](https://polyhaven.com/a/sofa_03) | Fran Calvente | 5.4 MB |
+| `oldTelevision` | [television_02](https://polyhaven.com/a/television_02) | Benny Weimer | 3.9 MB |
+| `teaSet` | [tea_set_01](https://polyhaven.com/a/tea_set_01) | James Ray Cock, Rico Cilliers, Jurita Burger | 13.9 MB |
+| `spectacles` | [round_spectacles](https://polyhaven.com/a/round_spectacles) | Sean Buckley | 6.1 MB |
+| `crutches` | [vintage_crutches_01](https://polyhaven.com/a/vintage_crutches_01) | James Ray Cock | 6.9 MB |
+| `bookSet` | [book_encyclopedia_set_01](https://polyhaven.com/a/book_encyclopedia_set_01) | John Malcolm | 9.9 MB |
+| `laptop` | [classic_laptop](https://polyhaven.com/a/classic_laptop) | Arrangemonk | 5.9 MB |
+| `stationery` | [stationery_supplies](https://polyhaven.com/a/stationery_supplies) | Mateusz Sadek | 7.3 MB |
+| `labMicroscope` | [industrial_microscope](https://polyhaven.com/a/industrial_microscope) | Lukas Walzer | 15.2 MB |
+| `chemistrySet` | [chemistry_set](https://polyhaven.com/a/chemistry_set) | Jiří Ptáček | 8.1 MB |
+| `floorPlant` | [potted_plant_01](https://polyhaven.com/a/potted_plant_01) | Rico Cilliers | 9.0 MB |
+| `leafyPlant` | [potted_plant_02](https://polyhaven.com/a/potted_plant_02) | Rico Cilliers | 4.9 MB |
+| `securityCamera` | [security_camera_01](https://polyhaven.com/a/security_camera_01) | Alexander Otterbeck, Yann Kervran | 5.1 MB |
+| `airconUnits` | [exterior_aircon_unit](https://polyhaven.com/a/exterior_aircon_unit) | Monsta3D | 7.7 MB |
+| `steelShelves` | [steel_frame_shelves_01](https://polyhaven.com/a/steel_frame_shelves_01) | James Ray Cock | 5.6 MB |
+| `woodenElephant` | [carved_wooden_elephant](https://polyhaven.com/a/carved_wooden_elephant) | Greg Zaal | 6.2 MB |
+| `wickerBasket` | [wicker_basket_01](https://polyhaven.com/a/wicker_basket_01) | Kuutti Siitonen | 8.4 MB |
+| `rockingChair` | [Rockingchair_01](https://polyhaven.com/a/Rockingchair_01) | Jorge Camacho | 5.4 MB |
+| `sideTable` | [side_table_01](https://polyhaven.com/a/side_table_01) | James Ray Cock | 5.8 MB |
+| `standingPhoto` | [standing_picture_frame_01](https://polyhaven.com/a/standing_picture_frame_01) | James Ray Cock | 5.1 MB |
+| `cardboardBox` | [cardboard_box_01](https://polyhaven.com/a/cardboard_box_01) | Rahul Chaudhary | 6.7 MB |
+
+Poly Haven models seen close have 4k colour and relief pictures. For ten of them (`chalkboard`, `clipboard`, `medicalBox`, `brassPot`, `diyaLantern`, `deskLamp`, `officeDesk`, `paintedCabinet`, `suitcase`, `labMicroscope`) the shine map is the 2k one, saved under the `_arm_4k` name that the model file asks for: it saves about 77 MB for each cloud worker. The address in `config/imported_models.json` shows the true size.
 
 Source note for the Mint models: every model page states CC0 1.0, but the models are AI-generated and Mint's general terms do not repeat the CC0 promise and disclaim other people's rights. Car badges and number plates in the scenes are our own. If the client needs a stronger chain of title, set those entries aside and the hand-built vehicles take over.
+
+## Photographed places that light the models (CC0)
+
+Six 360° photographs with their true light, from Poly Haven. They light the ready-made models and stand behind them (`src/world/photoPlace.tsx`). The list with fingerprints is `config/cc0_lights.json`; `scripts/textures/fetch_cc0.py` fetches them.
+
+| Name | Source | Author | Licence | Used for |
+|---|---|---|---|---|
+| `hospitalWard` | https://polyhaven.com/a/hospital_room_2 | Dimitrios Savva, Jarod Guest | CC0 1.0 | ward |
+| `schoolCourt` | https://polyhaven.com/a/school_quad | Dimitrios Savva, Jarod Guest | CC0 1.0 | school |
+| `home` | https://polyhaven.com/a/reading_room | Greg Zaal | CC0 1.0 | home, family and table pages |
+| `garden` | https://polyhaven.com/a/suburban_garden | Dimitrios Savva, Jarod Guest | CC0 1.0 | wedding |
+| `bazaar` | https://polyhaven.com/a/pretville_street | Dimitrios Savva, Jarod Guest | CC0 1.0 | street |
+| `studio` | https://polyhaven.com/a/studio_small_08 | Sergej Majboroda | CC0 1.0 | faces |
+
+## Ready-made people who can move (MIT, not CC0)
+20 people with a skeleton and 22 recorded movements from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT licence, Copyright (c) Microsoft Corporation. Listed with commit and checksum in `config/rocketbox_people.json`; `python3 -I scripts/humans/fetch_rocketbox.py` puts them in `public/cc0/rocketbox/` (gitignored). Drawn by `RocketboxPerson` in `src/humans/rocketbox.tsx`. Keep this licence line if the files are ever passed on.
+
+The people from Mint (`person...`, `weddingCouple`, `teaSeller`, `graduate`, `newborn`) wear mostly Indian clothes but have no skeleton, so they can only stand still. `suitcase`, `airconUnits` and `rollerShutter` each come as two versions side by side; `bookSet`, `teaSet`, `stationery` and `chemistrySet` are laid-out sets with separate named parts. Look at everything in Remotion Studio: `ModelShelf-Landscape`.
 
 ## Every downloaded asset in one table
 Written by `python3 -I scripts/write_asset_table.py`; full checksums are in the lists under `config/`.
@@ -118,10 +227,10 @@ Written by `python3 -I scripts/write_asset_table.py`; full checksums are in the 
 | ambassador | Model (web) | https://mint.gg/free-3d-models/classic-indian-sedan-car | 4.3 × 1.8 × 1.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `9ebe01d0b4a2…` | Vehicles.tsx |
 | coach | Model (web) | https://mint.gg/free-3d-models/indian-tourist-bus | 8.6 × 2.8 × 3.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ba8eec3daf56…` | Vehicles.tsx |
 | cargoAuto | Model (web) | https://mint.gg/free-3d-models/cargo-auto-rickshaw | 3.0 × 1.5 × 1.9 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `3c039e88b968…` | Vehicles.tsx |
-| autoGreen | Model (web) | https://mint.gg/free-3d-models/auto-rickshaw | 2.6 × 1.3 × 1.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `05b14288bd13…` | Vehicles.tsx |
+| autoGreen | Model (web) | https://mint.gg/free-3d-models/auto-rickshaw | 2.6 × 1.3 × 1.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `05b14288bd13…` | ModelShelf.tsx, Vehicles.tsx |
 | foodCart | Model (web) | https://mint.gg/free-3d-models/indian-street-food-cart | 1.2 × 1.3 × 2.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f6034a816e90…` | StreetLife.tsx |
 | monobloc | Model (web) | https://polyhaven.com/a/plastic_monobloc_chair_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `899bf148139a…` + 4 | StreetLife.tsx |
-| wheelchair | Model (web) | https://polyhaven.com/a/wheelchair_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `6a59d638ceb3…` + 4 | layout.ts |
+| wheelchair | Model (web) | https://polyhaven.com/a/wheelchair_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `3c3a70c93ab9…` + 4 | layout.ts |
 | coveredCar | Model (web) | https://polyhaven.com/a/covered_car | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `80b210b08673…` + 4 | Vehicles.tsx |
 | crate | Model (web) | https://polyhaven.com/a/plastic_crate_02 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `531f7ba7d4b5…` + 4 | StreetLife.tsx |
 | cementBag | Model (web) | https://polyhaven.com/a/cement_bag | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `60749af5830f…` + 4 | StreetLife.tsx |
@@ -130,9 +239,98 @@ Written by `python3 -I scripts/write_asset_table.py`; full checksums are in the 
 | tyre | Model (web) | https://polyhaven.com/a/old_tyre | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ba7b417eb3dc…` + 4 | StreetLife.tsx |
 | pottedPlant | Model (web) | https://polyhaven.com/a/potted_plant_04 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `b3a3bc3e97da…` + 4 | layout.ts |
 | trashBag | Model (web) | https://polyhaven.com/a/trashbag | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `22202e1ec48d…` + 4 | StreetLife.tsx |
-| woodBench | Model (web) | https://polyhaven.com/a/painted_wooden_bench | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `2289ab82f3fe…` + 4 | StreetLife.tsx |
+| woodBench | Model (web) | https://polyhaven.com/a/painted_wooden_bench | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `0321bf315d23…` + 4 | StreetLife.tsx |
 | jerrycan | Model (web) | https://polyhaven.com/a/plastic_jerrycan | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c173eac3ec21…` + 4 | StreetLife.tsx |
 | floorSign | Model (web) | https://polyhaven.com/a/WetFloorSign_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ba5b10d2de7b…` + 4 | layout.ts |
+| personKurta | Model (web) | https://mint.gg/free-3d-models/indian-man-in-kurta | 0.3 × 0.6 × 1.7 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `0365be22be71…` | ModelShelf.tsx |
+| personSaree | Model (web) | https://mint.gg/free-3d-models/indian-woman-in-saree | 0.3 × 0.5 × 1.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ce2791150c9e…` | ModelShelf.tsx |
+| personYoungMan | Model (web) | https://mint.gg/free-3d-models/realistic-young-indian-man | 0.4 × 0.6 × 1.7 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `e0574a9a7080…` | ModelShelf.tsx |
+| personYoungWoman | Model (web) | https://mint.gg/free-3d-models/realistic-young-indian-woman | 0.3 × 0.6 × 1.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `81ffd14852ba…` | not used |
+| personSalwar | Model (web) | https://mint.gg/free-3d-models/indian-woman-in-salwar-kameez | 0.3 × 0.5 × 1.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ae60f5ce7677…` | not used |
+| personSuit | Model (web) | https://mint.gg/free-3d-models/indian-businessman-in-suit | 0.4 × 0.5 × 1.7 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `0dfffc6058a9…` | not used |
+| personOldMan | Model (web) | https://mint.gg/free-3d-models/indian-old-man-in-dhoti | 0.6 × 0.7 × 1.7 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `03e29462c874…` | ModelShelf.tsx |
+| personOldWoman | Model (web) | https://mint.gg/free-3d-models/indian-old-woman-in-sari | 0.4 × 0.6 × 1.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `3b2f04751a18…` | ModelShelf.tsx |
+| personBoy | Model (web) | https://mint.gg/free-3d-models/indian-boy-character | 0.2 × 0.4 × 1.2 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `1c22ed496cec…` | ModelShelf.tsx |
+| personGirl | Model (web) | https://mint.gg/free-3d-models/indian-girl-character | 0.3 × 0.4 × 1.2 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `e15d2e2984e6…` | ModelShelf.tsx |
+| personGroom | Model (web) | https://mint.gg/free-3d-models/indian-groom-in-sherwani | 0.3 × 0.6 × 1.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `d56cec4e174f…` | ModelShelf.tsx |
+| personBride | Model (web) | https://mint.gg/free-3d-models/indian-bride-in-red-lehenga | 0.6 × 0.7 × 1.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `9cc6867505d9…` | ModelShelf.tsx |
+| weddingCouple | Model (web) | https://mint.gg/free-3d-models/indian-wedding-couple | 0.6 × 1.2 × 1.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `4ed7614d7780…` | ModelShelf.tsx |
+| personNamasteMan | Model (web) | https://mint.gg/free-3d-models/indian-man-in-namaste-pose | 0.5 × 0.6 × 1.7 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `940aa9010adf…` | not used |
+| personNamasteWoman | Model (web) | https://mint.gg/free-3d-models/indian-woman-in-namaste-pose | 0.4 × 0.6 × 1.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `fbf5450874b3…` | not used |
+| personGuard | Model (web) | https://mint.gg/free-3d-models/indian-security-guard | 0.3 × 0.7 × 1.7 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ae50b58e5354…` | not used |
+| teaSeller | Model (web) | https://mint.gg/free-3d-models/indian-tea-seller | 0.5 × 0.9 × 1.7 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `e6c533c69e25…` | ModelShelf.tsx |
+| newborn | Model (web) | https://mint.gg/free-3d-models/realistic-newborn-baby | 0.3 × 0.2 × 0.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c67e342a8437…` | not used |
+| graduate | Model (web) | https://mint.gg/free-3d-models/graduate-in-cap-and-gown | 0.5 × 0.6 × 1.7 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `86e34e98cd2b…` | ModelShelf.tsx |
+| mandap | Model (web) | https://mint.gg/free-3d-models/indian-wedding-mandap | 2.9 × 2.9 × 3.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c51e5251695d…` | ModelShelf.tsx |
+| weddingStage | Model (web) | https://mint.gg/free-3d-models/wedding-stage-decoration | 4.8 × 4.7 × 3.2 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `9b89247d6c2b…` | not used |
+| whiteHorse | Model (web) | https://mint.gg/free-3d-models/white-horse | 2.2 × 0.6 × 2.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `3701ad4080c9…` | ModelShelf.tsx |
+| gurney | Model (web) | https://mint.gg/free-3d-models/hospital-gurney-stretcher | 0.9 × 0.6 × 1.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f1e78b4631c4…` | not used |
+| hospitalBed | Model (web) | https://mint.gg/free-3d-models/adjustable-hospital-bed | 1.9 × 0.9 × 1.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `b11411315c48…` | ModelShelf.tsx |
+| waitingChairs | Model (web) | https://mint.gg/free-3d-models/hospital-waiting-room-chairs | 0.6 × 2.2 × 0.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `1addb8c7cd2d…` | ModelShelf.tsx |
+| ivPump | Model (web) | https://mint.gg/free-3d-models/iv-infusion-pump | 0.2 × 0.2 × 0.3 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `7a5c6d0aaebb…` | ModelShelf.tsx |
+| patientMonitor | Model (web) | https://mint.gg/free-3d-models/hospital-patient-monitor | 0.3 × 0.3 × 0.3 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `efce1c8ee623…` | not used |
+| privacyScreen | Model (web) | https://mint.gg/free-3d-models/hospital-privacy-screen | 0.6 × 1.6 × 1.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `1fce95ef085c…` | not used |
+| cradle | Model (web) | https://mint.gg/free-3d-models/wooden-rocking-cradle | 1.2 × 1.2 × 0.8 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f3ebbd58f07b…` | ModelShelf.tsx |
+| villageSchool | Model (web) | https://mint.gg/free-3d-models/village-school-building | 8.9 × 11.2 × 4.6 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `99108a30c92d…` | not used |
+| university | Model (web) | https://mint.gg/free-3d-models/modern-university-building | 21.5 × 24.8 × 16.0 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `8fe116ceac00…` | not used |
+| schoolBackpack | Model (web) | https://mint.gg/free-3d-models/school-backpack | 0.3 × 0.3 × 0.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `cb632aea1748…` | ModelShelf.tsx |
+| textbook | Model (web) | https://mint.gg/free-3d-models/school-textbook | 0.1 × 0.2 × 0.0 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ae9def51ec59…` | not used |
+| microscope | Model (web) | https://mint.gg/free-3d-models/laboratory-microscope | 0.2 × 0.2 × 0.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `01214429ab6b…` | not used |
+| indianHouse | Model (web) | https://mint.gg/free-3d-models/indian-house | 7.0 × 7.0 × 7.5 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `fdcf697ffabd…` | not used |
+| apartment | Model (web) | https://mint.gg/free-3d-models/indian-apartment-building | 11.2 × 11.4 × 17.0 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `bba22fa80c28…` | not used |
+| kirana | Model (web) | https://mint.gg/free-3d-models/indian-kirana-grocery-shop | 3.1 × 3.4 × 3.3 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `db1dffe6aad8…` | not used |
+| shopRow | Model (web) | https://mint.gg/free-3d-models/indian-market-shop-row | 9.6 × 8.7 × 7.2 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c97de1c9d96e…` | not used |
+| teaStall | Model (web) | https://mint.gg/free-3d-models/indian-tea-stall | 1.7 × 2.3 × 2.4 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `d1ef90858bda…` | ModelShelf.tsx |
+| stateBus | Model (web) | https://mint.gg/free-3d-models/indian-state-transport-bus | 4.5 × 2.4 × 3.2 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `bbc9a83ee9ee…` | not used |
+| ambulanceVan | Model (web) | https://mint.gg/free-3d-models/white-ambulance | 4.2 × 2.1 × 2.3 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `2f8151a1a307…` | not used |
+| piggyBank | Model (web) | https://mint.gg/free-3d-models/pink-ceramic-piggy-bank | 0.2 × 0.2 × 0.2 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `fce9373e15ff…` | not used |
+| gelPen | Model (web) | https://mint.gg/free-3d-models/blue-gel-pen | 0.0 × 0.0 × 0.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `8afc35ac16f6…` | not used |
+| houseKeys | Model (web) | https://mint.gg/free-3d-models/keychain-with-keys | 0.0 × 0.1 × 0.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `8ee6a4f76d37…` | not used |
+| fpvDrone | Model (web) | https://mint.gg/free-3d-models/cinewhoop-fpv-drone | 0.1 × 0.2 × 0.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `455b2e093359…` | not used |
+| schoolDesk | Model (web) | https://polyhaven.com/a/SchoolDesk_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `d5ed1ce6b234…` + 4 | ModelShelf.tsx |
+| schoolChair | Model (web) | https://polyhaven.com/a/SchoolChair_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `27ab3667bfa8…` + 4 | ModelShelf.tsx |
+| chalkboard | Model (web) | https://polyhaven.com/a/standing_chalkboard_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `8b86348a3c9f…` + 7 | ModelShelf.tsx |
+| clipboard | Model (web) | https://polyhaven.com/a/clipboard | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `7f93e4c4d198…` + 4 | ModelShelf.tsx |
+| medicalBox | Model (web) | https://polyhaven.com/a/medical_box | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `4fa08175fe71…` + 4 | not used |
+| ceilingFan | Model (web) | https://polyhaven.com/a/ceiling_fan | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `2ba222ded2eb…` + 6 | not used |
+| wallClock | Model (web) | https://polyhaven.com/a/wall_clock | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `44909465cdb3…` + 5 | not used |
+| diyaLantern | Model (web) | https://polyhaven.com/a/brass_diya_lantern | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `d28f83053aff…` + 4 | ModelShelf.tsx |
+| brassPot | Model (web) | https://polyhaven.com/a/brass_pot_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c8238d7dbc76…` + 4 | ModelShelf.tsx |
+| rollerShutter | Model (web) | https://polyhaven.com/a/rollershutter_door | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `2e577ec6e0cd…` + 5 | not used |
+| deskLamp | Model (web) | https://polyhaven.com/a/desk_lamp_arm_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `2283e1f14556…` + 4 | not used |
+| notebook | Model (web) | https://polyhaven.com/a/binder_notebook | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `d4c2a905634a…` + 4 | not used |
+| ironGate | Model (web) | https://polyhaven.com/a/large_iron_gate | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `a9058e591152…` + 4 | not used |
+| suitcase | Model (web) | https://polyhaven.com/a/vintage_suitcase | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `e060dcecea8e…` + 7 | not used |
+| dayBed | Model (web) | https://polyhaven.com/a/vintage_day_bed | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `1ba8b83ffb69…` + 4 | not used |
+| paintedCabinet | Model (web) | https://polyhaven.com/a/painted_wooden_cabinet | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c6cdc9c71589…` + 4 | ModelShelf.tsx |
+| officeDesk | Model (web) | https://polyhaven.com/a/metal_office_desk | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `acb0b088c224…` + 4 | not used |
+| streetLamp | Model (web) | https://polyhaven.com/a/street_lamp_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `d4f1c69cc433…` + 4 | not used |
+| alarmClock | Model (web) | https://polyhaven.com/a/alarm_clock_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `0b29d523375a…` + 4 | ModelShelf.tsx |
+| photoFrame | Model (web) | https://polyhaven.com/a/fancy_picture_frame_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `4d8616cd673e…` + 7 | not used |
+| diningTable | Model (web) | https://polyhaven.com/a/dining_table | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `694264f7637b…` + 4 | ModelShelf.tsx |
+| diningChair | Model (web) | https://polyhaven.com/a/dining_chair_02 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `64a7a9ca9aa6…` + 4 | ModelShelf.tsx |
+| woodenSofa | Model (web) | https://polyhaven.com/a/painted_wooden_sofa | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `703058f95f14…` + 4 | ModelShelf.tsx |
+| leatherSofa | Model (web) | https://polyhaven.com/a/sofa_03 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `44531e7b4076…` + 4 | not used |
+| oldTelevision | Model (web) | https://polyhaven.com/a/television_02 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `cffb5f7c807f…` + 4 | not used |
+| teaSet | Model (web) | https://polyhaven.com/a/tea_set_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `570bd555438a…` + 4 | ModelShelf.tsx |
+| spectacles | Model (web) | https://polyhaven.com/a/round_spectacles | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `960c42855abf…` + 4 | ModelShelf.tsx |
+| crutches | Model (web) | https://polyhaven.com/a/vintage_crutches_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `65111b3865f0…` + 4 | not used |
+| bookSet | Model (web) | https://polyhaven.com/a/book_encyclopedia_set_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `580dbb45c7f9…` + 7 | ModelShelf.tsx |
+| laptop | Model (web) | https://polyhaven.com/a/classic_laptop | 0.2 × 0.3 × 0.2 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f74ab1871f3c…` + 4 | not used |
+| stationery | Model (web) | https://polyhaven.com/a/stationery_supplies | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `9a68722a3ea3…` + 4 | not used |
+| labMicroscope | Model (web) | https://polyhaven.com/a/industrial_microscope | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `5a12ba98e846…` + 4 | not used |
+| chemistrySet | Model (web) | https://polyhaven.com/a/chemistry_set | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `2acefc123db9…` + 4 | not used |
+| floorPlant | Model (web) | https://polyhaven.com/a/potted_plant_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `41357028b8a7…` + 7 | ModelShelf.tsx |
+| leafyPlant | Model (web) | https://polyhaven.com/a/potted_plant_02 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `80ab49cb6173…` + 7 | not used |
+| securityCamera | Model (web) | https://polyhaven.com/a/security_camera_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `55969c17c3f7…` + 4 | not used |
+| airconUnits | Model (web) | https://polyhaven.com/a/exterior_aircon_unit | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `f19d85c76948…` + 13 | not used |
+| steelShelves | Model (web) | https://polyhaven.com/a/steel_frame_shelves_01 | 0.5 × 1.1 × 2.1 m | GLB | CC0 1.0 | `public/cc0/models/` (local) | `42c992b86966…` + 4 | not used |
+| woodenElephant | Model (web) | https://polyhaven.com/a/carved_wooden_elephant | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `641d854a2549…` + 4 | ModelShelf.tsx |
+| wickerBasket | Model (web) | https://polyhaven.com/a/wicker_basket_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `bd02a364acb4…` + 4 | not used |
+| rockingChair | Model (web) | https://polyhaven.com/a/Rockingchair_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `ae48d37506ce…` + 4 | ModelShelf.tsx |
+| sideTable | Model (web) | https://polyhaven.com/a/side_table_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `e732f1909ff6…` + 4 | ModelShelf.tsx |
+| standingPhoto | Model (web) | https://polyhaven.com/a/standing_picture_frame_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `c1f7be31c86a…` + 7 | not used |
+| cardboardBox | Model (web) | https://polyhaven.com/a/cardboard_box_01 | as published | GLB | CC0 1.0 | `public/cc0/models/` (local) | `feb1b53fa2ed…` + 4 | not used |
 | asphalt | Surface (Blender) | https://ambientcg.com/view?id=Asphalt031 | 4K-PNG | Color/NormalGL/Roughness/AmbientOcclusion | CC0 1.0 | `cc0_cache/ambientcg/Asphalt031/` | `bf8ac1621f09…` + 3 | Blender sets |
 | paver | Surface (Blender) | https://ambientcg.com/view?id=PavingStones071 | 4K-PNG | Color/NormalGL/Roughness/AmbientOcclusion | CC0 1.0 | `cc0_cache/ambientcg/PavingStones071/` | `82e23e9820a5…` + 3 | Blender sets |
 | plaster | Surface (Blender) | https://ambientcg.com/view?id=PaintedPlaster017 | 4K-PNG | Color/NormalGL/Roughness | CC0 1.0 | `cc0_cache/ambientcg/PaintedPlaster017/` | `ed8a69a6437d…` + 2 | Blender sets |

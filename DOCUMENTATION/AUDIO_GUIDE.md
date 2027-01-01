@@ -52,7 +52,7 @@ For one name the recording wins, then the designed stem, then the library. **Do 
 - The film joins its stages with cross-fades of 1 s.
 - `check_engine.py` puts a tone in front of each of the seven speakers around the listener and fails when two are swapped. In one channel the finished mixes lose about 2 dB at most in any octave band. The hospital bed loses more, about 5 dB near 63 Hz, because its low drone differs between left and right.
 
-**Cloud renders.** The GitHub workflow builds the sound once, in its `media` job, and gives it to all 20 workers. Each part carries its own piece of sound, and the join puts them together. Tried here with made-up parts: the joined sound is 21 ms late from start to end and does not drift. The workflow itself has not run on GitHub yet.
+**Cloud renders.** The GitHub workflow builds the sound once, in its `media` job, and gives it to all workers inside the Remotion bundle. Compositions without sound of their own skip this. Each part carries its own piece of sound, and the join puts them together. Tried here with made-up parts: the joined sound is 21 ms late from start to end and does not drift. The workflow itself has not run on GitHub yet.
 
 To put another mix under a finished film by hand:
 ```bash

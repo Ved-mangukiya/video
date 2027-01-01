@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Download the CC0 surface scans (config/cc0_textures.json) and ready-made models (config/imported_models.json)
-into public/cc0/ (gitignored).
+and the photographed places that light them (config/cc0_lights.json) into public/cc0/ (gitignored).
 
   python3 -I scripts/textures/fetch_cc0.py          download what is missing and check every file
   python3 -I scripts/textures/fetch_cc0.py --check  only check, no network
@@ -16,6 +16,7 @@ OUT = ROOT / "public" / "cc0"
 MAPS = {"color": "_Color.jpg", "normal": "_NormalGL.jpg", "rough": "_Roughness.jpg", "ao": "_AmbientOcclusion.jpg"}
 LIMIT = 40_000_000
 MODELS = ROOT / "config" / "imported_models.json"
+LIGHTS = ROOT / "config" / "cc0_lights.json"
 
 
 def digest(path):
@@ -84,6 +85,23 @@ def fetch_model(name, item):
     return name, "downloaded"
 
 
+def light_ok(name, item):
+    path = OUT / "lights" / f"{name}.hdr"
+    return path.is_file() and digest(path) == item["file"]["sha256"]
+
+
+def fetch_light(name, item):
+    if light_ok(name, item):
+        return name, "ok"
+    with urllib.request.urlopen(urllib.request.Request(item["file"]["url"], headers={"User-Agent": "asset-fetch/1.0"}), timeout=180) as r:
+        raw = r.read(LIMIT + 1)
+    if hashlib.sha256(raw).hexdigest() != item["file"]["sha256"]:
+        raise ValueError("does not match its recorded checksum")
+    (OUT / "lights").mkdir(parents=True, exist_ok=True)
+    (OUT / "lights" / f"{name}.hdr").write_bytes(raw)
+    return name, "downloaded"
+
+
 def skin_ok(name, item):
     path = OUT / "skins" / name
     return path.is_file() and digest(path) == item["sha256"]
@@ -111,11 +129,12 @@ def main():
     pin, check = "--pin" in sys.argv, "--check" in sys.argv
     spec = json.loads(LIST.read_text())
     imported = json.loads(MODELS.read_text())
-    models, skins = imported["models"], imported["skins"]
+    models, skins, lights = imported["models"], imported["skins"], json.loads(LIGHTS.read_text())["lights"]
     if check:
         bad = [n for n, i in spec["textures"].items() if not complete(n, i)]
         bad += [f"model {n}" for n, i in models.items() if not model_complete(n, i)]
         bad += [f"skin {n}" for n, i in skins["files"].items() if not skin_ok(n, i)]
+        bad += [f"light {n}" for n, i in lights.items() if not light_ok(n, i)]
         print("all present" if not bad else "missing or changed: " + ", ".join(bad))
         return 1 if bad else 0
     failed = 0
@@ -132,6 +151,7 @@ def main():
                 print(f"{jobs[job]:12} FAILED: {error}")
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         jobs = {pool.submit(fetch_model, n, i): n for n, i in models.items()}
+        jobs |= {pool.submit(fetch_light, n, i): n for n, i in lights.items()}
         jobs |= {pool.submit(fetch_skin, skins["archive"], n, i): n for n, i in skins["files"].items()}
         for job in concurrent.futures.as_completed(jobs):
             try:

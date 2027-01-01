@@ -17,7 +17,8 @@ Git holds the code and the fonts. The rest is fetched or built, and a film made 
 | Missing after a clone | Command | Size |
 | --- | --- | --- |
 | `node_modules/` | `npm ci` | |
-| `public/cc0/`: surfaces, vehicles, props, skin pictures | `python3 -I scripts/textures/fetch_cc0.py` | 135 MB |
+| `public/cc0/`: surfaces, vehicles, props, skin pictures | `python3 -I scripts/textures/fetch_cc0.py` | about 790 MB |
+| `public/cc0/rocketbox/`: ready-made people | `python3 -I scripts/humans/fetch_rocketbox.py` (needs ffmpeg) | about 240 MB |
 | `public/audio/`: mixes, beds, short sounds | `bash scripts/audio/build_all.sh` (needs Python 3 and ffmpeg) | 10 MB |
 
 Check the result with `python3 -I scripts/textures/fetch_cc0.py --check`, `node scripts/audio/check_audio.mjs` and `npm run typecheck`.
@@ -57,14 +58,26 @@ exec /usr/local/bin/ffmpeg "${a[@]}"
 
 For one scene with one ready mix there is also `bash scripts/render_local.sh Stage01-Hospital-Landscape 0-59 0.5 hi hospital`.
 
-### 2. GitHub Actions, 20 workers: placeholder tests only
+### 2. GitHub Actions, 20 to 50 parallel jobs: placeholder tests only
 
 `.github/workflows/render_parallel.yml`, started by hand from the Actions tab. **It has never been run.** Pushing a change to it needs a GitHub login with the `workflow` permission.
 
 1. `guard` refuses private folders, links, anything that looks like a secret, and files that are not committed. It then checks types and config.
-2. `media` fetches `public/cc0/` and builds `public/audio/` once, so every worker has the same files.
-3. `render` splits the frames between 20 workers. A worker stops when a surface or a sound is missing.
-4. `stitch` joins `chunk_00.mp4` to `chunk_19.mp4` in order without encoding the picture again, uploads the film for 7 days, then checks its number of frames, format and sound.
+2. `media` does the slow work once: it fetches the surfaces, models and people, builds the sound, and makes one Remotion bundle with all of it. It stops when something is missing. Fetched files are kept for the next run.
+3. `render` splits the frames evenly between the workers. Each worker takes the finished bundle, so it does not fetch or bundle anything itself.
+4. `stitch` joins `chunk_00.mp4`, `chunk_01.mp4` and so on in order without encoding the picture again, uploads the film for 7 days, then checks its number of frames, format and sound.
+
+| Input | Meaning |
+| --- | --- |
+| `workers` | 20, 30, 40 or 50 parts. Never more parts than frames, when `frame_range` or `duration_sec` is given |
+| `scale` | Picture size from 0.1 to 2. `0.5` is half size and quicker, `2` is 4K and much slower |
+| `frame_range`, `duration_sec` | Render only a piece of the film. Start with this |
+
+**How many jobs really run at the same time** depends on the GitHub plan of the repository owner: 20 on the free plan, 40 on Pro, 60 on Team. With 50 parts on the free plan, 20 start and the other 30 wait in line. The film is the same, but 50 parts are then not faster than 20. Small parts still help a little: when one part fails, less work is lost. GitHub does not charge minutes for these standard machines in a public repository.
+
+`ModelShelf-Landscape` shows the ready-made models. It and the other demos have no sound, so no sound is built for them.
+
+From a terminal: `gh workflow run render_parallel.yml -f composition=ModelShelf-Landscape -f workers=20 -f scale=0.5`
 
 Client films are never rendered here.
 

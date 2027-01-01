@@ -30,7 +30,7 @@ Read this first, with [`CLAUDE.md`](../CLAUDE.md) and [`PROMPTS.txt`](../PROMPTS
 | Home | PC with Antigravity | Planning, prompts, looking at changes and Colab pictures, later the script and voices |
 | Office | 32 GB RAM, GeForce GT 710 (**no Cycles on this card**), Claude Opus as `ved-invica` | Code, Blender scripts, notebook, small test pictures on the CPU with `--gl=swangle` |
 | Google Colab | T4, L4, A100 or 96 GB G4 GPU, about 200 free credits | The realistic pictures in Blender 4.5.18 LTS Cycles, EXR frames, MP4 masters. Drafts first, full renders only after approval |
-| GitHub Actions | 20 CPU workers | Type checks and placeholder test renders, never client films |
+| GitHub Actions | 20 to 50 CPU jobs; a free plan runs 20 at the same time | Type checks and placeholder test renders, never client films |
 
 The Colab part is written, but nothing of the current version has run on a GPU yet. How to run it: [`colab/README.md`](../colab/README.md). How code becomes a film file, all three ways: [GITHUB_WORKFLOW.md](GITHUB_WORKFLOW.md).
 
