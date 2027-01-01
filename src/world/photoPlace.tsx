@@ -47,8 +47,10 @@ export interface PlaceLook {
   gain?: number;
   /** Strength of the one light that throws shadows, and half the width of the area it covers, in metres. */
   sun?: number; area?: number; shade?: number;
+  /** Soft light from the camera's side, like a reflector, for faces with the sun behind them. */
+  fill?: number;
 }
-export const PhotoPlace: React.FC<PlaceLook> = ({ place, turn = 0, eye = 1.6, radius = 24, centre = [0, 0], gain = 1, sun = 1.6, area = 6, shade = 0.5 }) => {
+export const PhotoPlace: React.FC<PlaceLook> = ({ place, turn = 0, eye = 1.6, radius = 24, centre = [0, 0], gain = 1, sun = 1.6, area = 6, shade = 0.5, fill = 0 }) => {
   const gl = useThree((s) => s.gl), scene = useThree((s) => s.scene), info = list.lights[place], picture = pictures.get(place), level = (gain * 0.34) / info.mean;
   const made = useMemo(() => {
     if (!picture) return null;
@@ -66,6 +68,7 @@ export const PhotoPlace: React.FC<PlaceLook> = ({ place, turn = 0, eye = 1.6, ra
       <color attach="background" args={['#8f9499']} />
       {made && <primitive object={made.room} />}
       <directionalLight position={from} color={new THREE.Color(...(info.sunColour as [number, number, number]))} intensity={sun} castShadow shadow-mapSize={[4096, 4096]} shadow-radius={5} shadow-camera-left={-area} shadow-camera-right={area} shadow-camera-top={area} shadow-camera-bottom={-area} shadow-camera-near={0.1} shadow-camera-far={area * 6} shadow-bias={-0.0002} shadow-normalBias={0.012} />
+      {fill > 0 && <directionalLight position={[centre[0] - 3, 3, centre[1] + 4]} color="#fff1e2" intensity={fill} />}
       {/* The floor is in the photograph; only the shadow is added to it. */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.001} receiveShadow renderOrder={-5}><planeGeometry args={[area * 6, area * 6]} /><shadowMaterial transparent opacity={shade} depthWrite={false} /></mesh>
     </>

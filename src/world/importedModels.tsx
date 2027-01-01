@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import list from '../../config/imported_models.json';
 import { simplify } from '../humans/simplify';
-import { realMaterial } from './realMaterial';
+import { clearGlass, flame, realMaterial } from './realMaterial';
 
 /**
  * Ready-made CC0 models (config/imported_models.json, fetched by scripts/textures/fetch_cc0.py into public/cc0/models).
@@ -137,10 +137,10 @@ export const ImportedProp: React.FC<{ model: ModelName; name?: string; height?: 
     const better = (m: THREE.Material) => {
       if (!(m instanceof THREE.MeshStandardMaterial)) return m;
       const key = `${model}|${m.uuid}|${unit.toFixed(3)}`; let r = real.get(key);
-      if (!r) { r = realMaterial(m, surface, { unit }); real.set(key, r); }
+      if (!r) { r = /glass/i.test(m.name) && m.transparent ? clearGlass() : /flame/i.test(m.name) ? flame(m) : m.transparent ? m : realMaterial(m, surface, { unit }); real.set(key, r); }
       return r;
     };
-    body.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(better) : better(o.material as THREE.Material); } });
+    body.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(better) : better(o.material as THREE.Material); if (!Array.isArray(o.material) && /^(Glass|Flame)$/.test(o.material.name)) o.castShadow = false; } });
     return { body, at: [-mid.x, -box.min.y, -mid.z] as const, scale: own.map((v) => v * k) as [number, number, number] };
   }, [scene, size, model, height]);
   return made && <group name={name ?? model} scale={made.scale}><group position={[...made.at]}><primitive object={made.body} /></group></group>;
