@@ -2,6 +2,7 @@ import React from 'react';
 import { ThreeCanvas } from '@remotion/three';
 import { AbsoluteFill, useVideoConfig } from 'remotion';
 import * as THREE from 'three';
+import { HiddenPixels } from './hiddenPixels';
 import { useModels, type ModelName } from './importedModels';
 import { useScans } from './scans';
 
@@ -28,6 +29,7 @@ export const CinemaCanvas: React.FC<{
           width={width} height={height} shadows="soft" camera={{ fov, near, far }}
           gl={{ antialias: true, toneMapping: THREE.AgXToneMapping, toneMappingExposure: exposure }}
         >
+          <HiddenPixels />
           {children}
         </ThreeCanvas>}
       </AbsoluteFill>
