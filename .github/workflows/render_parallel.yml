@@ -86,7 +86,7 @@ on:
 permissions:
   contents: read
 
-# ubuntu-24.04 and not ubuntu-latest: the names of the system packages change with the release.
+# ubuntu-24.04 and not ubuntu-latest: what is on the machine changes with the release.
 jobs:
   guard:
     name: PUBLIC PLACEHOLDER TEST MATRIX ONLY - no client assets, no final MP4s
@@ -196,8 +196,7 @@ jobs:
 
       - name: Install FFmpeg and npm packages
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          bash scripts/get_ffmpeg.sh
           npm ci --no-audit --no-fund
 
       # The next run starts from these files. The fetch scripts still run: they take only what is missing.
@@ -327,11 +326,13 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      # Remotion brings its own ffmpeg.
-      - name: Install headless rendering deps & fonts
+      # Remotion brings its own ffmpeg, and the machine has Chrome's system files. Nothing comes from the slow package server.
+      - name: Use the fonts of this repository
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-lohit-deva libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+          mkdir -p ~/.fonts
+          cp public/fonts/*.ttf ~/.fonts/
+          fc-cache -f
+          fc-list | grep -c -i "devanagari\|gujarati"
 
       - name: Install npm packages
         run: npm ci --no-audit --no-fund
@@ -400,8 +401,7 @@ jobs:
 
       - name: Install FFmpeg
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          bash scripts/get_ffmpeg.sh
 
       - name: Download the rendered slices
         uses: actions/download-artifact@v8
