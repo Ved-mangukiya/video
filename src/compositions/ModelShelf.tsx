@@ -23,7 +23,7 @@ export const SHELF: Record<string, Page> = {
     { person: 'Male_Adult_10', move: 'm_idle_breathe_01', at: [-0.52, 0, 0] }, { person: 'Medical_Female_01', move: 'f_idle_breathe_01', at: [0, 0, 0.1] }, { model: 'personYoungMan', at: [0.54, 0, 0] }] },
   bazaar: { look: { place: 'bazaar', turn: turn(92), eye: 1.6, radius: 40, area: 7, sun: 3, shade: 0.6, fill: 1.2 }, from: [-1.6, 1.6, 7.2], to: [1.0, 1.45, 6.2], aim: [0, 1, 0], fov: 38, items: [
     { model: 'teaStall', at: [2.9, 0, -1.8], yaw: turn(-25) }, { model: 'teaSeller', at: [1.5, 0, -0.9], yaw: turn(-15) }, { model: 'personSaree', at: [-1.2, 0, 0.3], yaw: turn(30) }, { model: 'personKurta', at: [-0.45, 0, 0.1], yaw: turn(-35) }, { model: 'autoGreen', at: [-3.4, 0, -2.2], yaw: turn(40) },
-    { person: 'Male_Adult_03', move: 'm_walk_neutral_01', at: [0.6, 0, -3.2] }, { person: 'Female_Adult_02', move: 'f_walk_neutral_01', at: [3.3, 0, 1.1], yaw: turn(-60) }] },
+    { person: 'Male_Adult_03', move: 'm_walk_neutral_01', at: [0.6, 0, -3.2] }, { person: 'Female_Adult_02', move: 'f_walk_neutral_01', at: [3.9, 0, 1.3], yaw: turn(-78) }] },
   school: { look: { place: 'schoolCourt', turn: turn(28), eye: 1.35, radius: 26, area: 5, sun: 1.3 }, from: [0.6, 1.35, 5.3], to: [-0.5, 1.33, 4.9], aim: [0, 0.75, 0], fov: 36, items: [
     { model: 'chalkboard', at: [-1.9, 0, -1.3], yaw: turn(22) }, { model: 'schoolDesk', at: [1.1, 0, -0.7], yaw: turn(-20) }, { model: 'schoolChair', at: [1.15, 0, -1.4], yaw: turn(-20) }, { model: 'personBoy', at: [-0.35, 0, 0.5], yaw: turn(12) }, { model: 'personGirl', at: [0.25, 0, 0.45], yaw: turn(-12) }, { model: 'schoolBackpack', at: [1.0, 0, 0.5], yaw: turn(-30) },
     { person: 'Male_Child_01', move: 'm_walk_slow_01', at: [2.1, 0, -0.4], yaw: turn(-35) }, { model: 'graduate', at: [-1.4, 0, 0.2], yaw: turn(20) }] },
@@ -58,7 +58,7 @@ const ShelfPage: React.FC<{ page: Page; t: number; part: number }> = ({ page, t,
       <PhotoPlace centre={[(page.from[0] + page.to[0]) / 2, (page.from[2] + page.to[2]) / 2]} {...page.look} />
       {page.items.map((item, i) => (
         <group key={i} position={item.at} rotation-y={item.yaw ?? 0}>
-          {'model' in item ? <ImportedProp model={item.model} height={item.height} /> : <RocketboxPerson person={item.person} move={item.move} time={t + (item.offset ?? i * 0.37)} />}
+          {'model' in item ? <ImportedProp model={item.model} height={item.height} /> : <RocketboxPerson person={item.person} move={item.move} time={t + (item.offset ?? (/walk/.test(item.move) ? 0 : i * 0.37))} />}
         </group>
       ))}
       <PhotoFinish reach={page.reach} />

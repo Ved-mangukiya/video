@@ -22,7 +22,8 @@ The code for all six prompts is written. Two limits hold everywhere: the picture
 
 - **People** (`src/humans/`, `src/characters/`): MakeHuman bodies with ready-made clothes and hair, all CC0. Feet stay planted, hands hold their things, no cloth goes through another. See [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md).
 - **Five hero vehicles** (`src/surat/vehicles/`): auto, motorcycle, scooter, sedan and ambulance, built by hand to published sizes. See [DIMENSION_AUDIT.md](../src/surat/vehicles/DIMENSION_AUDIT.md).
-- **Ready-made and imported:** 22 models (other cars, coach, carts, furniture, plants), 21 surface photos, 6 skins. Licences: [ASSET_MANIFEST.md](ASSET_MANIFEST.md).
+- **Ready-made and imported:** 111 models (cars, coach, carts, furniture, plants, hospital, school, wedding, Indian people who stand still), 20 people with a skeleton and 22 recorded movements, 6 photographed places that light them, 21 surface photos, 6 skins. Licences: [ASSET_MANIFEST.md](ASSET_MANIFEST.md).
+- **To look at them:** the composition `ModelShelf-Landscape` (`src/compositions/ModelShelf.tsx`), eight pages in photographed places. `src/world/photoPlace.tsx` is the light and the place, `src/world/realMaterial.ts` the skin, cloth and glass. None of this is used in a film scene yet.
 - **Built in code:** the houses, their signs and the paper world. No free Indian models good enough were found that can be downloaded without a login.
 
 ## Sound

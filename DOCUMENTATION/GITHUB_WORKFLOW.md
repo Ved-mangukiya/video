@@ -60,7 +60,7 @@ For one scene with one ready mix there is also `bash scripts/render_local.sh Sta
 
 ### 2. GitHub Actions, 20 to 50 parallel jobs: placeholder tests only
 
-`.github/workflows/render_parallel.yml`, started by hand from the Actions tab. **It has never been run.** Pushing a change to it needs a GitHub login with the `workflow` permission.
+`.github/workflows/render_parallel.yml`, started by hand from the Actions tab. It ran for the first time on 1 January 2027: `ModelShelf-Landscape`, 720 frames in full HD, 50 parts, 11 minutes from start to finished film. A film with sound has its own line in [NEXT_STEPS.md](NEXT_STEPS.md). Pushing a change to it needs a GitHub login with the `workflow` permission.
 
 1. `guard` refuses private folders, links, anything that looks like a secret, and files that are not committed. It then checks types and config.
 2. `media` does the slow work once: it fetches the surfaces, models and people, builds the sound, and makes one Remotion bundle with all of it. It stops when something is missing. Fetched files are kept for the next run.

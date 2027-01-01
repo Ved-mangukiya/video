@@ -79,16 +79,22 @@ export const useRocketbox = (who: readonly PersonName[], how: readonly MoveName[
   return ready;
 };
 
-/** One person in one recorded movement, at `time` seconds. The movement starts again when it ends. */
+/** One person in one recorded movement, at `time` seconds. The movement starts again when it ends; a walk goes on in its direction. */
 export const RocketboxPerson: React.FC<{ person: PersonName; move?: MoveName; time?: number; height?: number }> = ({ person, move, time = 0, height }) => {
   const source = people.get(person), clip = move && moves.get(move);
   const made = useMemo(() => {
     if (!source) return null;
     const body = clone(source), tall = new THREE.Box3().setFromObject(source).getSize(new THREE.Vector3()).y, mixer = new THREE.AnimationMixer(body);
-    if (clip) mixer.clipAction(clip).play();
-    return { body, mixer, scale: height ? height / tall : 0.01 };
+    const step = new THREE.Vector3();
+    if (clip) {
+      mixer.clipAction(clip).play();
+      // How far one round of the movement carries the hips. A walk goes on from there instead of jumping back.
+      const hips = body.getObjectByName('Bip01'), at = (s: number) => { mixer.setTime(s); body.updateMatrixWorld(true); return hips ? body.worldToLocal(hips.getWorldPosition(new THREE.Vector3())) : new THREE.Vector3(); };
+      const from = at(0); step.copy(at(clip.duration - 1e-3)).sub(from).setY(0); if (step.length() < 50) step.set(0, 0, 0);
+    }
+    return { body, mixer, step, scale: height ? height / tall : 0.01 };
   }, [source, clip, height]);
   if (!made) return null;
-  if (clip) made.mixer.setTime(time % clip.duration);
+  if (clip) { made.mixer.setTime(time % clip.duration); made.body.position.copy(made.step).multiplyScalar(Math.floor(time / clip.duration)); }
   return <group scale={made.scale} name={person}><primitive object={made.body} /></group>;
 };

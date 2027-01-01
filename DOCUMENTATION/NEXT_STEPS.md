@@ -33,7 +33,7 @@ What exists is in [WORK_DONE.md](WORK_DONE.md). How ready each part is, and what
 - [ ] Approve the script and the number of stages. Then record the Hindi and Gujarati voices and put their paths in the config.
 - [ ] Render short clips at full size on a faster computer or on Colab. This computer only managed small ones.
 - [ ] Run the three gates of the notebook, build the four MP4 files on Drive, and check them with `scripts/qa_verify.mjs`.
-- [ ] Run the cloud workflow `.github/workflows/render_parallel.yml` once with a placeholder film. It was changed and has not run on GitHub since.
+- [ ] Run the cloud workflow `.github/workflows/render_parallel.yml` once with a scene that has sound. Without sound it works (1 January 2027).
 
 ## 4. Working at the office (`ved-invica`)
 
