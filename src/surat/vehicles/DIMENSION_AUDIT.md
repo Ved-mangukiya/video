@@ -1,6 +1,6 @@
 # Vehicles: sizes, weight and checks
 
-What this covers: the five vehicles built by hand in this folder (auto-rickshaw, scooter, motorcycle, compact sedan, ambulance). They carry no maker's name, badge or trim name, and number plates are fictional. The ready-made cars, the coach and the other street vehicles are listed in [`config/imported_models.json`](../../../config/imported_models.json).
+What this covers: the five vehicles built by hand in this folder (auto-rickshaw, scooter, motorcycle, compact sedan, ambulance). They carry no maker's name, badge or trim name, and number plates are fictional. The coach and the downloaded cars that are not in use now are listed in [`config/imported_models.json`](../../../config/imported_models.json).
 
 Check everything on this page in a few seconds, without a browser:
 
@@ -90,7 +90,7 @@ The ambulance's lettering comes in Hindi and Gujarati: `signage={{ locale: 'hi',
 
 ## Known gaps
 
-- The ready-made moving vehicles (saloon and coach) have no lamps, so they drive without lights in the rain.
+- The downloaded coach has no lamps, so it drives without lights in the rain.
 - Not measured: time per frame for one vehicle alone, and the size of a GLB file on Drive. The Blender versions have not been rendered on the Colab GPU.
 
 ## Different from the build prompt on purpose

@@ -65,7 +65,7 @@ For one scene with one ready mix there is also `bash scripts/render_local.sh Sta
 1. `guard` refuses private folders, links, anything that looks like a secret, and files that are not committed. It then checks types and config.
 2. `media` does the slow work once: it fetches the surfaces, models and people, builds the sound, and makes one Remotion bundle with all of it. It stops when something is missing. Fetched files are kept for the next run.
 3. `render` splits the frames evenly between the workers. Each worker takes the finished bundle, so it does not fetch or bundle anything itself.
-4. `stitch` joins `chunk_00.mp4`, `chunk_01.mp4` and so on in order without encoding the picture again, uploads the film for 7 days, then checks its number of frames, format and sound.
+4. `stitch` joins `chunk_00.mp4`, `chunk_01.mp4` and so on in order without encoding the picture again (`scripts/join_parts.sh`: picture and sound separately, so that the parts do not drift apart), uploads the film for 7 days, then checks its number of frames, format and sound.
 
 | Input | Meaning |
 | --- | --- |
@@ -75,7 +75,7 @@ For one scene with one ready mix there is also `bash scripts/render_local.sh Sta
 
 **How many jobs really run at the same time** depends on the GitHub plan of the repository owner: 20 on the free plan, 40 on Pro, 60 on Team. With 50 parts on the free plan, 20 start and the other 30 wait in line. The film is the same, but 50 parts are then not faster than 20. Small parts still help a little: when one part fails, less work is lost. GitHub does not charge minutes for these standard machines in a public repository.
 
-`ModelShelf-Landscape` shows the ready-made models. It and the other demos have no sound, so no sound is built for them.
+`ModelShelf-Landscape` shows our people, vehicles and places. It and the other demos have no sound, so no sound is built for them.
 
 From a terminal: `gh workflow run render_parallel.yml -f composition=ModelShelf-Landscape -f workers=20 -f scale=0.5`
 

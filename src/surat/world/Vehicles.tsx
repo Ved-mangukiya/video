@@ -11,9 +11,9 @@ import { getFootpathElevation, LANE_PARKED, LANE_Y, PARKED, type Parked, VEHICLE
 import { MOVERS, moverAt, settle } from './traffic';
 
 type Common = { wetness: number; detail?: 'hero' | 'far'; /** Metres from the lens. */ range?: number; wheelAngle?: number; distanceMeters?: number; steer?: number; lean?: number; lights?: { headlights?: boolean }; timeSeconds?: number; kickstandDeployed?: boolean };
-/** Ready-made models from config/imported_models.json. */
+/** Downloaded models (config/imported_models.json) for the kinds we have not built ourselves. The street drives and parks our own; only the coach is downloaded. */
 const READY: Partial<Record<VehicleKind, ModelName>> = { hatchback: 'hatchback', boxyHatch: 'boxyHatch', compactHatch: 'compactHatch', saloon: 'sedan', ambassador: 'ambassador', coach: 'coach', cargo: 'cargoAuto', autoGreen: 'autoGreen', covered: 'coveredCar' };
-const STREET_VEHICLES = Object.values(READY) as ModelName[];
+const STREET_VEHICLES = Array.from(new Set([...PARKED, ...LANE_PARKED, ...MOVERS].flatMap((v) => READY[v.kind] ?? [])));
 const Model: React.FC<{ kind: VehicleKind; body?: string; plate?: string } & Common> = ({ kind, body, plate, ...p }) => {
   const paint = { ...(body ? { bodyColor: body } : {}), ...(plate ? { plateNumber: plate } : {}) };
   const ready = READY[kind];

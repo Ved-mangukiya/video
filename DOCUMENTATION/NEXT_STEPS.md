@@ -21,7 +21,7 @@ What exists is in [WORK_DONE.md](WORK_DONE.md). How ready each part is, and what
 - [ ] **Paper moves in motion.** Single frames were looked at in both formats, but no one has watched a whole move. `PaperTransitionDemo-Landscape` is made for this.
 - [ ] **Better recordings.** Footsteps, engines, siren and horns are still made by code.
 - [ ] **Hands.** The chai seller's left hand stops 65 to 70 mm short (`src/surat/world/SuratStreetScene.tsx:63`; `[0.231, 0.978, 0.358]` can be reached). In the family scene three people's hands lie 14 to 19 mm inside their clothes.
-- [ ] **Lights in the rain.** The moving Ambassador and the coach have none; the ready-made models have no lamps.
+- [ ] **Lights in the rain.** The coach has none: it is the only downloaded vehicle left in the street, and it has no lamps.
 - [ ] **Paper sounds come from the middle.** The side given in `paperCues.ts` (`pan`) is not used by the film.
 - [ ] **Blender hospital.** The entrance glass stands 2.3 m further back than in the preview, and the end wall 0.2 m nearer.
 - [ ] **Settings without effect.** Nothing reads `config/performance.presets.json`, `timing.localeBufferSec`, `audioTracks.surroundLayout`, or the water, snow, fire and destruction options in `src/surat/world/worldConfig.ts`.
@@ -33,7 +33,7 @@ What exists is in [WORK_DONE.md](WORK_DONE.md). How ready each part is, and what
 - [ ] Approve the script and the number of stages. Then record the Hindi and Gujarati voices and put their paths in the config.
 - [ ] Render short clips at full size on a faster computer or on Colab. This computer only managed small ones.
 - [ ] Run the three gates of the notebook, build the four MP4 files on Drive, and check them with `scripts/qa_verify.mjs`.
-- [ ] Run the cloud workflow `.github/workflows/render_parallel.yml` once with a scene that has sound. Without sound it works (1 January 2027).
+- [ ] Run the cloud workflow `.github/workflows/render_parallel.yml` again with a scene that has sound. The first time (1 January 2027, hospital, 8 seconds) the parts did not fit together exactly. `scripts/join_parts.sh` repairs this: with the same 20 parts all checks pass on the Mac, but not yet in the cloud.
 
 ## 4. Working at the office (`ved-invica`)
 
