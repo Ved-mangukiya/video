@@ -33,7 +33,6 @@ What exists is in [WORK_DONE.md](WORK_DONE.md). How ready each part is, and what
 - [ ] Approve the script and the number of stages. Then record the Hindi and Gujarati voices and put their paths in the config.
 - [ ] Render short clips at full size on a faster computer or on Colab. This computer only managed small ones.
 - [ ] Run the three gates of the notebook, build the four MP4 files on Drive, and check them with `scripts/qa_verify.mjs`.
-- [ ] Run the cloud workflow `.github/workflows/render_parallel.yml` again with a scene that has sound. The first time (1 January 2027, hospital, 8 seconds) the parts did not fit together exactly. `scripts/join_parts.sh` repairs this: with the same 20 parts all checks pass on the Mac, but not yet in the cloud.
 
 ## 4. Working at the office (`ved-invica`)
 
